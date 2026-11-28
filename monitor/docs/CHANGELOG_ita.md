@@ -31,6 +31,9 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - La modalità rigorosa di sola lettura rifiuta ogni opzione di `gh api` sconosciuta, comprese quelle brevi unite; il processo di un account attiva le restrizioni all'avvio e tiene un proprio cursore di esportazione.
 - L'impronta di un riepilogo per l'IA è quella del documento pubblicato e non viene più nascosta.
 - Una pagina piena del registro di audit dell'organizzazione che non esce dalla settimana è segnalata come non controllata del tutto.
+- I file per l'IA mantengono la lingua del monitor, chiunque li aggiorni; subito dopo l'avvio il pannello dei workflow rossi dice che sta caricando invece di «0 di 0»; il doctor aspetta abbastanza /metrics.
+- Una segnalazione di build fallita senza rosso sul ramo principale è solo da osservare; i candidati a release, le bacheche di progetto e le righe informative non aprono più avvisi.
+- La modalità rigorosa di sola lettura lascia inviare solo una query GraphQL e il token di un'installazione.
 
 ## [2.2.0]
 

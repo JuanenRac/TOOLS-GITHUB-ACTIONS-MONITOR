@@ -32,6 +32,9 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - The strict read-only mode refuses any `gh api` option it does not know, including short options written together; an account process arms its restrictions when it starts and keeps its own export cursor.
 - The digest of an AI brief is that of the published document and is no longer hidden by the redactor.
 - A full page of the organization audit log that does not leave the week is reported as not fully checked.
+- The files for an AI keep the language of the monitor, whoever refreshed them; right after a start the panel of red workflows says it is loading instead of "0 of 0"; the doctor waits long enough for /metrics.
+- A failed-build issue with no red on the default branch is only something to watch; release candidates, project boards and informative rows no longer open alerts.
+- The strict read-only mode only lets a GraphQL query and the token of an installation be posted.
 
 ## [2.2.0]
 

@@ -31,6 +31,9 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - El modo de solo lectura estricto rechaza cualquier opción de `gh api` que no conozca, incluidas las cortas escritas juntas; el proceso de una cuenta arma sus restricciones al arrancar y guarda su propio cursor de exportación.
 - La huella de un resumen para la IA es la del documento publicado y el redactor ya no la oculta.
 - Una página llena del registro de auditoría de la organización que no sale de la semana se informa como no comprobada por completo.
+- Los ficheros para la IA mantienen el idioma del monitor, sea quien sea el que los refresque; justo al arrancar el panel de flujos en rojo dice que está cargando en vez de «0 de 0»; el doctor espera lo suficiente a /metrics.
+- Una incidencia de compilación fallida sin rojo en la rama principal queda solo para vigilar; los candidatos a release, los tableros de proyecto y las filas informativas ya no abren avisos.
+- El modo de solo lectura estricto solo deja enviar una consulta GraphQL y el token de una instalación.
 
 ## [2.2.0]
 

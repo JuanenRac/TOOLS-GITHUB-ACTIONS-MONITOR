@@ -174,7 +174,7 @@ def _fetch_metrics(url):
     import urllib.request
     from github_actions_monitor.security import netguard
     try:
-        with netguard.local_open(urllib.request.Request(url), timeout=4, follow_redirects=False) as answer:
+        with netguard.local_open(urllib.request.Request(url), timeout=30, follow_redirects=False) as answer:      # with many repositories the answer takes seconds
             return answer.status
     except urllib.error.HTTPError as error:
         error.close()

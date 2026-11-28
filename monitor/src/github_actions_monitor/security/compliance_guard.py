@@ -302,7 +302,10 @@ def command_refusal(argv):
     return ""
 
 
-def request_refusal(url, method):
+MUTATION_BODY = re.compile(rb"\bmutation\b")
+
+
+def request_refusal(url, method, body=None):
     """Why this HTTP request may not be sent now ("" when it may)."""
     try:
         parts = urlsplit(str(url))
@@ -313,7 +316,9 @@ def request_refusal(url, method):
         return ""
     if STATE["strict"] and (host in GITHUB_HOSTS or (STATE["ghe"] and host == STATE["ghe"])) and str(method or "GET").upper() not in ("GET", "HEAD"):
         path = parts.path.rstrip("/")
-        if not (path.endswith("/access_tokens") or path.endswith("/graphql")):      # a token that only reads, and a query of GraphQL (a mutation is refused by the token and by gh_is_read)
+        token = str(method).upper() == "POST" and re.match(r"(?:/api/v3)?/app/installations/\d+/access_tokens\Z", path)
+        query = str(method).upper() == "POST" and path in ("/graphql", "/api/graphql") and not (body and MUTATION_BODY.search(body if isinstance(body, bytes) else str(body).encode("utf-8", "replace")))
+        if not (token or query):      # a token that only reads, and a query of GraphQL
             return "read_only_strict"
     if STATE["policy"] != "default" and not host_allowed(host):
         return "egress_policy"
@@ -351,7 +356,7 @@ def _hook(event, args):
         if reason:
             _refuse(reason, str(_text(args[0]))[:40])
     elif event == "urllib.Request":
-        reason = request_refusal(args[0], args[3] if len(args) > 3 else "GET")
+        reason = request_refusal(args[0], args[3] if len(args) > 3 else "GET", body=args[1] if len(args) > 1 else None)
         if reason:
             _refuse(reason, urlsplit(str(args[0])).hostname or "request")
     elif STATE["policy"] == "default":

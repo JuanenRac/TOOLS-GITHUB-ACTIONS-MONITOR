@@ -31,6 +31,9 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Der strikte Nur-Lese-Modus lehnt jede unbekannte `gh api`-Option ab, auch zusammengeschriebene Kurzoptionen; der Prozess eines Kontos aktiviert seine Beschränkungen beim Start und führt einen eigenen Export-Zeiger.
 - Der Prüfwert eines KI-Briefings gehört zum veröffentlichten Dokument und wird vom Redaktor nicht mehr verdeckt.
 - Eine volle Seite des Audit-Protokolls der Organisation, die die Woche nicht verlässt, wird als nicht vollständig geprüft gemeldet.
+- Die Dateien für die KI behalten die Sprache des Monitors, egal wer sie aktualisiert; direkt nach dem Start meldet das Panel der roten Workflows „lädt“ statt „0 von 0“; der Doctor wartet lange genug auf /metrics.
+- Ein Issue über einen fehlgeschlagenen Build ohne Rot auf dem Hauptzweig ist nur zu beobachten; Release-Kandidaten, Projekt-Boards und reine Informationszeilen öffnen keine Warnungen mehr.
+- Der strikte Nur-Lese-Modus lässt nur eine GraphQL-Abfrage und das Token einer Installation senden.
 
 ## [2.2.0]
 

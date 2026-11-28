@@ -31,6 +31,9 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Le mode strict en lecture seule refuse toute option de `gh api` inconnue, y compris les options courtes accolées ; le processus d'un compte active ses restrictions au démarrage et garde son propre curseur d'export.
 - L'empreinte d'un résumé pour l'IA est celle du document publié et n'est plus masquée.
 - Une page pleine du journal d'audit de l'organisation qui ne sort pas de la semaine est signalée comme non entièrement vérifiée.
+- Les fichiers pour l'IA gardent la langue du moniteur, quel que soit celui qui les rafraîchit ; juste après le démarrage le panneau des workflows en échec indique le chargement au lieu de « 0 sur 0 » ; le doctor attend assez longtemps /metrics.
+- Un ticket de compilation échouée sans échec sur la branche par défaut est seulement à surveiller ; les candidats à une version, les tableaux de projet et les lignes informatives n'ouvrent plus d'alertes.
+- Le mode strict en lecture seule ne laisse envoyer qu'une requête GraphQL et le jeton d'une installation.
 
 ## [2.2.0]
 

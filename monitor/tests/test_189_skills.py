@@ -3,6 +3,7 @@
 """The two skills of the monitor (skills/internal for the AI built into the monitor, skills/external for the AIs that talk to it): they cover everything the code lets a person or an AI touch
 (a test reads the endpoints, the commands, the settings, the files and the tabs from the code and fails when one is not named), they travel in the package, they are installed without overwriting
 what is not theirs, the page shows them and the AI of the monitor gets the core of the first one in its prompt."""
+import hashlib
 import json
 import re
 import sys
@@ -34,6 +35,8 @@ def corpus(name):
     return "\n".join((HERE / "skills" / name / f).read_text(encoding="utf-8") for f in skills.files(name))
 
 
+PRIVATE_WORDS = {"c9ad8f2cc1294afa", "c857d09db23e6822"}      # sha256 prefixes of words that never go into a published skill
+
 class TheFiles(unittest.TestCase):
     def test_each_skill_has_a_front_matter_a_short_core_and_its_references(self):
         for name in skills.names():
@@ -46,10 +49,13 @@ class TheFiles(unittest.TestCase):
         self.assertTrue({"references/protocol.md", "references/learning-cycle.md", "references/scenarios.md", "references/security.md", "references/cli.md"} <= set(skills.files("external")))
 
     def test_nothing_private_travels_in_a_skill(self):
+        """The words are kept as digests, so this file does not publish them."""
         for name in skills.names():
             text = corpus(name)
-            for word in ("SONNET", "Claude", "MON-", "2026-"):
-                self.assertNotIn(word, text, (name, word))
+            found = {hashlib.sha256(word.lower().encode()).hexdigest()[:16] for word in re.findall(r"[A-Za-z]+(?=\b)", text)}
+            self.assertEqual(found & PRIVATE_WORDS, set(), name)
+            self.assertIsNone(re.search(r"\b20\d\d-\d\d-\d\d\b", text), (name, "a date"))
+            self.assertIsNone(re.search(r"\b[A-Z]{3}-\d{2,}\b", text), (name, "an internal identifier"))
 
     def test_the_scenarios_are_all_there(self):
         for name in skills.names():

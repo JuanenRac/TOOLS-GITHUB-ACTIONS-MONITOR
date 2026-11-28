@@ -133,7 +133,8 @@ def inventory(data, panels=None, health=None, now=None, daily_trend=None, sentin
     out.append(_signal("alerts.unresolved", "alerts", "act" if failing else "info", f"{len(failing)} workflow(s) red on the default branch",
                        [_row(r.get("repo"), f"{r.get('name')}: {r.get('conclusion')}", r.get("url"), _age(r.get("started"), now), "open the log of the run, find the first failing step and fix it") for r in failing]))
     issues = data.get("issues") or []
-    out.append(_signal("alerts.issues", "alerts", "act" if issues else "info", f"{len(issues)} open issue(s) of failed builds",
+    red = {r.get("repo") for r in data.get("unresolved") or []}
+    out.append(_signal("alerts.issues", "alerts", "act" if any(i.get("repo") in red for i in issues) else "watch" if issues else "info", f"{len(issues)} open issue(s) of failed builds",
                        [_row(i.get("repo"), f"#{i.get('number')} {i.get('title')}", i.get("url"), _age(i.get("created"), now), "read the issue and the run it names") for i in issues]))
     from github_actions_monitor.data_pipeline import alertflow
     report = alertflow.silences_report(now=now)

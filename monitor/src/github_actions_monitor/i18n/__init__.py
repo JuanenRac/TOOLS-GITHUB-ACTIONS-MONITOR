@@ -110,6 +110,14 @@ def language():
     return _global["lang"]
 
 
+def process_language():
+    """The language of the process, whatever the request being answered asked for."""
+    if _global["lang"] is None:
+        from github_actions_monitor.app import toolconfig
+        _global["lang"] = detect(toolconfig.language())
+    return _global["lang"]
+
+
 def set_language(code):
     """Pins the language for the whole process (None = detect again). Returns the language now in force."""
     found = normalize(code)

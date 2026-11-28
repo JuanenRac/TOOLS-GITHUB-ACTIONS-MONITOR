@@ -2366,6 +2366,12 @@ def ai_sections(data, panels):
 
 
 def feed_alerts(config, data, diagnose=True):
+    """`_feed_alerts` in the language of the monitor: a refresh asked by a viewer of another language never rewrites the files in the language of that viewer."""
+    with i18n.use_language(i18n.process_language()):
+        return _feed_alerts(config, data, diagnose)
+
+
+def _feed_alerts(config, data, diagnose=True):
     """The local feed for AIs: complete edition only; a NEW real alert also reaches the notification channels you configured. With `diagnose` (the cycle) and ai_alerts.diagnose.enabled,
     the failing step and the last relevant lines of the log of a new red run are read (read only calls to `gh`). The same in both editions: the lite one has no panels, only its signals."""
     from github_actions_monitor.integrations import ai_alerts

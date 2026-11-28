@@ -31,6 +31,9 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - O modo estrito só de leitura recusa qualquer opção de `gh api` desconhecida, incluindo opções curtas escritas juntas; o processo de uma conta ativa as suas restrições ao arrancar e guarda o seu próprio cursor de exportação.
 - O resumo criptográfico de um resumo para a IA é o do documento publicado e já não é ocultado.
 - Uma página cheia do registo de auditoria da organização que não sai da semana é indicada como não verificada por completo.
+- Os ficheiros para a IA mantêm o idioma do monitor, seja quem for que os atualize; logo após o arranque o painel de workflows a vermelho diz que está a carregar em vez de «0 de 0»; o doctor espera o suficiente por /metrics.
+- Uma issue de compilação falhada sem vermelho no ramo principal fica apenas a vigiar; os candidatos a release, os quadros de projeto e as linhas informativas já não abrem alertas.
+- O modo estrito só de leitura só deixa enviar uma consulta GraphQL e o token de uma instalação.
 
 ## [2.2.0]
 

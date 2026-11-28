@@ -4,10 +4,12 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import _testenv  # noqa: F401
 
 from github_actions_monitor.data_pipeline import analytics
+from github_actions_monitor.security import compliance_guard
 from github_actions_monitor.sentinels import sentinel_panels, sentinel_security
 
 
@@ -58,6 +60,32 @@ class OnePerRepository(unittest.TestCase):
         rows = sentinel_panels.alert_rows([{"id": "a3", "title": "Security", "level": "bad", "rows": [row("security", "warn"), row("codeql:x:a.py", "bad")]}])
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["level"], rows[0]["detail"]), ("bad", "security | codeql:x:a.py"))
+
+
+class OnlyInforms(unittest.TestCase):
+    def test_candidates_and_boards_open_no_alert(self):
+        def panel(ident, key, level="warn"):
+            return {"id": ident, "title": ident, "level": "warn", "rows": [{"repo": "app", "text": "x", "url": "", "level": level, "key": key, "ref": None}]}
+        found = sentinel_panels.alert_rows([panel("a5", "candidate"), panel("a9", "board"), panel("a10", "a10:tag_vs_version"), panel("a5", "pending_sign")])
+        self.assertEqual([r["ident_workflow"] for r in found], ["a5[pending_sign]"])
+
+    def test_an_issue_with_no_red_on_the_default_branch_is_not_real(self):
+        issues = [{"repo": "app", "number": 1, "title": "Build failed", "url": ""}]
+        for red, level in (([], "warn"), ([{"repo": "app", "workflow": "ci"}], "bad")):
+            snapshot = {"enabled": True, "a1": {"issues": issues, "level": "bad"}, "a2": {"workflows_checked": 3, "red": red}}
+            a1 = next(p for p in sentinel_panels.panels(snapshot, lambda key, **values: key) if p["id"] == "a1")
+            self.assertEqual(a1["rows"][0]["level"], level)
+
+
+class StrictRequests(unittest.TestCase):
+    def test_only_a_query_and_an_installation_token_may_be_posted(self):
+        with mock.patch.dict(compliance_guard.STATE, {"strict": True, "policy": "default"}):
+            ask = compliance_guard.request_refusal
+            self.assertEqual(ask("https://api.github.com/graphql", "POST", body=b'{"query":"query { viewer { login } }"}'), "")
+            self.assertEqual(ask("https://api.github.com/app/installations/5/access_tokens", "POST"), "")
+            for url, method, body in (("https://api.github.com/graphql", "POST", b'{"query":"mutation { x }"}'), ("https://api.github.com/repos/o/r/graphql", "DELETE", None),
+                                      ("https://api.github.com/repos/o/r/access_tokens", "POST", None)):
+                self.assertEqual(ask(url, method, body=body), "read_only_strict", url)
 
 
 if __name__ == "__main__":
