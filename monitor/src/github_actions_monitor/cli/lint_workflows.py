@@ -3,7 +3,7 @@
 # GPL-3.0-or-later - see LICENSE
 """A small linter for the workflow files of a repository (`.github/workflows/*.yml`), to run BEFORE you push. Read-only and local: it opens files, nothing else.
 
-  py -3 bin/lint_workflows.py [PATH ...] [--remote OWNER/REPO ... [--anon]] [--check-actions] [--inactive-years N] [--json] [--fail-on info|warn|bad] [--lang CODE]
+  py -3 bin/lint_workflows.py [PATH ...] [--remote OWNER/REPO ... [--anon]] [--check-actions] [--inactive-years N] [--details] [--json] [--fail-on info|warn|bad] [--lang CODE]
 
 With no PATH it looks at `.github/workflows` of the current folder. A PATH is a workflow file or a folder that holds them (or a repository root). `--remote OWNER/REPO` reads the workflow
 files of a repository from GitHub through `gh` instead (no clone; one call for the list and one for each file) and says why when it cannot (SSO not authorised, no access). With `--anon` (and
@@ -52,14 +52,13 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
+from github_actions_monitor.security import lint_model, lint_policy, lint_registry  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
 SEVERITIES = ("info", "warn", "bad")
 EXIT_NOT_READ = 2      # `--remote` could not read a repository (or its name is not OWNER/REPO): never "clean"
-RULES = ("unpinned_uses", "permissions", "secrets_in_clear", "injection", "pr_target", "no_timeout", "secrets_inherit", "own_action_main", "permissions_top", "archived_action", "container_input_name")
-DEFAULT_SEVERITY = {"unpinned_uses": "warn", "permissions": "warn", "secrets_in_clear": "bad", "injection": "warn", "pr_target": "bad", "no_timeout": "warn", "secrets_inherit": "warn", "own_action_main": "info", "permissions_top": "info", "archived_action": "info", "container_input_name": "warn"}
-OPTIONAL = ("no_timeout", "secrets_inherit", "own_action_main", "permissions_top", "archived_action", "container_input_name")      # off until the person switches them on: a new rule never adds findings by itself
+RULES, DEFAULT_SEVERITY, OPTIONAL = lint_registry.NAMES, lint_registry.DEFAULT_SEVERITY, lint_registry.OPTIONAL      # the registry (security/lint_registry.py) is the one source of truth
 OWN_MODES = ("same", "info", "ignore")
 OWNER_RE = re.compile(r"^[A-Za-z0-9-]{1,39}\Z")
 MOVING_REFS = ("main", "master", "develop", "dev", "trunk", "head")
@@ -113,6 +112,7 @@ def settings(config):
         mine = toolconfig.github_owner(config)
         if mine:
             out["rules"]["_own"]["owners"].append(mine.lower())
+    out["policy"] = {"state": "off", "errors": []}
     user = (config or {}).get("lint")
     if not isinstance(user, dict):
         return out
@@ -146,6 +146,11 @@ def settings(config):
                     out["rules"][rule]["enabled"] = item["enabled"]
                 if item.get("severity") in SEVERITIES and rule != "archived_action":      # that one only informs, whatever the file says
                     out["rules"][rule]["severity"] = item["severity"]
+    if lint_policy.enabled(config):      # last: the policy file has the final word over the single switches above
+        policy = lint_policy.load()
+        out["policy"] = {"state": policy["state"], "errors": policy["errors"]}
+        if policy["state"] == "ok":
+            lint_policy.apply(out["rules"], policy["data"])
     return out
 
 
@@ -161,7 +166,7 @@ def bounded(text):
 
 
 def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
-    """The findings of one workflow file: [{"file", "line", "rule", "severity", "detail"}]. `rules` = settings()["rules"] (all on when None). `maintenance` = an `action_health.Health` (or None): only
+    """The findings of one workflow file, each in the shape of `security/lint_model.py`. `rules` = settings()["rules"] (all on when None). `maintenance` = an `action_health.Health` (or None): only
     then, and only when the rule `archived_action` is on, are the actions named by the file looked up for being archived or without activity."""
     rules = rules or settings(None)["rules"]
     lines = bounded(text)
@@ -175,13 +180,15 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                     return True
         return False
 
-    def add(rule, line, detail="", severity=None, kind=""):
+    def add(rule, line, detail="", severity=None, kind="", end_line=None, whole_file=False, span=None, observed=None):
         cfg = rules.get(rule) or {}
         if cfg.get("enabled", rule not in OPTIONAL) and not silenced(line, rule):
-            base = "info" if rule == "archived_action" else cfg.get("severity", DEFAULT_SEVERITY[rule])      # that rule never goes above information
+            base = DEFAULT_SEVERITY[rule] if lint_registry.RULES[rule]["fixed_severity"] else cfg.get("severity", DEFAULT_SEVERITY[rule])      # a rule that only informs never goes above it
             if severity and ORDER[severity] < ORDER[base]:
                 base = severity      # a weaker class never gets more serious than the rule says, only less
-            found.append({"file": name, "line": line, "rule": rule, "severity": base, "detail": detail, "kind": kind})
+            text = "" if whole_file else lines[line - 1]
+            secret_like = any(pattern.search(text) for _label, pattern in SECRET_PATTERNS) or bool(ASSIGN_RE.search(text))
+            found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like, span, observed))
 
     own_info = rules.get("_own") or {}
     own_owners, own_mode = set(own_info.get("owners") or ()), own_info.get("unpinned", "same")
@@ -203,13 +210,13 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                 if own and own_mode == "ignore":
                     pass
                 else:
-                    add("unpinned_uses", number, spec, severity="info" if (own and own_mode == "info") else None, kind="own" if own else "third_party")
+                    add("unpinned_uses", number, spec, severity="info" if (own and own_mode == "info") else None, kind="own" if own else "third_party", span=uses.span(1))
                 if own and spec.split("@", 1)[1].lower() in MOVING_REFS:
-                    add("own_action_main", number, spec)
+                    add("own_action_main", number, spec, span=uses.span(1))
             if maintenance is not None and (rules.get("archived_action") or {}).get("enabled", False):
                 verdict = maintenance.verdict(spec)
                 if verdict:
-                    add("archived_action", number, verdict[1], kind=verdict[0])
+                    add("archived_action", number, verdict[1], kind=verdict[0], span=uses.span(1))
             if spec.startswith("actions/checkout"):
                 window = "\n".join(lines[number:number + 6])
                 if re.search(r"ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.(?:sha|ref)", window) or re.search(r"ref:\s*\$\{\{\s*github\.head_ref", window):
@@ -218,41 +225,57 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             add("permissions", number, "write-all")
         if re.match(r"^\s*secrets\s*:\s*inherit\s*(?:#.*)?$", line):
             add("secrets_inherit", number, "")
-        known = next((label for label, pattern in SECRET_PATTERNS if pattern.search(line)), None)
+        known, hit = next(((label, found_at) for label, pattern in SECRET_PATTERNS for found_at in [pattern.search(line)] if found_at), (None, None))
         if known:
-            add("secrets_in_clear", number, known, kind="known_pattern")
+            add("secrets_in_clear", number, known, kind="known_pattern", span=hit.span())
         else:
             assign = ASSIGN_RE.search(line)
             if assign and "secrets." not in line and "${{" not in line:
                 kind = classify_value(assign.group(2))
                 if kind == "real":
-                    add("secrets_in_clear", number, assign.group(1), kind="high_entropy")
+                    add("secrets_in_clear", number, assign.group(1), kind="high_entropy", span=assign.span(1))
                 elif kind == "unknown":
-                    add("secrets_in_clear", number, assign.group(1), severity="warn", kind="unknown_value")
+                    add("secrets_in_clear", number, assign.group(1), severity="warn", kind="unknown_value", span=assign.span(1))
                 elif kind == "filler":
-                    add("secrets_in_clear", number, assign.group(1), severity="info", kind="filler")
+                    add("secrets_in_clear", number, assign.group(1), severity="info", kind="filler", span=assign.span(1))
         run = re.match(r"^(\s*)-?\s*run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
         if run:
             in_run = True
             run_indent = len(run.group(1))
-            if run.group(3) and UNTRUSTED.search(run.group(3)):
-                add("injection", number, "")
+            inline = UNTRUSTED.search(line, run.start(3)) if run.group(3) else None
+            if inline:
+                add("injection", number, "", span=inline.span(), observed=inline.group(0))
         elif in_run:
             indent = len(line) - len(line.lstrip())
             if indent <= run_indent and stripped:
                 in_run = False
             elif UNTRUSTED.search(line):
-                add("injection", number, "")
+                inline = UNTRUSTED.search(line)
+                add("injection", number, "", span=inline.span(), observed=inline.group(0))
     if not has_permissions and not has_job_permissions and any(re.match(r"^jobs\s*:", l) for l in lines):
-        add("permissions", 1, "missing")
+        add("permissions", 1, "missing", whole_file=True)
     if pr_target and checks_out_pr:
-        add("pr_target", 1, "")
+        add("pr_target", 1, "", whole_file=True)
     if not has_permissions and has_job_permissions and any(re.match(r"^jobs\s*:", l) for l in lines):
-        add("permissions_top", 1, "")
+        add("permissions_top", 1, "", whole_file=True)
     if (rules.get("no_timeout") or {}).get("enabled", False):
         for start, job in jobs_without_timeout(lines):
-            add("no_timeout", start, job)
-    return found
+            add("no_timeout", start, job, end_line=block_end(lines, start))
+    return lint_model.seal(found)
+
+
+def block_end(lines, start):
+    """The last line (from 1) of the block that opens at line `start`: everything indented more than it, without the trailing blank lines and comments."""
+    indent = len(lines[start - 1]) - len(lines[start - 1].lstrip())
+    end = start
+    for number in range(start + 1, len(lines) + 1):
+        line = lines[number - 1]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if len(line) - len(line.lstrip()) <= indent:
+            break
+        end = number
+    return end
 
 
 def jobs_without_timeout(lines):
@@ -373,8 +396,10 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
     if cfg.get("enabled", False):      # optional: the action and its scripts are read only when the rule is on
         action = action_files(root or path)
         if action:
+            traps = []
             for file, number, declared in container_action_traps(action[0], action[1]):
-                out.append({"file": file, "line": number, "rule": "container_input_name", "severity": cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), "detail": declared, "kind": ""})
+                traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
+            out += lint_model.seal(traps)
     return out, problems
 
 
@@ -399,22 +424,23 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
         if not (clone / ".github" / "workflows").is_dir() and not (clone / ".git").exists():
             continue
         texts, _note = mainsource.workflow_texts(clone)      # the default branch of the remote, not the working tree: a clone on an old branch is judged by what main says
-        found = []
-        for name in sorted(texts):
-            found += [f for f in lint_text(texts[name], ".github/workflows/" + name, rules, maintenance) if not ignored(repo, f, ignore)]
+        found = _lint_repo(repo, texts, rules, ignore, maintenance)
         if found:
             result[repo] = found
     return result
+
+
+def _lint_repo(repo, texts, rules, ignore, maintenance):
+    """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
+    mine = lint_policy.rules_for(rules, repo)
+    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]
 
 
 def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
     """{repo: [findings]} for the repositories whose workflow files were read without a clone (`remote_workflows.Reader`). Same rules and same `ignore` as `scan_clones`; no network here."""
     result = {}
     for repo in repos:
-        texts = reader.texts(repo)
-        found = []
-        for name in sorted(texts):
-            found += [f for f in lint_text(texts[name], ".github/workflows/" + name, rules, maintenance) if not ignored(repo, f, ignore)]
+        found = _lint_repo(repo, reader.texts(repo), rules, ignore, maintenance)
         if found:
             result[repo] = found
     return result
@@ -480,6 +506,13 @@ def _gh_json(endpoint):
     return remote_workflows.gh_read(endpoint)
 
 
+def details(finding):
+    """The lines `--details` prints under a finding: the exact span, what the file says, what it should say, how sure the linter is and how to fix it."""
+    where = f"{finding['line']}:{finding['col']}-{finding['end_line']}:{finding['end_col']}"
+    return [f"{where}  {finding['category']}  {i18n.t('lint.confidence', level=finding['confidence'])}  {finding['fingerprint']}",
+            i18n.t("lint.observed", text=finding["observed"] or "-"), i18n.t("lint.expected", text=finding["expected"]), i18n.t(lint_registry.fix_key(finding["rule"]))]
+
+
 def _say_maintenance(summary):
     """On the standard error, what the check of archived actions could and could not do (so a run with no network is never read as 'all actions are healthy')."""
     if summary["unread"] or summary["skipped"]:
@@ -492,6 +525,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
     ap.add_argument("paths", nargs="*", help=i18n.t("lint.help_paths"))
     ap.add_argument("--json", action="store_true", help=i18n.t("lint.help_json"))
+    ap.add_argument("--details", action="store_true", help=i18n.t("lint.help_details"))
     ap.add_argument("--fail-on", choices=SEVERITIES, default="bad", help=i18n.t("lint.help_fail_on"))
     ap.add_argument("--remote", action="append", metavar="OWNER/REPO", help=i18n.t("lint.help_remote"))
     ap.add_argument("--anon", action="store_true", help=i18n.t("lint.help_anon"))
@@ -530,6 +564,9 @@ def main(argv=None):
     else:
         for f in findings:
             print(f"{f['file']}:{f['line']}: [{f['severity']}] {i18n.t('lint.rule.' + f['rule'])}" + (f" ({f['detail']}{', ' + f['kind'] if f.get('kind') else ''})" if f["detail"] and f["detail"] != "missing" else ""))
+            if args.details:
+                for text in details(f):
+                    print("    " + text)
         print(i18n.t("lint.summary", n=len(findings)))
     limit = SEVERITIES.index(args.fail_on)
     if any(SEVERITIES.index(f["severity"]) >= limit for f in findings if f["rule"] != "archived_action"):      # that rule only informs

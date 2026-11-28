@@ -1863,11 +1863,15 @@ function lintCov(L){
   if((c.api_cannot||[]).length)p.push(T("ui.a13_cov_cannot"));
   return mut_(p.join(" "))+lintMaint(L);
 }
+function lintPolicy(L){
+  const p=L.policy;if(!p||p.state==="off")return "";
+  return p.state==="ok"?mut_(T("ui.a13_policy_ok")):`<p><span class="chip bad">${esc(T(p.state==="missing"?"ui.a13_policy_missing":"ui.a13_policy_bad"))}</span> ${esc((p.errors||[]).join("; "))}</p>`;
+}
 function lintBox(s){
   const L=s.lint;if(!L||!L.enabled)return mut_(T("ui.a13_off"));
   const all=(L.rows||[]).filter(r=>sVis(r.repo)),rows=all.filter(r=>LINTLV.has(r.severity));
   const chips=`<div class="lvl" role="group" aria-label="${esc(T("ui.lvl_filter"))}">`+["info","warn","bad"].map(k=>`<button type="button" class="ib" data-lvl="${k}" aria-pressed="${LINTLV.has(k)}">${esc(T("ui.lvl_"+k))} (${all.filter(r=>r.severity===k).length})</button>`).join("")+"</div>";
-  return lintCov(L)+(all.length?chips+(rows.length?`<table>${thk(["ui.th_repo","ui.th_file","ui.th_line","ui.th_rule","ui.th_severity"])}<tbody>${rows.slice(0,80).map(r=>`<tr><td>${esc(r.repo)}</td><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(T("lint.rule."+r.rule))}${r.detail&&r.detail!=="missing"?" · "+esc(r.detail):""}${r.rule==="archived_action"&&r.kind?" · "+esc(T("lint.kind."+r.kind)):""}</td><td><span class="chip ${r.severity==="bad"?"bad":(r.severity==="warn"?"warn":"")}">${esc(T("ui.lvl_"+r.severity))}</span></td></tr>`).join("")}</tbody></table>`:mut_(T("ui.help_none"))):ok_(T("ui.a13_none")));
+  return lintPolicy(L)+lintCov(L)+(all.length?chips+(rows.length?`<table>${thk(["ui.th_repo","ui.th_file","ui.th_line","ui.th_rule","ui.th_severity"])}<tbody>${rows.slice(0,80).map(r=>`<tr><td>${esc(r.repo)}</td><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(T("lint.rule."+r.rule))}${r.detail&&r.detail!=="missing"?" · "+esc(r.detail):""}${r.rule==="archived_action"&&r.kind?" · "+esc(T("lint.kind."+r.kind)):""}</td><td><span class="chip ${r.severity==="bad"?"bad":(r.severity==="warn"?"warn":"")}">${esc(T("ui.lvl_"+r.severity))}</span></td></tr>`).join("")}</tbody></table>`:mut_(T("ui.help_none"))):ok_(T("ui.a13_none")));
 }
 async function copyText(btn){try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent=T("ui.copied")}catch(err){btn.textContent=T("ui.copy_manual")}}
 $("t-sent").addEventListener("click",async e=>{

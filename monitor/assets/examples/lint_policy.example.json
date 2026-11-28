@@ -1,0 +1,16 @@
+{
+  "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+  "_license": "GPL-3.0-or-later - see LICENSE",
+  "_comment": "Copy to config/lint_policy.json and switch lint.policy.enabled on. A file with any mistake is not applied at all.",
+  "version": 1,
+  "rules": {
+    "unpinned_uses": {"severity": "bad"},
+    "no_timeout": {"enabled": true}
+  },
+  "overrides": [
+    {"repos": "demo-*", "rules": {"unpinned_uses": {"severity": "info"}}}
+  ],
+  "ignore": [
+    {"repos": "*", "files": "release*.yml", "rules": ["permissions"], "reason": "reviewed by hand"}
+  ]
+}
