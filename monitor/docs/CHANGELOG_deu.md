@@ -22,6 +22,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Das Sicherheitspanel öffnet eine Warnung je Repository, mit den Code-Scanning-Funden darin.
 - „Das Tag ist neuer als das Manifest“ wird nicht mehr gemeldet, bevor das Manifest des Zweigs nach dem Release gelesen wurde.
 - Ein Plugin-Manifest muss in seinen Lesepfaden das beobachtete Konto (und unter repos/ ein beobachtetes Repository) nennen; kodierte Pfadwechsel werden abgelehnt. Unter Linux und macOS enden die Prozesse der Plugin-Gruppe mit ihm, und die Plugin-Anleitung sagt, was „ohne Netzwerk“ nicht verhindert.
+- Eine externe CI-Quelle kann nicht mehr die Anmeldevariablen anderer Programme als Token nennen, und der Vault-Leser nimmt nie eine GitHub-Anmeldung.
+- Die Vorschau einer Aktion über MCP nimmt die Schreibsperre nicht mehr, und jedes Konto hat seine eigene Schreibsperre.
 
 ## [2.2.0]
 

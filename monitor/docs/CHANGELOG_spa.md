@@ -22,6 +22,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - El panel de seguridad abre un solo aviso por repositorio, con los hallazgos de análisis de código dentro.
 - Ya no se dice «la etiqueta es posterior al manifiesto» antes de haber leído el manifiesto de la rama posterior a la release.
 - El manifiesto de un plugin debe nombrar la cuenta vigilada (y, bajo repos/, un repositorio vigilado) en sus rutas de lectura; se rechaza el salto de rutas codificado. En Linux y macOS los procesos que un plugin inició en su grupo terminan con él, y la guía de plugins dice lo que «sin red» no impide.
+- Una fuente de CI externa ya no puede nombrar como token las variables de inicio de sesión de otros programas, y el lector de Vault nunca toma un inicio de sesión de GitHub.
+- La vista previa de una acción por MCP ya no toma el cerrojo de escritor, y cada cuenta tiene su propio cerrojo.
 
 ## [2.2.0]
 

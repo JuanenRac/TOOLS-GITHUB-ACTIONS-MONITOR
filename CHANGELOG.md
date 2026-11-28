@@ -23,6 +23,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - The security panel opens one alert per repository, with the code scanning findings inside it.
 - "The tag is later than the manifest" is no longer said before the manifest of the branch has been read after the release.
 - A plugin manifest must name the watched account (and, under repos/, a watched repository) in its read paths; encoded traversal is refused. On Linux and macOS the processes a plugin started in its group end with it, and the plugin guide says what "no network" does not stop.
+- An external CI source can no longer name the login variables of other programs as its token, and the Vault reader never takes a login to GitHub.
+- A preview of an action through MCP no longer takes the writer lock, and each account has its own writer lock.
 
 ## [2.2.0]
 

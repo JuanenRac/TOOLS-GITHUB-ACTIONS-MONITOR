@@ -52,6 +52,8 @@ def redirect(account_id, base=None):
             target = folder / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             setattr(loaded, attribute, target)
+    from github_actions_monitor.integrations import ghactions
+    ghactions.LOCK_FILE = folder / ghactions.LOCK_NAME      # one writer for each account, not one for all of them
     config = folder / accounts.CONFIG_NAME
     am.CONFIG_FILE = settings_api.CONFIG_FILE = toolconfig.CONFIG_FILE = config
     settings_api.BACKUP_DIR = folder / "config_backups"

@@ -22,6 +22,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Il pannello di sicurezza apre un solo avviso per repository, con i risultati dell'analisi del codice al suo interno.
 - «Il tag è successivo al manifest» non viene più detto prima di aver letto il manifest del ramo dopo la release.
 - Il manifest di un plugin deve nominare l'account sorvegliato (e, sotto repos/, un repository sorvegliato) nei percorsi di lettura; l'attraversamento codificato è rifiutato. Su Linux e macOS i processi avviati nel gruppo del plugin terminano con esso, e la guida dice cosa «senza rete» non impedisce.
+- Una fonte CI esterna non può più indicare come token le variabili di accesso di altri programmi, e il lettore di Vault non prende mai un accesso a GitHub.
+- L'anteprima di un'azione via MCP non prende più il blocco di scrittura, e ogni account ha il proprio blocco.
 
 ## [2.2.0]
 

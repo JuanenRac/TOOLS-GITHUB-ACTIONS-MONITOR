@@ -55,6 +55,7 @@ PENDING = confirmation.Pending()
 REASON_RANGE = (3, 200)
 OPERATOR_MAX = 60
 LOCK_NAME = "github_actions_writer.lock"
+LOCK_FILE = paths.place(LOCK_NAME)      # each account process points it to its own folder (accounts/account_child.py)
 WRITER = {"owner": False}      # this process holds the writer lock
 CTRL_RE = re.compile(r"[\x00-\x1f\x7f]")
 
@@ -134,7 +135,7 @@ def _read_lock(path):
 
 def release_writer(lock_path=None):
     """Deletes the lock file when it is this process's: it runs when the monitor ends, so the pid it wrote is not left behind for another program to inherit."""
-    path = Path(lock_path) if lock_path else paths.place(LOCK_NAME)
+    path = Path(lock_path) if lock_path else Path(LOCK_FILE)
     if _read_lock(path)[0] == os.getpid():
         try:
             os.remove(str(path))
@@ -143,7 +144,7 @@ def release_writer(lock_path=None):
     WRITER["owner"] = False
 
 
-def writer_state(config, env=None, lock_path=None):
+def writer_state(config, env=None, lock_path=None, take=True):
     """("writer" | "observer", why). A monitor started with MONITOR_PROFILE=qa (`--profile qa`) is always an observer; otherwise, with `github_actions.writer_lock` on, the first monitor of this computer
     that asks takes the lock (a file with its PID) and the others are observers until it ends. Two monitors on one account would do every action twice."""
     env = os.environ if env is None else env
@@ -151,7 +152,12 @@ def writer_state(config, env=None, lock_path=None):
         return "observer", "qa"
     if not settings(config).get("writer_lock", True):
         return "writer", ""
-    path = Path(lock_path) if lock_path else paths.place(LOCK_NAME)
+    path = Path(lock_path) if lock_path else Path(LOCK_FILE)
+    if not take:      # only a look: who holds it, without taking it or removing an old one
+        other, started = _read_lock(path) if path.exists() else (None, "")
+        if other and other != os.getpid() and pid_alive(other) and not (started and process_started(other) not in ("", started)):
+            return "observer", "lock"
+        return "writer", ""
     for _attempt in range(2):
         try:
             fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -226,7 +232,7 @@ def preflight_reason(run_gh, owner, repo, action, login=""):
         return ""
 
 
-def plan(config, owner, action, repo, number, reason="", operator="", run_gh=None, fields=None):
+def plan(config, owner, action, repo, number, reason="", operator="", run_gh=None, fields=None, take_lock=True):
     """({plan dict} | None, reason). Reasons: off, action, not_allowed, repo, number, reason_required, operator_required, observer, preflight. The plan is what will be sent; it is kept for the confirmation."""
     cfg = settings(config)
     if not cfg["enabled"]:
@@ -249,8 +255,7 @@ def plan(config, owner, action, repo, number, reason="", operator="", run_gh=Non
             return None, "reason_required"
         if not who:
             return None, "operator_required"
-    state, _why = writer_state(config)
-    if state != "writer":
+    if writer_state(config, take=take_lock)[0] != "writer":      # a preview that nobody can confirm only looks: the monitor stays the writer
         return None, "observer"
     if cfg.get("preflight", True) and run_gh is not None and preflight_reason(run_gh, owner, repo, action):
         return None, "preflight"

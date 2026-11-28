@@ -56,7 +56,7 @@ def parse(line, taken=()):
     if missing:
         return None, "missing:" + missing[0]
     name = source.get("token_env")
-    if name and (not re.match(r"^[A-Za-z_][A-Za-z0-9_]{0,63}\Z", name) or envguard.forbidden_name(name.upper()) or name in taken):
+    if name and (not re.match(r"^[A-Za-z_][A-Za-z0-9_]{0,63}\Z", name) or envguard.forbidden_name(name.upper()) or name.upper() in envguard.LOGIN_NAMES or name.upper() in {t.upper() for t in taken}):
         return None, "token_env"
     source["id"] = f"{source['kind']}:{source['repo']}:{source.get('project') or source.get('job') or source.get('builders') or 'all'}"
     return source, ""

@@ -22,6 +22,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - O painel de segurança abre um único alerta por repositório, com os resultados da análise de código lá dentro.
 - Já não se diz «a etiqueta é posterior ao manifesto» antes de se ter lido o manifesto do ramo depois da release.
 - O manifesto de um plugin tem de nomear a conta vigiada (e, em repos/, um repositório vigiado) nos caminhos de leitura; a travessia codificada é recusada. Em Linux e macOS os processos iniciados no grupo do plugin terminam com ele, e o guia diz o que «sem rede» não impede.
+- Uma fonte de CI externa já não pode indicar como token as variáveis de início de sessão de outros programas, e o leitor do Vault nunca usa um início de sessão do GitHub.
+- A pré-visualização de uma ação por MCP já não toma o bloqueio de escrita, e cada conta tem o seu próprio bloqueio.
 
 ## [2.2.0]
 
