@@ -786,8 +786,10 @@ def build(inp):
         if tag and not is_version_tag(tag):
             tag = None
         same_tag, same_man = (release_part(tag), release_part(man)) if tag_cfg.get("prerelease_ok") else (tag, man)      # betas of one day (CalVer) are the same version
+        unread = bool((scan.get("manifest") or {}).get("file")) and remote.get("tag") != (rel or {}).get("tagName")      # the manifest of the branch is still to be read after this release
         if tag and man and compare_versions(same_tag, same_man) == 1:
-            notes.append(t("surf.tag_after"))
+            if not unread:
+                notes.append(t("surf.tag_after"))
         elif tag and man and compare_versions(same_man, same_tag) == 1:
             notes.append(t("surf.tag_before"))
         if man and top and not from_branch and compare_versions(man, top) not in (0, None):

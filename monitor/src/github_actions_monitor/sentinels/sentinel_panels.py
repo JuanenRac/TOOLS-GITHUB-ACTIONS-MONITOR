@@ -176,12 +176,30 @@ def alert_rows(panel_list):
     for panel in panel_list:
         if panel["level"] not in ("bad", "warn") or panel["id"] == "a2":      # A2 is the red workflows: they are already alerts of their own
             continue
-        for row in panel["rows"]:
+        rows = _one_per_repo(panel["rows"]) if panel["id"] == "a3" else panel["rows"]
+        for row in rows:
             level = "bad" if (panel["level"] == "bad" and row["level"] == "bad") else "warn"
             out.append({"repo": row["repo"] or panel["id"].upper(), "workflow": f"{panel['title']} [{row['key']}]", "conclusion": "panel", "streak": 1, "since": None,
                         "url": row["url"], "panel": panel["id"], "level": level, "detail": row["text"], "title": panel["title"],
                         "ident_repo": row.get("ref") or row["repo"] or panel["id"].upper(), "ident_workflow": f"{panel['id']}[{row['key']}]"})      # the id never depends on the language of the title
     return out
+
+
+def _one_per_repo(rows):
+    """The security panel names a repository once for its counts and once for each grave CodeQL finding: one alert per repository, with the findings inside it."""
+    found = {row["repo"]: dict(row) for row in rows if row["key"] == "security"}
+    rest = []
+    for row in rows:
+        if row["key"] == "security":
+            continue
+        main = found.get(row["repo"])
+        if main is None or not row["key"].startswith("codeql:"):
+            rest.append(row)
+            continue
+        main["text"] = f"{main['text']} | {row['text']}"[:600]
+        if row["level"] == "bad":
+            main["level"] = "bad"
+    return list(found.values()) + rest
 
 
 def brief_section(panel_list):

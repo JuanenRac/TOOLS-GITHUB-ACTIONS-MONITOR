@@ -8,7 +8,7 @@ from pathlib import Path
 import _testenv  # noqa: F401
 
 from github_actions_monitor.data_pipeline import analytics
-from github_actions_monitor.sentinels import sentinel_security
+from github_actions_monitor.sentinels import sentinel_panels, sentinel_security
 
 
 def job(start, end, created="2026-01-01T00:00:00Z"):
@@ -47,6 +47,17 @@ class OpenAlertsFirst(unittest.TestCase):
         per_repo = {r: {"scanned": 100000.0 + n, "logic": sentinel_security.BRANCH_LOGIC} for n, r in enumerate(repos)}
         sentinel.state = {"per_repo": per_repo, "alerts": {"a": {"repo": "r39"}}}
         self.assertEqual(sentinel._order(repos, now=200000.0)[0], "r39")
+
+
+
+
+class OnePerRepository(unittest.TestCase):
+    def test_the_findings_of_a_repository_are_one_alert(self):
+        def row(key, level):
+            return {"repo": "app", "text": key, "url": "", "level": level, "key": key, "ref": None}
+        rows = sentinel_panels.alert_rows([{"id": "a3", "title": "Security", "level": "bad", "rows": [row("security", "warn"), row("codeql:x:a.py", "bad")]}])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["level"], rows[0]["detail"]), ("bad", "security | codeql:x:a.py"))
 
 
 if __name__ == "__main__":

@@ -19,6 +19,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Il proxy inverso dichiarato non conta più come un unico visitatore nel limite di connessioni per indirizzo, e una richiesta che impiega più di 60 secondi ad arrivare viene interrotta anche se continua lentamente.
 - «Più lento del solito» si valuta sul tempo di esecuzione dei job di un workflow, non sulla durata totale dell'esecuzione; servono una differenza e uno storico minimi (`analytics.slow_min_seconds`, `analytics.slow_min_days`), la segnalazione resta finché non rientra chiaramente e non si ripresenta per un giorno. Lo storico riparte da zero, quindi nei primi giorni non segnala nulla.
 - Un repository con un avviso di sicurezza aperto viene riletto per primo (fino a metà di ogni giro), così un avviso chiuso su GitHub sparisce presto dall'elenco.
+- Il pannello di sicurezza apre un solo avviso per repository, con i risultati dell'analisi del codice al suo interno.
+- «Il tag è successivo al manifest» non viene più detto prima di aver letto il manifest del ramo dopo la release.
 
 ## [2.2.0]
 

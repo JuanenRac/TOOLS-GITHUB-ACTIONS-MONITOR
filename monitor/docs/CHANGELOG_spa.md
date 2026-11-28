@@ -19,6 +19,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - El proxy inverso declarado ya no cuenta como un único visitante en el tope de conexiones por dirección, y una petición que tarda más de 60 segundos en llegar se corta por despacio que siga llegando.
 - «Más lento de lo normal» se juzga por el tiempo que corrieron los trabajos de un flujo, no por la duración total de la ejecución; exige una diferencia y un historial mínimos (`analytics.slow_min_seconds`, `analytics.slow_min_days`), se mantiene hasta que baje claramente y no vuelve a avisar durante un día. Empieza con un historial nuevo, así que los primeros días no dice nada.
 - Un repositorio con una alerta de seguridad abierta se vuelve a leer primero (hasta la mitad de cada ronda), así que una alerta cerrada en GitHub desaparece pronto de la lista.
+- El panel de seguridad abre un solo aviso por repositorio, con los hallazgos de análisis de código dentro.
+- Ya no se dice «la etiqueta es posterior al manifiesto» antes de haber leído el manifiesto de la rama posterior a la release.
 
 ## [2.2.0]
 
