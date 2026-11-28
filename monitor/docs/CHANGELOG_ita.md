@@ -38,6 +38,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - La modalità rigorosa di sola lettura lascia inviare solo una query GraphQL e il token di un'installazione.
 - Rafforzamenti minori: le chiavi di ordine piccolo sono rifiutate; una password che inizia con cifre viene nascosta; i link scritti da altri restano testo nella bozza di triage; un token senza TLS va solo a un indirizzo privato scritto e mai tramite proxy; la tabella delle destinazioni giudica gli indirizzi, non gli inizi dei nomi; l'esportazione del registro non scrive mai nei file del monitor; le attestazioni sono verificate rispetto al workflow di release.
 - L'aggiornatore mette da parte un vecchio blocco con un nome proprio prima di prenderlo, e rifiuta zip con nomi riservati di Windows, caratteri insoliti o nomi che differiscono solo per maiuscole. L'avviso sul ritorno a una versione senza firma e la guida dicono cosa si controlla e cosa no dalla 2.1.x.
+- Una fusione o un aggiornamento di ramo proposto dal monitor è legato al commit di testa mostrato; i dati di un'esecuzione si leggono solo per i repository sorvegliati; lo schermo di un gruppo nasconde i nomi come gli altri schermi a parete e il suo indirizzo funziona per qualsiasi nome di gruppo; harden-runner non si giudica da metà dei job; «Informazioni» dà a un client di rete solo i nomi dei file; gli indirizzi degli schermi portano all'accesso; la cronologia del traffico si pota anche per i repository non più scelti e segnala un conteggio troncato.
 
 ## [2.2.0]
 

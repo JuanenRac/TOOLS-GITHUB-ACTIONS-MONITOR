@@ -141,7 +141,7 @@ The wall screens inherit it: `screens.default_theme` is `inherit` by default. Se
 
 ### Mode of the screens: three or rotate
 
-`screens.mode` = three (default) keeps the four pages apart, one for each window. `screens.mode` = rotate makes every window one single screen that turns through overview, right now and sentinels every `screens.rotate_every_seconds` seconds (20 by default; 5 to 300).
+`screens.mode` = three (default) keeps the four pages apart, one for each window. `screens.mode` = rotate makes every window one single screen that turns through overview, fleet, right now and sentinels every `screens.rotate_every_seconds` seconds (20 by default; 5 to 300).
 
 A red failure makes the window jump to the screen that shows it: **Right now** for a workflow that failed, **Sentinels** for a sentinel panel that turns red. The window stays there `screens.alert_hold_seconds` seconds (30 by default; 5 to 600) or until that red is gone, whichever comes first, and then goes on turning. A red that was already shown does not make the window jump again until it changes or comes back. What is red when the window opens is only the starting point and does not make it jump. If a second red arrives while the window holds the first, it waits for its turn. To know, a window reads the other two screens in the background with the same read-only call (never GitHub). `?rotate=0` keeps one window on its screen and `?jump=off` keeps the turning without the jumps. Each screen puts on its own theme and its own logo as it comes up.
 

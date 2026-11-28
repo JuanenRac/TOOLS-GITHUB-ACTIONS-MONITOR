@@ -40,15 +40,31 @@ def _state(request):
     return _engine().report(request.config, _account())
 
 
+def _not_watched(request):
+    """A 404 for a repository the monitor does not watch, else None: the token reaches more than what is watched."""
+    data = _monitor_data()
+    names = {str((r.get("name") if isinstance(r, dict) else r) or "").split("/")[-1] for r in data.get("repos") or []}
+    return None if not names or request.query.get("repo", "") in names else (404, {"ok": False, "reason": "not_watched"})
+
+
+def _monitor_data():
+    from github_actions_monitor.app import actions_monitor
+    return actions_monitor.STATE.get("data") or {}
+
+
 def _form(request):
     if not _engine().active(request.config):
         return _off()
+    if _not_watched(request):
+        return _not_watched(request)
     return _engine().dispatch_form(request.config, _owner(request.config), request.query.get("repo", ""), request.query.get("workflow", ""))
 
 
 def _environments(request):
     if not _engine().active(request.config):
         return _off()
+    if _not_watched(request):
+        return _not_watched(request)
     return _engine().environments_of(_owner(request.config), request.query.get("repo", ""), request.query.get("run", ""))
 
 
@@ -56,6 +72,8 @@ def _facts(request):
     engine = _engine()
     if not (engine.active(request.config) and engine.settings(request.config)["forks_help"] is True):
         return _off()
+    if _not_watched(request):
+        return _not_watched(request)
     return engine.fork_facts(_owner(request.config), request.query.get("repo", ""), request.query.get("run", ""))
 
 

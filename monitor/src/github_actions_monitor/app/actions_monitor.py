@@ -4384,7 +4384,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         elif path == "/api/about":      # the About panel: versions, links, files, health, credits, the update notice; no secret and no repository name
             if not self.guard():
                 return
-            self.json_reply(about_payload())
+            self.json_reply(about_payload(remote=(localguard.STATE["network"] or self.remote_through_supervisor()) and not self.is_local()))
         elif path == "/api/help/topics":
             if not self.guard():
                 return
@@ -5069,10 +5069,12 @@ def about_logo():
     return {"org": {"enabled": want, "present": present, "tag": str(found.get("tag") or "")[:16] if present else ""}}
 
 
-def about_payload():
+def about_payload(remote=False):
     from github_actions_monitor.ui import about
     places = {"config": CONFIG_FILE, "log": LOG_FILE, "etag_cache": etagcache.CACHE_FILE, "package_folder": HERE}
     data = about.info(LITE["on"], health_payload(), places, update_info(read=False), i18n.language())
+    if remote:      # a client of the network learns the names of the files, not where they are on this computer
+        data["paths"] = {name: Path(path).name for name, path in places.items()}
     data["support"] = about.support_text(data)
     data["logo"] = about_logo()
     return data

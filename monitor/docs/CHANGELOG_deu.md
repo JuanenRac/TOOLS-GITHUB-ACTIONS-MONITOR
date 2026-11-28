@@ -38,6 +38,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Der strikte Nur-Lese-Modus lässt nur eine GraphQL-Abfrage und das Token einer Installation senden.
 - Kleinere Härtungen: Schlüssel kleiner Ordnung werden abgelehnt; ein mit Ziffern beginnendes Passwort wird verdeckt; Links anderer bleiben im Triage-Entwurf Text; ein Token ohne TLS geht nur an eine ausgeschriebene private Adresse und nie über einen Proxy; die Ziel-Tabelle bewertet Adressen, nicht Namensanfänge; der Protokollexport schreibt nie in Dateien des Monitors; Attestierungen werden gegen den Release-Workflow geprüft.
 - Der Aktualisierer legt eine alte Sperre unter eigenem Namen beiseite, bevor er sie nimmt, und lehnt Zips mit reservierten Windows-Namen, ungewöhnlichen Zeichen oder nur in der Schreibweise verschiedenen Namen ab. Der Hinweis zum Zurückgehen auf eine unsignierte Version und die Anleitung sagen, was ab 2.1.x geprüft wird und was nicht.
+- Ein aus dem Monitor vorgeschlagener Merge oder Branch-Update ist an den gezeigten Head-Commit gebunden; Angaben zu einem Lauf werden nur für beobachtete Repositorys gelesen; der Bildschirm einer Gruppe verbirgt Namen wie die anderen Wandbildschirme und seine Adresse funktioniert mit jedem Gruppennamen; harden-runner wird nicht aus der Hälfte der Jobs beurteilt; „Über“ nennt Netzwerk-Clients nur Dateinamen; Bildschirmadressen führen zur Anmeldung; der Zugriffsverlauf wird auch für nicht mehr gewählte Repositorys gekürzt und meldet eine abgeschnittene Zählung.
 
 ## [2.2.0]
 

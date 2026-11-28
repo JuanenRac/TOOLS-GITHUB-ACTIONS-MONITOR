@@ -38,6 +38,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - O modo estrito só de leitura só deixa enviar uma consulta GraphQL e o token de uma instalação.
 - Reforços menores: chaves de ordem pequena são recusadas; uma palavra-passe que comece por algarismos é ocultada; as ligações escritas por outros ficam como texto no rascunho de triagem; um token sem TLS só vai para um endereço privado escrito e nunca por proxy; a tabela de destinos avalia endereços e não inícios de nomes; a exportação do registo nunca escreve nos ficheiros do monitor; as atestações são verificadas contra o workflow de release.
 - O atualizador põe de lado um bloqueio antigo com um nome próprio antes de o tomar, e recusa zips com nomes reservados do Windows, caracteres invulgares ou nomes que só diferem nas maiúsculas. O aviso ao voltar a uma versão sem assinatura e o guia dizem o que se verifica ou não desde a 2.1.x.
+- Uma fusão ou atualização de ramo proposta pelo monitor fica presa ao commit de topo mostrado; os dados de uma execução só são lidos para repositórios vigiados; o ecrã de um grupo esconde nomes como os outros ecrãs de parede e o seu endereço funciona com qualquer nome de grupo; o harden-runner não é avaliado por metade dos jobs; «Acerca de» dá a um cliente de rede apenas nomes de ficheiros; os endereços dos ecrãs levam ao início de sessão; o histórico de tráfego é aparado também para repositórios já não escolhidos e indica uma contagem cortada.
 
 ## [2.2.0]
 

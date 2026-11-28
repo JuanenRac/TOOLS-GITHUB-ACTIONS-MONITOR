@@ -38,6 +38,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Le mode strict en lecture seule ne laisse envoyer qu'une requête GraphQL et le jeton d'une installation.
 - Renforcements mineurs : les clés de petit ordre sont refusées ; un mot de passe commençant par des chiffres est masqué ; les liens écrits par d'autres restent du texte dans le brouillon de triage ; un jeton sans TLS ne va qu'à une adresse privée écrite et jamais par un proxy ; le tableau des destinations juge les adresses et non les débuts de noms ; l'export du journal n'écrit jamais dans les fichiers du moniteur ; les attestations sont vérifiées par rapport au workflow de release.
 - La mise à jour met de côté un ancien verrou sous son propre nom avant de le prendre, et refuse les zips aux noms réservés de Windows, aux caractères inhabituels ou aux noms ne différant que par la casse. L'avis de retour à une version non signée et le guide disent ce qui est vérifié ou non depuis la 2.1.x.
+- Une fusion ou mise à jour de branche proposée par le moniteur est liée au commit de tête affiché ; les informations d'une exécution ne sont lues que pour les dépôts surveillés ; l'écran d'un groupe masque les noms comme les autres écrans muraux et son adresse fonctionne pour tout nom de groupe ; harden-runner n'est pas jugé sur la moitié des jobs ; « À propos » ne donne que des noms de fichiers à un client réseau ; les adresses d'écrans mènent à la connexion ; l'historique du trafic est élagué aussi pour les dépôts non choisis et signale un comptage tronqué.
 
 ## [2.2.0]
 

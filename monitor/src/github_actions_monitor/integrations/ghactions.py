@@ -262,6 +262,10 @@ def plan(config, owner, action, repo, number, reason="", operator="", run_gh=Non
     method, endpoint, scope, subject = ACTIONS[action]
     if action not in NEEDS_FIELDS:      # the fields of these two are the only ones a caller may give
         fields = {"state": "closed"} if action in ("close_issue", "close_pr") else ({"merge_method": cfg["merge_method"]} if action == "merge_pr" else {})
+        if action in ("merge_pr", "update_branch") and run_gh is not None:      # the head of the pull request as it is now: a push after this is not merged unseen
+            head = _head_of(run_gh, owner, repo, number)
+            if head:
+                fields["sha" if action == "merge_pr" else "expected_head_sha"] = head
     item = {"action": action, "method": method, "endpoint": endpoint.format(owner=owner, repo=repo, id=number), "scope": scope, "subject": subject, "repo": repo, "number": number,
             "fields": fields, "reason": why, "operator": who, "owner": owner}
     item["id"] = PENDING.add("ghaction", item)
@@ -296,6 +300,16 @@ def reason_of(err):
     return REASONS[found.group(1)] if found else ""
 
 
+def _head_of(run_gh, owner, repo, number):
+    """The commit at the head of a pull request, or "" when it cannot be read."""
+    code, text, _err = run_gh(["api", f"repos/{owner}/{repo}/pulls/{number}"], 25)
+    try:
+        sha = str(json.loads(text)["head"]["sha"]) if code == 0 else ""
+    except (ValueError, KeyError, TypeError):
+        return ""
+    return sha if re.fullmatch(r"[0-9a-f]{40,64}", sha) else ""
+
+
 def still_fits(item, run_gh):
     """The server looks at the target again right before it acts: an issue or pull request still open, a run still going (cancel) or finished and red (rerun). What cannot be read, or is not understood,
     does not block (GitHub decides then). False only when the answer is clear and the state no longer fits."""
@@ -319,6 +333,10 @@ def still_fits(item, run_gh):
     if not isinstance(body, dict):
         return True
     if action in ("close_issue", "close_pr", "merge_pr", "update_branch"):
+        planned = (item.get("fields") or {}).get("sha") or (item.get("fields") or {}).get("expected_head_sha")
+        head = (body.get("head") or {}).get("sha") if isinstance(body.get("head"), dict) else None
+        if planned and head and head != planned:
+            return False
         return body.get("state") in (None, "open") and not body.get("merged")
     status, conclusion = body.get("status"), body.get("conclusion")
     if action == "approve_fork":

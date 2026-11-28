@@ -39,6 +39,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - The strict read-only mode only lets a GraphQL query and the token of an installation be posted.
 - Smaller hardening: keys of small order are refused; a password that begins with digits is hidden; links written by others stay text in the triage draft; a token without TLS only goes to a written private address and never through a proxy; the egress table judges addresses, not name prefixes; the audit export never writes into the monitor's own files; release attestations are checked against the release workflow.
 - The updater moves an old lock aside under its own name before taking it, and refuses zips with reserved Windows names, odd characters or two names that differ only in case. The notice about going back to an unsigned version and the update guide say what is and is not checked from 2.1.x.
+- A merge or branch update proposed from the monitor is bound to the head commit that was shown; the facts about a run are only read for watched repositories; the screen of a group hides names like the other wall screens and its address works for any group name; harden-runner is not judged from half the jobs of a run; About tells a network client only file names; wall screen addresses lead to the sign-in; traffic history is trimmed also for repositories no longer chosen and says when the file count is cut.
 
 ## [2.2.0]
 

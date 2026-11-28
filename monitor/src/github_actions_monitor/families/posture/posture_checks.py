@@ -314,7 +314,10 @@ def runner(get, base, ctx):
         name = str(run.get("name") or run.get("path"))
         if name in covered:
             continue
-        jobs = _dicts(_dict(get(f"{base}/actions/runs/{int(run.get('id') or 0)}/jobs?per_page=50")).get("jobs"))
+        answer = _dict(get(f"{base}/actions/runs/{int(run.get('id') or 0)}/jobs?per_page=100"))
+        jobs = _dicts(answer.get("jobs"))
+        if isinstance(answer.get("total_count"), int) and answer["total_count"] > len(jobs):      # not all the jobs were seen: this workflow is not judged from this run
+            continue
         hosted = [j for j in jobs if j.get("steps")]
         if hosted:
             covered[name] = all(any(h in str(s.get("name", "")).lower() for s in _dicts(j.get("steps")) for h in HARDENERS) for j in hosted)

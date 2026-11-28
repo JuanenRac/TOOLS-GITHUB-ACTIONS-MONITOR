@@ -190,6 +190,7 @@ def read_one(get, full, entry, cfg, today):
             row.setdefault("assets", {}).update(changed)
         entry["latest"] = assets
         entry["releases_status"] = "ok"
+        entry["assets_cut"] = len(assets) >= MAX_ASSETS      # the total is "at least" this
     if cfg.get("views_clones") is not True:
         entry["traffic_status"] = "off"
     else:
@@ -240,6 +241,13 @@ def refresh(config, owner, account="", get=None, now=None):
         data = load_to_write(account)
         if data is None:
             return done
+        keep, dropped = _number(cfg.get("keep_days"), 400, 30, 3650), False
+        for entry in data["repos"].values():      # also of the repositories that are no longer chosen
+            before = len(entry.get("days") or {})
+            prune(entry, keep, now)
+            dropped = dropped or len(entry.get("days") or {}) != before
+        if dropped:
+            save(data, account)
         due = [full for full in selected(config, owner) if (data["repos"].get(full) or {}).get("day") != today]
         for full in due[:_number(cfg.get("repos_per_cycle"), 2, 1, 10)]:
             entry = copy.deepcopy(data["repos"].get(full) or {})      # a read cut half way leaves what was kept as it was, so its new downloads are still counted next time
@@ -280,7 +288,7 @@ def report(config, owner, account=""):
         entry = data["repos"].get(full) or {}
         days = [dict({"date": date}, **{field: row.get(field) for field in DAY_FIELDS}) for date, row in sorted((entry.get("days") or {}).items())][-SHOWN_DAYS:]
         latest = entry.get("latest")
-        repos.append({"repo": full, "day": entry.get("day", ""), "releases_status": entry.get("releases_status", "pending"), "traffic_status": entry.get("traffic_status", "pending"),
+        repos.append({"repo": full, "day": entry.get("day", ""), "releases_status": entry.get("releases_status", "pending"), "assets_cut": entry.get("assets_cut") is True, "traffic_status": entry.get("traffic_status", "pending"),
                       "downloads": sum(latest.values()) if isinstance(latest, dict) else None, "days": days})
     return {"ok": True, "enabled": active(config), "repos": repos}
 
