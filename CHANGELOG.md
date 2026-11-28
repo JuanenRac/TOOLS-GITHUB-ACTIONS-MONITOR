@@ -10,6 +10,10 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+### Added
+
+- **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
+
 ## [2.2.1]
 
 ### Fixed

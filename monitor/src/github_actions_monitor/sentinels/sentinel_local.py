@@ -1078,7 +1078,7 @@ def compute_snapshot(inp):
         left = {r: items for r, items in lint["by_repo"].items() if r not in idle}
         lint = {**lint, "by_repo": left, "summary": lint_workflows.summarize(left)}
     s["lint"] = {"enabled": False} if not lint else {"enabled": True, "summary": lint["summary"], "in_report": lint.get("in_report", True), "coverage": lint.get("coverage"), "maintenance": lint.get("maintenance"),
-                                                    "rows": [dict(f, repo=r) for r, items in sorted(lint["by_repo"].items()) for f in items][:200]}
+                                                    "rows": [dict({k: v for k, v in f.items() if k != "snippet"}, repo=r) for r, items in sorted(lint["by_repo"].items()) for f in items][:200]}      # the extract of a file never reaches the page
     for key in ("a3", "a4", "a5", "a6"):  # an "ok" with the data still loading would be a false green
         if s[key]["level"] == "ok" and (inp.get("loading") or not info or (key == "a3" and s["a3"]["alerts_checked"] < len(info))):
             s[key]["level"] = "unknown"

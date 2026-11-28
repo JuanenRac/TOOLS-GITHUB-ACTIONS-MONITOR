@@ -1,0 +1,64 @@
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+"""The one shape of a finding of the workflow linter: line range, category, severity and confidence apart, and an extract that never carries a secret."""
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(HERE / "src"))
+sys.path.insert(0, str(HERE / "tests"))
+
+import _testenv  # noqa: F401,E402
+from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
+from github_actions_monitor.security import lint_registry  # noqa: E402
+
+KEYS = {"file", "line", "end_line", "rule", "category", "severity", "confidence", "detail", "kind", "snippet"}
+TOKEN = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6"
+TEXT = ("name: CI\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo \"${{ github.head_ref }}\"\n"
+        "      - uses: someone/thing@v1  # " + TOKEN + "\n\n  u:\n    runs-on: ubuntu-latest\n")
+
+
+def all_rules():
+    rules = lw.settings(None)["rules"]
+    for name in lw.RULES:
+        rules[name]["enabled"] = True
+    return rules
+
+
+class Model(unittest.TestCase):
+    def setUp(self):
+        self.found = lw.lint_text(TEXT, "ci.yml", all_rules())
+
+    def test_every_finding_has_the_same_shape(self):
+        self.assertTrue(self.found)
+        for item in self.found:
+            self.assertTrue(KEYS <= set(item), item)
+            self.assertIn(item["category"], lint_registry.CATEGORIES)
+            self.assertIn(item["confidence"], lint_registry.CONFIDENCES)
+            self.assertIn(item["severity"], lw.SEVERITIES)
+            self.assertGreaterEqual(item["end_line"], item["line"])
+
+    def test_the_registry_knows_every_rule_and_no_other(self):
+        self.assertEqual(set(lint_registry.RULES), set(lw.RULES))
+
+    def test_the_extract_is_the_line_and_is_empty_when_it_could_hold_a_secret(self):
+        by_line = {(f["rule"], f["line"]): f for f in self.found}
+        self.assertEqual(by_line[("unpinned_uses", 7)]["snippet"], "- uses: actions/checkout@v4")
+        self.assertEqual(by_line[("unpinned_uses", 9)]["snippet"], "")
+        self.assertEqual(by_line[("secrets_in_clear", 9)]["snippet"], "")
+        self.assertNotIn(TOKEN, repr(self.found))
+
+    def test_a_finding_about_a_job_covers_its_block_and_one_about_the_file_has_no_extract(self):
+        spans = {f["detail"]: (f["line"], f["end_line"]) for f in self.found if f["rule"] == "no_timeout"}
+        self.assertEqual(spans, {"t": (4, 9), "u": (11, 12)})
+        self.assertEqual([f["snippet"] for f in self.found if f["rule"] == "permissions"], [""])
+
+    def test_confidence_follows_the_class_and_not_the_severity(self):
+        self.assertEqual(lint_registry.confidence("secrets_in_clear", "known_pattern"), "high")
+        self.assertEqual(lint_registry.confidence("secrets_in_clear", "unknown_value"), "low")
+        self.assertEqual(lint_registry.confidence("pr_target"), "medium")
+
+
+if __name__ == "__main__":
+    unittest.main()

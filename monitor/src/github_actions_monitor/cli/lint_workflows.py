@@ -52,6 +52,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
+from github_actions_monitor.security import lint_model  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -161,7 +162,7 @@ def bounded(text):
 
 
 def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
-    """The findings of one workflow file: [{"file", "line", "rule", "severity", "detail"}]. `rules` = settings()["rules"] (all on when None). `maintenance` = an `action_health.Health` (or None): only
+    """The findings of one workflow file, each in the shape of `security/lint_model.py`. `rules` = settings()["rules"] (all on when None). `maintenance` = an `action_health.Health` (or None): only
     then, and only when the rule `archived_action` is on, are the actions named by the file looked up for being archived or without activity."""
     rules = rules or settings(None)["rules"]
     lines = bounded(text)
@@ -175,13 +176,15 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                     return True
         return False
 
-    def add(rule, line, detail="", severity=None, kind=""):
+    def add(rule, line, detail="", severity=None, kind="", end_line=None, whole_file=False):
         cfg = rules.get(rule) or {}
         if cfg.get("enabled", rule not in OPTIONAL) and not silenced(line, rule):
             base = "info" if rule == "archived_action" else cfg.get("severity", DEFAULT_SEVERITY[rule])      # that rule never goes above information
             if severity and ORDER[severity] < ORDER[base]:
                 base = severity      # a weaker class never gets more serious than the rule says, only less
-            found.append({"file": name, "line": line, "rule": rule, "severity": base, "detail": detail, "kind": kind})
+            text = "" if whole_file else lines[line - 1]
+            secret_like = any(pattern.search(text) for _label, pattern in SECRET_PATTERNS) or bool(ASSIGN_RE.search(text))
+            found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like))
 
     own_info = rules.get("_own") or {}
     own_owners, own_mode = set(own_info.get("owners") or ()), own_info.get("unpinned", "same")
@@ -244,15 +247,29 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             elif UNTRUSTED.search(line):
                 add("injection", number, "")
     if not has_permissions and not has_job_permissions and any(re.match(r"^jobs\s*:", l) for l in lines):
-        add("permissions", 1, "missing")
+        add("permissions", 1, "missing", whole_file=True)
     if pr_target and checks_out_pr:
-        add("pr_target", 1, "")
+        add("pr_target", 1, "", whole_file=True)
     if not has_permissions and has_job_permissions and any(re.match(r"^jobs\s*:", l) for l in lines):
-        add("permissions_top", 1, "")
+        add("permissions_top", 1, "", whole_file=True)
     if (rules.get("no_timeout") or {}).get("enabled", False):
         for start, job in jobs_without_timeout(lines):
-            add("no_timeout", start, job)
+            add("no_timeout", start, job, end_line=block_end(lines, start))
     return found
+
+
+def block_end(lines, start):
+    """The last line (from 1) of the block that opens at line `start`: everything indented more than it, without the trailing blank lines and comments."""
+    indent = len(lines[start - 1]) - len(lines[start - 1].lstrip())
+    end = start
+    for number in range(start + 1, len(lines) + 1):
+        line = lines[number - 1]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if len(line) - len(line.lstrip()) <= indent:
+            break
+        end = number
+    return end
 
 
 def jobs_without_timeout(lines):
@@ -374,7 +391,7 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
         action = action_files(root or path)
         if action:
             for file, number, declared in container_action_traps(action[0], action[1]):
-                out.append({"file": file, "line": number, "rule": "container_input_name", "severity": cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), "detail": declared, "kind": ""})
+                out.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
     return out, problems
 
 
