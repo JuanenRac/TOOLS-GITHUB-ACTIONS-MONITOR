@@ -10,6 +10,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Fixed
 
 - **The browser check of the optional parts** measures a page again, up to three times, when the browser runs out of socket buffers (`net::ERR_NO_BUFFER_SPACE`); any other problem fails at once.

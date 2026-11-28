@@ -9,6 +9,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Behoben
 
 - **Die Browserprüfung der optionalen Teile** misst eine Seite bis zu dreimal erneut, wenn dem Browser die Socket-Puffer ausgehen (`net::ERR_NO_BUFFER_SPACE`); jedes andere Problem schlägt sofort fehl.

@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6294_passing-brightgreen.svg" alt="6294 tests">
+  <img src="https://img.shields.io/badge/Tests-6299_passing-brightgreen.svg" alt="6299 tests">
 </p>
 
 > Vigia os workflows de todos os seus repositórios e diz-lhe, numa página local, o que está a vermelho, o que está encravado e o que o espera.
@@ -87,7 +87,7 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 
 | | |
 |---|---|
-| **Versão** | **2.2.0** · [todas as versões](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Versão** | **2.2.1** · [todas as versões](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Requisitos** | Python 3.11+ e a CLI do GitHub (`gh auth login`); mais nada (a vista de consola usa o pacote opcional `rich`) |
 | **Abre** | uma página só em `127.0.0.1`, em oito idiomas |
 | **Escreve no GitHub** | nunca sozinho: apenas os comandos por lotes que lançar com um `--go` explícito |
@@ -95,12 +95,12 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 
 <!-- glance:begin -->
 
-**Medido hoje** (v2.2.0)
+**Medido hoje** (v2.2.1)
 
 | | |
 |---|---|
 | **Maturidade** | functional |
-| **Testes** | 6294 métodos de teste (`python -m unittest discover -s monitor/tests`) |
+| **Testes** | 6299 métodos de teste (`python -m unittest discover -s monitor/tests`) |
 | **Definições** | 1037 definições, todas com ajuda |
 | **Idiomas** | 8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português) |
 | **Testado no CI em** | ubuntu, windows, Python 3.11, 3.13 |

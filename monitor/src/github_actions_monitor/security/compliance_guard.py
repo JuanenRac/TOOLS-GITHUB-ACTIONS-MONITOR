@@ -317,7 +317,7 @@ def request_refusal(url, method, body=None):
     if STATE["strict"] and (host in GITHUB_HOSTS or (STATE["ghe"] and host == STATE["ghe"])) and str(method or "GET").upper() not in ("GET", "HEAD"):
         path = parts.path.rstrip("/")
         token = str(method).upper() == "POST" and re.match(r"(?:/api/v3)?/app/installations/\d+/access_tokens\Z", path)
-        query = str(method).upper() == "POST" and path in ("/graphql", "/api/graphql") and not (body and MUTATION_BODY.search(body if isinstance(body, bytes) else str(body).encode("utf-8", "replace")))
+        query = str(method).upper() == "POST" and path.removeprefix("/api") == "/graphql" and not (body and MUTATION_BODY.search(body if isinstance(body, bytes) else str(body).encode("utf-8", "replace")))
         if not (token or query):      # a token that only reads, and a query of GraphQL
             return "read_only_strict"
     if STATE["policy"] != "default" and not host_allowed(host):

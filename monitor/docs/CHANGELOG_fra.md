@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Corrigé
 
 - **La vérification dans le navigateur des parties optionnelles** mesure à nouveau une page, jusqu'à trois fois, quand le navigateur n'a plus de tampons de socket (`net::ERR_NO_BUFFER_SPACE`) ; tout autre problème échoue aussitôt.

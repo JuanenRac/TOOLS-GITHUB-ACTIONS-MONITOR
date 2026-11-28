@@ -4,19 +4,21 @@ Was erschienen ist, was als Nächstes kommt und was nur eine Idee ist, in dieser
 
 ## Wo der Monitor jetzt steht
 
-Version 2.2.0. Die Lite-Ausgabe zeigt, was läuft und was fehlgeschlagen ist. Die vollständige Ausgabe fügt drei Wächter (CI, Collab und Security), eine Liste der Warnungen, mehrere Konten und ein Team mit Rollen, die Bewertung jedes Kontos, die Gesundheit jedes Repositorys und des Teams, geplante Berichte, ein Aktionsprotokoll, Benachrichtigungen (ntfy, Teams, E-Mail und Apprise), einen optionalen KI-Assistenten mit Voreinstellungen kompatibler Dienste, den Dienstmodus mit Docker und eine Seite für jede Bildschirmgröße vom Telefon bis 4K hinzu. Ab dieser Version sind die Releases signiert, und Plugins, externe CI-Quellen, Absicherungsprüfungen, Zusammenarbeits- und Flottenansichten, ein strikter Nur-Lese-Modus und ein Compliance-Bericht sind vorhanden, alles aus, bis Sie es einschalten.
+Version 2.2.1. Die Lite-Ausgabe zeigt, was läuft und was fehlgeschlagen ist. Die vollständige Ausgabe fügt drei Wächter (CI, Collab und Security), eine Liste der Warnungen, mehrere Konten und ein Team mit Rollen, die Bewertung jedes Kontos, die Gesundheit jedes Repositorys und des Teams, geplante Berichte, ein Aktionsprotokoll, Benachrichtigungen (ntfy, Teams, E-Mail und Apprise), einen optionalen KI-Assistenten mit Voreinstellungen kompatibler Dienste, den Dienstmodus mit Docker und eine Seite für jede Bildschirmgröße vom Telefon bis 4K hinzu. Ab dieser Version sind die Releases signiert, und Plugins, externe CI-Quellen, Absicherungsprüfungen, Zusammenarbeits- und Flottenansichten, ein strikter Nur-Lese-Modus und ein Compliance-Bericht sind vorhanden, alles aus, bis Sie es einschalten.
 
 ## Geplant, in dieser Reihenfolge
 
 Jede Version enthält nur echten Inhalt: Eine Version ohne echten Inhalt wird übersprungen und nie leer veröffentlicht. Nichts davon gilt als an echten Diensten bewiesen, außer die Anleitung sagt es.
 
-### 2.2.1 - Nur Korrekturen
-
-Eine Korrekturversion nach einer Durchsicht der 2.2.0, ohne neue Funktion. Wogegen die neuen optionalen Teile noch nicht erprobt wurden (echte externe CI-Server, echte Organisationen, echte KI-Anbieter, Signatur und Bescheinigungen über mehrere Releases), wird hier und in den folgenden Versionen belegt oder korrigiert.
+Womit die optionalen Teile von 2.2.0 noch nicht erprobt sind (echte externe CI-Server, echte Organisationen, echte KI-Anbieter, Signaturen und Attestierungen über mehrere Releases), wird in den folgenden Versionen belegt oder korrigiert.
 
 Die Workflows des Monitors selbst halten ein, was der Hygiene-Wächter von anderen verlangen wird: an einen Commit gebundene Actions, minimale Berechtigungen und ein Zeitlimit für jeden Job.
 
-## Erledigt in 1.8.2 bis 2.2.0
+## Erledigt in 1.8.2 bis 2.2.1
+
+### 2.2.1 - Korrekturen nach einer Prüfung von 2.2.0 und ihrem Einsatz
+
+Version 2.2.1 bringt keine neue Funktion. Was nicht geprüft wurde, erscheint nicht mehr als in Ordnung, es gibt viel weniger Fehlalarme (langsame Workflows, bereits geschlossene Sicherheitswarnungen, Tags, reine Informationszeilen), und Team-Freigaben, Zugriffsverlauf, Aktualisierer, Plugins, strikter Nur-Lese-Modus und Aktionsprotokoll sind gehärtet. Details stehen im Änderungsprotokoll.
 
 ### 2.2.0 - Signierte Releases, optionale Teile für größere Umgebungen und eine Seite, die besser aufs Telefon passt
 

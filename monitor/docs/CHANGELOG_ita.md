@@ -9,6 +9,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Corretto
 
 - **La verifica nel browser delle parti facoltative** misura di nuovo una pagina, fino a tre volte, quando il browser esaurisce i buffer dei socket (`net::ERR_NO_BUFFER_SPACE`); ogni altro problema fallisce subito.

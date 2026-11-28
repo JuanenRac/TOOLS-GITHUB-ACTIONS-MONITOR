@@ -11,6 +11,8 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Fixed
 
 - **The browser check of the optional parts** measures a page again, up to three times, when the browser runs out of socket buffers (`net::ERR_NO_BUFFER_SPACE`); any other problem fails at once.

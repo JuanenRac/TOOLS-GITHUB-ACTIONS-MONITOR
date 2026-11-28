@@ -9,6 +9,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Corrigido
 
 - **A verificação no navegador das partes opcionais** volta a medir uma página, até três vezes, quando o navegador fica sem memória intermédia de sockets (`net::ERR_NO_BUFFER_SPACE`); qualquer outro problema falha de imediato.

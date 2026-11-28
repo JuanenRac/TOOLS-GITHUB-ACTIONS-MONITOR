@@ -9,6 +9,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.1]
+
 ### Corregido
 
 - **La comprobación en el navegador de las partes opcionales** vuelve a medir una página, hasta tres veces, cuando el navegador se queda sin búferes de socket (`net::ERR_NO_BUFFER_SPACE`); cualquier otro problema falla enseguida.
