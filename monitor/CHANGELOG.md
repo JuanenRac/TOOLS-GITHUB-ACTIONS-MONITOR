@@ -38,6 +38,7 @@ when this file and `tool_version.py` disagree.
 - The files for an AI keep the language of the monitor, whoever refreshed them; right after a start the panel of red workflows says it is loading instead of "0 of 0"; the doctor waits long enough for /metrics.
 - A failed-build issue with no red on the default branch is only something to watch; release candidates, project boards and informative rows no longer open alerts.
 - The strict read-only mode only lets a GraphQL query and the token of an installation be posted.
+- Smaller hardening: keys of small order are refused; a password that begins with digits is hidden; links written by others stay text in the triage draft; a token without TLS only goes to a written private address and never through a proxy; the egress table judges addresses, not name prefixes; the audit export never writes into the monitor's own files; release attestations are checked against the release workflow.
 
 ## [2.2.0]
 

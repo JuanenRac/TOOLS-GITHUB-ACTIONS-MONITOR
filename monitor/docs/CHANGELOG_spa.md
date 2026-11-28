@@ -36,6 +36,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - Los ficheros para la IA mantienen el idioma del monitor, sea quien sea el que los refresque; justo al arrancar el panel de flujos en rojo dice que está cargando en vez de «0 de 0»; el doctor espera lo suficiente a /metrics.
 - Una incidencia de compilación fallida sin rojo en la rama principal queda solo para vigilar; los candidatos a release, los tableros de proyecto y las filas informativas ya no abren avisos.
 - El modo de solo lectura estricto solo deja enviar una consulta GraphQL y el token de una instalación.
+- Refuerzos menores: se rechazan claves de orden pequeño; se oculta una contraseña que empiece por cifras; los enlaces escritos por otros quedan como texto en el borrador de triaje; un token sin TLS solo va a una dirección privada escrita y nunca por un proxy; la tabla de destinos juzga direcciones, no prefijos de nombres; la exportación del registro nunca escribe en los ficheros del monitor; las atestaciones se comprueban contra el flujo de release.
 
 ## [2.2.0]
 

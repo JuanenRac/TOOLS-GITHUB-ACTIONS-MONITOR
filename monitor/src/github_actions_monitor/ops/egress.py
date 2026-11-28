@@ -6,6 +6,7 @@
 
 For a computer behind a strict outbound policy: open exactly the hosts of the rows marked `active` and nothing else. The monitor has an offline mode (`airgapped`), and then no row is active.
 A test compares this table with the hosts the code names, so a new destination cannot be added without a row. Read only: it changes nothing and calls nothing."""
+import ipaddress
 import re
 from urllib.parse import urlsplit
 
@@ -45,7 +46,13 @@ def _host(url):
 
 
 def _is_remote(host):
-    return bool(host) and host not in ("localhost", "127.0.0.1", "::1") and not host.startswith(("10.", "192.168.", "172.16.", "172.17."))
+    if not host or host == "localhost":
+        return False
+    try:
+        address = ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        return True      # a name is never judged by how it begins
+    return not (address.is_private or address.is_loopback or address.is_link_local)
 
 
 def _declared(row_id):

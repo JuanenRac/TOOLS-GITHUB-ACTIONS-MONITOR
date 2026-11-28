@@ -108,8 +108,20 @@ def syslog_frame(entry, hostname=None):
     return str(len(message)).encode("ascii") + b" " + message
 
 
+def own_file(path):
+    """True when `path` is a file of the monitor itself (the log of actions among them): an export must never write into it."""
+    from github_actions_monitor.security import audit_log
+    from github_actions_monitor.util import paths
+    where = Path(path).resolve()
+    if where.name.startswith(audit_log.path().name) and where.parent == audit_log.path().resolve().parent:
+        return True
+    return any(where.is_relative_to(Path(paths.folder(name)).resolve()) for name in ("config", "data", "logs"))
+
+
 def send_file(cfg, rows, env=None):
     where = Path(cfg["path"])
+    if own_file(where):
+        raise OSError("the export file is a file of the monitor: choose one outside its folders")
     with locks.os_lock(where, 5.0):
         if where.is_file() and where.stat().st_size > cfg["max_mb"] * 1_000_000:
             os.replace(where, where.with_name(where.name + ".1"))

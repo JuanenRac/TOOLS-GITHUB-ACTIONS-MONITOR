@@ -36,6 +36,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Die Dateien für die KI behalten die Sprache des Monitors, egal wer sie aktualisiert; direkt nach dem Start meldet das Panel der roten Workflows „lädt“ statt „0 von 0“; der Doctor wartet lange genug auf /metrics.
 - Ein Issue über einen fehlgeschlagenen Build ohne Rot auf dem Hauptzweig ist nur zu beobachten; Release-Kandidaten, Projekt-Boards und reine Informationszeilen öffnen keine Warnungen mehr.
 - Der strikte Nur-Lese-Modus lässt nur eine GraphQL-Abfrage und das Token einer Installation senden.
+- Kleinere Härtungen: Schlüssel kleiner Ordnung werden abgelehnt; ein mit Ziffern beginnendes Passwort wird verdeckt; Links anderer bleiben im Triage-Entwurf Text; ein Token ohne TLS geht nur an eine ausgeschriebene private Adresse und nie über einen Proxy; die Ziel-Tabelle bewertet Adressen, nicht Namensanfänge; der Protokollexport schreibt nie in Dateien des Monitors; Attestierungen werden gegen den Release-Workflow geprüft.
 
 ## [2.2.0]
 

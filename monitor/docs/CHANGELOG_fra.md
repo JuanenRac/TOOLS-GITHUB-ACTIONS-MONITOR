@@ -36,6 +36,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Les fichiers pour l'IA gardent la langue du moniteur, quel que soit celui qui les rafraîchit ; juste après le démarrage le panneau des workflows en échec indique le chargement au lieu de « 0 sur 0 » ; le doctor attend assez longtemps /metrics.
 - Un ticket de compilation échouée sans échec sur la branche par défaut est seulement à surveiller ; les candidats à une version, les tableaux de projet et les lignes informatives n'ouvrent plus d'alertes.
 - Le mode strict en lecture seule ne laisse envoyer qu'une requête GraphQL et le jeton d'une installation.
+- Renforcements mineurs : les clés de petit ordre sont refusées ; un mot de passe commençant par des chiffres est masqué ; les liens écrits par d'autres restent du texte dans le brouillon de triage ; un jeton sans TLS ne va qu'à une adresse privée écrite et jamais par un proxy ; le tableau des destinations juge les adresses et non les débuts de noms ; l'export du journal n'écrit jamais dans les fichiers du moniteur ; les attestations sont vérifiées par rapport au workflow de release.
 
 ## [2.2.0]
 

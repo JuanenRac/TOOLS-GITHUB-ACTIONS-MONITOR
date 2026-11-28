@@ -45,7 +45,7 @@ class Reader:
         value = os.environ.get(name, "").strip()      # only the NAME of the variable is in the configuration file
         if not value:
             raise Failed("token_missing")
-        if not url.startswith("https://") and not (self.cfg["allow_private_targets"] and netguard.only_private(url)):
+        if not url.startswith("https://") and not (self.cfg["allow_private_targets"] and netguard.literal_private(url)):      # a name could resolve to another address when it is connected to
             raise Failed("token_clear")      # without TLS a token only goes to this computer or to the local network, and only when that is allowed
         kind = self.source["kind"]
         if kind == "gitlab":
@@ -62,7 +62,7 @@ class Reader:
         headers.update(extra or {})
         try:
             return self.opener(urllib.request.Request(url, headers=headers, method="GET"), timeout=self.cfg["timeout_s"], allow_private=self.cfg["allow_private_targets"],
-                               use_proxy=self.use_proxy, follow_redirects=False)
+                               use_proxy=self.use_proxy and url.startswith("https://"), follow_redirects=False)      # a token without TLS never goes through a proxy
         except urllib.error.HTTPError as error:
             if error.code == 304:
                 raise

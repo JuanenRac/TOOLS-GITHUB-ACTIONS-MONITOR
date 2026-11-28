@@ -78,6 +78,16 @@ def only_private(url, resolver=None):
         return False
 
 
+def literal_private(url):
+    """True when the address of `url` is written as localhost or as an IP of this computer or of a private network: what a name resolves to can change between two looks."""
+    import ipaddress
+    try:
+        host = (urllib.parse.urlsplit(url).hostname or "").lower()
+        return host == "localhost" or blocked_ip(str(ipaddress.ip_address(host)))
+    except ValueError:
+        return False
+
+
 def _connect(connection, allow_private, resolver):
     ip = check_host(connection.host, connection.port, allow_private, resolver)
     return socket.create_connection((ip, connection.port), connection.timeout, connection.source_address)

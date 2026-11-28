@@ -36,6 +36,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - Os ficheiros para a IA mantêm o idioma do monitor, seja quem for que os atualize; logo após o arranque o painel de workflows a vermelho diz que está a carregar em vez de «0 de 0»; o doctor espera o suficiente por /metrics.
 - Uma issue de compilação falhada sem vermelho no ramo principal fica apenas a vigiar; os candidatos a release, os quadros de projeto e as linhas informativas já não abrem alertas.
 - O modo estrito só de leitura só deixa enviar uma consulta GraphQL e o token de uma instalação.
+- Reforços menores: chaves de ordem pequena são recusadas; uma palavra-passe que comece por algarismos é ocultada; as ligações escritas por outros ficam como texto no rascunho de triagem; um token sem TLS só vai para um endereço privado escrito e nunca por proxy; a tabela de destinos avalia endereços e não inícios de nomes; a exportação do registo nunca escreve nos ficheiros do monitor; as atestações são verificadas contra o workflow de release.
 
 ## [2.2.0]
 
