@@ -26,6 +26,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - L'aperçu d'une action via MCP ne prend plus le verrou d'écriture, et chaque compte a son propre verrou.
 - Avec les points de contrôle, un journal des actions privé de ses points ou de son ancre signée n'est plus considéré comme vérifié, et une rotation normale ne laisse plus la chaîne rompue.
 - La vérification de posture d'un seul dépôt conserve ce qui est connu des autres et de l'organisation.
+- Le programme de mise à jour refuse un zip local dont la version n'est pas un numéro de version, revérifie sous son verrou que rien n'a changé pendant le téléchargement, et sa page n'annule ni ne supprime pendant qu'elle applique.
+- Un serveur de CI externe qui répond au compte-gouttes est coupé après une limite pour la réponse entière : les autres sources sont toujours lues.
 
 ## [2.2.0]
 

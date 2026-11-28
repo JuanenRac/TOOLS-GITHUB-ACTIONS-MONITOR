@@ -26,6 +26,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Die Vorschau einer Aktion über MCP nimmt die Schreibsperre nicht mehr, und jedes Konto hat seine eigene Schreibsperre.
 - Mit Prüfpunkten gilt ein Aktionsprotokoll ohne seine Prüfpunkte oder ohne signierten Anker nicht mehr als geprüft, und eine normale Rotation hinterlässt keine gebrochene Kette mehr.
 - Die Posture-Prüfung eines einzelnen Repositorys behält, was über die anderen und die Organisation bekannt ist.
+- Der Aktualisierer lehnt ein lokales Zip ab, dessen Version keine Versionsnummer ist, prüft unter seiner Sperre erneut, dass sich während des Herunterladens nichts geändert hat, und seine Seite macht nichts rückgängig und verwirft nichts, während sie anwendet.
+- Ein externer CI-Server, der tröpfchenweise antwortet, wird nach einer Grenze für die ganze Antwort getrennt, sodass die anderen Quellen weiter gelesen werden.
 
 ## [2.2.0]
 

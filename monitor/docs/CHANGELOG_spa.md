@@ -26,6 +26,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - La vista previa de una acción por MCP ya no toma el cerrojo de escritor, y cada cuenta tiene su propio cerrojo.
 - Con puntos de control activos, un registro de acciones sin sus puntos o sin su ancla firmada ya no se da por verificado, y una rotación normal ya no deja la cadena rota.
 - La comprobación de postura de un solo repositorio conserva lo que se sabe de los demás y de la organización.
+- El actualizador rechaza un zip local cuya versión no sea un número de versión, vuelve a comprobar con su cerrojo que nada cambió mientras descargaba, y su página no deshace ni descarta mientras aplica.
+- Un servidor de CI externo que responde a gotas se corta tras un límite para la respuesta entera, así que las demás fuentes se siguen leyendo.
 
 ## [2.2.0]
 

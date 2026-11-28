@@ -26,6 +26,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - L'anteprima di un'azione via MCP non prende più il blocco di scrittura, e ogni account ha il proprio blocco.
 - Con i punti di controllo attivi, un registro delle azioni senza i suoi punti o senza l'ancora firmata non risulta più verificato, e una rotazione normale non lascia più la catena rotta.
 - Il controllo di postura di un solo repository conserva ciò che si sa degli altri e dell'organizzazione.
+- L'aggiornatore rifiuta uno zip locale la cui versione non è un numero di versione, ricontrolla con il suo blocco che nulla sia cambiato durante il download, e la sua pagina non annulla né scarta mentre applica.
+- Un server CI esterno che risponde a gocce viene interrotto dopo un limite per l'intera risposta, così le altre fonti vengono ancora lette.
 
 ## [2.2.0]
 

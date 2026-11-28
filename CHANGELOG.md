@@ -27,6 +27,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - A preview of an action through MCP no longer takes the writer lock, and each account has its own writer lock.
 - With checkpoints on, a log of actions whose checkpoints or signed anchor are gone no longer verifies, and a normal rotation no longer leaves the chain broken.
 - A posture check of one repository keeps what is known about the others and about the organization.
+- The updater refuses a local zip whose version is not a version number, checks again under its lock that nothing changed while it downloaded, and its page does not undo or discard while it is applying.
+- An external CI server that drips its answer is cut after a limit for the whole answer, so the other sources are still read.
 
 ## [2.2.0]
 

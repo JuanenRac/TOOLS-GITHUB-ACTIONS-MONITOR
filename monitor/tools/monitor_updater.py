@@ -873,7 +873,7 @@ class LocalZipSource:
                         break
         except (OSError, zipfile.BadZipFile) as error:
             raise UpdaterError(FETCH_FAILED, f"{self.path} is not a usable zip: {error}")
-        if not version:
+        if not version or not re.match(r"\d+(\.\d+){1,3}\Z", version):      # it names folders: only a version number
             raise UpdaterError(FETCH_FAILED, f"{self.path} is not a zip of the monitor")
         return [{"tag": "v" + version, "version": version, "name": self.path.name, "published": "", "body": "", "prerelease": False, "draft": False, "assets": {}}]
 
@@ -1770,6 +1770,9 @@ class Updater:
         try:
             self.emit("lock", "start")
             self._take_lock(lock)
+            if read_tool_version(self.root) != installed or self.pending():      # another update or an undo finished while this one was downloading: its plan is old
+                lock.unlink(missing_ok=True)
+                raise UpdaterError(BLOCKED, tr("c.locked"))
             report["steps"].append({"step": "lock", "status": "done", "detail": ""})
             self.emit("lock", "done")
         except UpdaterError as error:
@@ -2430,6 +2433,8 @@ class WebApp:
                 return 200, {"copies": up.copies()}
             if method == "GET" and path == "/api/log":
                 return 200, up.process_log(200)
+            if method == "POST" and path in ("/api/discard", "/api/rollback") and self.job["running"]:      # not while this page is applying
+                return 409, {"error": "busy"}
             if method == "POST" and path == "/api/discard":
                 report = up.discard(str(body.get("name") or ""), bool(body.get("force")), None)      # the page asked the person first (twice for the copy of the way back)
                 if report["ok"]:

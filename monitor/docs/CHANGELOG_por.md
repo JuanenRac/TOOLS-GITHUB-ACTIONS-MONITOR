@@ -26,6 +26,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - A pré-visualização de uma ação por MCP já não toma o bloqueio de escrita, e cada conta tem o seu próprio bloqueio.
 - Com pontos de verificação ativos, um registo de ações sem os seus pontos ou sem a âncora assinada já não é dado como verificado, e uma rotação normal já não deixa a cadeia quebrada.
 - A verificação de postura de um só repositório conserva o que se sabe dos outros e da organização.
+- O atualizador recusa um zip local cuja versão não seja um número de versão, volta a verificar com o seu bloqueio que nada mudou enquanto transferia, e a sua página não anula nem elimina enquanto aplica.
+- Um servidor de CI externo que responde às gotas é cortado após um limite para a resposta inteira, pelo que as outras fontes continuam a ser lidas.
 
 ## [2.2.0]
 

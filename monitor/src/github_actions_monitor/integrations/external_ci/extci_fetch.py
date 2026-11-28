@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import socket
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -74,6 +75,25 @@ class Reader:
                 raise Failed("private_target") from None
             raise Failed("timeout" if isinstance(cause, (socket.timeout, TimeoutError)) else "unreachable") from None
 
+    def _limit(self):
+        return time.monotonic() + 2 * self.cfg["timeout_s"]
+
+    def _piece(self, answer, size, limit):
+        """One piece of an answer. `timeout_s` limits each read of the socket; this limits the whole answer, so a server that drips never holds the other sources."""
+        if time.monotonic() > limit:
+            raise Failed("timeout")
+        return (getattr(answer, "read1", None) or answer.read)(size)
+
+    def _read_all(self, answer, size):
+        limit, pieces, seen = self._limit(), [], 0
+        while seen < size:
+            piece = self._piece(answer, min(65536, size - seen), limit)
+            if not piece:
+                break
+            pieces.append(piece)
+            seen += len(piece)
+        return b"".join(pieces)
+
     def json(self, path):
         url = self.url(path)
         kept = self.cache.get(url)
@@ -87,7 +107,7 @@ class Reader:
                 if getattr(answer, "status", 200) == 203:      # Azure DevOps: a refused token gets a sign-in page, not an error
                     raise Failed("http_203")
                 kind = str(answer.headers.get("Content-Type") or "").lower()
-                raw = answer.read(self.cfg["max_bytes"] + 1)
+                raw = self._read_all(answer, self.cfg["max_bytes"] + 1)
                 etag, modified = answer.headers.get("ETag"), answer.headers.get("Last-Modified")
         except urllib.error.HTTPError:      # 304: what was read before still stands
             if kept:
@@ -116,8 +136,9 @@ class Reader:
                 kind = str(answer.headers.get("Content-Type") or "text/plain").lower()
                 if not (kind.startswith("text/") or "json" in kind or "octet-stream" in kind):
                     raise Failed("not_json")
+                limit = self._limit()
                 while seen < total:
-                    piece = answer.read(min(CHUNK, total - seen))
+                    piece = self._piece(answer, min(CHUNK, total - seen), limit)
                     if not piece:
                         break
                     seen += len(piece)
