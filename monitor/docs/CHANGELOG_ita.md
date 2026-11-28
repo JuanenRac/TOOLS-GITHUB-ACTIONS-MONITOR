@@ -24,6 +24,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Il manifest di un plugin deve nominare l'account sorvegliato (e, sotto repos/, un repository sorvegliato) nei percorsi di lettura; l'attraversamento codificato è rifiutato. Su Linux e macOS i processi avviati nel gruppo del plugin terminano con esso, e la guida dice cosa «senza rete» non impedisce.
 - Una fonte CI esterna non può più indicare come token le variabili di accesso di altri programmi, e il lettore di Vault non prende mai un accesso a GitHub.
 - L'anteprima di un'azione via MCP non prende più il blocco di scrittura, e ogni account ha il proprio blocco.
+- Con i punti di controllo attivi, un registro delle azioni senza i suoi punti o senza l'ancora firmata non risulta più verificato, e una rotazione normale non lascia più la catena rotta.
+- Il controllo di postura di un solo repository conserva ciò che si sa degli altri e dell'organizzazione.
 
 ## [2.2.0]
 

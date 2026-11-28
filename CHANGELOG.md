@@ -25,6 +25,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - A plugin manifest must name the watched account (and, under repos/, a watched repository) in its read paths; encoded traversal is refused. On Linux and macOS the processes a plugin started in its group end with it, and the plugin guide says what "no network" does not stop.
 - An external CI source can no longer name the login variables of other programs as its token, and the Vault reader never takes a login to GitHub.
 - A preview of an action through MCP no longer takes the writer lock, and each account has its own writer lock.
+- With checkpoints on, a log of actions whose checkpoints or signed anchor are gone no longer verifies, and a normal rotation no longer leaves the chain broken.
+- A posture check of one repository keeps what is known about the others and about the organization.
 
 ## [2.2.0]
 

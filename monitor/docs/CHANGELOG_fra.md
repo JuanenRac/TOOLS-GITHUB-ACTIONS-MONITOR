@@ -24,6 +24,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Le manifeste d'un plugin doit nommer le compte surveillé (et, sous repos/, un dépôt surveillé) dans ses chemins de lecture ; la traversée encodée est refusée. Sous Linux et macOS, les processus lancés dans le groupe du plugin s'arrêtent avec lui, et le guide dit ce que « sans réseau » n'empêche pas.
 - Une source de CI externe ne peut plus nommer comme jeton les variables de connexion d'autres programmes, et le lecteur Vault ne prend jamais une connexion à GitHub.
 - L'aperçu d'une action via MCP ne prend plus le verrou d'écriture, et chaque compte a son propre verrou.
+- Avec les points de contrôle, un journal des actions privé de ses points ou de son ancre signée n'est plus considéré comme vérifié, et une rotation normale ne laisse plus la chaîne rompue.
+- La vérification de posture d'un seul dépôt conserve ce qui est connu des autres et de l'organisation.
 
 ## [2.2.0]
 

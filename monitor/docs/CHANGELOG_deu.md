@@ -24,6 +24,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Ein Plugin-Manifest muss in seinen Lesepfaden das beobachtete Konto (und unter repos/ ein beobachtetes Repository) nennen; kodierte Pfadwechsel werden abgelehnt. Unter Linux und macOS enden die Prozesse der Plugin-Gruppe mit ihm, und die Plugin-Anleitung sagt, was „ohne Netzwerk“ nicht verhindert.
 - Eine externe CI-Quelle kann nicht mehr die Anmeldevariablen anderer Programme als Token nennen, und der Vault-Leser nimmt nie eine GitHub-Anmeldung.
 - Die Vorschau einer Aktion über MCP nimmt die Schreibsperre nicht mehr, und jedes Konto hat seine eigene Schreibsperre.
+- Mit Prüfpunkten gilt ein Aktionsprotokoll ohne seine Prüfpunkte oder ohne signierten Anker nicht mehr als geprüft, und eine normale Rotation hinterlässt keine gebrochene Kette mehr.
+- Die Posture-Prüfung eines einzelnen Repositorys behält, was über die anderen und die Organisation bekannt ist.
 
 ## [2.2.0]
 

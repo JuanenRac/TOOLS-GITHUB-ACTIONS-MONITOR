@@ -24,6 +24,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - O manifesto de um plugin tem de nomear a conta vigiada (e, em repos/, um repositório vigiado) nos caminhos de leitura; a travessia codificada é recusada. Em Linux e macOS os processos iniciados no grupo do plugin terminam com ele, e o guia diz o que «sem rede» não impede.
 - Uma fonte de CI externa já não pode indicar como token as variáveis de início de sessão de outros programas, e o leitor do Vault nunca usa um início de sessão do GitHub.
 - A pré-visualização de uma ação por MCP já não toma o bloqueio de escrita, e cada conta tem o seu próprio bloqueio.
+- Com pontos de verificação ativos, um registo de ações sem os seus pontos ou sem a âncora assinada já não é dado como verificado, e uma rotação normal já não deixa a cadeia quebrada.
+- A verificação de postura de um só repositório conserva o que se sabe dos outros e da organização.
 
 ## [2.2.0]
 

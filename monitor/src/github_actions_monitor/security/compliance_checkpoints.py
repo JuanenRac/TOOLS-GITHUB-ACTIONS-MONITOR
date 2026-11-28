@@ -137,7 +137,7 @@ def entries(where):
     return out
 
 
-def verify(target=None, from_entry=1):
+def verify(target=None, from_entry=1, config=None):
     """The answer of `audit_log.verify` plus {"checkpoints", "bad_checkpoints", "gaps", "key", "purged"}. `from_entry` (1 = the first line kept) checks the chain from that line on."""
     from github_actions_monitor.security import audit_log
     where = Path(target) if target else audit_log.path()
@@ -169,6 +169,14 @@ def verify(target=None, from_entry=1):
         anchor = json.loads(audit_log.anchor_path(where).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         anchor = {}
+    if config is None and not target:
+        from github_actions_monitor.app import toolconfig
+        config = toolconfig.raw_config()
+    if enabled(config) and kept:      # with checkpoints on, a log without them or without a signed anchor was not left like that by the monitor
+        if not marks:
+            bad.append({"checkpoint": 0, "why": "checkpoints_missing"})
+        if not (isinstance(anchor, dict) and anchor.get("mac")):
+            bad.append({"checkpoint": 0, "why": "anchor_unsigned"})
     if key is not None and isinstance(anchor, dict) and anchor.get("mac") and not hmac.compare_digest(str(anchor["mac"]), _sign(key, {"anchor": anchor.get("hash")})):
         bad.append({"checkpoint": 0, "why": "anchor_signature"})
     out = dict(found, checkpoints=len(marks), bad_checkpoints=bad, gaps=gaps, key="none" if not marks else "ok" if key is not None else "missing", purged=purged)
@@ -177,6 +185,16 @@ def verify(target=None, from_entry=1):
     if bad or gaps or out["key"] == "missing":
         out["ok"] = False
     return out
+
+
+def rotated_away(where, dropped, now=None):
+    """After a rotation removed the oldest file (`dropped` = the hashes of its lines, the oldest first): their checkpoints go and where the chain goes on is signed, as a purge does."""
+    if not dropped or load_key(create=True) is None:
+        return
+    gone = set(dropped)
+    marks = [m for m in read_marks(where) if m.get("kind") != "purge" and m.get("hash") not in gone]
+    private_io.write_private(marks_path(where), "".join(json.dumps(m, separators=(",", ":")) + "\n" for m in marks))
+    mark(where, dropped[-1], now, kind="purge")
 
 
 def purge(config, before, target=None, now=None, dry_run=False):
@@ -190,7 +208,7 @@ def purge(config, before, target=None, now=None, dry_run=False):
         return dict(out, reason="legal_hold")
     limit = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(before))
     with locks.os_lock(where):
-        if not verify(where)["ok"]:
+        if not verify(where, config=config)["ok"]:
             return dict(out, reason="chain_broken")
         old, tail, count = [], "", 0
         for number in range(21, 0, -1):

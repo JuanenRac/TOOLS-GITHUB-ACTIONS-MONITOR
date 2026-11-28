@@ -174,7 +174,7 @@ def names_of(data):
     return out
 
 
-def refresh(config, owner, repos, get=None, now=None, account=""):
+def refresh(config, owner, repos, get=None, now=None, account="", partial=False):
     """Reads the organization (when its turn has come) and at most posture.repos_per_cycle repositories whose turn has come, the longest waiting first. Returns how many were read."""
     if not active(config) or not owner or not REPO_RE.match(str(owner)):
         return 0
@@ -186,11 +186,13 @@ def refresh(config, owner, repos, get=None, now=None, account=""):
     with LOCK:
         data = load(account)
         for gone in set(data["repos"]) - set(repos):
-            if repos:
+            if repos and not partial:      # `partial`: `repos` is what is read now, not the list of the account
                 del data["repos"][gone]
         due = sorted((r for r in repos if now - data["repos"].get(r, {}).get("at", 0) >= every), key=lambda r: data["repos"].get(r, {}).get("at", 0))
         try:
-            if not cfg["org_checks"]:
+            if partial:
+                pass
+            elif not cfg["org_checks"]:
                 data["org"] = {}
             elif now - data["org"].get("at", 0) >= every:
                 try:

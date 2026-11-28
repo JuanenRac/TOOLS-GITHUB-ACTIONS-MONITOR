@@ -159,6 +159,18 @@ def generation(where, number):
     return where.with_name(where.name + "." + str(number))
 
 
+def dropped_by_rotation(where, keep):
+    """The hashes of the lines the next rotation removes, the oldest first."""
+    out = []
+    for number in range(21, keep - 1, -1):
+        for line in _read_lines(generation(where, number)) or []:
+            try:
+                out.append(str(json.loads(line)["hash"]))
+            except (ValueError, KeyError, TypeError):
+                continue
+    return out
+
+
 def rotate(where, keep):
     """The active file becomes `.1`, the old `.1` becomes `.2` and so on up to `keep` rotated files (`audit_log.keep_generations`); what is older than that goes (also the generations a smaller `keep` leaves behind)."""
     for number in range(21, keep, -1):
@@ -210,7 +222,11 @@ def record(config, action, user="", role="", account="", target="", result="ok",
             with locks.os_lock(where):      # the supervisor and the accounts may append to the same file: one at a time, each one chained to the line that is really last
                 try:
                     if where.exists() and where.stat().st_size > cfg["max_mb"] * 1_000_000 and not retention.held(config):      # a legal hold keeps every line: the file grows
-                        rotate(where, cfg.get("keep_generations", DEFAULTS["keep_generations"]))
+                        keep = cfg.get("keep_generations", DEFAULTS["keep_generations"])
+                        from github_actions_monitor.security import compliance_checkpoints as marks_of_log
+                        dropped = dropped_by_rotation(where, keep) if marks_of_log.enabled(config) else []
+                        rotate(where, keep)
+                        marks_of_log.rotated_away(where, dropped, now)
                 except OSError as error:      # a reader keeps the file open (Windows): the action is still written to the current file and the rotation is tried again at the next one
                     STATS["rotation_failures"] += 1
                     degraded_note("audit_log.rotation", error)
