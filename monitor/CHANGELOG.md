@@ -19,6 +19,10 @@ when this file and `tool_version.py` disagree.
 - **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
 - **Workflow linter: policy as code.** Optional (`lint.policy.enabled`, off): `config/lint_policy.json` of the monitor sets severity and switch per rule, overrides per repository and exemptions with their reason. It is never read from the analysed repository, and a file with any mistake is not applied and is reported.
 
+### Fixed
+
+- **Plugins of other people on Linux are held tighter.** A system call filter keeps whatever a plugin starts inside the group that is ended with it, and while the monitor is restricted it also refuses the sockets that are files; where the filter cannot be set, a restricted plugin is not run.
+
 ## [2.2.1]
 
 ### Fixed
