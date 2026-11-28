@@ -88,6 +88,23 @@ def read_marks(where):
     return out
 
 
+def witness_path(where):
+    """Next to the key, apart from the log: the last checkpoint of the log `where`."""
+    key = key_path()
+    return key.with_name(f"{key.name}.last-{hashlib.sha256(str(Path(where).resolve()).encode('utf-8')).hexdigest()[:16]}")
+
+
+def read_witness(where):
+    """The signature of the last checkpoint signed for this log, "" when none was ever remembered, None when what is there cannot be understood."""
+    try:
+        text = witness_path(where).read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        return ""
+    except (OSError, ValueError):
+        return None
+    return text if len(text) == 64 else None
+
+
 def mark(where, line_hash, now=None, kind="mark"):
     """Signs the hash of a line. Returns the checkpoint, or None when it could not be signed or written."""
     key = load_key(create=True)
@@ -95,11 +112,18 @@ def mark(where, line_hash, now=None, kind="mark"):
         return None
     body = {"at": int(time.time() if now is None else now), "hash": line_hash, "kind": kind}
     body["mac"] = _sign(key, body)
+    witness = read_witness(where)
+    keeps = kind == "purge" or witness == "" or witness in {m.get("mac") for m in read_marks(where)}      # a checkpoint that went missing stays remembered: a newer one does not hide it
     try:
         with private_io.open_append(marks_path(where)) as handle:
             handle.write(json.dumps(body, separators=(",", ":")) + "\n")
     except OSError:
         return None
+    if keeps:
+        try:
+            private_io.write_private(witness_path(where), body["mac"] + "\n")
+        except OSError:
+            pass      # a key on a read only volume: nothing is remembered there
     _SINCE[str(where)] = 0
     return body
 
@@ -172,6 +196,10 @@ def verify(target=None, from_entry=1, config=None):
     if config is None and not target:
         from github_actions_monitor.app import toolconfig
         config = toolconfig.raw_config()
+    if enabled(config):
+        witness = read_witness(where)
+        if witness != "" and witness not in {m.get("mac") for m in marks}:      # the tail of the checkpoints was taken away, or all of them
+            bad.append({"checkpoint": 0, "why": "checkpoints_cut"})
     if enabled(config) and kept:      # with checkpoints on, a log without them or without a signed anchor was not left like that by the monitor
         if not marks:
             bad.append({"checkpoint": 0, "why": "checkpoints_missing"})

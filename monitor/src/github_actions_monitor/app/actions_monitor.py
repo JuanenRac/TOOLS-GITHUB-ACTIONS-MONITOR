@@ -5693,6 +5693,7 @@ def supervisor_main(argv):
     from github_actions_monitor.accounts import accounts_supervisor
     port = ports.from_argv(argv, "complete")
     config = toolconfig.raw_config()
+    accounts_supervisor.arm_union()
     from github_actions_monitor.security import webhook as _webhook
     envguard.hold(_webhook.secret_env_name(config), *accounts_supervisor.webhook_names())      # the secrets of the webhook of the installation (the main one and the one of each account): held here, given to each account process explicitly, one to each
     from github_actions_monitor.chatops import inbound as _chat
