@@ -27,6 +27,11 @@ def _account():
     return _monitor().CHILD["account"] or ""
 
 
+def _cli_account(ctx):
+    """The account of a command: the one of this process, else the one given with --account (a hook of a runner is another program and has none of its own)."""
+    return _account() or str(getattr(ctx.get("args"), "account", "") or "")
+
+
 def _owner(config):
     from github_actions_monitor.app import toolconfig
     return toolconfig.github_owner(config)
@@ -132,7 +137,7 @@ def _cli(ctx):
     from github_actions_monitor.app import toolconfig
     engine = _engine()
     config = toolconfig.raw_config()
-    out = engine.report(config, _account())
+    out = engine.report(config, _cli_account(ctx))
     if ctx["action"] == "proposals":
         lines = [f"{p['action']:<16} {p['repo']:<30} {p['number']:<12} {p['why']} {p['detail']}".rstrip() for p in out["proposals"]]
         return {"ok": True, "proposals": out["proposals"]}, lines or [i18n.t("cli.actions.none")], 0
@@ -147,7 +152,7 @@ def _hook_cli(ctx):
 
     from github_actions_monitor import i18n
     from github_actions_monitor.app import toolconfig
-    kept = _engine().record_hook(toolconfig.raw_config(), ctx["action"], os.environ, account=_account())
+    kept = _engine().record_hook(toolconfig.raw_config(), ctx["action"], os.environ, account=_cli_account(ctx))
     return {"ok": True, "recorded": kept}, [i18n.t("cli.actions.hook_kept" if kept else "cli.actions.hook_off")], 0      # a hook never fails the job of the runner
 
 

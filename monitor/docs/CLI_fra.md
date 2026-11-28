@@ -119,6 +119,7 @@ python bin/monitor_cli.py identity plan
 ```
 python bin/monitor_cli.py actions proposals
 python bin/monitor_cli.py runner-hook started
+python bin/monitor_cli.py runner-hook started --account ID
 ```
 
 [COLLABORATION_fra.md](COLLABORATION_fra.md)
