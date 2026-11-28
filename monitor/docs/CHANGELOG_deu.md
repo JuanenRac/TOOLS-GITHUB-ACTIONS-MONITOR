@@ -21,6 +21,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Ein Repository mit offener Sicherheitswarnung wird zuerst erneut gelesen (bis zur Hälfte jeder Runde), sodass eine auf GitHub geschlossene Warnung bald verschwindet.
 - Das Sicherheitspanel öffnet eine Warnung je Repository, mit den Code-Scanning-Funden darin.
 - „Das Tag ist neuer als das Manifest“ wird nicht mehr gemeldet, bevor das Manifest des Zweigs nach dem Release gelesen wurde.
+- Ein Plugin-Manifest muss in seinen Lesepfaden das beobachtete Konto (und unter repos/ ein beobachtetes Repository) nennen; kodierte Pfadwechsel werden abgelehnt. Unter Linux und macOS enden die Prozesse der Plugin-Gruppe mit ihm, und die Plugin-Anleitung sagt, was „ohne Netzwerk“ nicht verhindert.
 
 ## [2.2.0]
 

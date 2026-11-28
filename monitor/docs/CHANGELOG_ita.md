@@ -21,6 +21,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Un repository con un avviso di sicurezza aperto viene riletto per primo (fino a metà di ogni giro), così un avviso chiuso su GitHub sparisce presto dall'elenco.
 - Il pannello di sicurezza apre un solo avviso per repository, con i risultati dell'analisi del codice al suo interno.
 - «Il tag è successivo al manifest» non viene più detto prima di aver letto il manifest del ramo dopo la release.
+- Il manifest di un plugin deve nominare l'account sorvegliato (e, sotto repos/, un repository sorvegliato) nei percorsi di lettura; l'attraversamento codificato è rifiutato. Su Linux e macOS i processi avviati nel gruppo del plugin terminano con esso, e la guida dice cosa «senza rete» non impedisce.
 
 ## [2.2.0]
 

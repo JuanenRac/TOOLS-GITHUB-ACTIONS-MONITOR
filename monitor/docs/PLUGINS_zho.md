@@ -50,6 +50,8 @@ python bin/monitor_cli.py plugin uninstall --name my-plugin
 
 任何系统上都不会对此类插件隐藏您的文件：它以您的用户身份运行。`plugins.worker.platforms_ok` 留空则永不运行第三方插件。读取 GitHub 须经监视器，仅允许清单中的 `get_paths` 且限于受监视仓库。`plugins.worker.timeout_s`、`max_output_kb`、`memory_mb` 限制每次运行。当 `security.read_only_strict` 或 `security.egress_policy` 限制监视器时,这些限制无法在另一个程序内部强制执行,因此他人的插件只有在其进程确实没有网络时(支持用户命名空间的 Linux)才运行;否则不运行,原因显示为 `restricted`。
 
+在 Linux 和 macOS 上，以下情况无法阻止：“无网络”仍可访问以文件形式存在的套接字（会话总线、SSH 或容器代理）；插件能读取你的文件，它的返回会变成警报并发送到你的通知渠道和 AI（被切成片段的密钥无法识别）；插件分离到独立会话中的进程会在插件结束后继续存在。只加载你像信任所运行程序一样信任其作者的插件。
+
 ## 不可信输出与健康
 
 标题会清理并截断（`plugins.alert_title_max`），只保留指向 github.com 的链接，第三方插件不能发出严重告警。插件文本是数据，绝不是给 AI 的指令。连续失败 `plugins.breaker.failures` 次后暂停，直到您恢复；暂停或降级不代表“一切正常”。doctor 的 `plugins` 检查和 `plugin audit` 会报告已吊销或已变化的软件包。

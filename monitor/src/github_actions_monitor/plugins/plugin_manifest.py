@@ -6,6 +6,7 @@
    "permissions": ["repos.list", "gh.get"], "get_paths": ["repos/{owner}/{repo}/labels"], "refresh_seconds": 3600}
 """
 import json
+from urllib.parse import unquote
 import re
 
 API_VERSION = "1"                  # the version of the contract between the monitor and a plugin (ctx and the answer of run)
@@ -29,6 +30,13 @@ class ManifestError(ValueError):
     def __init__(self, code, message=""):
         super().__init__(message or code)
         self.code = code
+
+
+def _of_the_watched(pattern):
+    """True when the pattern can only name the watched account and its watched repositories: never a literal or {name} where the owner or the repository goes."""
+    parts = pattern.partition("?")[0].split("/")
+    wanted = ["{owner}", "{repo}"] if parts[0] == "repos" else ["{owner}"]
+    return parts[1:1 + len(wanted)] == wanted
 
 
 def parse(text):
@@ -62,8 +70,8 @@ def parse(text):
     if not isinstance(permissions, list) or any(p not in PERMISSIONS for p in permissions) or len(set(permissions)) != len(permissions):
         raise ManifestError("permissions", "permissions are taken from " + ", ".join(PERMISSIONS))
     paths = raw.get("get_paths", [])
-    if not isinstance(paths, list) or len(paths) > 20 or any(not isinstance(p, str) or len(p) > 200 or not PATTERN_RE.match(p) or "/../" in p + "/" for p in paths):
-        raise ManifestError("get_paths", "get_paths are API paths under repos/, users/ or orgs/")
+    if not isinstance(paths, list) or len(paths) > 20 or any(not isinstance(p, str) or len(p) > 200 or not PATTERN_RE.match(p) or "/../" in p + "/" or not _of_the_watched(p) for p in paths):
+        raise ManifestError("get_paths", "get_paths are API paths that start with repos/{owner}/{repo}, users/{owner} or orgs/{owner}")
     if bool(paths) != ("gh.get" in permissions):
         raise ManifestError("get_paths", "get_paths and the permission gh.get go together")
     refresh = raw.get("refresh_seconds", 3600)
@@ -75,7 +83,8 @@ def parse(text):
 
 def path_allowed(manifest, path, owner, repos):
     """True when `path` is one of the declared get_paths: {owner} is the account watched, {repo} a watched repository and {name} one plain segment."""
-    if not isinstance(path, str) or len(path) > 300:
+    decoded = unquote(path.partition("?")[0]) if isinstance(path, str) else ""
+    if not isinstance(path, str) or len(path) > 300 or "%2e" in path.lower() or "%25" in path or any(part in (".", "..") for part in decoded.split("/")):
         return False
     for pattern in manifest["get_paths"]:
         regex = re.escape(pattern).replace(re.escape("{owner}"), re.escape(owner) if owner else "(?!)").replace(re.escape("{name}"), SEGMENT)

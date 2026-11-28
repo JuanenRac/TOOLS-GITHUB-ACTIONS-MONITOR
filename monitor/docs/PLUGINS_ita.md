@@ -50,6 +50,8 @@ python bin/monitor_cli.py plugin uninstall --name my-plugin
 
 Su nessun sistema i tuoi file sono nascosti a un tale plugin: gira con il tuo utente. `plugins.worker.platforms_ok` vuoto: i plugin di terzi non girano mai. Le letture di GitHub passano dal monitor, che consente solo le `get_paths` del manifesto sui repository osservati. `plugins.worker.timeout_s`, `max_output_kb` e `memory_mb` limitano ogni esecuzione. Finché `security.read_only_strict` o `security.egress_policy` limitano il monitor, quei limiti non si possono imporre dentro un altro programma: un plugin di altri viene eseguito solo se il suo processo è davvero senza rete (Linux con spazi dei nomi utente); altrimenti non viene eseguito e il motivo dice `restricted`.
 
+Ciò che questo non impedisce, su Linux e macOS: «senza rete» lascia raggiungibili i socket che sono file (bus di sessione, agente SSH o dei container); un plugin legge i tuoi file e la sua risposta diventa avvisi che arrivano ai tuoi canali e all'IA (un segreto spezzato non viene riconosciuto); un processo che un plugin stacca in una sessione propria gli sopravvive. Carica solo plugin di autori di cui ti fidi come di un programma che esegui.
+
 ## Output non affidabile e salute
 
 I titoli si puliscono e tagliano (`plugins.alert_title_max`), restano solo i link a github.com e un plugin di terzi non può alzare un avviso critico. Il testo di un plugin è un dato, mai un'istruzione per un'IA. Dopo `plugins.breaker.failures` errori di fila viene sospeso finché non lo riprendi; sospeso o degradato non significa «tutto bene». Il controllo `plugins` del doctor e `plugin audit` segnalano pacchetti revocati o cambiati.

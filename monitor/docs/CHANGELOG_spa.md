@@ -21,6 +21,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - Un repositorio con una alerta de seguridad abierta se vuelve a leer primero (hasta la mitad de cada ronda), así que una alerta cerrada en GitHub desaparece pronto de la lista.
 - El panel de seguridad abre un solo aviso por repositorio, con los hallazgos de análisis de código dentro.
 - Ya no se dice «la etiqueta es posterior al manifiesto» antes de haber leído el manifiesto de la rama posterior a la release.
+- El manifiesto de un plugin debe nombrar la cuenta vigilada (y, bajo repos/, un repositorio vigilado) en sus rutas de lectura; se rechaza el salto de rutas codificado. En Linux y macOS los procesos que un plugin inició en su grupo terminan con él, y la guía de plugins dice lo que «sin red» no impide.
 
 ## [2.2.0]
 

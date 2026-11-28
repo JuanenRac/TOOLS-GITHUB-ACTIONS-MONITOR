@@ -21,6 +21,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - Um repositório com um alerta de segurança aberto é lido primeiro (até metade de cada ronda), pelo que um alerta fechado no GitHub sai depressa da lista.
 - O painel de segurança abre um único alerta por repositório, com os resultados da análise de código lá dentro.
 - Já não se diz «a etiqueta é posterior ao manifesto» antes de se ter lido o manifesto do ramo depois da release.
+- O manifesto de um plugin tem de nomear a conta vigiada (e, em repos/, um repositório vigiado) nos caminhos de leitura; a travessia codificada é recusada. Em Linux e macOS os processos iniciados no grupo do plugin terminam com ele, e o guia diz o que «sem rede» não impede.
 
 ## [2.2.0]
 

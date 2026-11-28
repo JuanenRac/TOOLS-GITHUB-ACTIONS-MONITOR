@@ -22,6 +22,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - A repository with an open security alert is read again first (up to half of each round), so an alert closed on GitHub leaves the list soon.
 - The security panel opens one alert per repository, with the code scanning findings inside it.
 - "The tag is later than the manifest" is no longer said before the manifest of the branch has been read after the release.
+- A plugin manifest must name the watched account (and, under repos/, a watched repository) in its read paths; encoded traversal is refused. On Linux and macOS the processes a plugin started in its group end with it, and the plugin guide says what "no network" does not stop.
 
 ## [2.2.0]
 

@@ -50,6 +50,8 @@ python bin/monitor_cli.py plugin uninstall --name my-plugin
 
 On no system are your files hidden from such a plugin: it runs with your user. `plugins.worker.platforms_ok` empty means plugins of other people never run. Reads of GitHub are asked to the monitor, which only allows the `get_paths` of the manifest on watched repositories. `plugins.worker.timeout_s`, `max_output_kb` and `memory_mb` bound each run. While `security.read_only_strict` or `security.egress_policy` restricts the monitor, those limits cannot be enforced inside another program, so a plugin of another person runs only when its process really has no network (Linux with user namespaces); otherwise it is not run and its reason says `restricted`.
 
+What this does not stop, on Linux and macOS: "no network" leaves the sockets that are files (the session bus, an SSH or container agent) reachable; a plugin reads your files and what it answers becomes alerts that travel to your channels and to the AI (a secret cut in pieces is not recognised); a process that a plugin detaches into a session of its own outlives it. Load only plugins whose author you trust as you trust a program you run.
+
 ## Untrusted output and health
 
 Titles are cleaned and cut (`plugins.alert_title_max`), only links to github.com are kept, and a plugin of another person cannot raise a critical alert. A plugin text is data, never an instruction for an AI. After `plugins.breaker.failures` failures in a row the plugin is paused until you resume it; a paused or degraded plugin is not "all fine". The doctor check `plugins` and `plugin audit` report revoked or changed packages.

@@ -21,6 +21,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Un dépôt avec une alerte de sécurité ouverte est relu en premier (jusqu'à la moitié de chaque tour) : une alerte fermée sur GitHub disparaît vite de la liste.
 - Le panneau de sécurité ouvre une seule alerte par dépôt, avec les résultats de l'analyse de code à l'intérieur.
 - « Le tag est postérieur au manifeste » n'est plus affiché avant que le manifeste de la branche ait été lu après la publication.
+- Le manifeste d'un plugin doit nommer le compte surveillé (et, sous repos/, un dépôt surveillé) dans ses chemins de lecture ; la traversée encodée est refusée. Sous Linux et macOS, les processus lancés dans le groupe du plugin s'arrêtent avec lui, et le guide dit ce que « sans réseau » n'empêche pas.
 
 ## [2.2.0]
 
