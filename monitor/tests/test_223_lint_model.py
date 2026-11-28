@@ -1,6 +1,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The one shape of a finding of the workflow linter: line range, category, severity and confidence apart, and an extract that never carries a secret."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -39,8 +40,24 @@ class Model(unittest.TestCase):
             self.assertIn(item["severity"], lw.SEVERITIES)
             self.assertGreaterEqual(item["end_line"], item["line"])
 
-    def test_the_registry_knows_every_rule_and_no_other(self):
-        self.assertEqual(set(lint_registry.RULES), set(lw.RULES))
+    def test_the_registry_is_the_source_of_the_rules_of_the_engine(self):
+        self.assertEqual(tuple(lint_registry.RULES), lw.RULES)
+        self.assertEqual(lw.DEFAULT_SEVERITY["secrets_in_clear"], "bad")
+        self.assertIn("archived_action", lw.OPTIONAL)
+        self.assertNotIn("injection", lw.OPTIONAL)
+
+    def test_every_rule_has_complete_metadata_in_the_eight_languages(self):
+        locales = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (HERE / "assets" / "locales").glob("*.json")}
+        self.assertEqual(len(locales), 8)
+        for rule in lw.RULES:
+            data = lint_registry.metadata(rule, lambda key: locales["en"][key])
+            self.assertIn(data["category"], lint_registry.CATEGORIES)
+            self.assertIn(data["severity"], lint_registry.SEVERITIES)
+            self.assertIn(data["confidence"], lint_registry.CONFIDENCES)
+            self.assertTrue(data["reference"].startswith("https://docs.github.com/"), rule)
+            for lang, texts in locales.items():
+                for key in (data["title_key"], data["fix_key"]):
+                    self.assertTrue(texts.get(key), (lang, key))
 
     def test_the_extract_is_the_line_and_is_empty_when_it_could_hold_a_secret(self):
         by_line = {(f["rule"], f["line"]): f for f in self.found}

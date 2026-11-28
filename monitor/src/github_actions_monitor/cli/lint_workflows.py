@@ -52,15 +52,13 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_model  # noqa: E402
+from github_actions_monitor.security import lint_model, lint_registry  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
 SEVERITIES = ("info", "warn", "bad")
 EXIT_NOT_READ = 2      # `--remote` could not read a repository (or its name is not OWNER/REPO): never "clean"
-RULES = ("unpinned_uses", "permissions", "secrets_in_clear", "injection", "pr_target", "no_timeout", "secrets_inherit", "own_action_main", "permissions_top", "archived_action", "container_input_name")
-DEFAULT_SEVERITY = {"unpinned_uses": "warn", "permissions": "warn", "secrets_in_clear": "bad", "injection": "warn", "pr_target": "bad", "no_timeout": "warn", "secrets_inherit": "warn", "own_action_main": "info", "permissions_top": "info", "archived_action": "info", "container_input_name": "warn"}
-OPTIONAL = ("no_timeout", "secrets_inherit", "own_action_main", "permissions_top", "archived_action", "container_input_name")      # off until the person switches them on: a new rule never adds findings by itself
+RULES, DEFAULT_SEVERITY, OPTIONAL = lint_registry.NAMES, lint_registry.DEFAULT_SEVERITY, lint_registry.OPTIONAL      # the registry (security/lint_registry.py) is the one source of truth
 OWN_MODES = ("same", "info", "ignore")
 OWNER_RE = re.compile(r"^[A-Za-z0-9-]{1,39}\Z")
 MOVING_REFS = ("main", "master", "develop", "dev", "trunk", "head")
@@ -179,7 +177,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     def add(rule, line, detail="", severity=None, kind="", end_line=None, whole_file=False):
         cfg = rules.get(rule) or {}
         if cfg.get("enabled", rule not in OPTIONAL) and not silenced(line, rule):
-            base = "info" if rule == "archived_action" else cfg.get("severity", DEFAULT_SEVERITY[rule])      # that rule never goes above information
+            base = DEFAULT_SEVERITY[rule] if lint_registry.RULES[rule]["fixed_severity"] else cfg.get("severity", DEFAULT_SEVERITY[rule])      # a rule that only informs never goes above it
             if severity and ORDER[severity] < ORDER[base]:
                 base = severity      # a weaker class never gets more serious than the rule says, only less
             text = "" if whole_file else lines[line - 1]
