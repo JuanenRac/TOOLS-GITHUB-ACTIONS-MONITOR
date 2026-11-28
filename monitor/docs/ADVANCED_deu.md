@@ -37,6 +37,8 @@ Standardmäßig aus: eine Person nutzt den Monitor ohne Anmeldung. Mit `auth.ena
 
 Standard bleibt deine eigene `gh`-Anmeldung. Mit `github_token.enabled` an kannst du unter Einstellungen > Erweitert ein Token einfügen: Es liegt im sicheren Speicher des Systems (Windows-DPAPI, macOS-Schlüsselbund, Linux Secret Service) und nur wenn dieser fehlt in einer Datei mit Rechten 600 (die Seite sagt es). Es wird nie in `actions_monitor.json`, ein Log, das Info-Fenster oder den Support-Text geschrieben und erreicht `gh` nur über die Umgebung des Prozesses. Die Schaltfläche **Token löschen** entfernt es überall.
 
+Statt es zu speichern, kann der Monitor das Token aus Vault, SOPS, Bitwarden oder einem Cloud-Secret-Speicher lesen (`secrets.backend`, bei eingeschaltetem `github_token.enabled`): siehe [PLUGINS_deu.md](PLUGINS_deu.md).
+
 ## Aktionen auf GitHub
 
 Mit `github_actions.enabled` an kann der Monitor einen fehlgeschlagenen Lauf wiederholen (`rerun_failed`, `rerun_run`, `rerun_job`), einen Lauf abbrechen (`cancel`), ein Issue oder einen Pull Request schließen (`close_issue`, `close_pr`) und einen mergen (`merge_pr`, mit `github_actions.merge_method`). Nur die Namen in `github_actions.allowed` sind nutzbar (standardmäßig `rerun_failed` und `cancel`). **Jede Aktion wird einzeln bestätigt**: Die Seite zeigt genau, was gesendet wird (Methode und Endpunkt), und sendet nichts, bis du diesen Plan mit dem Einmal-Token bestätigst. Das GitHub-Token braucht die Berechtigung (`workflow` für Läufe, `repo` für Issues und Pull Requests; sonst wird die Ablehnung von GitHub angezeigt). Jeder Versuch wird in `github_actions_log.jsonl` protokolliert. Der KI-Assistent hat keine Möglichkeit, eine davon zu starten.

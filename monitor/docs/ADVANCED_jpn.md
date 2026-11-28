@@ -37,6 +37,8 @@
 
 既定は引き続き自分の `gh` ログインです。`github_token.enabled` をオンにすると、設定 > 詳細設定でトークンを貼り付けられます。トークンはシステムの安全な保管庫(Windows DPAPI、macOSキーチェーン、Linux Secret Service)に、無い場合のみ権限600のファイルに保存されます(ページに表示されます)。`actions_monitor.json`、ログ、バージョン情報パネル、サポート用テキストには決して書かれず、プロセスの環境経由でのみ `gh` に渡ります。**トークンを削除**ボタンですべての場所から消去します。
 
+トークンを保存する代わりに、Vault、SOPS、Bitwarden、クラウドのシークレット保管庫から読むこともできます(`secrets.backend`、`github_token.enabled` もオン):[PLUGINS_jpn.md](PLUGINS_jpn.md) を参照。
+
 ## GitHub への操作
 
 `github_actions.enabled` をオンにすると、失敗した実行の再実行(`rerun_failed`、`rerun_run`、`rerun_job`)、実行のキャンセル(`cancel`)、Issue やプルリクエストのクローズ(`close_issue`、`close_pr`)、マージ(`merge_pr`、`github_actions.merge_method` を使用)ができます。使えるのは `github_actions.allowed` にある名前だけです(既定は `rerun_failed` と `cancel`)。**各操作は個別に確認されます**。ページは送信内容(メソッドとエンドポイント)を正確に表示し、そのプランを使い捨てトークンで確認するまで何も送りません。GitHub トークンには権限が必要です(実行には `workflow`、Issue とプルリクエストには `repo`。なければ GitHub の拒否が表示されます)。すべての試行は `github_actions_log.jsonl` に記録されます。AIアシスタントはこれらを開始できません。

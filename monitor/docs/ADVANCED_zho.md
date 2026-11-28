@@ -37,6 +37,8 @@
 
 默认仍是你自己的 `gh` 登录。开启 `github_token.enabled` 后,你可以在设置 > 高级中粘贴令牌:它保存在系统安全存储中(Windows DPAPI、macOS 钥匙串、Linux Secret Service),只有在缺失时才保存到权限 600 的文件中(页面会说明)。它绝不会写入 `actions_monitor.json`、日志、“关于”面板或支持文本,只通过进程环境传给 `gh`。**删除令牌**按钮会从所有位置清除它。
 
+监视器也可以不保存令牌,而是从 Vault、SOPS、Bitwarden 或云端机密库读取(`secrets.backend`,同时开启 `github_token.enabled`):见 [PLUGINS_zho.md](PLUGINS_zho.md)。
+
 ## 对 GitHub 的操作
 
 开启 `github_actions.enabled` 后,监视器可以重新运行失败的运行(`rerun_failed`、`rerun_run`、`rerun_job`)、取消运行(`cancel`)、关闭 issue 或 pull request(`close_issue`、`close_pr`)并合并(`merge_pr`,使用 `github_actions.merge_method`)。只能使用 `github_actions.allowed` 中的名称(默认 `rerun_failed` 和 `cancel`)。**每个操作都单独确认**:页面会精确显示将发送的内容(方法和端点),在你用一次性令牌确认该计划之前不发送任何东西。GitHub 令牌需要相应权限(运行需 `workflow`,issue 和 pull request 需 `repo`;否则显示 GitHub 的拒绝)。每次尝试都会写入 `github_actions_log.jsonl`。AI 助手无法启动其中任何一个。

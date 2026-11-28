@@ -28,3 +28,5 @@ Les téléchargements sont anonymes, comptent les robots et les miroirs, et ne c
 ## Export et confidentialité
 
 Le panneau exporte deux fichiers CSV : une ligne par dépôt et par jour, et une par fichier de version et jour où son nombre a changé. `monitor_cli.py traffic export` affiche le premier. Les jours plus anciens que `traffic.keep_days` sont effacés. L'historique reste dans le dossier de données de cet ordinateur ; rien n'est envoyé.
+
+**Limites.** Au plus 500 fichiers de release par dépôt sont comptés ; quand il peut y en avoir plus, la réponse de `/api/traffic` marque le dépôt (`assets_cut`) et son total signifie « au moins ». `traffic.keep_days` élague aussi les dépôts retirés de la liste, tant que le module est activé ; d'ici là leurs jours restent dans le dossier de données et dans l'export CSV.

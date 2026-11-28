@@ -28,3 +28,5 @@ Las descargas son anónimas, incluyen robots y espejos, y no cuentan los archivo
 ## Exportación y privacidad
 
 El panel exporta dos ficheros CSV: una línea por repositorio y día, y una por fichero de release y día en que cambió su cuenta. `monitor_cli.py traffic export` imprime el primero. Los días más antiguos que `traffic.keep_days` se borran. El historial queda en la carpeta de datos de este equipo; no se envía a ningún sitio.
+
+**Límites.** Se cuentan como mucho 500 ficheros de release por repositorio; cuando puede haber más, la respuesta de `/api/traffic` marca el repositorio (`assets_cut`) y su total significa «al menos». `traffic.keep_days` recorta también los repositorios que has quitado de la lista, mientras el módulo está encendido; hasta entonces sus días siguen en la carpeta de datos y en la exportación CSV.

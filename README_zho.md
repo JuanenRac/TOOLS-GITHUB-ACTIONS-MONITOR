@@ -30,44 +30,84 @@
 
 ## 这是什么
 
-- **GitHub Actions 的看守**:使用您自己的 `gh` 登录,读取您所有仓库中每个工作流的最近运行,判断什么是红色、什么卡住了、什么在等您处理。
-- **三个从不写入 GitHub 的哨兵**:CI(运行和工作流)、Collab(需要人处理的 issue 和拉取请求)和 Security(Dependabot、代码扫描、密钥扫描、分支保护)把读到的内容变成同一份列表中的警报。
-- **一个页面,多种查看方式**:位于 `127.0.0.1` 的本地页面,从手机到 4K 墙面屏都能适配(最多同时三块屏幕),另有命令行客户端、终端视图、文件和供您自己仪表板使用的端点。
-- **两个版本**:Lite 面向一个人,只显示运行;Complete 增加多账户、带角色的团队、评分、每个仓库的健康状况、报告和 Docker 服务。
-- **从设计上保护隐私**:除了用您的登录对 GitHub 发出的调用,没有任何内容离开您的电脑;可选 AI 的密钥只留在环境变量中;只有您带明确的 `--go` 运行的批处理命令才会写入 GitHub。
+- **在你电脑上运行的监视器**:用你自己的 `gh` 登录读取仓库,告诉你什么是红的、卡住的或在等你。
+- **一个本地页面**(`127.0.0.1`),另有命令行和终端视图。只需要 Python 和 `gh`。
+- **两个版本**:*Lite* 只看运行记录;*Complete* 包含本页其余全部内容。
+- **除非你另行决定,否则只读**:哨兵只读取。写入的途径见[哪些功能会写入 GitHub](#writes)。
+- **数据归你**:数据留在你的电脑上。凡是把数据发到别处的功能(通知、AI、导出)都要你亲自开启。
 
 ## 功能
 
-- **是否为红，只用一条规则**：默认分支上每个工作流最后一次已结束的运行。已取消或已跳过的运行不会掩盖之前的失败。
-- **哨兵**：安全警报、仓库卫生、陈旧的拉取请求、可发布的版本、等待签名的构建，以及通俗易懂的报告。
-- **Collab 哨兵与统一警报列表**：需要人来处理的未关闭 Issue 和拉取请求（被遗忘的、严重的、等待评审的、陈旧草稿、冲突），只读且按自己的周期运行；“警报”标签页把所有哨兵汇总成一个列表，可按来源筛选，并提供会自行结束的本地静音。
-- **状态栏、全屏与可排序的表格**：页面底部显示最重要的提示（以及显示全部提示的窗口）、连接、配额、最近一次读取、模式、地址和时钟；全屏按钮；“仓库”和“历史”可按一列或多列排序，并可自选列。
-- **作为客户端的命令行**：`bin/monitor_cli.py`（`status`、`health`、`alerts`、`accounts`、`live`、`doctor`、`score`）读取运行中监视器给出的信息，支持 `--json` 和稳定的退出码；从不向 GitHub 写入。
-- **两份面向 AI 的技能包**：简短的英文指南，分别给监视器内置的 AI(本地或来自提供商)和从外部与其交互的 AI(命令行、仅 HTTP 或文件、MCP、事件流)，由代码生成以确保没有遗漏；可用 `python bin/monitor_cli.py install-skill internal|external --dest 文件夹` 安装，或在设置的 AI 标签页中复制（`monitor/docs/SKILLS_zho.md`）。
-- **失败与经验**：本地的 CI 失败记录簿、把每个失败归入某个类别的规则、附带本可阻止该失败的防护的经验库（`monitor/docs/LESSONS_zho.md`）、24 小时和 7 天的趋势、`ai/LESSONS.md`、`/api/ai/lessons`，以及供任何 AI 工具使用的推送前简报；只读，不会有内容离开本机。
-- **各种屏幕尺寸与多块屏幕**：页面可适应从手机到 4K 的窗口，竖放或旋转均可，一台监视器最多可提供三块屏幕（`/screen/1` 到 `/screen/3`），每块都有自己的标签页和方向（`monitor/docs/SCREENS_zho.md`）。
-- **每个账户一个评分**：由 CI 的可靠性、速度、恢复时间以及协作告警被关闭的快慢得出的 0 到 100 的数值、A 到 E 的等级和趋势；无法支撑数值时显示“校准中”或“数据不足”，并说明尚未涵盖的内容，显示在页面页眉，有 `score` 命令，下降时会提醒，并出现在指标和 MCP 服务器中（`monitor/docs/SCORE.md`）。
-- **安全哨兵（仅 Complete，默认关闭）**：它不向 GitHub 写入任何内容，只读取 Dependabot、代码扫描和密钥扫描的未处理警报、默认分支是否受保护、工作流的默认权限，以及（如有需要）代码所有者；每个仓库和每种信号生成一条警报，把发现计入评分的第五部分，并说明哪些内容无法读取（`monitor/docs/SENTINEL_SECURITY_zho.md`）。
-- **供应链哨兵（仅 Complete，默认关闭）**：它不向 GitHub 写入任何内容，通过 API（无需克隆）读取每个仓库的工作流文件，当某个 Action 未固定到提交或跟随移动分支、某个工作流给令牌 `write-all` 或未声明权限、或 `pull_request_target` 检出拉取请求的代码时，每个仓库和每种信号生成一条警报；发现来自工作流检查器，密钥的值从不被读取，无法读取的仓库会被列出而不是算作干净（`monitor/docs/SENTINEL_SUPPLY_zho.md`）。
-- **每个仓库和团队的健康状况（仅 Complete）**：把 CI、三个哨兵的警报、发布就绪情况和活跃度汇总为一个状态（差、警告、正常或未查看）和一个风险值；团队标签页把最需要人处理的仓库排在前面，提供筛选、每个仓库的详情以及用于墙面屏幕的深度链接；同样的数据也可通过 `/api/team/health`、`/api/repos/<owner>/<repo>/health` 和 `team` 命令获得（`monitor/docs/HEALTH_zho.md`）。
-- **报告、操作日志和 Apprise（仅 Complete）**：按 cron 计划或按需生成账户报告（评分、变化、需要人处理的仓库、未处理的警报），格式为 HTML 和 Markdown，默认关闭（`monitor/docs/REPORT_SCHEDULE_zho.md`）；记录谁修改了什么的日志，带哈希链，不含任何值或机密（`monitor/docs/AUDIT_LOG_zho.md`）；以及可选的 Apprise 通知渠道，默认关闭。
-- **作为服务运行**：官方 Docker 镜像（非 root、只读）、带可选代理的 Compose 文件、systemd 单元、深度健康检查，以及创建第一个管理员的命令（`monitor/docs/DEPLOYMENT.md`）。
-- **冻结的 API 与每种用法的指南**：自 2.0.0 起，每个读取端点的形状和错误码都固定在 `monitor/docs/schemas/api_contract.json` 中，一个工具可据此检查任何正在运行的监视器（`monitor/tools/check_api_contract.py`），并为简易版、个人、服务和团队各提供一份简短指南（`monitor/docs/API_zho.md`）。
-- **多账户、团队和数据的存放位置**：每个账户一个进程，带角色和各自账户的用户，文件分放在 `config/`、`data/`、`logs/` 和 `ai/`，可选的 SQLite 存储及其保留与备份，端口成为设置项（`monitor/docs/ACCOUNTS.md`、`monitor/docs/STORAGE.md`、`monitor/docs/LAYOUT.md`）。
-- **可排序、可折叠的列表**：“正在发生”有七种排序方式，告警标签页有九种，并有折叠或展开所有仓库的按钮；该选择按用户记忆。
-- **每位用户的通知**：在团队模式下，每位用户在页面的面板中选择渠道（ntfy、Teams、电子邮件）、最低级别和汇总（`monitor/docs/NOTIFICATIONS_zho.md`）。
-- **设置页面**：在浏览器中修改路径、间隔、配额和开关；只有固定且经过验证的键，每次保存前都会备份。
-- **图表与历史**：计算分钟数、失败和成功，配有动画条形图和每日历史（尊重“减少动态效果”设置）。
-- **八种语言**（en、es、de、fr、it、ja、zh、pt），以英语为基础；在设置中切换。
-- **面向仪表板的输出**：`ci_red.json`、Prometheus 端点和 Grafana 用 JSON 数据源，并附带可导入的 Grafana 仪表板。
-- **保存并打印标签页报告**:TXT、PDF(由监视器自行生成)和 JSON 通过浏览器的“另存为”窗口保存,并提供简洁的打印页面;所有格式使用同一份报告。
-- **栏中的 AI 图标、“关于”中的徽标以及对废弃 Action 的提示**:栏中的两个 AI 图标显示各自状态,点击即可打开其设置;“关于”会显示监视器的徽标,并在您允许时显示您所在组织的徽标;检查器还可以仅作提示,指出工作流所用的 Action 中哪些已归档或不再维护。
-- **批处理工具**：一次计划并触发多个构建；没有 `--go` 就不会触发任何东西。
-- **页面内的“关于”和“帮助”**：**i** 按钮显示版本、版本类型、链接、文件、运行状况和复制支持信息的按钮；**?** 按钮（或 `?` 键）可离线打开全部文档，支持搜索并使用你的语言。控制台提供 `--about` 和 `--help-topics`，以及分标签页的交互式终端应用（可选 `textual`）。
-- **新版本提示**：发布较新版本时显示低调的徽章；它每天只读取一次公开发布页，从不安装任何内容，可以关闭（隔离网络安装中始终关闭）。
-- **签名发布与面向较大部署的可选部分**: 每个版本带有分离签名, 更新程序会校验, 弹窗说明新版本带来什么; 插件、密钥库、外部 CI 源 (只读)、安全态势检查、协作与舰队视图、严格只读模式、网络策略和合规报告在开启前均关闭。
-- **下载与流量由你自己保存 (默认关闭)**: 每天一次读取发布文件的下载次数, 并在拥有 push 权限时读取所选仓库的访问和克隆, 保存在你的电脑上, 提供图表和 CSV (`monitor/docs/TRAFFIC_zho.md`)。“关于”中还有一个自愿的链接, 用于公开告诉大家你在使用本监视器; 除了你自己在 GitHub 上写的内容, 什么都不会发送。
-- **适用于任何账户的配额**：套餐、计费分钟数（公开仓库不计费）、从 GitHub 响应头读取的 API 配额、并发数，以及接近 6 小时上限的作业；数字保存在可编辑的文件中。
+阅读说明:除标注*两个版本*外,均**仅限 Complete**。**默认关闭**表示开启之前什么都不做。
+
+### 监视
+
+- **红与不红只有一条规则**(两个版本):默认分支上每个工作流最后一次完成的运行。取消或跳过的运行绝不掩盖之前的失败。
+- **页面**(两个版本):运行中、排队、历史和图表,从手机到 4K,八种语言,带“关于”和离线帮助。
+- **大屏(默认关闭)和信息亭(默认关闭)**:总览、机群、此刻、哨兵;页面最多三个屏幕([SCREENS](monitor/docs/SCREENS_zho.md))。
+- **配额**(两个版本):计费分钟、API 额度、并发数和接近 6 小时上限的作业。
+- **命令行**(部分命令 Lite 也可用):`bin/monitor_cli.py`,支持 `--json`,退出码稳定([CLI](monitor/docs/CLI_zho.md))。
+
+### 哨兵与警报
+
+- **CI**(默认开启):对运行和工作流的检查、安全警报、仓库卫生、可发布的版本和等待签名的构建。
+- **协作、安全、供应链、交付**(各自默认关闭):需要人处理的议题和拉取请求;Dependabot、代码与机密扫描和分支规则([指南](monitor/docs/SENTINEL_SECURITY_zho.md));未固定版本的 Action 和过宽权限([指南](monitor/docs/SENTINEL_SUPPLY_zho.md));发布与标签。读不到的内容会列出名字,绝不算作正常。
+- **统一的警报列表**,可按来源筛选,静音到期自动解除。
+- **外部 CI**(默认关闭,只读):Buildbot、GitLab CI、Jenkins、Azure Pipelines。仅用模拟服务器测试过;Jenkins 和 Azure 为实验性功能,各有单独开关([指南](monitor/docs/EXTERNAL_CI_zho.md))。
+- **安全态势**(默认关闭,只读):仓库和组织的保护情况,对照 OWASP 和 CIS。这不是认证;组织级检查仅用虚构的应答测试过([指南](monitor/docs/POSTURE_zho.md))。
+
+### 理解
+
+- **评分**(默认开启):0 到 100,附等级字母和趋势,或显示“数据不足”([SCORE](monitor/docs/SCORE_zho.md))。
+- 每个仓库和团队的**健康状况**,需要人处理的排在前面([HEALTH](monitor/docs/HEALTH_zho.md))。
+- **分析**(默认开启):时长、排队时间、步骤、不稳定和变慢的工作流。**时段对比**(默认关闭)。
+- **报告**可随时生成,也可定时生成(默认关闭)([指南](monitor/docs/REPORT_SCHEDULE_zho.md))。标签页可存为 TXT、PDF 或 JSON。
+- **失败与经验**(默认开启,本地):失败记录簿和推送前简报([LESSONS](monitor/docs/LESSONS_zho.md))。
+- **下载量与流量**(默认关闭):本地历史和 CSV;访问和克隆数据需要推送权限([TRAFFIC](monitor/docs/TRAFFIC_zho.md))。
+- **按角色和分组查看机群**;CCTray 和安全只读 API(默认关闭)([指南](monitor/docs/FLEET_APIS_zho.md))。
+
+<a name="writes"></a>
+
+### 哪些功能会写入 GitHub
+
+哨兵和各视图只读取。以下功能会写入:
+
+- **页面操作**(默认关闭):重跑、取消、关闭、合并、批准、启用或触发工作流。只限你允许的操作,**每一次都要确认**,确认前会显示将要发送的内容([指南](monitor/docs/COLLABORATION_zho.md))。
+- **AI 提议的命令**(默认关闭):每条都由人批准。
+- **你亲自输入的批量命令**:`dispatch --go`、`dispatch --real`、`finalize --execute`。
+- **自动执行、不逐次确认**(各自默认关闭):因基础设施原因结束的运行自动重跑一次(`teamwork.auto_rerun`,还需开启操作功能);请 GitHub 重发丢失的 Webhook 投递(`webhook.redeliver.enabled`);WebSocket 传输使用的临时 Webhook。
+- **保持定时任务存活**(默认关闭)只给出提议,确认前不发送任何内容。尚未在真实仓库上试过。
+
+协作视图的新操作仅用虚构的应答测试过。
+
+### 通知与输出
+
+- **通知**(默认关闭):Telegram、Discord、Slack、Matrix、MQTT、ntfy、Teams、邮件、Apprise 或本地地址;团队模式下按用户设置。已用模拟服务器测试([指南](monitor/docs/NOTIFICATIONS_zho.md))。
+- **输出**(默认关闭):`ci_red.json`、Prometheus 指标、Grafana 用 JSON。
+- **传入 Webhook**(默认关闭):签名事件立即更新仓库。
+- **只读 API v1**:作为服务运行时自动开放,单人使用时关闭([指南](monitor/docs/API_V1_zho.md))。
+
+### AI(可选)
+
+- **助手、摘要和聊天**(默认关闭):本地模型或服务商 API。密钥只放在环境变量中。
+- **提议**:AI 建议,人来决定;它从不自行执行命令([指南](monitor/docs/ASSISTANT_zho.md))。
+- **供外部 AI 工具使用**:由你启动的 MCP 服务器(默认只读;通过 MCP 规划操作默认关闭,且仍需有人在监视器中确认)、警报流、实时事件流和两个技能包([SKILLS](monitor/docs/SKILLS_zho.md))。
+
+### 团队、手机与服务
+
+- **多账户**,每个账户一个进程;文件或 SQLite 存储([ACCOUNTS](monitor/docs/ACCOUNTS_zho.md)、[STORAGE](monitor/docs/STORAGE_zho.md))。
+- **团队模式**(默认关闭):用户与角色。**网络模式**(默认关闭):用令牌从其他设备访问。
+- **手机**(默认关闭):把页面安装为应用并用二维码配对。原生 Android 应用**尚未提供**:其仓库只有项目骨架。
+- **服务**:官方 Docker 镜像、Compose 和 systemd 单元([指南](monitor/docs/DEPLOYMENT_zho.md))。
+- **公开演示**:可自行构建的静态副本,数据为虚构;它不会自动发布。
+
+### 扩展、验证与合规
+
+- **插件**(默认关闭):两个官方插件,以及他人签名的插件。签名不等于沙箱,在 Windows 和 macOS 上插件仍可访问网络([指南](monitor/docs/PLUGINS_zho.md))。
+- **机密**(默认关闭):GitHub 令牌存入系统钥匙串,或从 Vault、SOPS、Bitwarden 或云端机密库读取。仅用模拟服务器和开发模式的 Vault 测试过。
+- **合规**(默认关闭):严格只读模式(拒绝一切对 GitHub 的写入)、网络策略、报告、保留期限、法律保全、可签名或导出的操作日志。日志本身默认开启。这不是认证([指南](monitor/docs/COMPLIANCE_zho.md))。
+- **签名发布**:从 2.2.0 起更新器会校验签名。已安装的 2.1.x 在第一次升级时不会校验([UPDATE](monitor/docs/UPDATE_zho.md))。
+- **新版本提示**(默认开启):绝不自行安装。
 
 ## 能节省什么
 
@@ -90,7 +130,7 @@
 | **版本** | **2.2.1** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **需要** | Python 3.11+ 和 GitHub CLI（`gh auth login`）；不需要其他东西(终端视图使用可选的 `rich` 包) |
 | **打开** | 仅在 `127.0.0.1` 上的页面，支持八种语言 |
-| **写入 GitHub** | 绝不自行写入：只有你用明确的 `--go` 运行的批处理命令才会 |
+| **写入 GitHub** | 哨兵从不写入;页面操作、AI 命令和批量命令需要你确认;另有少数自动功能,全部默认关闭([清单](#writes)) |
 | **导出** | `ci_red.json`、Prometheus 指标和 Grafana 用 JSON（开启前全部关闭） |
 
 <!-- glance:begin -->
@@ -129,7 +169,7 @@
 
 ## 架构
 
-<p align="center"><img src="images/architecture.svg" alt="架构" width="100%"></p>
+<p align="center"><img src="images/architecture.svg" alt="架构" width="640"></p>
 
 ## 从这里开始：选哪个版本？
 
@@ -161,7 +201,7 @@
 | 标签页 | 现在、哨兵、图表、仓库、历史、设置 | 现在、图表、仓库、历史、简短设置 |
 | 页眉 | 所有磁贴、就绪、签名 | 运行中、排队、24 小时的失败与成功、计算分钟、issue、main 上的红色、仓库、配额、连接 |
 | 哨兵(警报、发布、签名队列、就绪、检查器) | 有 | 无:甚至不会被导入 |
-| 分析、通知、Webhook、AI、Prometheus / Grafana 输出 | 有,开启前默认关闭 | 无:这些路径返回 404 |
+| 分析、通知、Webhook、AI、Prometheus / Grafana 输出 | 有;分析默认开启,其余需你开启 | 无:这些路径返回 404 |
 | 配置 | `actions_monitor.json` | `actions_monitor_lite.json`(首次启动时创建;其中哨兵为关闭) |
 | 状态文件 | `etag_cache.json`、`analytics_history.json` 等 | 同名文件加后缀 `_lite` |
 
@@ -269,7 +309,7 @@
 
 ## 设置
 
-一切都在 `actions_monitor.json` 中（由 `monitor/assets/examples/actions_monitor.example.json` 创建）。**设置** 标签页可安全地编辑它；令牌和机密绝不会显示或保存。生态系统、构建目标和批处理配置是你指定的独立文件（`ecosystems_file`、`targets_file`、`profiles_file`）；附带中性的 `*.example.json` 模板。完整参考：[`monitor/docs/SETTINGS_zho.md`](monitor/docs/SETTINGS_zho.md)。
+所有设置都在 `actions_monitor.json`(由 `monitor/assets/examples/actions_monitor.example.json` 生成)。**设置**标签页只修改固定清单中的键,经过校验,每次保存前先备份;令牌和机密从不显示,也不写入该文件。生态系统、构建目标和批量配置是由你指定的独立文件(`ecosystems_file`、`targets_file`、`profiles_file`),附带中性的 `*.example.json` 模板。完整参考:[`monitor/docs/SETTINGS_zho.md`](monitor/docs/SETTINGS_zho.md)。
 
 ## 面向 Grafana 和仪表板的输出
 
@@ -277,16 +317,11 @@
 
 ## 安全
 
-- 它只监听 `127.0.0.1`，并拒绝 `Host` 或 `Origin` 不是本地的请求。切勿绑定到 `0.0.0.0`：它没有登录。
-- 它不保存任何令牌：使用你自己的 `gh`（除非你在“设置 > 高级”中开启监视器的可选令牌）。
-- 它不会自行向 GitHub 写入任何内容。只有 `dispatch --go`、`dispatch --real` 和 `finalize --execute` 会写入，且仅在你运行它们时。
-- 网络模式和团队模式默认关闭；开启后，登录、角色、锁定和审计日志保护页面，每个请求只针对一个账户进行判断（`monitor/docs/DEPLOYMENT.md`、`monitor/docs/ACCOUNTS.md`）。
-- **分析**:每个工作流的时长、排队时间和每个步骤的 p50 / p95,不稳定的工作流(在同一提交上先失败后通过)以及变慢的工作流;导出到 Prometheus 和 Grafana。
-- **节省配额并能应对断网**:条件读取(304 不消耗任何配额)以及带离线横幅、可自动恢复的“最后画面”模式。
-- **入站 Webhook 与通知**:已签名的事件实时更新仓库;可选地向 Telegram、Discord、Slack、Matrix、MQTT 或本地地址发送消息(绝不写入 GitHub)。
-- **工作流检查器与终端视图**:`bin/lint_workflows.py` 在推送前检查 `.github/workflows`;`bin/tui.py`(可选,使用 `rich`)在控制台中显示实时表格。
-- **AI 助手(默认关闭)**:用 Ollama、OpenAI 兼容服务、Anthropic 或 `gh copilot` 做总结、分类和解释;命令只来自封闭列表,且每一条都要经你确认后才会执行。
-- 设置页面在保存备份副本之后，才会写入固定且经过验证的键。
+- 默认**仅限本机**:监听 `127.0.0.1`,拒绝其他 `Host` 或 `Origin`。网络模式(默认关闭)每个请求都要访问令牌;不加 TLS 时是明文 HTTP,切勿暴露到互联网。
+- 默认**不保存令牌**:使用你自己的 `gh`。让监视器保存令牌是可选功能,默认关闭。
+- **写入 GitHub**:仅限[哪些功能会写入 GitHub](#writes)所列情形。严格只读模式会全部拒绝。
+- **团队模式**(默认关闭):登录、角色、锁定和访问审计([DEPLOYMENT](monitor/docs/DEPLOYMENT_zho.md)、[ACCOUNTS](monitor/docs/ACCOUNTS_zho.md))。
+- **局限**:他人的插件等同于你信任的程序;脱敏无法识别所有机密;没有静态数据加密。
 
 ## 测试
 

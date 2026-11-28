@@ -30,44 +30,84 @@
 
 ## What it is
 
-- **A watcher for your GitHub Actions**: with your own `gh` login it reads the latest runs of every workflow of every repository you own and decides what is red, what is stuck and what is waiting for you.
-- **Three sentinels that never write to GitHub**: CI (runs and workflows), Collab (issues and pull requests that need a person) and Security (Dependabot, code scanning, secret scanning, branch protection) turn what they read into alerts in one list.
-- **One page, several ways to look at it**: a local page on `127.0.0.1` that fits from a phone to a 4K wall screen (up to three screens at once), a command line client, a view in the terminal, files and an endpoint for your own dashboards.
-- **Two editions**: Lite is for one person and only shows the runs; Complete adds several accounts, a team with roles, a score, the health of each repository, reports and a service for Docker.
-- **Private by design**: nothing leaves your computer except the calls to GitHub made with your login; the key of an optional AI stays in an environment variable; writing to GitHub happens only with batch commands you run with an explicit `--go`.
+- **A watcher that runs on your computer**: it reads your repositories with your own `gh` login and says what is red, stuck or waiting for you.
+- **One local page** on `127.0.0.1`, plus a command line and a terminal view. It needs only Python and `gh`.
+- **Two editions**: *Lite* only watches the runs. *Complete* has everything else on this page.
+- **Read only unless you decide otherwise**: the sentinels only read. The ways to write are listed under [What can write to GitHub](#writes).
+- **Yours**: the data stays on your computer. Anything that sends it somewhere else (notifications, AI, exports) is something you switch on.
 
 ## What it does
 
-- **Red or not, by one rule**: the last finished run of each workflow on the default branch. Cancelled and skipped runs never hide an earlier failure.
-- **Sentinel**: security alerts, repository hygiene, stale pull requests, releases that are ready to cut, builds waiting to be signed, and a plain-language report.
-- **Collab sentinel and one list of alerts**: open issues and pull requests that need a person (forgotten, critical, reviews waiting, old drafts, conflicts), read only and on a clock of its own, and an Alerts tab with every sentinel in one list, a filter by origin and local silences that end by themselves.
-- **A status bar, full screen and tables you can sort**: the most important notice (and a window with all of them), the connection, the allowance, the last read, the mode, the address and the clock at the foot of the page; a full screen button; Repositories and History sort by one or several columns, with the columns you choose.
-- **The command line as a client**: `bin/monitor_cli.py` (`status`, `health`, `alerts`, `accounts`, `live`, `doctor`, `score`) reads what the running monitor says, with `--json` and stable exit codes; it never writes to GitHub.
-- **Two skills for AIs**: short guides, in English, for the AI built into the monitor (local or from a provider) and for the AIs that talk to it from outside (command line, plain HTTP or files, MCP, stream), generated from the code so that nothing is left out; installed with `python bin/monitor_cli.py install-skill internal|external --dest FOLDER` or copied from the AI tab of the Settings (`monitor/docs/SKILLS.md`).
-- **Failures and lessons**: a local book of the failures of your CI, rules that file each one under a category, a library of lessons (`monitor/docs/LESSONS.md`) with the guard that would have stopped it, the trend over 24 hours and 7 days, `ai/LESSONS.md`, `/api/ai/lessons` and a brief before a push for any AI tool; read only, nothing leaves the computer.
-- **Every screen size and several screens**: the page fits a window from a phone to 4K, upright or turned, and one monitor can serve up to three screens (`/screen/1` to `/screen/3`), each with its own tabs and orientation (`monitor/docs/SCREENS.md`).
-- **A score for each account**: a number from 0 to 100, a letter from A to E and a trend, from the reliability of the CI, its speed, the time to recover and how fast the collaboration alerts are closed; it says "calibrating" or "not enough data" instead of a number it cannot stand behind, shows what it does not cover yet, sits in the header of the page, has a `score` command, warns when it drops and is in the metrics and the MCP server (`monitor/docs/SCORE.md`).
-- **A security sentinel (Complete only, off by default)**: it reads, without writing anything to GitHub, the open Dependabot, code scanning and secret scanning alerts, whether the default branch is protected, the default permission of the workflows and, if you ask, the code owners; it raises one alert for each repository and signal, counts the findings as the fifth part of the score and says what it could not read (`monitor/docs/SENTINEL_SECURITY.md`).
-- **A supply chain sentinel (Complete only, off by default)**: it reads, without writing anything to GitHub, the workflow files of each repository through the API (no clone) and raises one alert for each repository and signal when an action is not pinned to a commit or follows a moving branch, a workflow gives the token `write-all` or declares no permissions, or `pull_request_target` checks out the code of a pull request; the findings come from the workflow linter, the value of a secret is never read, and a repository it could not read is listed instead of counted as clean (`monitor/docs/SENTINEL_SUPPLY.md`).
-- **The health of each repository and of the team (Complete only)**: CI, alerts of the three sentinels, release readiness and activity in one state (bad, warning, OK or not seen) with a risk number; the Team tab ranks the repositories that need a person first, with filters, a detail for each one and deep links for wall screens; the same data are at `/api/team/health`, `/api/repos/<owner>/<repo>/health` and the `team` command (`monitor/docs/HEALTH.md`).
-- **Reports, a log of actions and Apprise (Complete only)**: a report of the account (score, what changed, repositories that need a person, open alerts) written as HTML and Markdown on a cron schedule or on demand, off by default (`monitor/docs/REPORT_SCHEDULE.md`); a log of who changed what, with a chain of hashes and no value or secret in it (`monitor/docs/AUDIT_LOG.md`); and an optional Apprise channel for notifications, off by default.
-- **As a service**: the official Docker image (non-root, read-only), a Compose file with an optional proxy, a systemd unit, a deep health check and the command that creates the first administrator (`monitor/docs/DEPLOYMENT.md`).
-- **A frozen API and a guide for each use**: from 2.0.0 the shape of every read endpoint and the error codes are fixed in `monitor/docs/schemas/api_contract.json`, a tool checks any running monitor against it (`monitor/tools/check_api_contract.py`), and there is a short guide for the lite edition, for one person, for a service and for a team (`monitor/docs/API.md`).
-- **Several accounts, a team and a place for the data**: one process per account, users with roles and their own accounts, the files in `config/`, `data/`, `logs/` and `ai/`, an optional SQLite storage with retention and backup, and the ports as settings (`monitor/docs/ACCOUNTS.md`, `monitor/docs/STORAGE.md`, `monitor/docs/LAYOUT.md`).
-- **Lists you can sort and fold**: Happening now in seven ways and the Alerts tab in nine, with a button to fold or unfold every repository; the choice is remembered for each user.
-- **Notifications for each user**: in the team mode every user chooses channels (ntfy, Teams, e-mail), the lowest level and digests in a panel of the page (`monitor/docs/NOTIFICATIONS.md`).
-- **Settings page**: change paths, intervals, quotas and switches from the browser; only a fixed list of keys, validated, with a backup before every save.
-- **Charts and history**: compute minutes, failures and successes with animated bars and a daily history (it respects reduced motion).
-- **Eight languages** (en, es, de, fr, it, ja, zh, pt) with English as the base; switch in Settings.
-- **Outputs for dashboards**: `ci_red.json`, a Prometheus endpoint and a JSON source for Grafana, with an importable Grafana dashboard.
-- **Save and print the report of a tab**: TXT, PDF (written by the monitor itself) and JSON through the Save as window of the browser, and a clean printed page; the same report in every format.
-- **AI icons in the bar, logos in About and a notice for abandoned actions**: the two AI icons of the bar show their state and open their settings with a click; About shows the logo of the monitor and, if you allow it, the one of your organization; the linter can also tell, as information only, which actions your workflows use are archived or no longer looked after.
-- **Batch tools**: plan and dispatch many builds at once; nothing is fired without `--go`.
-- **About and Help in the page**: the **i** button shows the version, the edition, the links, the files, the health and a button that copies the information for support; the **?** button (or the key `?`) opens the whole documentation, searchable and in your language, with no Internet. The console has `--about` and `--help-topics`, and a tab-by-tab interactive terminal application (optional `textual`).
-- **Notice of a newer version**: a discreet badge when a newer release is published; it only reads the public releases page once a day, never installs anything and can be switched off (always off when air-gapped).
-- **Signed releases and optional parts for larger setups**: a release carries a detached signature that the updater checks, and a window tells what a newer version brings; plugins, secret stores, external CI sources (read only), posture checks, collaboration and fleet views, a strict read-only mode, a network policy and a compliance report are all off until you switch them on.
-- **Downloads and traffic, kept by you (off by default)**: once a day the download counts of your release files and, with push access, the visits and clones of the repositories you choose, saved on your computer, with charts and CSV (`monitor/docs/TRAFFIC.md`). About also has a voluntary link to say publicly that you use the monitor; nothing is sent unless you write it on GitHub yourself.
-- **Quotas for every account**: plan, billable minutes (public repositories cost none), allowance of the API read from GitHub's headers, concurrency and jobs near the 6-hour limit; the figures are in an editable file.
+How to read it: everything is **Complete only** unless it says *both editions*. **Off** means it does nothing until you switch it on.
+
+### Watch
+
+- **Red or not, one rule** (both editions): the last finished run of each workflow on the default branch. Cancelled and skipped runs never hide an earlier failure.
+- **The page** (both editions): running, queued, history and charts, from a phone to 4K, in eight languages, with About and offline Help.
+- **Wall screens (off) and kiosk (off)**: overview, fleet, right now and sentinels; up to three page screens ([SCREENS](monitor/docs/SCREENS.md)).
+- **Quotas** (both editions): billable minutes, API allowance, concurrency and jobs near the 6-hour limit.
+- **Command line** (a few commands in Lite too): `bin/monitor_cli.py` with `--json` and stable exit codes ([CLI](monitor/docs/CLI.md)).
+
+### Sentinels and alerts
+
+- **CI** (on): the checks of runs and workflows, security alerts, hygiene, releases ready to cut and builds waiting to be signed.
+- **Collab, Security, Supply chain, Delivery** (each off): issues and pull requests that need a person; Dependabot, code and secret scanning and branch rules ([guide](monitor/docs/SENTINEL_SECURITY.md)); unpinned actions and wide permissions ([guide](monitor/docs/SENTINEL_SUPPLY.md)); releases and tags. What could not be read is named, never counted as fine.
+- **One list of alerts** with a filter by origin and silences that end by themselves.
+- **External CI** (off, read only): Buildbot, GitLab CI, Jenkins and Azure Pipelines. Tested against fake servers only; Jenkins and Azure are experimental and have their own switch ([guide](monitor/docs/EXTERNAL_CI.md)).
+- **Posture** (off, read only): how repositories and organization are protected, mapped to OWASP and CIS. Not a certification; organization checks tested with made-up answers only ([guide](monitor/docs/POSTURE.md)).
+
+### Understand
+
+- **Score** (on): 0 to 100 with a letter and a trend, or "not enough data" ([SCORE](monitor/docs/SCORE.md)).
+- **Health** of each repository and of the team, the ones that need a person first ([HEALTH](monitor/docs/HEALTH.md)).
+- **Analytics** (on): durations, queue time, steps, flaky and slower workflows. **Comparing periods** (off).
+- **Reports** on demand, or on a schedule (off) ([guide](monitor/docs/REPORT_SCHEDULE.md)). TXT, PDF or JSON of a tab.
+- **Failures and lessons** (on, local): a book of failures and a brief before a push ([LESSONS](monitor/docs/LESSONS.md)).
+- **Downloads and traffic** (off): a local history with CSV; visits and clones need push access ([TRAFFIC](monitor/docs/TRAFFIC.md)).
+- **Fleet by role and group**; CCTray and security read APIs (off) ([guide](monitor/docs/FLEET_APIS.md)).
+
+<a name="writes"></a>
+
+### What can write to GitHub
+
+The sentinels and the views only read. These write:
+
+- **Actions of the page** (off): re-run, cancel, close, merge, approve, enable or dispatch a workflow. Only the actions you allow, and **each one is confirmed** after showing what will be sent ([guide](monitor/docs/COLLABORATION.md)).
+- **Commands proposed by the AI** (off): a person approves each one.
+- **Batch commands you type**: `dispatch --go`, `dispatch --real` and `finalize --execute`.
+- **Automatic, without a confirmation each time** (each off): one re-run of a run the infrastructure ended (`teamwork.auto_rerun`, also needs the actions on); asking GitHub to resend lost webhook deliveries (`webhook.redeliver.enabled`); the temporary webhooks of the WebSocket transport.
+- **Keeping schedules alive** (off) only proposes; nothing is sent until you confirm. Not tried on a real repository.
+
+The new actions of the collaboration views have been tested against made-up answers only.
+
+### Tell others
+
+- **Notifications** (off): Telegram, Discord, Slack, Matrix, MQTT, ntfy, Teams, e-mail, Apprise or a local address; per user in team mode. Tested against simulated servers ([guide](monitor/docs/NOTIFICATIONS.md)).
+- **Outputs** (off): `ci_red.json`, Prometheus metrics and JSON for Grafana.
+- **Incoming webhook** (off): signed events update a repository at once.
+- **Read API v1**: open by itself when the monitor runs as a service, closed for one person ([guide](monitor/docs/API_V1.md)).
+
+### AI (optional)
+
+- **Assistant, summaries and chat** (off): a local model or a provider's API. The key stays in an environment variable.
+- **Proposals**: the AI suggests, people decide; it never runs a command by itself ([guide](monitor/docs/ASSISTANT.md)).
+- **For outside AI tools**: an MCP server you start (read only by default; planning an action over MCP is off and a person still confirms it in the monitor), a feed, a stream, and two skills ([SKILLS](monitor/docs/SKILLS.md)).
+
+### Teams, phones and service
+
+- **Several accounts**, one process each; files or SQLite ([ACCOUNTS](monitor/docs/ACCOUNTS.md), [STORAGE](monitor/docs/STORAGE.md)).
+- **Team mode** (off): users and roles. **Network mode** (off): reach it from another device, with a token.
+- **Phone** (off): install the page as an app and pair it with a QR code. A native Android app is **not available**: its repository holds only scaffolding.
+- **Service**: official Docker image, Compose and a systemd unit ([guide](monitor/docs/DEPLOYMENT.md)).
+- **Public demo**: a static copy with invented data that you can build; nothing publishes it by itself.
+
+### Extend, verify and comply
+
+- **Plugins** (off): two official ones, and signed ones from other people. A signature is not a sandbox, and on Windows and macOS a plugin keeps network access ([guide](monitor/docs/PLUGINS.md)).
+- **Secrets** (off): the GitHub token in the system keyring, or read from Vault, SOPS, Bitwarden or a cloud secret store. Tested against fake servers and a development Vault only.
+- **Compliance** (off): strict read-only mode (refuses every write to GitHub), a network policy, a report, retention, legal hold and a signed or exported log of actions. The log itself is on. Not a certification ([guide](monitor/docs/COMPLIANCE.md)).
+- **Signed releases**: from 2.2.0 the updater checks the signature. An installed 2.1.x does not check it on that first jump ([UPDATE](monitor/docs/UPDATE.md)).
+- **Notice of a new version** (on): it never installs by itself.
 
 ## What it saves
 
@@ -90,7 +130,7 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 | **Version** | **2.2.1** · [all releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Needs** | Python 3.11+ and the GitHub CLI (`gh auth login`); nothing else (the terminal view uses the optional package `rich`) |
 | **Opens** | a page on `127.0.0.1` only, in eight languages |
-| **Writes to GitHub** | never by itself: only batch commands you run with an explicit `--go` |
+| **Writes to GitHub** | never from a sentinel; page and AI actions and batch commands need your confirmation; a few automations exist, all off ([list](#writes)) |
 | **Exports** | `ci_red.json`, Prometheus metrics and JSON for Grafana (all off until you switch them on) |
 
 <!-- glance:begin -->
@@ -129,7 +169,7 @@ Each line is one part of this repository and the light says how far it is today:
 
 ## Architecture
 
-<p align="center"><img src="images/architecture.svg" alt="Architecture" width="100%"></p>
+<p align="center"><img src="images/architecture.svg" alt="Architecture" width="640"></p>
 
 ## Start here: which edition?
 
@@ -161,7 +201,7 @@ A second, simpler product in the same package: the page of what is running and w
 | Tabs | Now, Sentinel, Charts, Repositories, History, Settings | Now, Charts, Repositories, History, a short Settings |
 | Header | all the tiles, readiness, signing | running, queued, failures and successes of 24 h, compute minutes, issues, red on main, repositories, allowance, connection |
 | Sentinel (alerts, releases, signing queue, readiness, linter) | yes | no: it is not even imported |
-| Analytics, notifications, webhook, AI, Prometheus / Grafana outputs | yes, off until you switch them on | no: those paths answer 404 |
+| Analytics, notifications, webhook, AI, Prometheus / Grafana outputs | yes; analytics on, the rest off until you switch them on | no: those paths answer 404 |
 | Configuration | `actions_monitor.json` | `actions_monitor_lite.json` (created on the first start; the sentinel is off in it) |
 | State files | `etag_cache.json`, `analytics_history.json`... | the same names with the suffix `_lite` |
 
@@ -269,7 +309,7 @@ Each picture follows the light or dark theme of your GitHub page.
 
 ## Settings
 
-Everything lives in `actions_monitor.json` (created from `monitor/assets/examples/actions_monitor.example.json`). The **Settings** tab edits it safely; tokens and secrets are never shown or saved. Ecosystems, build targets and batch profiles are separate files you point to (`ecosystems_file`, `targets_file`, `profiles_file`); neutral `*.example.json` templates are included. Full reference: [`monitor/docs/SETTINGS.md`](monitor/docs/SETTINGS.md).
+Everything lives in `actions_monitor.json` (created from `monitor/assets/examples/actions_monitor.example.json`). The **Settings** tab edits only a fixed list of keys, validated, with a backup before each save; tokens and secrets are never shown or written to that file. Ecosystems, build targets and batch profiles are separate files you point to (`ecosystems_file`, `targets_file`, `profiles_file`), with neutral `*.example.json` templates. Full reference: [`monitor/docs/SETTINGS.md`](monitor/docs/SETTINGS.md).
 
 ## Outputs for Grafana and dashboards
 
@@ -277,16 +317,11 @@ All off by default, local only (`127.0.0.1`) and with no extra token. When enabl
 
 ## Security
 
-- It listens on `127.0.0.1` only and refuses requests whose `Host` or `Origin` is not local. Never bind it to `0.0.0.0`: it has no login.
-- It stores no token: it asks your own `gh` (unless you switch on the optional token of the monitor in Settings > Advanced).
-- It writes nothing to GitHub on its own. Only `dispatch --go`, `dispatch --real` and `finalize --execute` write, and only when you run them.
-- The network mode and the team mode are off by default; when they are on, the login, the roles, the lock-outs and the audit log protect the page, and every request is judged for one account only (`monitor/docs/DEPLOYMENT.md`, `monitor/docs/ACCOUNTS.md`).
-- **Analytics**: p50 / p95 of the duration, of the queue time and of each step of every workflow, flaky workflows (failed, then passed on the same commit) and workflows that got slower; exported to Prometheus and Grafana.
-- **Saves quota and survives a cut**: conditional reads (a 304 costs nothing) and a last-picture mode with an offline banner that resumes by itself.
-- **Incoming webhook and notifications**: signed events update a repository in real time; optional messages to Telegram, Discord, Slack, Matrix, MQTT or a local address (never a write to GitHub).
-- **Workflow linter and terminal view**: `bin/lint_workflows.py` checks `.github/workflows` before you push; `bin/tui.py` (optional, with `rich`) shows a live grid in the console.
-- **AI assistant (off by default)**: summaries, triage and explanations with Ollama, an OpenAI-compatible service, Anthropic or `gh copilot`; commands only from a closed list, run only after you confirm each one.
-- The settings page writes a fixed list of keys, validated, after saving a backup copy.
+- **This computer only** by default: it listens on `127.0.0.1` and refuses other `Host` or `Origin`. The network mode (off) asks for an access token on every request; it is plain HTTP unless you add TLS, so never expose it to the Internet.
+- **No stored token** by default: it asks your own `gh`. Keeping a token in the monitor is optional and off.
+- **Writing to GitHub**: exactly the cases under [What can write to GitHub](#writes). Strict read-only mode refuses all of them.
+- **Team mode** (off): login, roles, lock-outs and an audit of the accesses ([DEPLOYMENT](monitor/docs/DEPLOYMENT.md), [ACCOUNTS](monitor/docs/ACCOUNTS.md)).
+- **Limits**: plugins of other people are programs you trust; redaction cannot recognise every secret; there is no encryption at rest.
 
 ## Tests
 
