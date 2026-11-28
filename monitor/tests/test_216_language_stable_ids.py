@@ -46,9 +46,9 @@ def ids_in(lang):
 class IdsDoNotDependOnTheLanguage(unittest.TestCase):
     def test_the_feed_of_every_panel_has_the_same_ids_in_the_eight_languages(self):
         base = ids_in("en")
-        self.assertGreaterEqual(len(base), 12, "the sample must make alerts in many panels")
+        self.assertGreaterEqual(len(base), 10, "the sample must make alerts in many panels")
         panels_seen = {row["panel"] for row in sentinel_panels.alert_rows(panels_in("en"))}
-        self.assertTrue({"a1", "a3", "a4", "a5", "a6", "a7", "a9", "a10", "a11", "a12", "a13", "collab"} <= panels_seen, panels_seen)
+        self.assertTrue({"a1", "a3", "a4", "a6", "a7", "a10", "a11", "a12", "a13", "collab"} <= panels_seen, panels_seen)      # candidates (a5) and boards (a9) only inform
         for lang in i18n.LANGS:
             self.assertEqual(ids_in(lang), base, lang)
         built = [ai_alerts.build_alert(row, [], "") for row in sentinel_panels.alert_rows(panels_in("es"))]
