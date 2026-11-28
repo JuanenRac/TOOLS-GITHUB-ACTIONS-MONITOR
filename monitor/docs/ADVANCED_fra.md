@@ -37,6 +37,8 @@ Désactivé par défaut : une personne utilise le moniteur sans connexion. Avec 
 
 Le défaut reste votre propre connexion `gh`. Avec `github_token.enabled` activé vous pouvez coller un jeton dans Réglages > Avancé : il est conservé dans le coffre sécurisé du système (DPAPI Windows, Trousseau macOS, Secret Service Linux) et, seulement s'il manque, dans un fichier en permissions 600 (la page le dit). Il n'est jamais écrit dans `actions_monitor.json`, un journal, le panneau À propos ni le texte pour l'assistance, et n'atteint `gh` que par l'environnement du processus. Le bouton **Supprimer le jeton** l'efface partout.
 
+Au lieu de le conserver, le moniteur peut lire le jeton dans Vault, SOPS, Bitwarden ou un coffre dans le nuage (`secrets.backend`, avec `github_token.enabled` activé) : voir [PLUGINS_fra.md](PLUGINS_fra.md).
+
 ## Actions sur GitHub
 
 Avec `github_actions.enabled` activé, le moniteur peut relancer une exécution en échec (`rerun_failed`, `rerun_run`, `rerun_job`), annuler une exécution (`cancel`), fermer une issue ou une pull request (`close_issue`, `close_pr`) et en fusionner une (`merge_pr`, avec `github_actions.merge_method`). Seuls les noms de `github_actions.allowed` sont utilisables (par défaut `rerun_failed` et `cancel`). **Chaque action est confirmée séparément** : la page montre exactement ce qui sera envoyé (méthode et point d'accès) et n'envoie rien tant que vous n'avez pas confirmé ce plan avec le jeton à usage unique. Le jeton GitHub doit avoir la permission (`workflow` pour les exécutions, `repo` pour les issues et pull requests ; sinon le refus de GitHub est affiché). Chaque tentative est écrite dans `github_actions_log.jsonl`. L'assistant IA n'a aucun moyen d'en lancer une.

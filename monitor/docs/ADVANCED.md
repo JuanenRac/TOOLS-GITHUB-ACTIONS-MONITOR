@@ -37,6 +37,8 @@ Off by default: one person uses the monitor with no login. With `auth.enabled` o
 
 The default stays your own `gh` login. With `github_token.enabled` on you can paste a token in Settings > Advanced: it is kept in the secure store of the system (Windows DPAPI, macOS Keychain, Linux Secret Service) and, only when that is missing, in a file with permissions 600 (the page says so). It is never written to `actions_monitor.json`, a log, the About panel or the text for support, and it reaches `gh` through the environment of the process only. The **Delete the token** button removes it from every place.
 
+Instead of keeping it, the monitor can read the token from Vault, SOPS, Bitwarden or a cloud secret store (`secrets.backend`, with `github_token.enabled` on): see [PLUGINS.md](PLUGINS.md).
+
 ## Actions on GitHub
 
 With `github_actions.enabled` on, the monitor can run again a failed run (`rerun_failed`, `rerun_run`, `rerun_job`), cancel a run (`cancel`), close an issue or a pull request (`close_issue`, `close_pr`) and merge one (`merge_pr`, with `github_actions.merge_method`). Only the names in `github_actions.allowed` can be used (by default `rerun_failed` and `cancel`). **Each action is confirmed on its own**: the page shows exactly what will be sent (method and endpoint) and sends nothing until you confirm that plan with the one-use token. The token of GitHub needs the permission (`workflow` for runs, `repo` for issues and pull requests; GitHub's own refusal is shown otherwise). Every attempt is written to `github_actions_log.jsonl`. The AI assistant has no way to start any of these.

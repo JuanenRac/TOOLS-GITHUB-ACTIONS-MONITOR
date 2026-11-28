@@ -37,6 +37,8 @@ Desactivado por defecto: una persona usa el monitor sin login. Con `auth.enabled
 
 Lo predeterminado sigue siendo tu propio inicio de sesión de `gh`. Con `github_token.enabled` activado puedes pegar un token en Ajustes > Avanzado: se guarda en el almacén seguro del sistema (DPAPI de Windows, Llavero de macOS, Secret Service de Linux) y, solo cuando falta, en un fichero con permisos 600 (la página lo dice). Nunca se escribe en `actions_monitor.json`, en un registro, en el panel Acerca de ni en el texto para soporte, y llega a `gh` solo por el entorno del proceso. El botón **Borrar el token** lo elimina de todos los sitios.
 
+En lugar de guardarlo, el monitor puede leer el token de Vault, SOPS, Bitwarden o un almacén de secretos en la nube (`secrets.backend`, con `github_token.enabled` encendido): ver [PLUGINS_spa.md](PLUGINS_spa.md).
+
 ## Acciones sobre GitHub
 
 Con `github_actions.enabled` activado, el monitor puede relanzar una ejecución fallida (`rerun_failed`, `rerun_run`, `rerun_job`), cancelar una ejecución (`cancel`), cerrar un issue o un pull request (`close_issue`, `close_pr`) y fusionar uno (`merge_pr`, con `github_actions.merge_method`). Solo se pueden usar los nombres de `github_actions.allowed` (por defecto `rerun_failed` y `cancel`). **Cada acción se confirma por separado**: la página muestra exactamente qué se enviará (método y endpoint) y no envía nada hasta que confirmes ese plan con el token de un solo uso. El token de GitHub necesita el permiso (`workflow` para ejecuciones, `repo` para issues y pull requests; si no, se muestra el rechazo del propio GitHub). Cada intento se escribe en `github_actions_log.jsonl`. El asistente de IA no tiene forma de iniciar ninguna.

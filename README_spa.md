@@ -26,48 +26,88 @@
 
 > Vigila los workflows de todos tus repositorios y te dice, en una página local, qué está en rojo, qué está atascado y qué te espera.
 
-**GitHub Actions Monitor** es un programa pequeño que se ejecuta en tu propio ordenador. Pregunta a GitHub, con tu propio acceso de `gh`, por las últimas ejecuciones de cada workflow de tus repositorios, decide qué está de verdad en rojo, avisa de lo importante (seguridad, higiene, versiones listas para publicar, cuota) y lo muestra en una página web que solo abre tu equipo. No necesita más que Python y `gh`, nunca guarda un token y, por defecto, solo lee.
+**GitHub Actions Monitor** es un programa pequeño que se ejecuta en tu propio ordenador. Pregunta a GitHub, con tu propio acceso de `gh`, por las últimas ejecuciones de cada workflow de tus repositorios, decide qué está de verdad en rojo, avisa de lo importante (seguridad, higiene, versiones listas para publicar, cuota) y lo muestra en una página web que solo abre tu equipo. No necesita más que Python y `gh`, por defecto no guarda ningún token y solo lee.
 
 ## Qué es
 
-- **Un vigilante de tus GitHub Actions**: con tu propio acceso de `gh` lee las últimas ejecuciones de cada workflow de cada repositorio tuyo y decide qué está en rojo, qué está atascado y qué te espera.
-- **Tres centinelas que nunca escriben en GitHub**: CI (ejecuciones y workflows), Collab (issues y pull requests que necesitan a una persona) y Security (Dependabot, escaneo de código, escaneo de secretos, protección de ramas) convierten lo que leen en alertas de una sola lista.
-- **Una página, varias formas de mirarla**: una página local en `127.0.0.1` que se adapta desde un móvil hasta una pantalla mural 4K (hasta tres pantallas a la vez), un cliente de línea de órdenes, una vista en la terminal, ficheros y un punto de acceso para tus propios paneles.
-- **Dos ediciones**: Lite es para una persona y solo muestra las ejecuciones; Complete añade varias cuentas, un equipo con roles, una puntuación, la salud de cada repositorio, informes y un servicio para Docker.
-- **Privado por diseño**: nada sale de tu equipo salvo las llamadas a GitHub hechas con tu acceso; la clave de una IA opcional se queda en una variable de entorno; solo se escribe en GitHub con las órdenes por lotes que lanzas con un `--go` explícito.
+- **Un vigilante que corre en tu ordenador**: lee tus repositorios con tu propio acceso de `gh` y dice qué está en rojo, atascado o esperándote.
+- **Una página local** en `127.0.0.1`, más línea de órdenes y vista de terminal. Solo necesita Python y `gh`.
+- **Dos ediciones**: *Lite* solo mira las ejecuciones. *Complete* tiene todo lo demás de esta página.
+- **Solo lectura salvo que decidas otra cosa**: los centinelas solo leen. Las formas de escribir están en [Qué puede escribir en GitHub](#writes).
+- **Tuyo**: los datos se quedan en tu ordenador. Todo lo que los envíe fuera (notificaciones, IA, exportaciones) lo enciendes tú.
 
 ## Qué hace
 
-- **Rojo o no, con una sola regla**: la última ejecución terminada de cada workflow en la rama por defecto. Las ejecuciones canceladas u omitidas nunca tapan un fallo anterior.
-- **Centinela**: alertas de seguridad, higiene de repositorios, pull requests antiguas, versiones listas para publicar, compilaciones pendientes de firma y un parte en lenguaje llano.
-- **Centinela Collab y una lista de alertas**: incidencias y pull requests abiertos que necesitan a una persona (olvidados, críticos, revisiones en espera, borradores viejos, conflictos), solo lectura y con un reloj propio, y una pestaña Alertas con todos los centinelas en una lista, filtro por origen y silencios locales que acaban solos.
-- **Barra de estado, pantalla completa y tablas ordenables**: el aviso más importante (y una ventana con todos), la conexión, la cuota, la última lectura, el modo, la dirección y el reloj al pie de la página; un botón de pantalla completa; Repositorios e Historial se ordenan por una o varias columnas, con las columnas que elijas.
-- **La línea de comandos como cliente**: `bin/monitor_cli.py` (`status`, `health`, `alerts`, `accounts`, `live`, `doctor`, `score`) lee lo que dice el monitor en marcha, con `--json` y códigos de salida estables; nunca escribe en GitHub.
-- **Dos skills para IAs**: guías cortas, en inglés, para la IA integrada en el monitor (local o de un proveedor) y para las IA que hablan con él desde fuera (línea de comandos, HTTP o archivos, MCP, stream), generadas desde el código para que no falte nada; se instalan con `python bin/monitor_cli.py install-skill internal|external --dest CARPETA` o se copian desde la pestaña IA de los Ajustes (`monitor/docs/SKILLS_spa.md`).
-- **Fallos y lecciones**: un libro local de los fallos de su CI, reglas que clasifican cada uno en una categoría, una biblioteca de lecciones (`monitor/docs/LESSONS_spa.md`) con la guardia que lo habría evitado, la tendencia de 24 horas y 7 días, `ai/LESSONS.md`, `/api/ai/lessons` y un resumen previo al push para cualquier herramienta de IA; solo lectura, nada sale del equipo.
-- **Todos los tamaños de pantalla y varias pantallas**: la página se ajusta a una ventana desde un móvil hasta 4K, vertical o girada, y un monitor puede servir hasta tres pantallas (`/screen/1` a `/screen/3`), cada una con sus pestañas y su orientación (`monitor/docs/SCREENS_spa.md`).
-- **Una puntuación por cuenta**: un número de 0 a 100, una letra de A a E y una tendencia, hechos con la fiabilidad de la CI, su velocidad, el tiempo de recuperación y lo rápido que se cierran las alertas de colaboración; dice «calibrando» o «datos insuficientes» en vez de un número que no puede respaldar, muestra lo que todavía no cubre, está en la cabecera de la página, tiene una orden `score`, avisa cuando baja y está en las métricas y en el servidor MCP (`monitor/docs/SCORE.md`).
-- **Un centinela de seguridad (solo Complete, apagado por defecto)**: lee, sin escribir nada en GitHub, las alertas abiertas de Dependabot, del análisis de código y del análisis de secretos, si la rama por defecto está protegida, el permiso por defecto de los flujos y, si se pide, los propietarios del código; genera una alerta por repositorio y señal, cuenta los hallazgos como quinta parte de la puntuación y dice lo que no pudo leer (`monitor/docs/SENTINEL_SECURITY.md`).
-- **Un centinela de cadena de suministro (solo Complete, apagado por defecto)**: lee, sin escribir nada en GitHub, los ficheros de flujo de cada repositorio por la API (sin clonar) y genera una alerta por repositorio y señal cuando una acción no está fijada a un commit o sigue una rama móvil, un flujo da al token `write-all` o no declara permisos, o `pull_request_target` descarga el código de una pull request; los hallazgos salen del linter de flujos, el valor de un secreto nunca se lee y un repositorio que no pudo leer se lista en vez de contarse como limpio (`monitor/docs/SENTINEL_SUPPLY_spa.md`).
-- **La salud de cada repositorio y del equipo (solo Complete)**: CI, alertas de los tres centinelas, preparación de versiones y actividad en un estado (malo, aviso, bien o sin ver) con un número de riesgo; la pestaña Equipo ordena primero los repositorios que necesitan a una persona, con filtros, un detalle de cada uno y enlaces directos para pantallas de pared; los mismos datos están en `/api/team/health`, `/api/repos/<owner>/<repo>/health` y la orden `team` (`monitor/docs/HEALTH_spa.md`).
-- **Informes, registro de acciones y Apprise (solo Complete)**: un informe de la cuenta (puntuación, cambios, repositorios que necesitan a una persona, alertas abiertas) escrito en HTML y Markdown según un horario cron o a petición, apagado por defecto (`monitor/docs/REPORT_SCHEDULE_spa.md`); un registro de quién cambió qué, con una cadena de hashes y sin valores ni secretos (`monitor/docs/AUDIT_LOG_spa.md`); y un canal opcional de Apprise para las notificaciones, apagado por defecto.
-- **Como servicio**: la imagen oficial de Docker (sin root, de solo lectura), un fichero Compose con proxy opcional, una unidad de systemd, una comprobación de salud profunda y la orden que crea el primer administrador (`monitor/docs/DEPLOYMENT.md`).
-- **Una API congelada y una guía para cada uso**: desde la 2.0.0 la forma de cada endpoint de lectura y los códigos de error están fijados en `monitor/docs/schemas/api_contract.json`, una herramienta comprueba cualquier monitor en marcha contra ese contrato (`monitor/tools/check_api_contract.py`) y hay una guía breve para la edición lite, para una persona, para un servicio y para un equipo (`monitor/docs/API_spa.md`).
-- **Varias cuentas, un equipo y un sitio para los datos**: un proceso por cuenta, usuarios con roles y sus propias cuentas, los ficheros en `config/`, `data/`, `logs/` y `ai/`, un almacenamiento SQLite opcional con retención y copia de seguridad, y los puertos como ajustes (`monitor/docs/ACCOUNTS.md`, `monitor/docs/STORAGE.md`, `monitor/docs/LAYOUT.md`).
-- **Listas que se ordenan y se pliegan**: «Ocurriendo ahora» de siete maneras y la pestaña de Alertas de nueve, con un botón para plegar o desplegar todos los repositorios; la elección se recuerda por usuario.
-- **Notificaciones para cada usuario**: en el modo equipo cada usuario elige canales (ntfy, Teams, correo), el nivel mínimo y los resúmenes en un panel de la página (`monitor/docs/NOTIFICATIONS_spa.md`).
-- **Página de ajustes**: cambia rutas, intervalos, cuotas e interruptores desde el navegador; solo una lista fija de claves, validadas, con copia de seguridad antes de cada guardado.
-- **Gráficas e historial**: minutos de cómputo, fallos y éxitos con barras animadas y un historial diario (respeta el movimiento reducido).
-- **Ocho idiomas** (en, es, de, fr, it, ja, zh, pt) con el inglés como base; se cambia en Ajustes.
-- **Salidas para paneles**: `ci_red.json`, un punto de acceso Prometheus y una fuente JSON para Grafana, con un panel de Grafana importable.
-- **Guardar e imprimir el informe de una pestaña**: TXT, PDF (escrito por el propio monitor) y JSON por la ventana Guardar como del navegador, y una página impresa limpia; el mismo informe en todos los formatos.
-- **Iconos de IA en la barra, logos en Acerca de y aviso de acciones abandonadas**: los dos iconos de IA de la barra muestran su estado y abren sus ajustes con un clic; Acerca de muestra el logo del monitor y, si lo permites, el de tu organización; el linter también puede indicar, solo a título informativo, qué acciones que usan tus workflows están archivadas o ya no se mantienen.
-- **Herramientas por lotes**: planifican y lanzan muchas compilaciones a la vez; nada se lanza sin `--go`.
-- **Acerca de y Ayuda en la página**: el botón **i** muestra la versión, la edición, los enlaces, los archivos, el estado de salud y un botón que copia la información para soporte; el botón **?** (o la tecla `?`) abre toda la documentación, con búsqueda y en tu idioma, sin Internet. La consola tiene `--about` y `--help-topics`, y una aplicación interactiva de terminal por pestañas (`textual` opcional).
-- **Aviso de versión nueva**: una insignia discreta cuando se publica una versión más nueva; solo lee la página pública de versiones una vez al día, nunca instala nada y se puede apagar (siempre apagado en una instalación aislada).
-- **Releases firmadas y partes opcionales para instalaciones mayores**: cada release lleva una firma separada que comprueba el actualizador, y una ventana cuenta qué trae una versión nueva; complementos, almacenes de secretos, fuentes de CI externas (solo lectura), comprobaciones de postura, vistas de colaboración y de flota, un modo estricto de solo lectura, una política de red y un informe de cumplimiento están apagados hasta que los enciendas.
-- **Descargas y tráfico, guardados por ti (apagado de fábrica)**: una vez al día las descargas de los ficheros de tus releases y, con permiso de escritura, las visitas y clonados de los repositorios que elijas, guardados en tu equipo, con gráficas y CSV (`monitor/docs/TRAFFIC_spa.md`). Acerca de tiene además un enlace voluntario para decir públicamente que usas el monitor; no se envía nada salvo lo que escribas tú en GitHub.
-- **Cuotas para cualquier cuenta**: plan, minutos facturables (los repositorios públicos no cuestan), cuota de la API leída de las cabeceras de GitHub, concurrencia y jobs cerca del límite de 6 horas; las cifras están en un archivo editable.
+Cómo leerlo: todo es **solo de Complete** salvo que diga *ambas ediciones*. **Apagado** significa que no hace nada hasta que lo enciendas.
+
+### Vigilar
+
+- **Rojo o no, una sola regla** (ambas ediciones): la última ejecución terminada de cada workflow en la rama por defecto. Las canceladas u omitidas nunca tapan un fallo anterior.
+- **La página** (ambas ediciones): en marcha, en cola, historial y gráficas, desde un móvil hasta 4K, en ocho idiomas, con Acerca de y Ayuda sin conexión.
+- **Pantallas murales (apagadas) y quiosco (apagado)**: general, flota, ahora mismo y centinelas; hasta tres pantallas de la página ([SCREENS](monitor/docs/SCREENS_spa.md)).
+- **Cuotas** (ambas ediciones): minutos facturables, cuota de la API, concurrencia y jobs cerca del límite de 6 horas.
+- **Línea de órdenes** (algunas órdenes también en Lite): `bin/monitor_cli.py` (`status`, `alerts`, `doctor`, `score`) con `--json` y códigos de salida estables ([CLI](monitor/docs/CLI_spa.md)).
+
+### Centinelas y alertas
+
+- **CI** (encendido): las comprobaciones de ejecuciones y workflows, alertas de seguridad, higiene, versiones listas para publicar y compilaciones pendientes de firma.
+- **Collab, Security, cadena de suministro y Delivery** (cada uno apagado): incidencias y pull requests que necesitan a una persona; Dependabot, escaneo de código y de secretos y reglas de rama ([guía](monitor/docs/SENTINEL_SECURITY_spa.md)); acciones sin fijar y permisos amplios ([guía](monitor/docs/SENTINEL_SUPPLY_spa.md)); versiones y etiquetas. Lo que no se pudo leer se nombra, nunca cuenta como correcto.
+- **Una lista de alertas** con filtro por origen y silencios que terminan solos.
+- **CI externa** (apagada, solo lectura): Buildbot, GitLab CI, Jenkins y Azure Pipelines. Probada solo contra servidores simulados; Jenkins y Azure son experimentales y tienen su propio interruptor ([guía](monitor/docs/EXTERNAL_CI_spa.md)).
+- **Postura** (apagada, solo lectura): cómo están protegidos los repositorios y la organización, relacionado con OWASP y CIS. No es una certificación; las comprobaciones de organización solo se han probado con respuestas inventadas ([guía](monitor/docs/POSTURE_spa.md)).
+
+### Entender
+
+- **Puntuación** (encendida): de 0 a 100 con letra y tendencia, o «datos insuficientes» ([SCORE](monitor/docs/SCORE_spa.md)).
+- **Salud** de cada repositorio y del equipo, primero los que necesitan a una persona ([HEALTH](monitor/docs/HEALTH_spa.md)).
+- **Analítica** (encendida): duraciones, cola, pasos, workflows inestables y más lentos. **Comparar periodos** (apagado).
+- **Informes** a petición, o programados (apagado) ([guía](monitor/docs/REPORT_SCHEDULE_spa.md)). TXT, PDF o JSON de una pestaña.
+- **Fallos y lecciones** (encendido, local): un libro de fallos y un resumen antes de subir cambios ([LESSONS](monitor/docs/LESSONS_spa.md)).
+- **Descargas y tráfico** (apagado): historial local con CSV; las visitas y clonados piden permiso de escritura ([TRAFFIC](monitor/docs/TRAFFIC_spa.md)).
+- **Flota por función y grupo**; APIs de lectura CCTray y de seguridad (apagadas) ([guía](monitor/docs/FLEET_APIS_spa.md)).
+
+<a name="writes"></a>
+
+### Qué puede escribir en GitHub
+
+Los centinelas y las vistas solo leen. Esto sí escribe:
+
+- **Acciones de la página** (apagadas): relanzar, cancelar, cerrar, fusionar, aprobar, activar o lanzar un workflow. Solo las acciones que permitas, y **cada una se confirma** tras mostrar lo que se enviará ([guía](monitor/docs/COLLABORATION_spa.md)).
+- **Órdenes propuestas por la IA** (apagado): una persona aprueba cada una.
+- **Órdenes por lotes que escribes tú**: `dispatch --go`, `dispatch --real` y `finalize --execute`.
+- **Automáticas, sin confirmación cada vez** (cada una apagada): un relanzamiento de una ejecución que terminó por la infraestructura (`teamwork.auto_rerun`, requiere además las acciones encendidas); pedir a GitHub que reenvíe entregas de webhook perdidas (`webhook.redeliver.enabled`); los webhooks temporales del transporte WebSocket.
+- **Mantener vivas las programaciones** (apagado) solo propone; no se envía nada hasta que confirmes. No probado en un repositorio real.
+
+Las acciones nuevas de las vistas de colaboración solo se han probado con respuestas inventadas.
+
+### Avisar
+
+- **Notificaciones** (apagadas): Telegram, Discord, Slack, Matrix, MQTT, ntfy, Teams, correo, Apprise o una dirección local; por usuario en el modo equipo. Probadas contra servidores simulados ([guía](monitor/docs/NOTIFICATIONS_spa.md)).
+- **Salidas** (apagadas): `ci_red.json`, métricas Prometheus y JSON para Grafana.
+- **Webhook de entrada** (apagado): eventos firmados actualizan un repositorio al momento.
+- **API de lectura v1**: se abre sola cuando el monitor funciona como servicio, cerrada para una persona ([guía](monitor/docs/API_V1_spa.md)).
+
+### IA (opcional)
+
+- **Asistente, resúmenes y chat** (apagados): un modelo local o la API de un proveedor. La clave se queda en una variable de entorno.
+- **Propuestas**: la IA sugiere y las personas deciden; nunca ejecuta una orden sola ([guía](monitor/docs/ASSISTANT_spa.md)).
+- **Para IAs externas**: un servidor MCP que arrancas tú (solo lectura por defecto; planificar una acción por MCP está apagado y aun así una persona la confirma en el monitor), un flujo de avisos, un flujo en directo y dos skills ([SKILLS](monitor/docs/SKILLS_spa.md)).
+
+### Equipos, móviles y servicio
+
+- **Varias cuentas**, un proceso cada una; ficheros o SQLite ([ACCOUNTS](monitor/docs/ACCOUNTS_spa.md), [STORAGE](monitor/docs/STORAGE_spa.md)).
+- **Modo equipo** (apagado): usuarios y roles. **Modo de red** (apagado): entrar desde otro dispositivo, con token.
+- **Móvil** (apagado): instalar la página como app y emparejarla con un código QR. Una app nativa de Android **no está disponible**: su repositorio solo tiene el armazón.
+- **Servicio**: imagen oficial de Docker, Compose y una unidad de systemd ([guía](monitor/docs/DEPLOYMENT_spa.md)).
+- **Demo pública**: una copia estática con datos inventados que puedes construir; nada la publica solo.
+
+### Ampliar, verificar y cumplir
+
+- **Complementos** (apagados): dos oficiales y los firmados de otras personas. Una firma no es un aislamiento, y en Windows y macOS un complemento conserva el acceso a la red ([guía](monitor/docs/PLUGINS_spa.md)).
+- **Secretos** (apagado): el token de GitHub en el llavero del sistema, o leído de Vault, SOPS, Bitwarden o un almacén de secretos en la nube. Probado solo contra servidores simulados y un Vault de desarrollo.
+- **Cumplimiento** (apagado): modo estricto de solo lectura (rechaza toda escritura en GitHub), política de red, informe, retención, conservación legal y registro de acciones firmado o exportado. El registro en sí está encendido. No es una certificación ([guía](monitor/docs/COMPLIANCE_spa.md)).
+- **Releases firmadas**: desde la 2.2.0 el actualizador comprueba la firma. Una 2.1.x instalada no la comprueba en ese primer salto ([UPDATE](monitor/docs/UPDATE_spa.md)).
+- **Aviso de versión nueva** (encendido): nunca instala solo.
 
 ## Qué ahorra
 
@@ -90,7 +130,7 @@ Método, supuestos y cómo medirlo en tu propio uso: [`monitor/docs/PRODUCTIVITY
 | **Versión** | **2.2.1** · [todas las versiones](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Necesita** | Python 3.11+ y la CLI de GitHub (`gh auth login`); nada más (la vista de consola usa el paquete opcional `rich`) |
 | **Se abre** | en una página de `127.0.0.1` solamente, en ocho idiomas |
-| **Escribe en GitHub** | nunca por sí solo: solo las órdenes por lotes que lances con un `--go` explícito |
+| **Escribe en GitHub** | nunca desde un centinela; las acciones de la página y de la IA y las órdenes por lotes piden tu confirmación; hay unas pocas automáticas, todas apagadas ([lista](#writes)) |
 | **Exporta** | `ci_red.json`, métricas Prometheus y JSON para Grafana (todo apagado hasta que lo actives) |
 
 <!-- glance:begin -->
@@ -129,7 +169,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 
 ## Arquitectura
 
-<p align="center"><img src="images/architecture.svg" alt="Arquitectura" width="100%"></p>
+<p align="center"><img src="images/architecture.svg" alt="Arquitectura" width="640"></p>
 
 ## Empieza aquí: ¿qué edición?
 
@@ -161,7 +201,7 @@ Un segundo producto, más sencillo, en el mismo paquete: la página de lo que co
 | Pestañas | Ahora, Centinela, Gráficas, Repositorios, Historial, Configuración | Ahora, Gráficas, Repositorios, Historial, una Configuración corta |
 | Cabecera | todos los recuadros, preparación, firma | en curso, en cola, fallos y éxitos de 24 h, minutos de cómputo, issues, rojos en main, repositorios, cuota, conexión |
 | Centinela (alertas, releases, cola de firma, preparación, linter) | sí | no: ni siquiera se importa |
-| Analítica, notificaciones, webhook, IA, salidas Prometheus / Grafana | sí, apagadas hasta que las actives | no: esas rutas responden 404 |
+| Analítica, notificaciones, webhook, IA, salidas Prometheus / Grafana | sí; la analítica encendida, el resto apagado hasta que lo enciendas | no: esas rutas responden 404 |
 | Configuración | `actions_monitor.json` | `actions_monitor_lite.json` (se crea en el primer arranque; el centinela va apagado) |
 | Archivos de estado | `etag_cache.json`, `analytics_history.json`... | los mismos nombres con el sufijo `_lite` |
 
@@ -269,7 +309,7 @@ Cada imagen sigue el tema claro u oscuro de tu página de GitHub.
 
 ## Ajustes
 
-Todo vive en `actions_monitor.json` (se crea desde `monitor/assets/examples/actions_monitor.example.json`). La pestaña **Ajustes** lo edita con seguridad; los tokens y secretos nunca se muestran ni se guardan. Los ecosistemas, los objetivos de compilación y los perfiles de lotes son ficheros aparte a los que apuntas (`ecosystems_file`, `targets_file`, `profiles_file`); se incluyen plantillas neutras `*.example.json`. Referencia completa: [`monitor/docs/SETTINGS_spa.md`](monitor/docs/SETTINGS_spa.md).
+Todo vive en `actions_monitor.json` (se crea desde `monitor/assets/examples/actions_monitor.example.json`). La pestaña **Ajustes** edita solo una lista fija de claves, validadas, con copia de seguridad antes de cada guardado; los tokens y secretos nunca se muestran ni se escriben en ese fichero. Los ecosistemas, los objetivos de compilación y los perfiles de lotes son ficheros aparte a los que apuntas (`ecosystems_file`, `targets_file`, `profiles_file`), con plantillas neutras `*.example.json`. Referencia completa: [`monitor/docs/SETTINGS_spa.md`](monitor/docs/SETTINGS_spa.md).
 
 ## Salidas para Grafana y paneles
 
@@ -277,16 +317,11 @@ Todo apagado por defecto, solo local (`127.0.0.1`) y sin token adicional. Al act
 
 ## Seguridad
 
-- Escucha solo en `127.0.0.1` y rechaza las peticiones cuyo `Host` u `Origin` no sean locales. No lo enlaces nunca a `0.0.0.0`: no tiene inicio de sesión.
-- No guarda ningún token: usa tu propio `gh` (salvo que actives el token opcional del monitor en Ajustes > Avanzado).
-- No escribe nada en GitHub por sí solo. Solo `dispatch --go`, `dispatch --real` y `finalize --execute` escriben, y únicamente cuando tú los lanzas.
-- El modo de red y el modo de equipo están apagados por defecto; encendidos, el acceso, los roles, los bloqueos y el registro de auditoría protegen la página, y cada petición se juzga para una sola cuenta (`monitor/docs/DEPLOYMENT.md`, `monitor/docs/ACCOUNTS.md`).
-- **Analítica**: p50 / p95 de la duración, del tiempo en cola y de cada paso de cada workflow, workflows inestables (fallan y luego pasan en el mismo commit) y workflows que se han vuelto más lentos; exportado a Prometheus y Grafana.
-- **Ahorra cuota y sobrevive a un corte**: lecturas condicionales (un 304 no cuesta nada) y un modo de última imagen con aviso de sin conexión que se reanuda solo.
-- **Webhook de entrada y notificaciones**: eventos firmados actualizan un repositorio en tiempo real; mensajes opcionales a Telegram, Discord, Slack, Matrix, MQTT o una dirección local (nunca una escritura en GitHub).
-- **Linter de workflows y vista de consola**: `bin/lint_workflows.py` revisa `.github/workflows` antes de subir; `bin/tui.py` (opcional, con `rich`) muestra una cuadrícula en vivo en la consola.
-- **Asistente de IA (apagado por defecto)**: resúmenes, triaje y explicaciones con Ollama, un servicio compatible con OpenAI, Anthropic o `gh copilot`; solo comandos de una lista cerrada, que se ejecutan únicamente tras confirmar cada uno.
-- La página de ajustes escribe una lista fija de claves, validadas, tras guardar una copia de seguridad.
+- **Solo este equipo** por defecto: escucha en `127.0.0.1` y rechaza otro `Host` u `Origin`. El modo de red (apagado) pide un token de acceso en cada petición; es HTTP sin cifrar salvo que añadas TLS, así que no lo expongas nunca a Internet.
+- **Sin token guardado** por defecto: usa tu propio `gh`. Guardar un token en el monitor es opcional y está apagado.
+- **Escritura en GitHub**: exactamente los casos de [Qué puede escribir en GitHub](#writes). El modo estricto de solo lectura los rechaza todos.
+- **Modo equipo** (apagado): acceso, roles, bloqueos y auditoría de los accesos ([DEPLOYMENT](monitor/docs/DEPLOYMENT_spa.md), [ACCOUNTS](monitor/docs/ACCOUNTS_spa.md)).
+- **Límites**: los complementos de otras personas son programas en los que confías; el ocultado no reconoce todos los secretos; no hay cifrado en reposo.
 
 ## Pruebas
 
