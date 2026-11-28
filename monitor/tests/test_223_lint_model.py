@@ -1,6 +1,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The one shape of a finding of the workflow linter: line range, category, severity and confidence apart, and an extract that never carries a secret."""
+import hashlib
 import json
 import sys
 import unittest
@@ -12,9 +13,9 @@ sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
-from github_actions_monitor.security import lint_registry  # noqa: E402
+from github_actions_monitor.security import lint_model, lint_registry  # noqa: E402
 
-KEYS = {"file", "line", "end_line", "rule", "category", "severity", "confidence", "detail", "kind", "snippet"}
+KEYS = {"fingerprint", "file", "line", "end_line", "rule", "category", "severity", "confidence", "detail", "kind", "snippet"}
 TOKEN = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6"
 TEXT = ("name: CI\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo \"${{ github.head_ref }}\"\n"
         "      - uses: someone/thing@v1  # " + TOKEN + "\n\n  u:\n    runs-on: ubuntu-latest\n")
@@ -75,6 +76,32 @@ class Model(unittest.TestCase):
         self.assertEqual(lint_registry.confidence("secrets_in_clear", "known_pattern"), "high")
         self.assertEqual(lint_registry.confidence("secrets_in_clear", "unknown_value"), "low")
         self.assertEqual(lint_registry.confidence("pr_target"), "medium")
+
+
+class Fingerprint(unittest.TestCase):
+    def marks(self, text, name="ci.yml"):
+        return {(f["rule"], f["detail"]): f["fingerprint"] for f in lw.lint_text(text, name, all_rules()) if f["rule"] != "no_timeout"}
+
+    def test_it_survives_lines_added_above_a_new_tag_and_the_long_path(self):
+        before = self.marks(TEXT)
+        moved = self.marks("# a note\n\n" + TEXT.replace("checkout@v4", "checkout@v5"), ".github/workflows/ci.yml")
+        self.assertEqual({k[0]: v for k, v in before.items()}["permissions"], moved[("permissions", "missing")])
+        self.assertEqual(before[("unpinned_uses", "actions/checkout@v4")], moved[("unpinned_uses", "actions/checkout@v5")])
+        self.assertEqual(before[("injection", "")], moved[("injection", "")])
+
+    def test_two_equal_lines_have_two_fingerprints_and_all_differ(self):
+        found = lw.lint_text(TEXT + "    steps:\n      - uses: actions/checkout@v4\n", "ci.yml", all_rules())
+        marks = [f["fingerprint"] for f in found]
+        self.assertEqual(len(marks), len(set(marks)))
+
+    def test_the_value_of_a_secret_is_not_part_of_it(self):
+        base = "on: [push]\nenv:\n  API_TOKEN: {}\n"
+        one, two = (lw.lint_text(base.format(v), "ci.yml") for v in (TOKEN, TOKEN[:-4] + "zzzz"))
+        self.assertEqual([f["fingerprint"] for f in one], [f["fingerprint"] for f in two])
+
+    def test_recipe_1_never_changes_silently(self):
+        text = "1\x1finjection\x1fci.yml\x1fx\x1f0"
+        self.assertEqual(lint_model.fingerprint("injection", ".github/workflows/ci.yml", "x"), "1:" + hashlib.sha256(text.encode()).hexdigest()[:32])
 
 
 if __name__ == "__main__":

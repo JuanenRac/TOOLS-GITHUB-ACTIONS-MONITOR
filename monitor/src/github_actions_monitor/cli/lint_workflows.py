@@ -253,7 +253,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     if (rules.get("no_timeout") or {}).get("enabled", False):
         for start, job in jobs_without_timeout(lines):
             add("no_timeout", start, job, end_line=block_end(lines, start))
-    return found
+    return lint_model.seal(found)
 
 
 def block_end(lines, start):
@@ -388,8 +388,10 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
     if cfg.get("enabled", False):      # optional: the action and its scripts are read only when the rule is on
         action = action_files(root or path)
         if action:
+            traps = []
             for file, number, declared in container_action_traps(action[0], action[1]):
-                out.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
+                traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
+            out += lint_model.seal(traps)
     return out, problems
 
 
