@@ -1,9 +1,12 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The one shape of a finding of the workflow linter: line range, category, severity and confidence apart, and an extract that never carries a secret."""
+import contextlib
 import hashlib
+import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -12,10 +15,11 @@ sys.path.insert(0, str(HERE / "src"))
 sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
+from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
 from github_actions_monitor.security import lint_model, lint_registry  # noqa: E402
 
-KEYS = {"fingerprint", "file", "line", "end_line", "rule", "category", "severity", "confidence", "detail", "kind", "snippet"}
+KEYS = {"col", "end_col", "observed", "expected", "fingerprint", "file", "line", "end_line", "rule", "category", "severity", "confidence", "detail", "kind", "snippet"}
 TOKEN = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6"
 TEXT = ("name: CI\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo \"${{ github.head_ref }}\"\n"
         "      - uses: someone/thing@v1  # " + TOKEN + "\n\n  u:\n    runs-on: ubuntu-latest\n")
@@ -102,6 +106,42 @@ class Fingerprint(unittest.TestCase):
     def test_recipe_1_never_changes_silently(self):
         text = "1\x1finjection\x1fci.yml\x1fx\x1f0"
         self.assertEqual(lint_model.fingerprint("injection", ".github/workflows/ci.yml", "x"), "1:" + hashlib.sha256(text.encode()).hexdigest()[:32])
+
+
+class Span(unittest.TestCase):
+    def setUp(self):
+        self.found = lw.lint_text(TEXT, "ci.yml", all_rules())
+        self.lines = TEXT.split("\n")
+
+    def cut(self, item):
+        return self.lines[item["line"] - 1][item["col"] - 1:item["end_col"] - 1]
+
+    def test_the_span_is_what_was_matched_and_both_sides_are_said(self):
+        by = {(f["rule"], f["line"]): f for f in self.found}
+        uses, injection = by[("unpinned_uses", 7)], by[("injection", 8)]
+        self.assertEqual((self.cut(uses), uses["observed"], uses["expected"]), ("actions/checkout@v4", "@v4", "@<40-hex commit SHA>"))
+        self.assertEqual((self.cut(injection), injection["observed"]), ("${{ github.head_ref }}", "${{ github.head_ref }}"))
+        self.assertEqual(by[("permissions", 1)]["observed"], "")
+
+    def test_a_secret_shows_neither_its_value_nor_its_length(self):
+        item = [f for f in self.found if f["rule"] == "secrets_in_clear"][0]
+        self.assertEqual(item["col"], item["end_col"])
+        self.assertEqual(item["observed"], "github_token: ***")
+        named = lw.lint_text("env:\n  API_TOKEN: " + "q9Zr7LmV3xTb2WkP8sYd4NcA6hGj" + "\n", "ci.yml")
+        item = [f for f in named if f["rule"] == "secrets_in_clear"][0]
+        self.assertEqual((item["col"], item["end_col"], item["observed"]), (3, 12, "API_TOKEN: ***"))
+
+    def test_details_prints_span_both_sides_and_the_fix_in_the_language_chosen(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "ci.yml").write_text(TEXT, encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                lw.main([folder, "--details", "--lang", "es"])
+        self.addCleanup(i18n.set_language, "en")
+        self.assertIn("encontrado: @v4", out.getvalue())
+        self.assertIn("se espera: @<40-hex commit SHA>", out.getvalue())
+        self.assertIn("Fija la acci", out.getvalue())
+        self.assertNotIn(TOKEN, out.getvalue())
 
 
 if __name__ == "__main__":

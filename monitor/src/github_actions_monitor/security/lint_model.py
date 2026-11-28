@@ -7,6 +7,9 @@
   rule, category         which rule and what it is about (`lint_registry`)
   severity, confidence   how serious it would be (info/warn/bad) and how sure the linter is (low/medium/high): two different things
   detail, kind           what the rule names and, for some rules, the class of what was matched
+  col, end_col           the span in characters, from 1 (`end_col` is the column after it) on `line` and `end_line`. Equal when there is no span to give: the whole file, or a line that could hold a secret
+                         (its length would say how long the secret is)
+  observed, expected     what the file says and what it should say, as workflow syntax (the same in every language); `observed` is "" when the thing is missing. Never the value of a secret
   snippet                the line of the file, shortened; EMPTY whenever the line could hold a secret
   fingerprint            "<recipe>:<32 hex>": the same finding keeps it when the file is edited elsewhere. It identifies a finding inside ONE repository (key it by repository and fingerprint)
 
@@ -20,6 +23,8 @@ import re
 from github_actions_monitor.security import lint_registry, redactor
 
 MAX_SNIPPET = 200
+SECRET_REF = "${{ secrets.NAME }}"
+PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
 USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action")      # about the action, whatever its ref says today
 DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name")
@@ -63,7 +68,33 @@ def seal(findings):
     return findings
 
 
-def finding(file, line, rule, severity, detail="", kind="", end_line=None, text="", secret_like=False):
-    return {"file": file, "line": line, "end_line": max(line, end_line or line), "rule": rule, "category": lint_registry.category(rule), "severity": severity,
+def expectation(rule, detail=""):
+    """(observed, expected) of a finding, from its rule and what the rule names. `injection` gives the observed expression itself, so its caller passes it."""
+    ref = detail.split("@", 1)[1] if "@" in detail else ""
+    pairs = {
+        "unpinned_uses": ("@" + ref, "@<40-hex commit SHA>"),
+        "own_action_main": ("@" + ref, "@<tag | commit SHA>"),
+        "permissions": ("permissions: write-all" if detail == "write-all" else "", PERMISSIONS),
+        "permissions_top": ("", PERMISSIONS),
+        "secrets_in_clear": (detail + ": ***", SECRET_REF),
+        "injection": (detail, 'env: VALUE: ${{ ... }}  +  "$VALUE"'),
+        "pr_target": ("pull_request_target + ref: <pull request>", "pull_request"),
+        "no_timeout": ("", "timeout-minutes: <n>"),
+        "secrets_inherit": ("secrets: inherit", "secrets: { NAME: " + SECRET_REF + " }"),
+        "archived_action": (detail, "<maintained action>"),
+        "container_input_name": (detail, detail.replace("-", "_")),
+    }
+    observed, expected = pairs[rule]
+    safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone
+    return (observed if safe else ""), expected
+
+
+def finding(file, line, rule, severity, detail="", kind="", end_line=None, text="", secret_like=False, span=None, observed=None):
+    """`span` = (start, end) indexes in `text` of what was matched; without it the span is the line without its indentation. `observed` replaces the one the rule gives."""
+    shown, expected = expectation(rule, detail if observed is None or rule != "injection" else observed)
+    start, end = span if span else (len(text) - len(text.lstrip()), len(text.rstrip()))
+    if secret_like and not (span and rule == "secrets_in_clear" and kind != "known_pattern"):      # only the name of a variable has a length that says nothing
+        end = start
+    return {"col": start + 1, "end_col": max(start, end) + 1, "observed": shown, "expected": expected, "file": file, "line": line, "end_line": max(line, end_line or line), "rule": rule, "category": lint_registry.category(rule), "severity": severity,
             "confidence": lint_registry.confidence(rule, kind), "detail": detail, "kind": kind,
             "snippet": "" if rule == "secrets_in_clear" else snippet(text, secret_like)}

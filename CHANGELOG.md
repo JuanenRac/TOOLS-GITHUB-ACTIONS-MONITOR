@@ -15,6 +15,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
 - **Workflow linter: complete rule metadata.** One registry holds each rule's category, default severity, confidence, whether it is optional, the page of GitHub's documentation about it and, in the eight languages, how to fix it.
 - **Workflow linter: stable fingerprint of a finding.** Each finding has an identifier with a versioned recipe that survives edits elsewhere in the file and a new tag of the same action; no secret is ever part of it.
+- **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
 
 ## [2.2.1]
 
