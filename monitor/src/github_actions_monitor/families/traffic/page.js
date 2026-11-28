@@ -39,7 +39,7 @@
     if(!j.repos.length){body.append(el("p",T("ui.traffic.none")));return}
     j.repos.forEach(r=>{
       body.append(el("h3",r.repo));
-      body.append(el("p",T("ui.traffic.summary",{downloads:shown(r.downloads),day:r.day||"–"})));
+      body.append(el("p",T("ui.traffic.summary",{downloads:(r.assets_cut?"≥ ":"")+shown(r.downloads),day:r.day||"–"})));
       [["releases_status","ui.traffic.col_downloads"],["traffic_status","ui.traffic.col_traffic"]].forEach(pair=>{
         if(r[pair[0]]!=="ok")body.append(el("p",T(pair[1])+": "+T("ui.traffic.status_"+r[pair[0]])));
       });

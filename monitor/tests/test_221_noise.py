@@ -88,5 +88,13 @@ class StrictRequests(unittest.TestCase):
                 self.assertEqual(ask(url, method, body=body), "read_only_strict", url)
 
 
+class OneSummary(unittest.TestCase):
+    def test_several_slow_workflows_are_one_alert_with_a_stable_id(self):
+        def panel(*repos):
+            return {"id": "a12", "title": "t", "level": "warn", "rows": [{"repo": r, "text": "ci is slower", "url": "", "level": "warn", "key": "slow:ci", "ref": None} for r in repos]}
+        two, three = sentinel_panels.alert_rows([panel("a", "b")]), sentinel_panels.alert_rows([panel("a", "b", "c")])
+        self.assertEqual((len(two), len(three), two[0]["ident_workflow"]), (1, 1, three[0]["ident_workflow"]))
+
+
 if __name__ == "__main__":
     unittest.main()

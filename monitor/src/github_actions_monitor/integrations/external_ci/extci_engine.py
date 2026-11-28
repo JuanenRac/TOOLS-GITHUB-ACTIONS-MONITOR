@@ -301,6 +301,8 @@ def status(config):
         for source in configured(config):
             entry = STATE.get(source["id"])
             why = degraded_reason(entry, cfg) if entry else ""
+            if entry and not why and entry["last_ok"] and entry["last_try"] - entry["last_ok"] > 4 * max(300, cfg["refresh_seconds"]):
+                why = "stale"
             if not entry or not entry["last_try"]:
                 state = "pending"
             elif why or entry["reason"]:

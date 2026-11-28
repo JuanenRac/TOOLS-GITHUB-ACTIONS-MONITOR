@@ -185,7 +185,7 @@ def alert_rows(panel_list):
     for panel in panel_list:
         if panel["level"] not in ("bad", "warn") or panel["id"] == "a2":      # A2 is the red workflows: they are already alerts of their own
             continue
-        rows = _one_per_repo(panel["rows"]) if panel["id"] == "a3" else panel["rows"]
+        rows = _one_per_repo(panel["rows"]) if panel["id"] == "a3" else _together(panel["rows"]) if panel["id"] == "a12" else panel["rows"]
         for row in rows:
             if _only_informs(panel["id"], row):
                 continue
@@ -199,6 +199,13 @@ def alert_rows(panel_list):
 def _only_informs(panel, row):
     """Rows that stay on the panel and never open an alert: candidates for a release, the state of the project boards and the sections of A10 that are not a fault."""
     return (panel == "a5" and row["key"] == "candidate") or panel == "a9" or (panel == "a10" and row["level"] != "bad")
+
+
+def _together(rows):
+    """Several slow workflows are one alert that names them, whose id does not change when the list does."""
+    if len(rows) < 2:
+        return rows
+    return [dict(rows[0], repo="", ref=None, key="slow", text="; ".join(f"{r['repo']}: {r['text']}" for r in rows)[:600])]
 
 
 def _one_per_repo(rows):

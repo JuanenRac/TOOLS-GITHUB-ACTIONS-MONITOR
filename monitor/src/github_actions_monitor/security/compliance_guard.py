@@ -288,7 +288,7 @@ def command_refusal(argv):
     if STATE["strict"]:
         if program == "gh" and not gh_is_read(rest):
             return "read_only_strict"
-        if program == "git" and "push" in rest:
+        if program == "git" and ("push" in rest or any(str(a).startswith("alias.") for a in rest)):      # an alias given on the line can be a push
             return "read_only_strict"
         if program == "act" and not any(a in ("-l", "--list", "-n", "--dryrun", "--version", "--help") for a in rest):
             return "read_only_strict"

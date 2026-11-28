@@ -160,6 +160,15 @@ SENDERS = {"file": send_file, "syslog": send_syslog, "http": send_http}
 
 
 def run(config, where=None, log=None, now=None, sender=None):
+    """`_run` with the cursor to itself: the command line and the cycle never send the same lines twice. Never raises."""
+    try:
+        with locks.os_lock(Path(where or state_path()), 30.0):
+            return _run(config, where, log, now, sender)
+    except OSError:
+        return load_state(where)
+
+
+def _run(config, where=None, log=None, now=None, sender=None):
     """One pass: sends what waits, in batches, and moves the cursor after each batch that arrived. Returns the state. Never raises."""
     now = time.time() if now is None else now
     state = load_state(where)
