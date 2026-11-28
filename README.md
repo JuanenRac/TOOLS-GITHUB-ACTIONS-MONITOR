@@ -26,7 +26,7 @@
 
 > Watches the workflows of every repository you own and tells you, on one local page, what is red, what is stuck and what is waiting for you.
 
-**GitHub Actions Monitor** is a small program that runs on your own computer. It asks GitHub, through your own `gh` login, for the latest runs of every workflow of your repositories, decides what is really red, raises alerts (security, hygiene, releases that are ready, quota) and shows everything on a web page that only your machine can open. It has no dependencies beyond Python and `gh`, it never stores a token and, by default, it only reads.
+**GitHub Actions Monitor** is a small program that runs on your own computer. It asks GitHub, through your own `gh` login, for the latest runs of every workflow of your repositories, decides what is really red, raises alerts (security, hygiene, releases that are ready, quota) and shows everything on a web page that only your machine can open. It has no dependencies beyond Python and `gh`, by default it stores no token and it only reads.
 
 ## What it is
 
@@ -46,7 +46,7 @@ How to read it: everything is **Complete only** unless it says *both editions*. 
 - **The page** (both editions): running, queued, history and charts, from a phone to 4K, in eight languages, with About and offline Help.
 - **Wall screens (off) and kiosk (off)**: overview, fleet, right now and sentinels; up to three page screens ([SCREENS](monitor/docs/SCREENS.md)).
 - **Quotas** (both editions): billable minutes, API allowance, concurrency and jobs near the 6-hour limit.
-- **Command line** (a few commands in Lite too): `bin/monitor_cli.py` with `--json` and stable exit codes ([CLI](monitor/docs/CLI.md)).
+- **Command line** (a few commands in Lite too): `bin/monitor_cli.py` (`status`, `alerts`, `doctor`, `score`) with `--json` and stable exit codes ([CLI](monitor/docs/CLI.md)).
 
 ### Sentinels and alerts
 

@@ -26,7 +26,7 @@
 
 > Vigia os workflows de todos os seus repositórios e diz-lhe, numa página local, o que está a vermelho, o que está encravado e o que o espera.
 
-O **GitHub Actions Monitor** é um pequeno programa que corre no seu próprio computador. Pergunta ao GitHub, com o seu próprio acesso `gh`, as últimas execuções de cada workflow dos seus repositórios, decide o que está mesmo a vermelho, avisa do que importa (segurança, higiene, versões prontas, quota) e mostra tudo numa página web que só o seu computador consegue abrir. Só precisa de Python e `gh`, nunca guarda um token e, por defeito, apenas lê.
+O **GitHub Actions Monitor** é um pequeno programa que corre no seu próprio computador. Pergunta ao GitHub, com o seu próprio acesso `gh`, as últimas execuções de cada workflow dos seus repositórios, decide o que está mesmo a vermelho, avisa do que importa (segurança, higiene, versões prontas, quota) e mostra tudo numa página web que só o seu computador consegue abrir. Só precisa de Python e `gh`, por predefinição não guarda nenhum token e apenas lê.
 
 ## O que é
 
@@ -46,7 +46,7 @@ Como ler: tudo é **só da Complete**, salvo onde diz *ambas as edições*. **De
 - **A página** (ambas as edições): em curso, em fila, histórico e gráficos, do telemóvel ao 4K, em oito idiomas, com Acerca de e Ajuda sem ligação.
 - **Ecrãs de parede (desligados) e quiosque (desligado)**: visão geral, frota, agora e sentinelas; até três ecrãs da página ([SCREENS](monitor/docs/SCREENS_por.md)).
 - **Quotas** (ambas as edições): minutos faturáveis, quota da API, concorrência e jobs perto do limite de 6 horas.
-- **Linha de comandos** (alguns comandos também na Lite): `bin/monitor_cli.py` com `--json` e códigos de saída estáveis ([CLI](monitor/docs/CLI_por.md)).
+- **Linha de comandos** (alguns comandos também na Lite): `bin/monitor_cli.py` (`status`, `alerts`, `doctor`, `score`) com `--json` e códigos de saída estáveis ([CLI](monitor/docs/CLI_por.md)).
 
 ### Sentinelas e alertas
 

@@ -26,7 +26,7 @@
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
 
-**GitHub Actions Monitor** est un petit programme qui tourne sur votre propre ordinateur. Il interroge GitHub, avec votre propre connexion `gh`, sur les dernières exécutions de chaque workflow de vos dépôts, décide ce qui est vraiment rouge, signale l'important (sécurité, hygiène, versions prêtes, quota) et affiche tout sur une page web que seul votre ordinateur peut ouvrir. Il ne demande que Python et `gh`, ne stocke jamais de jeton et, par défaut, il ne fait que lire.
+**GitHub Actions Monitor** est un petit programme qui tourne sur votre propre ordinateur. Il interroge GitHub, avec votre propre connexion `gh`, sur les dernières exécutions de chaque workflow de vos dépôts, décide ce qui est vraiment rouge, signale l'important (sécurité, hygiène, versions prêtes, quota) et affiche tout sur une page web que seul votre ordinateur peut ouvrir. Il ne demande que Python et `gh`, par défaut ne stocke aucun jeton et ne fait que lire.
 
 ## Ce que c'est
 
@@ -46,7 +46,7 @@ Comment lire : tout est **réservé à Complete** sauf mention *les deux éditio
 - **La page** (les deux éditions) : en cours, en file, historique et graphiques, du téléphone à la 4K, en huit langues, avec À propos et Aide hors ligne.
 - **Écrans muraux (désactivés) et mode borne (désactivé)** : vue générale, flotte, en ce moment et sentinelles ; jusqu'à trois écrans de la page ([SCREENS](monitor/docs/SCREENS_fra.md)).
 - **Quotas** (les deux éditions) : minutes facturables, quota de l'API, concurrence et jobs proches de la limite de 6 heures.
-- **Ligne de commande** (quelques commandes aussi en Lite) : `bin/monitor_cli.py` avec `--json` et des codes de sortie stables ([CLI](monitor/docs/CLI_fra.md)).
+- **Ligne de commande** (quelques commandes aussi en Lite) : `bin/monitor_cli.py` (`status`, `alerts`, `doctor`, `score`) avec `--json` et des codes de sortie stables ([CLI](monitor/docs/CLI_fra.md)).
 
 ### Sentinelles et alertes
 
