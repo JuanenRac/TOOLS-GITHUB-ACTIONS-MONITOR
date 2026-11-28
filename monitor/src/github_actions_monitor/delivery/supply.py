@@ -19,6 +19,7 @@ import fnmatch
 import re
 
 from github_actions_monitor.cli import lint_workflows
+from github_actions_monitor.security import lint_policy
 
 SIGNALS = ("unpinned", "mutable_ref", "permissions_wide", "permissions_missing", "pr_target_checkout")
 CODES = {name: "actions.supply." + name for name in SIGNALS}
@@ -69,7 +70,10 @@ def findings(repo, texts, config=None, owner="", ignore=(), ignore_uses=(), skip
     """[{"signal", "file", "line", "detail", "severity"}] of every workflow file of `repo` (`texts` = {file name: text}), already filtered by `ignore` (patterns `repo:file:rule`), by the comment
     `# monitor-lint: ignore RULE` of the file and by `ignore_uses` (`owner/repo` of the actions that cannot be judged: the ones left out are appended to the list `skipped`, when given, so they are counted and
     never silent). A file the linter cannot process is skipped on its own (its name goes to `unlintable`, when given) and the other files are still judged. Order: by file and line, so the answer is the same for the same texts."""
-    rules, out = lint_rules(config), []
+    rules = lint_policy.rules_for(lint_rules(config), repo)
+    for name in USED_RULES:      # this sentinel has its own switch per signal: the policy changes how serious a finding is and what is exempt
+        rules[name] = {**rules[name], "enabled": True}
+    out = []
     for name in sorted(texts):
         label = ".github/workflows/" + name
         try:
@@ -79,7 +83,7 @@ def findings(repo, texts, config=None, owner="", ignore=(), ignore_uses=(), skip
                 unlintable.append(name)
             continue
         for item in items:
-            if lint_workflows.ignored(repo, item, ignore):
+            if lint_workflows.ignored(repo, item, ignore) or lint_policy.exempted(rules, repo, item):
                 continue
             signal = signal_of(item, repo, owner)
             if signal in ("unpinned", "mutable_ref") and left_out(item["detail"], ignore_uses):

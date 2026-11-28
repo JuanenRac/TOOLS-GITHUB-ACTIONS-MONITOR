@@ -18,6 +18,7 @@
 - 每条发现都带有规则、类别、行范围和列、严重程度以及单独的可信度、实际内容与期望内容、一段简短摘录(该行可能含机密时为空),以及在文件其他位置修改后仍保持不变的指纹。`--json` 输出全部内容;`--details` 在每条发现下连同修复方法一起显示。
 - 信息规则 `archived_action`(开启前不生效;需要 GitHub):列出文件所用的 GitHub Action 和可复用工作流中仓库已**归档**的,并且在开启 `lint.maintenance.inactive` 时,还列出已有 `lint.maintenance.inactive_years` 年(默认 2 年)没有推送的。每个 Action 只向 GitHub 查询一次(命令行用 `--check-actions` 和 `--inactive-years N`;监视器使用自己的配额读取,每次扫描最多 `lint.maintenance.max_calls_per_tick` 个 Action,并将每个回答保留 `lint.maintenance.refresh_seconds` 秒)。它只提供信息:始终是信息级别,绝不会使 `--fail-on` 失败,也不会改变退出码。无法连接 GitHub 时不会判断这些 Action,也不会就它们给出提示,输出会说明有多少个无法读取。
 - 当某项发现达到 `--fail-on`(默认 `bad`)时退出码为 1,因此可作为推送前钩子。当监视器能看到你的克隆时,还会在每日报告中增加一行。使用 `--remote` 时,如果某个仓库无法读取(不存在或令牌看不到、SSO 未授权、无网络)或其名称不是 `OWNER/REPO`,退出码为 2:未读取的仓库绝不会被当作干净。 指定的文件夹或文件不存在,或某个工作流文件无法读取时同样如此:它会在错误输出中点名,其余文件仍会检查,退出码为 2。
+- 策略即代码(`lint.policy.enabled`,默认关闭):监视器应用自身目录下的 `config/lint_policy.json`,绝不使用被分析仓库中的文件:按规则设置严重程度和开关、为匹配模式的仓库设置覆盖值,以及附带理由的豁免。文件只要有任何错误就完全不应用,检查器面板会说明原因。示例:`monitor/assets/examples/lint_policy.example.json`。
 - 看起来像密钥的值会被分类,但绝不会被打印或保存:已知的令牌格式或高熵的长字符串为严重(`bad`);`placeholder`、`dummy`、`changeme`、`ci` 之类可读的占位符只是信息;其他情况为警告;`${{ secrets.X }}`、`${X}` 或空值不算发现。要让某项发现不再出现,在它所在行或上一行写注释:`# monitor-lint: ignore secrets_in_clear 因为这是 docker compose config 的占位符`(规则名或 `all`);或在设置 `lint.ignore` 中列出 `仓库:文件:规则` 模式(可用 `*`)。
 
 

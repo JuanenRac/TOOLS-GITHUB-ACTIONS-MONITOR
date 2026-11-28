@@ -54,7 +54,7 @@ LANGS = ("en", "es", "de", "fr", "it", "ja", "zh", "pt")
 BRAND = "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>"
 LICENSE_LINE = "GPL-3.0-or-later"
 LEGAL = ("LICENSE", "NOTICE", "AUTHORS")
-DATA_JSON = ("targets.example.json", "ecosystems.example.json", "profiles.example.json", "quotas.json")   # only the neutral examples travel: your own files stay outside the package
+DATA_JSON = ("targets.example.json", "ecosystems.example.json", "profiles.example.json", "quotas.json", "lint_policy.example.json")   # only the neutral examples travel: your own files stay outside the package
 PKG = "src/github_actions_monitor"
 REQUIRED_MEMBERS = (f"{PKG}/i18n/__init__.py", f"{PKG}/app/toolconfig.py", f"{PKG}/cli/launcher_msg.py", "LICENSE", "NOTICE", "AUTHORS", "README.txt", f"{EXAMPLES_DIR}/targets.example.json", f"{EXAMPLES_DIR}/ecosystems.example.json",
                     *[f"assets/locales/{l}.json" for l in LANGS], *[f"docs/README_{l}.txt" for l in LANGS], *[f"docs/QUICKSTART_{l}.txt" for l in LANGS], f"{PKG}/cli/gha_dispatch_all.py", f"{PKG}/sentinels/sentinel_local.py",

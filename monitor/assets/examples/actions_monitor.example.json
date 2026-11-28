@@ -692,6 +692,9 @@
     "in_report": true,
     "source": "clone",
     "anonymous_public": false,
+    "policy": {
+      "enabled": false
+    },
     "api": {
       "refresh_seconds": 21600,
       "max_calls_per_tick": 20,

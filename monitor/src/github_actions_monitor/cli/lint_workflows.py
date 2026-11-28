@@ -52,7 +52,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_model, lint_registry  # noqa: E402
+from github_actions_monitor.security import lint_model, lint_policy, lint_registry  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -112,6 +112,7 @@ def settings(config):
         mine = toolconfig.github_owner(config)
         if mine:
             out["rules"]["_own"]["owners"].append(mine.lower())
+    out["policy"] = {"state": "off", "errors": []}
     user = (config or {}).get("lint")
     if not isinstance(user, dict):
         return out
@@ -145,6 +146,11 @@ def settings(config):
                     out["rules"][rule]["enabled"] = item["enabled"]
                 if item.get("severity") in SEVERITIES and rule != "archived_action":      # that one only informs, whatever the file says
                     out["rules"][rule]["severity"] = item["severity"]
+    if lint_policy.enabled(config):      # last: the policy file has the final word over the single switches above
+        policy = lint_policy.load()
+        out["policy"] = {"state": policy["state"], "errors": policy["errors"]}
+        if policy["state"] == "ok":
+            lint_policy.apply(out["rules"], policy["data"])
     return out
 
 
@@ -418,22 +424,23 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
         if not (clone / ".github" / "workflows").is_dir() and not (clone / ".git").exists():
             continue
         texts, _note = mainsource.workflow_texts(clone)      # the default branch of the remote, not the working tree: a clone on an old branch is judged by what main says
-        found = []
-        for name in sorted(texts):
-            found += [f for f in lint_text(texts[name], ".github/workflows/" + name, rules, maintenance) if not ignored(repo, f, ignore)]
+        found = _lint_repo(repo, texts, rules, ignore, maintenance)
         if found:
             result[repo] = found
     return result
+
+
+def _lint_repo(repo, texts, rules, ignore, maintenance):
+    """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
+    mine = lint_policy.rules_for(rules, repo)
+    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]
 
 
 def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
     """{repo: [findings]} for the repositories whose workflow files were read without a clone (`remote_workflows.Reader`). Same rules and same `ignore` as `scan_clones`; no network here."""
     result = {}
     for repo in repos:
-        texts = reader.texts(repo)
-        found = []
-        for name in sorted(texts):
-            found += [f for f in lint_text(texts[name], ".github/workflows/" + name, rules, maintenance) if not ignored(repo, f, ignore)]
+        found = _lint_repo(repo, reader.texts(repo), rules, ignore, maintenance)
         if found:
             result[repo] = found
     return result

@@ -1,0 +1,20 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.2.3",
+ "previous": "2.2.1",
+ "digest": "ca685ee56bff941ecebf426d0c4ea7ffa9fe77a55da63c323d9947dcacc5dc4f",
+ "data_schema": 2,
+ "settings": {
+  "added": [
+   {
+    "key": "lint.policy.enabled",
+    "kind": "bool"
+   }
+  ],
+  "removed": [],
+  "changed": []
+ },
+ "manual": {}
+}
