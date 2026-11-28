@@ -30,6 +30,8 @@ Desde la versión 2.2.0 cada release va firmada: SHA256SUMS tiene una firma Ed25
 
 Clave pública (Ed25519, hex): `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272`. Su huella SHA-256: `6d6b995655147955a1c2fb8a84a02d828606de29b36583799ada6ca5524b5d1a`.
 
+**Si viene de la 2.1.x:** el actualizador que ya tiene todavía no comprueba firmas. Para que este salto se compruebe, descargue `monitor_updater.py` de la release a la que va y ejecute `py -3 -I monitor_updater.py apply --dir <instalacion>`.
+
 Además del zip, una release lleva `monitor_updater.py`, dos listas de materiales (`github_actions_monitor.cdx.json` en CycloneDX y `github_actions_monitor.spdx.json` en SPDX), una firma junto a cada fichero y las atestaciones que GitHub hace de la compilación, que se comprueban con `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR`. La firma prueba quién tiene la clave; la atestación prueba qué workflow construyó el fichero. Son dos comprobaciones separadas.
 
 **Rotación de la clave.** Una clave nueva viaja en una release que lleva la antigua y la nueva durante un solape; la que deja de ser de confianza se quita (o se marca revocada) en una release posterior. El fichero cosign (`github_actions_monitor.zip.cosign.bundle`) registra la firma sin clave del workflow; se comprueba con `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.

@@ -37,6 +37,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Ein Issue über einen fehlgeschlagenen Build ohne Rot auf dem Hauptzweig ist nur zu beobachten; Release-Kandidaten, Projekt-Boards und reine Informationszeilen öffnen keine Warnungen mehr.
 - Der strikte Nur-Lese-Modus lässt nur eine GraphQL-Abfrage und das Token einer Installation senden.
 - Kleinere Härtungen: Schlüssel kleiner Ordnung werden abgelehnt; ein mit Ziffern beginnendes Passwort wird verdeckt; Links anderer bleiben im Triage-Entwurf Text; ein Token ohne TLS geht nur an eine ausgeschriebene private Adresse und nie über einen Proxy; die Ziel-Tabelle bewertet Adressen, nicht Namensanfänge; der Protokollexport schreibt nie in Dateien des Monitors; Attestierungen werden gegen den Release-Workflow geprüft.
+- Der Aktualisierer legt eine alte Sperre unter eigenem Namen beiseite, bevor er sie nimmt, und lehnt Zips mit reservierten Windows-Namen, ungewöhnlichen Zeichen oder nur in der Schreibweise verschiedenen Namen ab. Der Hinweis zum Zurückgehen auf eine unsignierte Version und die Anleitung sagen, was ab 2.1.x geprüft wird und was nicht.
 
 ## [2.2.0]
 
@@ -63,8 +64,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Releases sind signiert und der Updater prüft die Signatur**: ab Version 2.2.0 trägt ein Release eine separate Ed25519-Signatur von SHA256SUMS und jeder Datei, erstellt auf GitHub durch den Release-Workflow. Der Updater (Seite, Fenster, Konsole und Befehlszeile) lehnt ein Release ab 2.2.0 mit fehlender oder falscher Signatur sowie ein unter anderer Version angebotenes signiertes Zip ab, bevor etwas entpackt wird; die Rückkehr zu einer älteren unsignierten Version ist mit Warnung erlaubt.
 - **Zwei Stücklisten und Attestierungen bei jedem Release**: CycloneDX- und SPDX-Dokumente listen jede Datei des Zips und die optionalen Bibliotheken, und der Release-Workflow attestiert die Herkunft der Dateien, die Stückliste und das Protokoll der Qualitätsprüfung.
 - **Die Qualitätsprüfung kann auf GitHub laufen**: ein Workflow führt die gesamte Prüfung auf einem Windows-Runner aus, prüft, dass ein zweiter Build dieselben Bytes ergibt, und hält fest, was gelaufen ist; die Ausführung auf dem eigenen Rechner bleibt möglich und optional.
-- **Ein Schlüsselbund öffentlicher Schlüssel und die Prüfung eines heruntergeladenen Releases**: ein Ort für die Schlüssel, die signieren dürfen (ein privater Wert wird abgelehnt), und die Prüfung eines Ordners mit Release-Dateien ohne Netz. Die Konsolenbefehle dazu folgen separat.
-- **Die Release-Notizen können eine kurze Zusammenfassung in acht Sprachen tragen**, die die Versionsprüfung mit derselben Anfrage liest; sie merkt sich auch eine verworfene Version. Das Fenster, das sie zeigt, folgt separat.
+- **Ein Schlüsselbund öffentlicher Schlüssel und die Prüfung eines heruntergeladenen Releases**: ein Ort für die Schlüssel, die signieren dürfen (ein privater Wert wird abgelehnt), und die Prüfung eines Ordners mit Release-Dateien ohne Netz.
+- **Die Release-Notizen können eine kurze Zusammenfassung in acht Sprachen tragen**, die die Versionsprüfung mit derselben Anfrage liest; sie merkt sich auch eine verworfene Version.
 - **Prüfungen des Repositorys**: Überprüfung der Abhängigkeiten, die ein Pull Request hinzufügt, und CodeQL-Analyse des Codes.
 
 ### Geändert

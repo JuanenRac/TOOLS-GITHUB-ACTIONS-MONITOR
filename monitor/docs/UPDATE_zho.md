@@ -30,6 +30,8 @@
 
 公钥（Ed25519，十六进制）：`380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272`。其 SHA-256 指纹：`6d6b995655147955a1c2fb8a84a02d828606de29b36583799ada6ca5524b5d1a`。
 
+**从 2.1.x 升级：** 现有的更新器尚不校验签名。要让本次升级得到校验，请从目标发布下载 `monitor_updater.py` 并运行 `py -3 -I monitor_updater.py apply --dir <安装目录>`。
+
 除 zip 外，发布还包含 `monitor_updater.py`、两份物料清单（CycloneDX 格式的 `github_actions_monitor.cdx.json` 和 SPDX 格式的 `github_actions_monitor.spdx.json`）、每个文件的签名，以及 GitHub 对构建过程的证明（attestation），可用 `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR` 校验。签名证明谁持有密钥；证明记录说明是哪个工作流构建了该文件。这是两项独立的检查。
 
 **密钥轮换。** 新密钥随一个在重叠期内同时携带新旧密钥的发布分发；不再受信任的密钥在之后的发布中移除（或标记为吊销）。cosign 包（`github_actions_monitor.zip.cosign.bundle`）记录工作流的无密钥签名，可用 `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` 校验。

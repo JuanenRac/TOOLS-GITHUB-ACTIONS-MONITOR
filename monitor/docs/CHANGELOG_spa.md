@@ -37,6 +37,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - Una incidencia de compilación fallida sin rojo en la rama principal queda solo para vigilar; los candidatos a release, los tableros de proyecto y las filas informativas ya no abren avisos.
 - El modo de solo lectura estricto solo deja enviar una consulta GraphQL y el token de una instalación.
 - Refuerzos menores: se rechazan claves de orden pequeño; se oculta una contraseña que empiece por cifras; los enlaces escritos por otros quedan como texto en el borrador de triaje; un token sin TLS solo va a una dirección privada escrita y nunca por un proxy; la tabla de destinos juzga direcciones, no prefijos de nombres; la exportación del registro nunca escribe en los ficheros del monitor; las atestaciones se comprueban contra el flujo de release.
+- El actualizador aparta un cerrojo viejo con un nombre propio antes de tomarlo, y rechaza zips con nombres reservados de Windows, caracteres raros o dos nombres que solo difieran en mayúsculas. El aviso al volver a una versión sin firma y la guía de actualización dicen qué se comprueba y qué no desde la 2.1.x.
 
 ## [2.2.0]
 
@@ -63,8 +64,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Las releases van firmadas y el actualizador comprueba la firma**: desde la versión 2.2.0 una release lleva una firma Ed25519 separada de SHA256SUMS y de cada fichero, hecha en GitHub por el workflow de release. El actualizador (página, ventana, consola y línea de órdenes) rechaza una release desde la 2.2.0 sin firma o con firma incorrecta, y un zip firmado ofrecido con otra versión, antes de descomprimir nada; volver a una versión anterior sin firma está permitido con un aviso.
 - **Dos listas de materiales y atestaciones en cada release**: documentos CycloneDX y SPDX enumeran cada fichero del zip y las librerías opcionales, y el workflow de release atestigua la procedencia de los ficheros, la lista de materiales y el acta de la puerta de calidad.
 - **La puerta de calidad puede ejecutarse en GitHub**: un workflow ejecuta la puerta completa en un runner de Windows, comprueba que una segunda compilación da los mismos bytes y guarda un acta de lo ejecutado; ejecutarla en tu equipo sigue siendo posible y opcional.
-- **Un llavero de claves públicas y la comprobación de una release descargada**: un único sitio para las claves que pueden firmar (un valor privado se rechaza) y la verificación de una carpeta de ficheros de release sin red. Sus órdenes de consola llegan aparte.
-- **Las notas de una release pueden llevar un resumen corto en los ocho idiomas**, leído por la comprobación de versión con la misma petición; además recuerda una versión descartada. La ventana que lo muestra llega aparte.
+- **Un llavero de claves públicas y la comprobación de una release descargada**: un único sitio para las claves que pueden firmar (un valor privado se rechaza) y la verificación de una carpeta de ficheros de release sin red.
+- **Las notas de una release pueden llevar un resumen corto en los ocho idiomas**, leído por la comprobación de versión con la misma petición; además recuerda una versión descartada.
 - **Comprobaciones del repositorio**: revisión de las dependencias que añade un pull request y análisis CodeQL del código.
 
 ### Cambiado

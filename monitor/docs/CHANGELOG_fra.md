@@ -37,6 +37,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Un ticket de compilation échouée sans échec sur la branche par défaut est seulement à surveiller ; les candidats à une version, les tableaux de projet et les lignes informatives n'ouvrent plus d'alertes.
 - Le mode strict en lecture seule ne laisse envoyer qu'une requête GraphQL et le jeton d'une installation.
 - Renforcements mineurs : les clés de petit ordre sont refusées ; un mot de passe commençant par des chiffres est masqué ; les liens écrits par d'autres restent du texte dans le brouillon de triage ; un jeton sans TLS ne va qu'à une adresse privée écrite et jamais par un proxy ; le tableau des destinations juge les adresses et non les débuts de noms ; l'export du journal n'écrit jamais dans les fichiers du moniteur ; les attestations sont vérifiées par rapport au workflow de release.
+- La mise à jour met de côté un ancien verrou sous son propre nom avant de le prendre, et refuse les zips aux noms réservés de Windows, aux caractères inhabituels ou aux noms ne différant que par la casse. L'avis de retour à une version non signée et le guide disent ce qui est vérifié ou non depuis la 2.1.x.
 
 ## [2.2.0]
 
@@ -63,8 +64,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Les versions sont signées et le programme de mise à jour vérifie la signature** : à partir de la 2.2.0, une version porte une signature Ed25519 détachée de SHA256SUMS et de chaque fichier, faite sur GitHub par le workflow de publication. Le programme de mise à jour (page, fenêtre, console et ligne de commande) refuse une version à partir de la 2.2.0 sans signature ou mal signée, ainsi qu'un zip signé proposé sous une autre version, avant toute décompression ; revenir à une ancienne version non signée est permis avec un avertissement.
 - **Deux nomenclatures et des attestations à chaque version** : des documents CycloneDX et SPDX listent chaque fichier du zip et les bibliothèques facultatives, et le workflow atteste la provenance des fichiers, la nomenclature et le procès-verbal du contrôle qualité.
 - **Le contrôle qualité peut s'exécuter sur GitHub** : un workflow exécute tout le contrôle sur un runner Windows, vérifie qu'une seconde construction donne les mêmes octets et garde la trace de ce qui a tourné ; l'exécuter sur son ordinateur reste possible et facultatif.
-- **Un trousseau de clés publiques et la vérification d'une version téléchargée** : un seul endroit pour les clés autorisées à signer (une valeur privée est refusée) et la vérification sans réseau d'un dossier de fichiers de version. Leurs commandes de console arrivent séparément.
-- **Les notes d'une version peuvent porter un court résumé dans les huit langues**, lu par la vérification des mises à jour avec la même requête ; elle mémorise aussi une version écartée. La fenêtre qui l'affiche arrive séparément.
+- **Un trousseau de clés publiques et la vérification d'une version téléchargée** : un seul endroit pour les clés autorisées à signer (une valeur privée est refusée) et la vérification sans réseau d'un dossier de fichiers de version.
+- **Les notes d'une version peuvent porter un court résumé dans les huit langues**, lu par la vérification des mises à jour avec la même requête ; elle mémorise aussi une version écartée.
 - **Contrôles du dépôt** : revue des dépendances ajoutées par une demande de tirage et analyse CodeQL du code.
 
 ### Modifié

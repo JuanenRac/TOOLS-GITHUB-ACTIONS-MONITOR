@@ -37,6 +37,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - Uma issue de compilação falhada sem vermelho no ramo principal fica apenas a vigiar; os candidatos a release, os quadros de projeto e as linhas informativas já não abrem alertas.
 - O modo estrito só de leitura só deixa enviar uma consulta GraphQL e o token de uma instalação.
 - Reforços menores: chaves de ordem pequena são recusadas; uma palavra-passe que comece por algarismos é ocultada; as ligações escritas por outros ficam como texto no rascunho de triagem; um token sem TLS só vai para um endereço privado escrito e nunca por proxy; a tabela de destinos avalia endereços e não inícios de nomes; a exportação do registo nunca escreve nos ficheiros do monitor; as atestações são verificadas contra o workflow de release.
+- O atualizador põe de lado um bloqueio antigo com um nome próprio antes de o tomar, e recusa zips com nomes reservados do Windows, caracteres invulgares ou nomes que só diferem nas maiúsculas. O aviso ao voltar a uma versão sem assinatura e o guia dizem o que se verifica ou não desde a 2.1.x.
 
 ## [2.2.0]
 
@@ -63,8 +64,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **As versões são assinadas e o atualizador verifica a assinatura**: a partir da 2.2.0 uma versão traz uma assinatura Ed25519 separada do SHA256SUMS e de cada ficheiro, feita no GitHub pelo workflow de publicação. O atualizador (página, janela, consola e linha de comandos) recusa uma versão a partir da 2.2.0 sem assinatura ou com assinatura errada, e um zip assinado oferecido com outra versão, antes de descomprimir o que quer que seja; regressar a uma versão anterior sem assinatura é permitido com um aviso.
 - **Duas listas de materiais e atestações em cada versão**: documentos CycloneDX e SPDX listam cada ficheiro do zip e as bibliotecas opcionais, e o workflow atesta a proveniência dos ficheiros, a lista de materiais e a ata do controlo de qualidade.
 - **O controlo de qualidade pode correr no GitHub**: um workflow executa o controlo completo num runner Windows, confirma que uma segunda compilação dá os mesmos bytes e guarda o registo do que correu; executá-lo no próprio computador continua a ser possível e opcional.
-- **Um porta-chaves de chaves públicas e a verificação de uma versão transferida**: um único sítio para as chaves que podem assinar (um valor privado é recusado) e a verificação sem rede de uma pasta de ficheiros de versão. Os comandos de consola chegam à parte.
-- **As notas de uma versão podem trazer um resumo curto nos oito idiomas**, lido pela verificação de atualizações com o mesmo pedido; também memoriza uma versão dispensada. A janela que o mostra chega à parte.
+- **Um porta-chaves de chaves públicas e a verificação de uma versão transferida**: um único sítio para as chaves que podem assinar (um valor privado é recusado) e a verificação sem rede de uma pasta de ficheiros de versão.
+- **As notas de uma versão podem trazer um resumo curto nos oito idiomas**, lido pela verificação de atualizações com o mesmo pedido; também memoriza uma versão dispensada.
 - **Verificações do repositório**: revisão das dependências que um pull request acrescenta e análise CodeQL do código.
 
 ### Alterado

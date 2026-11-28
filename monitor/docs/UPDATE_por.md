@@ -30,6 +30,8 @@ A partir da versão 2.2.0 todas as versões são assinadas: o SHA256SUMS tem uma
 
 Chave pública (Ed25519, hex): `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272`. A sua impressão digital SHA-256: `6d6b995655147955a1c2fb8a84a02d828606de29b36583799ada6ca5524b5d1a`.
 
+**Se vem da 2.1.x:** o atualizador que já tem ainda não verifica assinaturas. Para que este salto seja verificado, transfira `monitor_updater.py` da release de destino e execute `py -3 -I monitor_updater.py apply --dir <instalação>`.
+
 Além do zip, uma versão inclui `monitor_updater.py`, duas listas de materiais (`github_actions_monitor.cdx.json` em CycloneDX e `github_actions_monitor.spdx.json` em SPDX), uma assinatura junto de cada ficheiro e as atestações que o GitHub faz da compilação, que se verificam com `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR`. A assinatura prova quem tem a chave; a atestação prova que workflow construiu o ficheiro. São duas verificações separadas.
 
 **Rotação da chave.** Uma chave nova chega numa versão que traz a antiga e a nova durante uma sobreposição; uma chave que deixa de ser de confiança é retirada (ou marcada como revogada) numa versão posterior. O pacote cosign (`github_actions_monitor.zip.cosign.bundle`) regista a assinatura sem chave do workflow; verifica-se com `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.

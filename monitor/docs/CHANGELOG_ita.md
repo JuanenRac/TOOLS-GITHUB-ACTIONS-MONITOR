@@ -37,6 +37,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Una segnalazione di build fallita senza rosso sul ramo principale è solo da osservare; i candidati a release, le bacheche di progetto e le righe informative non aprono più avvisi.
 - La modalità rigorosa di sola lettura lascia inviare solo una query GraphQL e il token di un'installazione.
 - Rafforzamenti minori: le chiavi di ordine piccolo sono rifiutate; una password che inizia con cifre viene nascosta; i link scritti da altri restano testo nella bozza di triage; un token senza TLS va solo a un indirizzo privato scritto e mai tramite proxy; la tabella delle destinazioni giudica gli indirizzi, non gli inizi dei nomi; l'esportazione del registro non scrive mai nei file del monitor; le attestazioni sono verificate rispetto al workflow di release.
+- L'aggiornatore mette da parte un vecchio blocco con un nome proprio prima di prenderlo, e rifiuta zip con nomi riservati di Windows, caratteri insoliti o nomi che differiscono solo per maiuscole. L'avviso sul ritorno a una versione senza firma e la guida dicono cosa si controlla e cosa no dalla 2.1.x.
 
 ## [2.2.0]
 
@@ -63,8 +64,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Le release sono firmate e l'aggiornatore controlla la firma**: dalla 2.2.0 una release porta una firma Ed25519 separata di SHA256SUMS e di ogni file, fatta su GitHub dal workflow di release. L'aggiornatore (pagina, finestra, console e riga di comando) rifiuta una release dalla 2.2.0 senza firma o con firma errata, e uno zip firmato offerto con un'altra versione, prima di scompattare qualsiasi cosa; tornare a una versione precedente non firmata è consentito con un avviso.
 - **Due distinte dei materiali e attestazioni in ogni release**: documenti CycloneDX e SPDX elencano ogni file dello zip e le librerie facoltative, e il workflow attesta la provenienza dei file, la distinta e il verbale del controllo di qualità.
 - **Il controllo di qualità può girare su GitHub**: un workflow esegue l'intero controllo su un runner Windows, verifica che una seconda build dia gli stessi byte e conserva il verbale di ciò che è stato eseguito; eseguirlo sul proprio computer resta possibile e facoltativo.
-- **Un portachiavi di chiavi pubbliche e la verifica di una release scaricata**: un solo posto per le chiavi che possono firmare (un valore privato è rifiutato) e la verifica senza rete di una cartella di file di release. I comandi da console arrivano a parte.
-- **Le note di una release possono portare un breve riassunto nelle otto lingue**, letto dal controllo degli aggiornamenti con la stessa richiesta; ricorda anche una versione scartata. La finestra che lo mostra arriva a parte.
+- **Un portachiavi di chiavi pubbliche e la verifica di una release scaricata**: un solo posto per le chiavi che possono firmare (un valore privato è rifiutato) e la verifica senza rete di una cartella di file di release.
+- **Le note di una release possono portare un breve riassunto nelle otto lingue**, letto dal controllo degli aggiornamenti con la stessa richiesta; ricorda anche una versione scartata.
 - **Controlli del repository**: revisione delle dipendenze aggiunte da una pull request e analisi CodeQL del codice.
 
 ### Modificato

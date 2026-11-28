@@ -30,6 +30,8 @@ Ab Version 2.2.0 ist jedes Release signiert: SHA256SUMS hat eine separate Ed2551
 
 Öffentlicher Schlüssel (Ed25519, hex): `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272`. Sein SHA-256-Fingerabdruck: `6d6b995655147955a1c2fb8a84a02d828606de29b36583799ada6ca5524b5d1a`.
 
+**Von 2.1.x kommend:** Der vorhandene Aktualisierer prüft noch keine Signaturen. Damit dieser Sprung geprüft wird, `monitor_updater.py` aus dem Ziel-Release herunterladen und `py -3 -I monitor_updater.py apply --dir <Installation>` ausführen.
+
 Neben dem Zip enthält ein Release `monitor_updater.py`, zwei Stücklisten (`github_actions_monitor.cdx.json` in CycloneDX und `github_actions_monitor.spdx.json` in SPDX), eine Signatur zu jeder Datei und die Attestierungen von GitHub über den Build, prüfbar mit `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR`. Die Signatur belegt, wer den Schlüssel besitzt; die Attestierung belegt, welcher Workflow die Datei gebaut hat. Es sind zwei getrennte Prüfungen.
 
 **Schlüsselwechsel.** Ein neuer Schlüssel kommt mit einem Release, das während einer Überlappung den alten und den neuen trägt; ein nicht mehr vertrauter Schlüssel wird in einem späteren Release entfernt (oder als widerrufen markiert). Das Cosign-Bündel (`github_actions_monitor.zip.cosign.bundle`) hält die schlüssellose Signatur des Workflows fest; prüfen mit `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.

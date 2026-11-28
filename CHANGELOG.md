@@ -38,6 +38,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - A failed-build issue with no red on the default branch is only something to watch; release candidates, project boards and informative rows no longer open alerts.
 - The strict read-only mode only lets a GraphQL query and the token of an installation be posted.
 - Smaller hardening: keys of small order are refused; a password that begins with digits is hidden; links written by others stay text in the triage draft; a token without TLS only goes to a written private address and never through a proxy; the egress table judges addresses, not name prefixes; the audit export never writes into the monitor's own files; release attestations are checked against the release workflow.
+- The updater moves an old lock aside under its own name before taking it, and refuses zips with reserved Windows names, odd characters or two names that differ only in case. The notice about going back to an unsigned version and the update guide say what is and is not checked from 2.1.x.
 
 ## [2.2.0]
 
@@ -64,8 +65,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Releases are signed and the updater checks the signature**: from version 2.2.0 a release carries a detached Ed25519 signature of SHA256SUMS and of every file, made on GitHub by the release workflow. The updater (page, window, console and command line) refuses a release from 2.2.0 on whose signature is missing or wrong, and a signed zip offered under another version, before anything is unpacked; going back to an older unsigned version is allowed with a warning.
 - **Two bills of materials and attestations with every release**: CycloneDX and SPDX documents list every file of the zip and the optional libraries, and the release workflow attests the provenance of the files, the bill of materials and the record of the quality gate.
 - **The quality gate can run on GitHub**: a workflow runs the whole gate on a Windows runner, checks that a second build gives the same bytes and keeps a record of what ran; running it on your own computer stays possible and optional.
-- **A keyring of public keys and the check of a downloaded release**: one place for the keys that may sign (a private value is refused) and the verification of a folder of release files without any network. Their commands in the console arrive separately.
-- **The notes of a release can carry a short summary in the eight languages**, read by the update check with the same request; it also remembers a dismissed version. The window that shows it arrives separately.
+- **A keyring of public keys and the check of a downloaded release**: one place for the keys that may sign (a private value is refused) and the verification of a folder of release files without any network.
+- **The notes of a release can carry a short summary in the eight languages**, read by the update check with the same request; it also remembers a dismissed version.
 - **Checks of the repository**: a review of the dependencies a pull request adds and CodeQL analysis of the code.
 
 ### Changed
