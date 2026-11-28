@@ -80,7 +80,7 @@ def brief(tab, state, lang="en", translate=None):
     lite = (state or {}).get("edition") == "lite"
     available = (tab in LITE_TABS) if lite else True
     found = [s for s in (state or {}).get("signals", []) if _matches(str(s.get("id", "")), info["prefixes"])] if available else []
-    return _with_digest({"schema": SCHEMA, "kind": "ai-brief", "tab": tab, "title": _title(tab, lang, translate), "tab_kind": info["kind"], "available": available,
+    return with_digest({"schema": SCHEMA, "kind": "ai-brief", "tab": tab, "title": _title(tab, lang, translate), "tab_kind": info["kind"], "available": available,
             "edition": (state or {}).get("edition", "complete"), "version": (state or {}).get("version", ""), "generated_epoch": int(time.time()),
             "act": sum(max(1, len(s.get("rows") or [])) for s in found if s.get("level") == "act" and not s.get("transient")), "watch": sum(1 for s in found if s.get("level") == "watch"),
             "signals": found, "sources": list(info["sources"]), "index": "/api/ai/index", "untrusted_text": True,
@@ -88,9 +88,9 @@ def brief(tab, state, lang="en", translate=None):
             "note": "" if available else "this tab does not exist in this edition: that is not missing data"})
 
 
-def _with_digest(doc):
+def with_digest(doc):
     """The brief with `report_digest`: the same facts of the same version give the same digest, whenever they are read."""
-    doc["report_digest"] = report_digest.digest({k: v for k, v in doc.items() if k != "title"}, verdict={"act": doc["act"], "watch": doc["watch"]}, engine=doc["version"] or None)
+    doc["report_digest"] = report_digest.digest({k: v for k, v in doc.items() if k not in ("title", "report_digest")}, verdict={"act": doc["act"], "watch": doc["watch"]}, engine=doc["version"] or None)
     return doc
 
 

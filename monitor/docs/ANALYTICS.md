@@ -13,7 +13,7 @@ What the monitor learns from the runs it already reads, and how it saves quota a
 
 - `p50` and `p95` of the duration of the successful runs of each workflow; of the time a job waited before it started (created to started); and of each step of a workflow. A workflow shows figures once it has `analytics.min_samples` samples.
 - Job and step times need the jobs of completed runs: up to `analytics.jobs_per_cycle` runs per cycle, each read once (0 reads none). The incoming webhook supplies them for free.
-- They are exported as `ghamon_workflow_duration_seconds`, `ghamon_job_queue_seconds` and `ghamon_step_duration_seconds` (label `quantile` 0.5 / 0.95; needs `per_repo`) and in the Grafana JSON source (`durations`, `queue`). `slower` lists the workflows whose p50 is `analytics.slow_factor` times their usual one.
+- They are exported as `ghamon_workflow_duration_seconds`, `ghamon_job_queue_seconds` and `ghamon_step_duration_seconds` (label `quantile` 0.5 / 0.95; needs `per_repo`) and in the Grafana JSON source (`durations`, `queue`). `slower` lists the workflows whose p50 is `analytics.slow_factor` times their usual one. The p50 compared there is the time the jobs ran (without waiting for a runner or an approval), taken from the sampled jobs; it also has to be `analytics.slow_min_seconds` above the usual one and the workflow needs `analytics.slow_min_days` days of history.
 
 
 ## Flaky workflows

@@ -411,7 +411,7 @@ NO_FORWARD = ("host", "connection", "content-length", "transfer-encoding", "acce
 PASS_BACK = ("content-type", "set-cookie", "cache-control", "location", "referrer-policy", "x-api-version")
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
     server_version = "GhaMonitorSupervisor"
     door = False      # True only on the second port that listens on loopback (listen.local_port): the way in of the person at this computer when a reverse proxy is declared
     timeout = exclusive.REQUEST_TIMEOUT      # a connection that sends nothing for this long is closed

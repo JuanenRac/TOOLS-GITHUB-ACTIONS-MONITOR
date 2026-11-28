@@ -54,7 +54,7 @@ _SECRETS = [
     (re.compile(r"(?s)[-\u2010-\u2015\u2212]{2,80}BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?[-\u2010-\u2015\u2212]{2,80}.*?(?:[-\u2010-\u2015\u2212]{2,80}END [A-Z ]*PRIVATE KEY(?: BLOCK)?[-\u2010-\u2015\u2212]{2,80}|$)"), "[pem]"),
     # a piece of a private key without its header: it begins like the DER of a key (RSA, PKCS#8, EC, Ed25519, OpenSSH), however short the line was cut, and takes the base64 lines that follow it
     (re.compile(r"(?<![A-Za-z0-9+/])(?:MII[A-J][A-Za-z0-9+/]{2}|MH[cQ]CAQ|MC4CAQAw|MIG[HT]A|b3BlbnNzaC1rZXktdjE)[A-Za-z0-9+/]{10,}={0,2}(?:\r?\n[ \t]*[A-Za-z0-9+/]{16,}={0,2}(?=[ \t]*(?:\r?\n|$)))*"), "[pem]"),
-    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,30}://)[^/\s:@]{1,300}:(?!\d{1,5}/)[^\s?#]{1,300}@"), r"\1[credentials]@"),      # user:password@host in an address
+    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,30}://)(?!(?:localhost|[^/\s:@]{0,300}\.[^/\s:@]{0,300}):\d{1,5}/)[^/\s:@]{1,300}:[^\s?#]{1,300}@"), r"\1[credentials]@"),      # user:password@host in an address
     (re.compile(r"(?i)\bhooks\.slack\.com/services/[A-Za-z0-9/_-]+"), "hooks.slack.com/services/[webhook]"),
     (re.compile(r"(?i)\bdiscord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9._-]+"), "discord.com/api/webhooks/[webhook]"),
     (re.compile(r"\bbot\d{6,}:[A-Za-z0-9_-]{20,}"), "bot[token]"),

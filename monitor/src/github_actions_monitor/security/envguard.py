@@ -26,6 +26,11 @@ HELD = {}            # name -> value, taken out of the environment
 NAMES = {SUPERVISOR_KEY_ENV, ACCESS_TOKEN_ENV}      # the names that never go to a program of the user (the variable that holds the access token can be renamed: see hold)
 
 
+#: other logins of the person or of another program: their value never goes to the server of an external CI line
+LOGIN_NAMES = ("GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "VAULT_TOKEN", "BWS_ACCESS_TOKEN", "BW_SESSION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+               "AZURE_CLIENT_SECRET", "GOOGLE_APPLICATION_CREDENTIALS", "SOPS_AGE_KEY", "SOPS_AGE_KEY_FILE", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "NPM_TOKEN", "PYPI_TOKEN")
+
+
 def forbidden_name(name, own=()):
     """True when `name` cannot be the variable of a secret: a variable of the system or of the login to GitHub, or a secret of the monitor that belongs to another setting (`own` = the one of this setting)."""
     return name in SYSTEM_NAMES or (name in SECRET_NAMES and name not in own)

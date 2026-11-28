@@ -263,7 +263,7 @@ def gate(handler, config, lite=False):
         return fail(handler, "bootstrap_required", 403)
     if needed is None:
         return True
-    is_page = method == "GET" and (path in ("/", "/index.html") or re.fullmatch(r"/screen/[1-3]/?", path) is not None)
+    is_page = method == "GET" and (path in ("/", "/index.html") or re.fullmatch(r"/screen/[a-z0-9_-]{1,20}/?|/g/[a-z0-9_-]{1,40}/?", path) is not None)
     token, kind = presented_token(handler.headers, cfg)
     context = auth.find_session(storage, token) if token else None
     if context is None:

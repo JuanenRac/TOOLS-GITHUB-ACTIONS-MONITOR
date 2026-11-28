@@ -50,6 +50,8 @@ python bin/monitor_cli.py plugin uninstall --name my-plugin
 
 Auf keinem System sind Ihre Dateien vor einem solchen Plugin verborgen: es läuft mit Ihrem Benutzer. Leeres `plugins.worker.platforms_ok` heißt: Fremd-Plugins laufen nie. GitHub-Lesezugriffe gehen über den Monitor, der nur die `get_paths` des Manifests auf beobachteten Repositorys erlaubt. `plugins.worker.timeout_s`, `max_output_kb` und `memory_mb` begrenzen jeden Lauf. Solange `security.read_only_strict` oder `security.egress_policy` den Monitor einschränken, lassen sich diese Grenzen in einem anderen Programm nicht durchsetzen; ein Plugin anderer Personen läuft daher nur, wenn sein Prozess wirklich kein Netz hat (Linux mit User-Namespaces), sonst läuft es nicht und sein Grund lautet `restricted`.
 
+Was dies unter Linux und macOS nicht verhindert: „Ohne Netzwerk“ lässt Sockets, die Dateien sind (Sitzungsbus, SSH- oder Container-Agent), erreichbar; ein Plugin liest Ihre Dateien und seine Antwort wird zu Warnungen, die an Ihre Kanäle und an die KI gehen (ein zerteiltes Geheimnis wird nicht erkannt); ein Prozess, den ein Plugin in eine eigene Sitzung auslagert, überlebt es. Laden Sie nur Plugins, deren Autor Sie wie bei einem ausgeführten Programm vertrauen.
+
 ## Nicht vertrauenswürdige Ausgabe und Zustand
 
 Titel werden bereinigt und gekürzt (`plugins.alert_title_max`), nur Links zu github.com bleiben, ein Fremd-Plugin kann keine kritische Meldung auslösen. Plugin-Text ist Daten, nie eine Anweisung an eine KI. Nach `plugins.breaker.failures` Fehlern in Folge wird pausiert, bis Sie fortsetzen; pausiert oder eingeschränkt heißt nicht „alles gut“. Die Doctor-Prüfung `plugins` und `plugin audit` melden widerrufene oder geänderte Pakete.

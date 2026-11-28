@@ -30,6 +30,8 @@
 
 公開鍵（Ed25519、16 進数）: `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272`。SHA-256 フィンガープリント: `6d6b995655147955a1c2fb8a84a02d828606de29b36583799ada6ca5524b5d1a`。
 
+**2.1.x からの場合：** 手元のアップデーターはまだ署名を確認しません。今回の更新を確認させるには、移行先リリースの `monitor_updater.py` をダウンロードし、`py -3 -I monitor_updater.py apply --dir <インストール先>` を実行してください。
+
 リリースには zip のほかに `monitor_updater.py`、2 種類の部品表（CycloneDX の `github_actions_monitor.cdx.json` と SPDX の `github_actions_monitor.spdx.json`）、各ファイルの署名、そして GitHub によるビルドの証明（アテステーション）があり、`gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR` で確認できます。署名は鍵の保持者を、アテステーションはファイルをビルドしたワークフローを証明します。両者は別々の確認です。
 
 **鍵のローテーション。** 新しい鍵は、重複期間中に新旧両方を持つリリースで配布されます。信頼しなくなった鍵は後のリリースで削除（または失効扱い）します。cosign バンドル（`github_actions_monitor.zip.cosign.bundle`）はワークフローの鍵なし署名の記録で、`cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` で確認します。

@@ -26,7 +26,7 @@ from github_actions_monitor.storage import state_io
 from github_actions_monitor.util import paths
 HISTORY_FILE = paths.place("analytics_history.json")
 BAD = ("failure", "timed_out", "startup_failure")
-DEFAULTS = {"enabled": True, "keep_days": 30, "min_samples": 5, "max_samples": 200, "slow_factor": 1.5, "jobs_per_cycle": 3, "steps": True, "flaky": True, "query_timeout_s": 120}
+DEFAULTS = {"enabled": True, "keep_days": 30, "min_samples": 5, "max_samples": 200, "slow_factor": 1.5, "slow_min_seconds": 120, "slow_min_days": 5, "jobs_per_cycle": 3, "steps": True, "flaky": True, "query_timeout_s": 120}
 
 
 MAX_STEP_NAMES = 200      # step names kept per workflow
@@ -99,13 +99,23 @@ def job_sample(job):
     return queue, steps
 
 
+def execution_sample(jobs):
+    """(started, seconds the jobs of a run were running) or None: the union of started_at to completed_at, so the wait for a runner or for an approval is not counted."""
+    spans = sorted((a, b) for a, b in ((_ts(j.get("started_at")), _ts(j.get("completed_at"))) for j in jobs or [] if j.get("conclusion") != "skipped") if a is not None and b is not None and b >= a)
+    total, end = 0, 0
+    for a, b in spans:
+        total += max(0, b - max(a, end))
+        end = max(end, b)
+    return (spans[0][0], total) if total else None
+
+
 class Store:
     """The local samples: queue times, step times and the daily p50 of each workflow."""
 
     def __init__(self, path=HISTORY_FILE, keep_days=30, max_samples=200):
         self.path, self.keep_days, self.max_samples = Path(path), keep_days, max_samples
         self.lock = threading.Lock()
-        self.data = {"seen": [], "queue": {}, "steps": {}, "daily": {}}
+        self.data = {"seen": [], "queue": {}, "steps": {}, "daily": {}, "exec": {}, "daily_exec": {}, "slow": {}}
         self.dirty = False
         try:
             loaded = state_io.load_json(self.path)
@@ -126,6 +136,10 @@ class Store:
             if run_id in self.data["seen"]:
                 return False
             self.data["seen"] = (self.data["seen"] + [run_id])[-2000:]
+            sample = execution_sample([j for j in jobs or [] if isinstance(j, dict)])
+            if sample:
+                held = self.data.setdefault("exec", {})
+                held[key] = sorted(held.get(key, []) + [list(sample)])[-self.max_samples:]
             for job in jobs or []:
                 queue, steps = job_sample(job)
                 if queue is not None:
@@ -156,28 +170,54 @@ class Store:
                     rows.append({"repo": repo, "workflow": workflow, "step": name, "n": len(vals), "p50": percentile(vals, 50), "p95": percentile(vals, 95)})
         return sorted(rows, key=lambda r: (-(r["p95"] or 0), r["repo"], r["workflow"], r["step"]))
 
-    def record_day(self, rows, today=None):
+    def execution_rows(self, min_samples=5):
+        """The p50 of the execution time of the latest `min_samples` sampled runs of each workflow."""
+        rows = []
+        for key, vals in self.data["exec"].items():
+            if len(vals) >= max(1, min_samples):
+                repo, _, workflow = key.partition("|")
+                rows.append({"repo": repo, "workflow": workflow, "n": len(vals), "p50": percentile([v[1] for v in vals[-max(1, min_samples):]], 50)})
+        return rows
+
+    def record_day(self, rows, today=None, kind="daily"):
         """Remembers today's p50 of every workflow and forgets the days older than keep_days."""
         today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
         with self.lock:
-            self.data["daily"][today] = {_key(r["repo"], r["workflow"]): r["p50"] for r in rows if r.get("p50")}
-            for day in sorted(self.data["daily"])[:-max(1, self.keep_days)]:
-                del self.data["daily"][day]
+            self.data[kind][today] = {_key(r["repo"], r["workflow"]): r["p50"] for r in rows if r.get("p50")}
+            for day in sorted(self.data[kind])[:-max(1, self.keep_days)]:
+                del self.data[kind][day]
             self.dirty = True
 
-    def slower(self, rows, slow_factor=1.5, today=None, min_days=3):
-        """Workflows whose p50 is slow_factor times the median of the previous days (needs min_days days of history)."""
+    def slower(self, rows, slow_factor=1.5, today=None, min_days=3, min_seconds=0, kind="daily", now=None):
+        """Workflows whose p50 is slow_factor times, and min_seconds above, the median of the previous days (needs min_days days of history). One that is flagged stays so until it is clearly back
+        (below 1 + 60 % of the excess of the factor: 1.3 for 1.5), and is not flagged again for a day."""
         today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        before = [self.data["daily"][d] for d in sorted(self.data["daily"]) if d < today]
+        now = time.time() if now is None else now
+        before = [self.data[kind][d] for d in sorted(self.data[kind]) if d < today]
         out = []
         if len(before) < min_days:
             return out
+        clear = 1 + (slow_factor - 1) * 0.6
         for row in rows:
-            history = [day.get(_key(row["repo"], row["workflow"])) for day in before]
+            key = _key(row["repo"], row["workflow"])
+            history = [day.get(key) for day in before]
             history = [h for h in history if h]
             if len(history) >= min_days and row.get("p50"):
                 base = percentile(history, 50)
-                if base and row["p50"] >= base * slow_factor:
+                if not base:
+                    continue
+                state = self.data["slow"].get(key) or {}
+                if state.get("on"):
+                    flagged = row["p50"] >= base * clear
+                    if not flagged:
+                        self.data["slow"][key] = {"on": False, "off": now}
+                        self.dirty = True
+                else:
+                    flagged = row["p50"] >= base * slow_factor and row["p50"] - base >= min_seconds and now - state.get("off", 0) >= 86400
+                    if flagged:
+                        self.data["slow"][key] = {"on": True}
+                        self.dirty = True
+                if flagged:
                     out.append({"repo": row["repo"], "workflow": row["workflow"], "p50": row["p50"], "usual": base, "factor": round(row["p50"] / base, 2)})
         return sorted(out, key=lambda r: -r["factor"])
 
@@ -224,8 +264,11 @@ def summary(runs, store, cfg):
     duration = duration_rows(runs, cfg["min_samples"])
     if duration:
         store.record_day(duration)
+    execution = store.execution_rows(cfg["min_samples"])      # what "slower" is judged by: the time the jobs ran, not the wall time of the run
+    if execution:
+        store.record_day(execution, kind="daily_exec")
     return {"enabled": True, "duration": duration, "queue": store.queue_rows(cfg["min_samples"]), "steps": store.step_rows(cfg["min_samples"]) if cfg.get("steps", True) else [],
-            "flaky": flaky_rows(runs) if cfg.get("flaky", True) else [], "slower": store.slower(duration, cfg["slow_factor"])}
+            "flaky": flaky_rows(runs) if cfg.get("flaky", True) else [], "slower": store.slower(execution, cfg["slow_factor"], min_days=cfg["slow_min_days"], min_seconds=cfg["slow_min_seconds"], kind="daily_exec")}
 
 
 def clock():

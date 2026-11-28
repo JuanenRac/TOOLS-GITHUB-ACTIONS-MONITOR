@@ -669,7 +669,7 @@
     "keep_days": 30,
     "min_samples": 5,
     "max_samples": 200,
-    "slow_factor": 1.5,
+    "slow_factor": 1.5, "slow_min_seconds": 120, "slow_min_days": 5,
     "jobs_per_cycle": 3,
     "steps": true,
     "flaky": true,

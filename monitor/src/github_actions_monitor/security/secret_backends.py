@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import urllib.error
 import urllib.request
+
+from github_actions_monitor.security import envguard
 from urllib.parse import urlsplit
 
 BACKENDS = ("local", "vault", "sops", "bitwarden", "aws", "azure", "gcp")
@@ -57,7 +59,7 @@ def read_vault(cfg, environ, opener=None):
     vault = cfg.get("vault", {})
     address = vault_address(vault.get("addr"))
     path, key, name = str(vault.get("path") or ""), str(vault.get("field") or ""), str(vault.get("token_env") or "VAULT_TOKEN")
-    if not VAULT_PATH_RE.match(path) or ".." in path.split("/") or not KEY_RE.match(key) or not ENV_RE.match(name):
+    if not VAULT_PATH_RE.match(path) or ".." in path.split("/") or not KEY_RE.match(key) or not ENV_RE.match(name) or envguard.forbidden_name(name.upper()):
         raise BackendError("settings")
     token = environ.get(name, "")
     if not token:

@@ -10,6 +10,38 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+## [2.2.1]
+
+### Fixed
+
+- **The browser check of the optional parts** measures a page again, up to three times, when the browser runs out of socket buffers (`net::ERR_NO_BUFFER_SPACE`); any other problem fails at once.
+- A workflow check no longer turns green after a batched read leaves a list that was full shorter than before: it stays "unknown".
+- An impossible timestamp from one external CI server marks only that source as degraded; the other sources are still read.
+- With several accounts, the process of an account counts the users of the team, so a proposal of the AI that needs two people is no longer decided by one.
+- A history of downloads and traffic that cannot be read is no longer written over: a damaged file is moved aside and kept.
+- The declared reverse proxy no longer counts as a single visitor in the ceiling of connections per address, and a request that takes more than 60 seconds to arrive is cut however slowly it keeps coming.
+- "Slower than usual" is judged by the time the jobs of a workflow ran, not by the wall time of the run; it needs a least difference and a least history (`analytics.slow_min_seconds`, `analytics.slow_min_days`), stays until clearly back and is not raised again for a day. It starts from a new history, so it says nothing during the first days.
+- A repository with an open security alert is read again first (up to half of each round), so an alert closed on GitHub leaves the list soon.
+- The security panel opens one alert per repository, with the code scanning findings inside it.
+- "The tag is later than the manifest" is no longer said before the manifest of the branch has been read after the release.
+- A plugin manifest must name the watched account (and, under repos/, a watched repository) in its read paths; encoded traversal is refused. On Linux and macOS the processes a plugin started in its group end with it, and the plugin guide says what "no network" does not stop.
+- An external CI source can no longer name the login variables of other programs as its token, and the Vault reader never takes a login to GitHub.
+- A preview of an action through MCP no longer takes the writer lock, and each account has its own writer lock.
+- With checkpoints on, a log of actions whose checkpoints or signed anchor are gone no longer verifies, and a normal rotation no longer leaves the chain broken.
+- A posture check of one repository keeps what is known about the others and about the organization.
+- The updater refuses a local zip whose version is not a version number, checks again under its lock that nothing changed while it downloaded, and its page does not undo or discard while it is applying.
+- An external CI server that drips its answer is cut after a limit for the whole answer, so the other sources are still read.
+- The strict read-only mode refuses any `gh api` option it does not know, including short options written together; an account process arms its restrictions when it starts and keeps its own export cursor.
+- The digest of an AI brief is that of the published document and is no longer hidden by the redactor.
+- A full page of the organization audit log that does not leave the week is reported as not fully checked.
+- The files for an AI keep the language of the monitor, whoever refreshed them; right after a start the panel of red workflows says it is loading instead of "0 of 0"; the doctor waits long enough for /metrics.
+- A failed-build issue with no red on the default branch is only something to watch; release candidates, project boards and informative rows no longer open alerts.
+- The strict read-only mode only lets a GraphQL query and the token of an installation be posted.
+- Smaller hardening: keys of small order are refused; a password that begins with digits is hidden; links written by others stay text in the triage draft; a token without TLS only goes to a written private address and never through a proxy; the egress table judges addresses, not name prefixes; the audit export never writes into the monitor's own files; release attestations are checked against the release workflow.
+- The updater moves an old lock aside under its own name before taking it, and refuses zips with reserved Windows names, odd characters or two names that differ only in case. The notice about going back to an unsigned version and the update guide say what is and is not checked from 2.1.x.
+- A merge or branch update proposed from the monitor is bound to the head commit that was shown; the facts about a run are only read for watched repositories; the screen of a group hides names like the other wall screens and its address works for any group name; harden-runner is not judged from half the jobs of a run; About tells a network client only file names; wall screen addresses lead to the sign-in; traffic history is trimmed also for repositories no longer chosen and says when the file count is cut.
+- Several slow workflows are one summary alert, and what the Security sentinel already says of a repository is not repeated by the security panel. A git alias on the command line counts as a push in strict mode; an external answer that is old is marked degraded; two exports of the log never run at once; the downloads of a cut count show "≥".
+
 ## [2.2.0]
 
 ### Added
@@ -35,8 +67,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Releases are signed and the updater checks the signature**: from version 2.2.0 a release carries a detached Ed25519 signature of SHA256SUMS and of every file, made on GitHub by the release workflow. The updater (page, window, console and command line) refuses a release from 2.2.0 on whose signature is missing or wrong, and a signed zip offered under another version, before anything is unpacked; going back to an older unsigned version is allowed with a warning.
 - **Two bills of materials and attestations with every release**: CycloneDX and SPDX documents list every file of the zip and the optional libraries, and the release workflow attests the provenance of the files, the bill of materials and the record of the quality gate.
 - **The quality gate can run on GitHub**: a workflow runs the whole gate on a Windows runner, checks that a second build gives the same bytes and keeps a record of what ran; running it on your own computer stays possible and optional.
-- **A keyring of public keys and the check of a downloaded release**: one place for the keys that may sign (a private value is refused) and the verification of a folder of release files without any network. Their commands in the console arrive separately.
-- **The notes of a release can carry a short summary in the eight languages**, read by the update check with the same request; it also remembers a dismissed version. The window that shows it arrives separately.
+- **A keyring of public keys and the check of a downloaded release**: one place for the keys that may sign (a private value is refused) and the verification of a folder of release files without any network.
+- **The notes of a release can carry a short summary in the eight languages**, read by the update check with the same request; it also remembers a dismissed version.
 - **Checks of the repository**: a review of the dependencies a pull request adds and CodeQL analysis of the code.
 
 ### Changed
@@ -1790,7 +1822,7 @@ A release of integrity and security: no large new feature. What cannot be proven
 | `<signed_dir>/lotes/lote_<time>.json` | `<signed_dir>/batches/batch_<time>.json` (the old records are still read) |
 | `parte_history_days` (setting) | `report_history_days` (the old name is still read) |
 | `monitor_y_centinela.zip` and folder | `github_actions_monitor.zip` and folder; `LEEME_CORREO.txt` is `README_MAIL.txt` |
-| A8 looked for `RECONCILIACION_TOTAL_AUDITORIAS_*.txt`, `MAPA_DE_RONDAS_*` | the names are `sentinel.audit_files` (neutral defaults `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); set your own there |
+| A8 looked for report files with fixed names | the names are `sentinel.audit_files` (neutral defaults `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); set your own there |
 | `ci_red.json`, its schema and the `--export-status` files | unchanged (they are a contract) |
 
 - **English by default.** The language of the system no longer decides: the tools start in English until you choose another one in the Settings tab, with `language` in `actions_monitor.json`, `MONITOR_LANG` or `--lang`.

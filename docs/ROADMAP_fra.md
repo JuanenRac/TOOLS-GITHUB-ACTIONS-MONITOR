@@ -4,19 +4,21 @@ Ce qui est publié, ce qui vient ensuite et ce qui n'est qu'une idée, dans cet 
 
 ## Où en est le moniteur
 
-Version 2.2.0. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
+Version 2.2.1. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
 
 ## Prévu, dans cet ordre
 
 Chaque version ne porte que du contenu réel : une version sans rien de réel à ajouter est sautée et jamais publiée vide. Rien ici n'est tenu pour prouvé sur des services réels sauf si son guide le dit.
 
-### 2.2.1 - Corrections seulement
-
-Une version de corrections après une relecture de la 2.2.0, sans nouvelle fonction. Ce face à quoi les nouvelles parties optionnelles n'ont pas été essayées (vrais serveurs de CI externes, vraies organisations, vrais fournisseurs d'IA, signature et attestations sur plusieurs releases) est démontré ou corrigé ici et dans les versions suivantes.
+Ce face à quoi les parties optionnelles de la 2.2.0 n'ont pas été essayées (vrais serveurs de CI externes, vraies organisations, vrais fournisseurs d'IA, signature et attestations sur plusieurs versions) est prouvé ou corrigé dans les versions suivantes.
 
 Les workflows du moniteur lui-même respectent ce que la sentinelle d'hygiène demandera aux autres : actions fixées à un commit, permissions minimales et une limite de temps sur chaque job.
 
-## Fait dans la 1.8.2 à la 2.2.0
+## Fait dans la 1.8.2 à la 2.2.1
+
+### 2.2.1 - Corrections après une revue de la 2.2.0 et son usage réel
+
+La version 2.2.1 n'ajoute aucune fonction. Ce qui n'a pas été vérifié n'est plus présenté comme correct, les fausses alertes sont bien moins nombreuses (workflows lents, alertes de sécurité déjà fermées, tags, lignes informatives), et les approbations en équipe, l'historique du trafic, la mise à jour, les plugins, le mode strict en lecture seule et le journal des actions sont renforcés. Le détail est dans le journal des modifications.
 
 ### 2.2.0 - Releases signées, parties optionnelles pour les grandes installations et une page mieux adaptée au téléphone
 

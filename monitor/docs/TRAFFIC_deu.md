@@ -28,3 +28,5 @@ Downloadzahlen sind anonym, enthalten Roboter und Spiegel und zählen die Archiv
 ## Export und Datenschutz
 
 Die Tafel exportiert zwei CSV-Dateien: eine Zeile je Repository und Tag und eine je Release-Datei und Tag, an dem sich ihre Zahl änderte. `monitor_cli.py traffic export` gibt die erste aus. Tage, die älter als `traffic.keep_days` sind, werden gelöscht. Der Verlauf bleibt im Datenordner dieses Rechners; nichts wird irgendwohin gesendet.
+
+**Grenzen.** Je Repository werden höchstens 500 Release-Dateien gezählt; wenn es mehr sein können, kennzeichnet die Antwort von `/api/traffic` das Repository (`assets_cut`), und die Summe bedeutet „mindestens“. `traffic.keep_days` kürzt auch die aus der Liste entfernten Repositories, solange das Modul eingeschaltet ist; bis dahin bleiben ihre Tage im Datenordner und im CSV-Export.

@@ -30,6 +30,8 @@ Sous un gestionnaire de services, la page n'applique pas les mises à jour par d
 
 Clé publique (Ed25519, hex) : `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272`. Son empreinte SHA-256 : `6d6b995655147955a1c2fb8a84a02d828606de29b36583799ada6ca5524b5d1a`.
 
+**En venant de la 2.1.x :** la mise à jour que vous avez ne vérifie pas encore les signatures. Pour que ce saut soit vérifié, téléchargez `monitor_updater.py` de la version visée et lancez `py -3 -I monitor_updater.py apply --dir <installation>`.
+
 Outre le zip, une version contient `monitor_updater.py`, deux nomenclatures (`github_actions_monitor.cdx.json` en CycloneDX et `github_actions_monitor.spdx.json` en SPDX), une signature à côté de chaque fichier et les attestations de construction produites par GitHub, vérifiables avec `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR`. La signature prouve qui détient la clé ; l'attestation prouve quel workflow a construit le fichier. Ce sont deux contrôles distincts.
 
 **Rotation de la clé.** Une nouvelle clé arrive dans une version qui porte l'ancienne et la nouvelle pendant un recouvrement ; une clé qui n'est plus de confiance est retirée (ou marquée révoquée) dans une version ultérieure. Le paquet cosign (`github_actions_monitor.zip.cosign.bundle`) consigne la signature sans clé du workflow ; vérification avec `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.

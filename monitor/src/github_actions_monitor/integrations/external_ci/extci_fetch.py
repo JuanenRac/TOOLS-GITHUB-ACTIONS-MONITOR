@@ -5,6 +5,7 @@ import base64
 import json
 import os
 import socket
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -44,7 +45,7 @@ class Reader:
         value = os.environ.get(name, "").strip()      # only the NAME of the variable is in the configuration file
         if not value:
             raise Failed("token_missing")
-        if not url.startswith("https://") and not (self.cfg["allow_private_targets"] and netguard.only_private(url)):
+        if not url.startswith("https://") and not (self.cfg["allow_private_targets"] and netguard.literal_private(url)):      # a name could resolve to another address when it is connected to
             raise Failed("token_clear")      # without TLS a token only goes to this computer or to the local network, and only when that is allowed
         kind = self.source["kind"]
         if kind == "gitlab":
@@ -61,7 +62,7 @@ class Reader:
         headers.update(extra or {})
         try:
             return self.opener(urllib.request.Request(url, headers=headers, method="GET"), timeout=self.cfg["timeout_s"], allow_private=self.cfg["allow_private_targets"],
-                               use_proxy=self.use_proxy, follow_redirects=False)
+                               use_proxy=self.use_proxy and url.startswith("https://"), follow_redirects=False)      # a token without TLS never goes through a proxy
         except urllib.error.HTTPError as error:
             if error.code == 304:
                 raise
@@ -73,6 +74,25 @@ class Reader:
             if isinstance(cause, netguard.Refused):
                 raise Failed("private_target") from None
             raise Failed("timeout" if isinstance(cause, (socket.timeout, TimeoutError)) else "unreachable") from None
+
+    def _limit(self):
+        return time.monotonic() + 2 * self.cfg["timeout_s"]
+
+    def _piece(self, answer, size, limit):
+        """One piece of an answer. `timeout_s` limits each read of the socket; this limits the whole answer, so a server that drips never holds the other sources."""
+        if time.monotonic() > limit:
+            raise Failed("timeout")
+        return (getattr(answer, "read1", None) or answer.read)(size)
+
+    def _read_all(self, answer, size):
+        limit, pieces, seen = self._limit(), [], 0
+        while seen < size:
+            piece = self._piece(answer, min(65536, size - seen), limit)
+            if not piece:
+                break
+            pieces.append(piece)
+            seen += len(piece)
+        return b"".join(pieces)
 
     def json(self, path):
         url = self.url(path)
@@ -87,7 +107,7 @@ class Reader:
                 if getattr(answer, "status", 200) == 203:      # Azure DevOps: a refused token gets a sign-in page, not an error
                     raise Failed("http_203")
                 kind = str(answer.headers.get("Content-Type") or "").lower()
-                raw = answer.read(self.cfg["max_bytes"] + 1)
+                raw = self._read_all(answer, self.cfg["max_bytes"] + 1)
                 etag, modified = answer.headers.get("ETag"), answer.headers.get("Last-Modified")
         except urllib.error.HTTPError:      # 304: what was read before still stands
             if kept:
@@ -116,8 +136,9 @@ class Reader:
                 kind = str(answer.headers.get("Content-Type") or "text/plain").lower()
                 if not (kind.startswith("text/") or "json" in kind or "octet-stream" in kind):
                     raise Failed("not_json")
+                limit = self._limit()
                 while seen < total:
-                    piece = answer.read(min(CHUNK, total - seen))
+                    piece = self._piece(answer, min(CHUNK, total - seen), limit)
                     if not piece:
                         break
                     seen += len(piece)

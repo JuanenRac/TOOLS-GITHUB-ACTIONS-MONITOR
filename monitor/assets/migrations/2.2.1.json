@@ -1,0 +1,32 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.2.1",
+ "previous": "2.2.0",
+ "digest": "d42635e8aa1e3cacf3da74391448865fa12e9ef4c9cc81d1e934afac1d174dcb",
+ "data_schema": 2,
+ "settings": {
+  "added": [
+   {
+    "key": "analytics.slow_min_days",
+    "kind": "int",
+    "bounds": [
+     2,
+     30
+    ]
+   },
+   {
+    "key": "analytics.slow_min_seconds",
+    "kind": "int",
+    "bounds": [
+     1,
+     3600
+    ]
+   }
+  ],
+  "removed": [],
+  "changed": []
+ },
+ "manual": {}
+}

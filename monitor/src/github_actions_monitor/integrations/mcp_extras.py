@@ -114,7 +114,7 @@ def governed_write(config, arguments, runner):
         raise ValueError("writing is off: turn on mcp.write_tools")
     if arguments.get("confirm") is True or arguments.get("plan_id"):      # the confirmation is a person's, in the monitor: never the channel that planned it
         raise ValueError("needs a person: confirm this action in the monitor (the page or the local command line); nothing was sent")
-    item, why = ghactions.plan(config, toolconfig.github_owner(config), arguments.get("action"), arguments.get("repo"), arguments.get("number"), reason=arguments.get("reason") or "", operator="mcp", run_gh=runner)
+    item, why = ghactions.plan(config, toolconfig.github_owner(config), arguments.get("action"), arguments.get("repo"), arguments.get("number"), reason=arguments.get("reason") or "", operator="mcp", run_gh=runner, take_lock=False)
     if item is None:
         raise ValueError("refused: " + why)
     from github_actions_monitor.security import redactor

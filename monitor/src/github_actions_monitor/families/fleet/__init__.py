@@ -31,14 +31,31 @@ def _table(request):
 
 def _columns(request):
     view, at = _table(request)
-    return {"ok": True, "at": int(at), "roles": view["roles"], "rows": view["rows"], "groups": [{k: g[k] for k in ("key", "state", "repos", "red")} for g in _views().groups(view)]}
+    return {"ok": True, "at": int(at), "roles": view["roles"], "rows": view["rows"], "groups": [{k: g[k] for k in ("key", "slug", "state", "repos", "red")} for g in _views().groups(view)]}
 
 
 def _group(request):
     view, at = _table(request)
     wanted = request.query.get("slug", "")
-    found = next((g for g in _views().groups(view) if g["key"] == wanted), None)
-    return dict(found, ok=True, at=int(at), roles=view["roles"]) if found else (404, {"ok": False, "error": "unknown_group"})
+    found = next((g for g in _views().groups(view) if wanted in (g["key"], g["slug"])), None)
+    return dict(found, rows=_as_on_a_screen(request, found["rows"]), ok=True, at=int(at), roles=view["roles"]) if found else (404, {"ok": False, "error": "unknown_group"})
+
+
+def _as_on_a_screen(request, rows):
+    """The rows of the screen of a group: a name that a wall screen would hide (screens.show_repo_names) is hidden here too, with whatever holds it."""
+    from github_actions_monitor.app import screens
+    data = _monitor().STATE.get("data") or {}
+    names = screens.Names(data.get("repos"), data.get("repo_meta"), screens.settings(request.config)["show_repo_names"])
+
+    def hide(value, repo, alias):
+        if isinstance(value, dict):
+            return {k: hide(v, repo, alias) for k, v in value.items()}
+        if isinstance(value, list):
+            return [hide(v, repo, alias) for v in value]
+        if isinstance(value, str) and repo in value:
+            return alias if value == repo else ""
+        return value
+    return [hide(row, row["repo"], names.name(row["repo"])) if row.get("repo") and names.hidden(row["repo"]) else row for row in rows]
 
 
 def _cctray_on(request):

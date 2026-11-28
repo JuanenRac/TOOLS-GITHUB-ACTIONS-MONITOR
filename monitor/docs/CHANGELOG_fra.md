@@ -9,6 +9,38 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.1]
+
+### Corrigé
+
+- **La vérification dans le navigateur des parties optionnelles** mesure à nouveau une page, jusqu'à trois fois, quand le navigateur n'a plus de tampons de socket (`net::ERR_NO_BUFFER_SPACE`) ; tout autre problème échoue aussitôt.
+- La vérification des workflows ne passe plus au vert lorsqu'une lecture groupée raccourcit une liste qui était pleine : elle reste « inconnue ».
+- Un horodatage impossible d'un serveur de CI externe ne marque comme dégradée que cette source ; les autres sont toujours lues.
+- Avec plusieurs comptes, le processus d'un compte compte les utilisateurs de l'équipe : une proposition de l'IA qui demande deux personnes n'est plus décidée par une seule.
+- Un historique des téléchargements et du trafic illisible n'est plus écrasé : un fichier endommagé est mis de côté et conservé.
+- Le proxy inverse déclaré ne compte plus comme un seul visiteur dans la limite de connexions par adresse, et une requête qui met plus de 60 secondes à arriver est coupée, même si elle continue lentement.
+- « Plus lent que d'habitude » est jugé sur la durée d'exécution des jobs d'un workflow et non sur la durée totale de l'exécution ; il faut un écart et un historique minimaux (`analytics.slow_min_seconds`, `analytics.slow_min_days`), le signalement reste jusqu'à un retour net et n'est pas relancé pendant un jour. L'historique repart de zéro : rien n'est signalé les premiers jours.
+- Un dépôt avec une alerte de sécurité ouverte est relu en premier (jusqu'à la moitié de chaque tour) : une alerte fermée sur GitHub disparaît vite de la liste.
+- Le panneau de sécurité ouvre une seule alerte par dépôt, avec les résultats de l'analyse de code à l'intérieur.
+- « Le tag est postérieur au manifeste » n'est plus affiché avant que le manifeste de la branche ait été lu après la publication.
+- Le manifeste d'un plugin doit nommer le compte surveillé (et, sous repos/, un dépôt surveillé) dans ses chemins de lecture ; la traversée encodée est refusée. Sous Linux et macOS, les processus lancés dans le groupe du plugin s'arrêtent avec lui, et le guide dit ce que « sans réseau » n'empêche pas.
+- Une source de CI externe ne peut plus nommer comme jeton les variables de connexion d'autres programmes, et le lecteur Vault ne prend jamais une connexion à GitHub.
+- L'aperçu d'une action via MCP ne prend plus le verrou d'écriture, et chaque compte a son propre verrou.
+- Avec les points de contrôle, un journal des actions privé de ses points ou de son ancre signée n'est plus considéré comme vérifié, et une rotation normale ne laisse plus la chaîne rompue.
+- La vérification de posture d'un seul dépôt conserve ce qui est connu des autres et de l'organisation.
+- Le programme de mise à jour refuse un zip local dont la version n'est pas un numéro de version, revérifie sous son verrou que rien n'a changé pendant le téléchargement, et sa page n'annule ni ne supprime pendant qu'elle applique.
+- Un serveur de CI externe qui répond au compte-gouttes est coupé après une limite pour la réponse entière : les autres sources sont toujours lues.
+- Le mode strict en lecture seule refuse toute option de `gh api` inconnue, y compris les options courtes accolées ; le processus d'un compte active ses restrictions au démarrage et garde son propre curseur d'export.
+- L'empreinte d'un résumé pour l'IA est celle du document publié et n'est plus masquée.
+- Une page pleine du journal d'audit de l'organisation qui ne sort pas de la semaine est signalée comme non entièrement vérifiée.
+- Les fichiers pour l'IA gardent la langue du moniteur, quel que soit celui qui les rafraîchit ; juste après le démarrage le panneau des workflows en échec indique le chargement au lieu de « 0 sur 0 » ; le doctor attend assez longtemps /metrics.
+- Un ticket de compilation échouée sans échec sur la branche par défaut est seulement à surveiller ; les candidats à une version, les tableaux de projet et les lignes informatives n'ouvrent plus d'alertes.
+- Le mode strict en lecture seule ne laisse envoyer qu'une requête GraphQL et le jeton d'une installation.
+- Renforcements mineurs : les clés de petit ordre sont refusées ; un mot de passe commençant par des chiffres est masqué ; les liens écrits par d'autres restent du texte dans le brouillon de triage ; un jeton sans TLS ne va qu'à une adresse privée écrite et jamais par un proxy ; le tableau des destinations juge les adresses et non les débuts de noms ; l'export du journal n'écrit jamais dans les fichiers du moniteur ; les attestations sont vérifiées par rapport au workflow de release.
+- La mise à jour met de côté un ancien verrou sous son propre nom avant de le prendre, et refuse les zips aux noms réservés de Windows, aux caractères inhabituels ou aux noms ne différant que par la casse. L'avis de retour à une version non signée et le guide disent ce qui est vérifié ou non depuis la 2.1.x.
+- Une fusion ou mise à jour de branche proposée par le moniteur est liée au commit de tête affiché ; les informations d'une exécution ne sont lues que pour les dépôts surveillés ; l'écran d'un groupe masque les noms comme les autres écrans muraux et son adresse fonctionne pour tout nom de groupe ; harden-runner n'est pas jugé sur la moitié des jobs ; « À propos » ne donne que des noms de fichiers à un client réseau ; les adresses d'écrans mènent à la connexion ; l'historique du trafic est élagué aussi pour les dépôts non choisis et signale un comptage tronqué.
+- Plusieurs workflows lents forment une seule alerte de synthèse, et ce que la sentinelle de sécurité dit déjà d'un dépôt n'est pas répété par le panneau. Un alias git sur la ligne de commande compte comme un push en mode strict ; une réponse externe ancienne est marquée dégradée ; deux exports du journal ne tournent jamais en même temps ; les téléchargements d'un comptage tronqué affichent « ≥ ».
+
 ## [2.2.0]
 
 ### Ajouté
@@ -34,8 +66,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Les versions sont signées et le programme de mise à jour vérifie la signature** : à partir de la 2.2.0, une version porte une signature Ed25519 détachée de SHA256SUMS et de chaque fichier, faite sur GitHub par le workflow de publication. Le programme de mise à jour (page, fenêtre, console et ligne de commande) refuse une version à partir de la 2.2.0 sans signature ou mal signée, ainsi qu'un zip signé proposé sous une autre version, avant toute décompression ; revenir à une ancienne version non signée est permis avec un avertissement.
 - **Deux nomenclatures et des attestations à chaque version** : des documents CycloneDX et SPDX listent chaque fichier du zip et les bibliothèques facultatives, et le workflow atteste la provenance des fichiers, la nomenclature et le procès-verbal du contrôle qualité.
 - **Le contrôle qualité peut s'exécuter sur GitHub** : un workflow exécute tout le contrôle sur un runner Windows, vérifie qu'une seconde construction donne les mêmes octets et garde la trace de ce qui a tourné ; l'exécuter sur son ordinateur reste possible et facultatif.
-- **Un trousseau de clés publiques et la vérification d'une version téléchargée** : un seul endroit pour les clés autorisées à signer (une valeur privée est refusée) et la vérification sans réseau d'un dossier de fichiers de version. Leurs commandes de console arrivent séparément.
-- **Les notes d'une version peuvent porter un court résumé dans les huit langues**, lu par la vérification des mises à jour avec la même requête ; elle mémorise aussi une version écartée. La fenêtre qui l'affiche arrive séparément.
+- **Un trousseau de clés publiques et la vérification d'une version téléchargée** : un seul endroit pour les clés autorisées à signer (une valeur privée est refusée) et la vérification sans réseau d'un dossier de fichiers de version.
+- **Les notes d'une version peuvent porter un court résumé dans les huit langues**, lu par la vérification des mises à jour avec la même requête ; elle mémorise aussi une version écartée.
 - **Contrôles du dépôt** : revue des dépendances ajoutées par une demande de tirage et analyse CodeQL du code.
 
 ### Modifié
@@ -1658,7 +1690,7 @@ Une version d'intégrité et de sécurité : aucune grande fonction nouvelle. Ce
 | `<signed_dir>/lotes/lote_<time>.json` | `<signed_dir>/batches/batch_<time>.json` (les anciens enregistrements sont encore lus) |
 | `parte_history_days` (réglage) | `report_history_days` (l'ancien nom est encore lu) |
 | `monitor_y_centinela.zip` et dossier | `github_actions_monitor.zip` et dossier ; `LEEME_CORREO.txt` devient `README_MAIL.txt` |
-| A8 cherchait `RECONCILIACION_TOTAL_AUDITORIAS_*.txt`, `MAPA_DE_RONDAS_*` | les noms sont `sentinel.audit_files` (valeurs neutres par défaut `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`) ; indiquez-y les vôtres |
+| A8 cherchait des fichiers de rapport aux noms fixes | les noms sont `sentinel.audit_files` (valeurs neutres par défaut `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`) ; indiquez-y les vôtres |
 | `ci_red.json`, son schéma et les fichiers de `--export-status` | inchangés (ils sont un contrat) |
 
 - **Anglais par défaut.** La langue du système ne décide plus : les outils démarrent en anglais tant que vous n'en choisissez pas une autre dans l'onglet Réglages, avec `language` dans `actions_monitor.json`, `MONITOR_LANG` ou `--lang`.

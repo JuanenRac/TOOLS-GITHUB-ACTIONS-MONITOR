@@ -831,6 +831,8 @@ _f("analytics", "sampling", "analytics.jobs_per_cycle", "int", (0, 20), unit="ca
 _f("analytics", "main", "analytics.query_timeout_s", "int", (5, 3600), unit="s")
 _f("analytics", "sampling", "analytics.steps", "bool")
 _f("analytics", "signals", "analytics.slow_factor", "float", (1.1, 10.0), unit="x")
+_f("analytics", "signals", "analytics.slow_min_seconds", "int", (1, 3600), unit="s")
+_f("analytics", "signals", "analytics.slow_min_days", "int", (2, 30), unit="")
 _f("analytics", "signals", "analytics.flaky", "bool")
 _f("analytics", "time_saved", "productivity.enabled", "bool", restart=False)
 _f("analytics", "time_saved", "productivity.window_days", "int", (1, 90), restart=False)

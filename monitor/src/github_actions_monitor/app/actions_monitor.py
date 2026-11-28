@@ -1040,6 +1040,16 @@ def rate_block_state(rate=None, now=None):
 REFRESH_COUNT = [0]      # repositories the last cycle read (the metric ghamon_tick_reads_last)
 
 
+def keep_sample_full(repo, held, merged, config):
+    """A list that was full (older workflows may be hidden beyond it) stays full when a batch read leaves it shorter: only a read of the runs themselves can say that all of them were seen."""
+    info = SAMPLE_INFO.get(repo) or {}
+    own = len([r for r in held if not r.get("probe")])
+    asked, total = info.get("asked"), info.get("total")
+    limit = asked or config.get("cold_runs_per_repo") or 0
+    if own and ((limit and own >= limit) or (total or 0) > own):
+        SAMPLE_INFO[repo] = dict(info, asked=max(1, len([r for r in merged if not r.get("probe")])), total=total, probe=info.get("probe", 0))
+
+
 def refresh_runs(repos, config, progress=None):
     """Hot repositories every cycle with the full run list, cold ones only now and then with a short list."""
     now = time.time()
@@ -1080,8 +1090,11 @@ def refresh_runs(repos, config, progress=None):
         BUDGET.record(1)
         for repo, runs in batched.items():
             named = {redrule.workflow_key(r) for r in runs}
-            kept = [r for r in ((RUN_CACHE.get(repo) or {}).get("runs") or []) if redrule.workflow_key(r) not in named]      # the batch only sees the last commit of the branch: what it does not name (a cron, a workflow with a path filter) is kept
-            note_read(repo, list(runs) + kept, None)
+            held = (RUN_CACHE.get(repo) or {}).get("runs") or []
+            kept = [r for r in held if redrule.workflow_key(r) not in named]      # the batch only sees the last commit of the branch: what it does not name (a cron, a workflow with a path filter) is kept
+            merged = list(runs) + kept
+            keep_sample_full(repo, held, merged, config)
+            note_read(repo, merged, None)
         todo = [item for item in todo if item[0] not in batched]
     limit = sampling.settings(config)["api_budget_per_hour"]
     probing = sampling.settings(config)["default_branch_probe"]
@@ -2258,8 +2271,11 @@ def briefs_get(path, query, client=""):
         return redactor.redact_data(briefs.index(state, lang, i18n.tl)), 200
     if not args.get("tab") or args.get("tab") == "all":      # no tab: every brief in one document (the whole of what the page shows, for a tool that wants it all)
         every = [briefs.brief(tab, state, lang, i18n.tl) for tab in briefs.tabs()]
-        return redactor.redact_data({"schema": briefs.SCHEMA, "kind": "ai-briefs", "edition": state.get("edition", "complete"), "version": state.get("version", ""), "generated_epoch": state.get("generated_epoch", 0),
-                                     "count": len(every), "briefs": every}), 200
+        document = redactor.redact_data({"schema": briefs.SCHEMA, "kind": "ai-briefs", "edition": state.get("edition", "complete"), "version": state.get("version", ""), "generated_epoch": state.get("generated_epoch", 0),
+                                         "count": len(every), "briefs": every})
+        for item in document["briefs"]:
+            briefs.with_digest(item)      # over what is published, after the redactor, which would hide the digest itself
+        return document, 200
     document = briefs.brief(args.get("tab", ""), state, lang, i18n.tl)
     if document is None:
         return {"ok": False, "error": "tab", "tabs": list(briefs.tabs())}, 404
@@ -2269,7 +2285,7 @@ def briefs_get(path, query, client=""):
             briefs.note_access(state_dir(), args["tab"], client)
     except Exception as error:   # noqa: BLE001 - the record never stops the brief
         degraded.note("briefs.access", error)
-    return redactor.redact_data(document), 200
+    return briefs.with_digest(redactor.redact_data(document)), 200
 
 
 def report_get(path, query):
@@ -2350,6 +2366,12 @@ def ai_sections(data, panels):
 
 
 def feed_alerts(config, data, diagnose=True):
+    """`_feed_alerts` in the language of the monitor: a refresh asked by a viewer of another language never rewrites the files in the language of that viewer."""
+    with i18n.use_language(i18n.process_language()):
+        return _feed_alerts(config, data, diagnose)
+
+
+def _feed_alerts(config, data, diagnose=True):
     """The local feed for AIs: complete edition only; a NEW real alert also reaches the notification channels you configured. With `diagnose` (the cycle) and ai_alerts.diagnose.enabled,
     the failing step and the last relevant lines of the log of a new red run are read (read only calls to `gh`). The same in both editions: the lite one has no panels, only its signals."""
     from github_actions_monitor.integrations import ai_alerts
@@ -3180,7 +3202,7 @@ STORE_DOWN = [0]      # how many requests found the storage not answering since 
 STORE_RETRY_SECONDS = 5
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
     timeout = exclusive.REQUEST_TIMEOUT      # a connection that sends nothing for this long is closed (plain HTTP too: only the handshake of TLS had a limit); a stream only writes, so it is not affected
 
     def log_message(self, *args):
@@ -3679,6 +3701,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             self.connection.settimeout(DRAIN_WAIT)
+            self.start_deadline(DRAIN_WAIT * 3)      # the whole of the drain, not each read
             while left > 0:
                 chunk = counted.read(min(left, 65536))
                 if not chunk:
@@ -3686,6 +3709,8 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
         except OSError:
             pass
+        finally:
+            self.stop_deadline()
 
     #: besides the routes of the table of audited_posts, the silences also leave a line of their own; the settings are not here on purpose: they must stay open to put the log right
     def do_POST(self):
@@ -4359,7 +4384,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/about":      # the About panel: versions, links, files, health, credits, the update notice; no secret and no repository name
             if not self.guard():
                 return
-            self.json_reply(about_payload())
+            self.json_reply(about_payload(remote=(localguard.STATE["network"] or self.remote_through_supervisor()) and not self.is_local()))
         elif path == "/api/help/topics":
             if not self.guard():
                 return
@@ -5044,10 +5069,12 @@ def about_logo():
     return {"org": {"enabled": want, "present": present, "tag": str(found.get("tag") or "")[:16] if present else ""}}
 
 
-def about_payload():
+def about_payload(remote=False):
     from github_actions_monitor.ui import about
     places = {"config": CONFIG_FILE, "log": LOG_FILE, "etag_cache": etagcache.CACHE_FILE, "package_folder": HERE}
     data = about.info(LITE["on"], health_payload(), places, update_info(read=False), i18n.language())
+    if remote:      # a client of the network learns the names of the files, not where they are on this computer
+        data["paths"] = {name: Path(path).name for name, path in places.items()}
     data["support"] = about.support_text(data)
     data["logo"] = about_logo()
     return data
@@ -5233,9 +5260,9 @@ _register_cloud_hook()
 
 def ai_people(config):
     """How many people can decide on a proposal of the AI: the active users who are not mere viewers in the team mode, else one."""
-    from github_actions_monitor.security import auth
+    from github_actions_monitor.security import auth, auth_http
     try:
-        if not auth.settings(config)["enabled"]:
+        if not os.environ.get(auth_http.CHILD_ENV) and not auth.settings(config)["enabled"]:      # the process of an account: the team mode is in the configuration of the supervisor, so the global users are counted
             return 1
         users = auth.list_users(auth.get_storage(config))
         return max(1, sum(1 for u in users if u["active"] and u["role"] != "viewer"))

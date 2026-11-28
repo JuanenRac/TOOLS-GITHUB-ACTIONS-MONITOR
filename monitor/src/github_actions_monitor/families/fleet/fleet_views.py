@@ -1,6 +1,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The fleet seen by role and by group, the CCTray feed and the switch of repositories and groups. The last runs of a cycle are kept in memory by the tick of the part; the rest is pure."""
+import re
 import fnmatch
 import threading
 import time
@@ -103,12 +104,17 @@ def columns(runs, repos, table):
     return {"roles": names, "rows": rows}
 
 
+def slug_of(key):
+    """The group as it is written in an address (/g/<slug>): lower case letters, digits, dash and underscore."""
+    return re.sub(r"[^a-z0-9_-]", "-", str(key).lower())[:40] or "other"
+
+
 def groups(view):
     """The worst case of each group, the worst first: {"key", "state", "repos", "red", "rows"}."""
     out = {}
     for row in view["rows"]:
         out.setdefault(row["group"], []).append(row)
-    result = [{"key": key, "state": worst(r["state"] for r in rows), "repos": len(rows), "red": sum(1 for r in rows if r["state"] == "red"), "rows": sorted(rows, key=lambda r: (-ORDER.get(r["state"], 1), r["repo"]))}
+    result = [{"slug": slug_of(key), "key": key, "state": worst(r["state"] for r in rows), "repos": len(rows), "red": sum(1 for r in rows if r["state"] == "red"), "rows": sorted(rows, key=lambda r: (-ORDER.get(r["state"], 1), r["repo"]))}
               for key, rows in out.items()]
     return sorted(result, key=lambda g: (-ORDER.get(g["state"], 1), g["key"]))
 

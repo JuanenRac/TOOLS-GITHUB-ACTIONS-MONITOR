@@ -1,108 +1,41 @@
 {
   "repo": "TOOLS-GITHUB-ACTIONS-MONITOR",
   "ecosystem": "monitor",
-  "tagline": "Two editions of one local monitor: the lite one shows what runs and what failed, the complete one adds five sentinels, alerts, accounts and an updater.",
-  "description": "GitHub Actions Monitor is a local program with two editions that share one core. The complete edition (port 8765) adds the five sentinels (CI with its checks A1 to A13, Collab for issues and pull requests, Security for Dependabot, code scanning, secret scanning and branch rules, Supply chain for the workflow files and Delivery for releases and tags), one list of alerts with local silences, a score and a health view of each repository and of the team, the comparison of a period with the one before, scheduled reports, copies, a log of actions, several accounts, analytics, the workflow linter, notifications (Apprise included), an Updates menu that applies a release with a copy first and a way back, and an optional AI assistant with presets of compatible services. The lite edition (port 8766) has no sentinel and its own configuration and state files. Both read GitHub through your own gh login with conditional reads, apply one rule for red on main, know the quotas of your plan and answer the web panel, the console and the interactive terminal on 127.0.0.1 only. Outputs are ci_red.json, Prometheus metrics, JSON for Grafana, a health check, notifications and an optional dashboard notice. Nothing is written to GitHub unless you confirm it.",
-  "columns": [
-    "INTERFACES",
-    "THE MONITOR",
-    "INPUTS AND OUTPUTS"
-  ],
+  "layout": "stack",
+  "heading": "GitHub Actions Monitor",
+  "tagline": "A program that runs on your computer",
+  "description": "How GitHub Actions Monitor works, in four blocks from top to bottom. It reads from GitHub through your own gh login, from a signed webhook if you set one up and, optionally, from external CI (Buildbot, GitLab CI, Jenkins, Azure Pipelines) and from secret stores. Inside it applies one rule for what is red, runs the sentinels, keeps one list of alerts and silences, scores and reports, runs plugins and posture checks if you switch them on, and can apply a network policy and a strict read-only mode. It delivers a local web page, wall screens, a command line, notifications, files and metrics, a read API and an MCP server. It is used by one person, a team with roles, dashboards and AI tools. The sentinels only read; writing to GitHub is separate and off by default.",
   "nodes": [
     {
-      "id": "person",
-      "column": 0,
-      "level": "external",
-      "title": "A person at the desk",
+      "id": "reads",
+      "level": "contract",
+      "title": "1  Reads from",
       "lines": [
-        "the browser, the console window",
-        "or the terminal; the title says",
-        "LITE or COMPLETE"
+        "GitHub (gh login)",
+        "Signed webhook",
+        "External CI",
+        "Secret stores"
       ],
       "code": [
-        "monitor/MONITOR_GITHUB_ACTIONS.bat",
-        "monitor/MONITOR_LITE_GITHUB_ACTIONS.bat",
-        "monitor/src/github_actions_monitor/util/banner.py"
+        "monitor/src/github_actions_monitor/security/webhook.py",
+        "monitor/assets/examples/quotas.json",
+        "monitor/src/github_actions_monitor/integrations/external_ci/extci_adapters.py",
+        "monitor/src/github_actions_monitor/security/secret_backends.py"
       ]
     },
     {
-      "id": "web",
-      "column": 0,
+      "id": "does",
       "level": "tested",
-      "title": "Web panel",
+      "title": "2  Does inside",
       "lines": [
-        "tabs, wall screens, Updates,",
-        "Settings, About and Help",
-        "offline, 8 languages"
-      ],
-      "code": [
-        "monitor/assets/static/actions_monitor.html",
-        "monitor/src/github_actions_monitor/ui/about.py",
-        "monitor/src/github_actions_monitor/ui/helpdocs.py",
-        "monitor/src/github_actions_monitor/app/settings_api.py"
-      ]
-    },
-    {
-      "id": "cli",
-      "column": 0,
-      "level": "tested",
-      "title": "Console and terminal",
-      "lines": [
-        "monitor_cli.py reads the monitor,",
-        "Rich view, Textual app,",
-        "--doctor, --demo, --about"
-      ],
-      "code": [
-        "monitor/src/github_actions_monitor/cli/monitor_cli.py",
-        "monitor/src/github_actions_monitor/ui/tui.py",
-        "monitor/src/github_actions_monitor/ui/tui_textual.py",
-        "monitor/src/github_actions_monitor/cli/doctor.py",
-        "monitor/src/github_actions_monitor/app/demo_mode.py"
-      ]
-    },
-    {
-      "id": "accounts",
-      "column": 1,
-      "level": "tested",
-      "title": "Several accounts",
-      "lines": [
-        "a supervisor and one isolated",
-        "monitor per account, each",
-        "with its own folder and port"
-      ],
-      "code": [
-        "monitor/src/github_actions_monitor/accounts/accounts.py",
-        "monitor/src/github_actions_monitor/accounts/accounts_supervisor.py",
-        "monitor/src/github_actions_monitor/accounts/account_child.py"
-      ]
-    },
-    {
-      "id": "full",
-      "column": 1,
-      "level": "tested",
-      "title": "Complete, port 8765",
-      "lines": [
-        "analytics, score, compare, team",
-        "health, reports, copies, updates",
-        "and the tab of alerts"
-      ],
-      "code": [
-        "monitor/src/github_actions_monitor/app/surface.py",
-        "monitor/src/github_actions_monitor/sentinels/readiness.py",
-        "monitor/src/github_actions_monitor/data_pipeline/analytics.py",
-        "monitor/src/github_actions_monitor/cli/lint_workflows.py",
-        "monitor/src/github_actions_monitor/sentinels/alert_center.py"
-      ]
-    },
-    {
-      "id": "core",
-      "column": 1,
-      "level": "tested",
-      "title": "Shared core",
-      "lines": [
-        "gh client with ETag, offline mode,",
-        "one rule of red on main, quotas",
-        "of the plan, discovery, notice"
+        "One rule for red",
+        "Five sentinels",
+        "Alerts, silences",
+        "Score and health",
+        "Reports, lessons",
+        "Plugins, posture",
+        "Network policy",
+        "Strict read-only"
       ],
       "code": [
         "monitor/src/github_actions_monitor/data_pipeline/etagcache.py",
@@ -110,160 +43,76 @@
         "monitor/src/github_actions_monitor/data_pipeline/redrule.py",
         "monitor/src/github_actions_monitor/data_pipeline/quota.py",
         "monitor/src/github_actions_monitor/data_pipeline/discovery.py",
-        "monitor/src/github_actions_monitor/app/updatecheck.py"
-      ]
-    },
-    {
-      "id": "sentinels",
-      "column": 1,
-      "level": "tested",
-      "title": "Five sentinels",
-      "lines": [
-        "CI A1-A13, Collab, Security,",
-        "Supply chain and Delivery;",
-        "read only, one contract"
-      ],
-      "code": [
+        "monitor/src/github_actions_monitor/app/updatecheck.py",
         "monitor/src/github_actions_monitor/sentinels/sentinel_base.py",
         "monitor/src/github_actions_monitor/sentinels/sentinel_registry.py",
         "monitor/src/github_actions_monitor/sentinels/sentinel_ci.py",
         "monitor/src/github_actions_monitor/sentinels/sentinel_collab.py",
-        "monitor/src/github_actions_monitor/sentinels/sentinel_local.py"
-      ]
-    },
-    {
-      "id": "lite",
-      "column": 1,
-      "level": "contract",
-      "title": "Lite, port 8766",
-      "lines": [
-        "what runs and what failed; no",
-        "sentinel, its own config and",
-        "state files with the suffix _lite"
-      ],
-      "code": [
+        "monitor/src/github_actions_monitor/sentinels/sentinel_local.py",
+        "monitor/src/github_actions_monitor/app/surface.py",
+        "monitor/src/github_actions_monitor/sentinels/readiness.py",
+        "monitor/src/github_actions_monitor/data_pipeline/analytics.py",
+        "monitor/src/github_actions_monitor/cli/lint_workflows.py",
+        "monitor/src/github_actions_monitor/sentinels/alert_center.py",
         "monitor/MONITOR_LITE_GITHUB_ACTIONS.sh",
-        "monitor/src/github_actions_monitor/app/actions_monitor.py::LITE"
+        "monitor/src/github_actions_monitor/app/actions_monitor.py::LITE",
+        "monitor/src/github_actions_monitor/accounts/accounts.py",
+        "monitor/src/github_actions_monitor/accounts/accounts_supervisor.py",
+        "monitor/src/github_actions_monitor/accounts/account_child.py",
+        "monitor/src/github_actions_monitor/plugins/plugin_host.py",
+        "monitor/src/github_actions_monitor/security/netguard.py",
+        "monitor/src/github_actions_monitor/security/compliance_guard.py"
       ]
     },
     {
-      "id": "gh",
-      "column": 2,
-      "level": "external",
-      "title": "GitHub",
+      "id": "gives",
+      "level": "tested",
+      "title": "3  Delivers",
       "lines": [
-        "REST and GraphQL through gh or a",
-        "token, headers say the real quota;",
-        "a signed webhook may push events"
+        "Local web page",
+        "Wall screens",
+        "Command line",
+        "Notifications",
+        "Files, metrics",
+        "Read API, MCP"
       ],
       "code": [
-        "monitor/src/github_actions_monitor/security/webhook.py",
-        "monitor/assets/examples/quotas.json"
-      ]
-    },
-    {
-      "id": "files",
-      "column": 2,
-      "level": "contract",
-      "title": "Files and metrics out",
-      "lines": [
-        "ci_red.json (schema 2), /metrics",
-        "ghamon_*, Grafana and dashboard",
-        "JSON, /api/health, reports"
-      ],
-      "code": [
+        "monitor/assets/static/actions_monitor.html",
+        "monitor/src/github_actions_monitor/ui/about.py",
+        "monitor/src/github_actions_monitor/ui/helpdocs.py",
+        "monitor/src/github_actions_monitor/app/settings_api.py",
+        "monitor/src/github_actions_monitor/cli/monitor_cli.py",
+        "monitor/src/github_actions_monitor/ui/tui.py",
+        "monitor/src/github_actions_monitor/ui/tui_textual.py",
+        "monitor/src/github_actions_monitor/cli/doctor.py",
+        "monitor/src/github_actions_monitor/app/demo_mode.py",
         "monitor/src/github_actions_monitor/data_pipeline/ci_red.py",
         "monitor/src/github_actions_monitor/integrations/outputs.py",
         "monitor/src/github_actions_monitor/cli/export_status.py",
-        "monitor/src/github_actions_monitor/data_pipeline/report_history.py"
-      ]
-    },
-    {
-      "id": "notify",
-      "column": 2,
-      "level": "config",
-      "title": "Notices and AI assistant",
-      "lines": [
-        "chat, MQTT, Apprise, a local HTTP",
-        "address; optional AI with presets",
-        "for 12 services and 6 local ones"
-      ],
-      "code": [
+        "monitor/src/github_actions_monitor/data_pipeline/report_history.py",
         "monitor/src/github_actions_monitor/integrations/notifiers.py",
         ".github/workflows/dashboard-dispatch.yml",
         "monitor/src/github_actions_monitor/sentinels/sentinel_ai.py",
         "monitor/src/github_actions_monitor/integrations/ai_actions.py"
       ]
+    },
+    {
+      "id": "users",
+      "level": "external",
+      "title": "4  Used by",
+      "lines": [
+        "One person",
+        "A team (roles)",
+        "Dashboards",
+        "AI tools"
+      ],
+      "code": [
+        "monitor/MONITOR_GITHUB_ACTIONS.bat",
+        "monitor/MONITOR_LITE_GITHUB_ACTIONS.bat",
+        "monitor/src/github_actions_monitor/util/banner.py",
+        "monitor/src/github_actions_monitor/security/auth.py"
+      ]
     }
   ],
-  "edges": [
-    {
-      "from": "person",
-      "to": "web",
-      "label": "page",
-      "level": "tested"
-    },
-    {
-      "from": "person",
-      "to": "cli",
-      "label": "keys",
-      "level": "tested"
-    },
-    {
-      "from": "web",
-      "to": "full",
-      "label": "local API",
-      "level": "tested"
-    },
-    {
-      "from": "cli",
-      "to": "lite",
-      "label": "local API",
-      "level": "tested"
-    },
-    {
-      "from": "lite",
-      "to": "core",
-      "level": "tested"
-    },
-    {
-      "from": "core",
-      "to": "gh",
-      "level": "external"
-    },
-    {
-      "from": "full",
-      "to": "files",
-      "label": "writes",
-      "level": "contract"
-    },
-    {
-      "from": "full",
-      "to": "notify",
-      "label": "events, text",
-      "level": "config"
-    },
-    {
-      "from": "full",
-      "to": "sentinels",
-      "level": "tested"
-    },
-    {
-      "from": "sentinels",
-      "to": "core",
-      "level": "tested"
-    },
-    {
-      "from": "accounts",
-      "to": "full",
-      "level": "tested"
-    }
-  ],
-  "legend": {
-    "tested": "decides, tested",
-    "contract": "a file or a format others read",
-    "config": "off or optional until you set it up",
-    "external": "not part of this repository"
-  },
-  "footer": "It only reads GitHub by default; every action that writes is off until you turn it on and confirm it."
+  "footer": "Writing to GitHub is separate, off by default"
 }

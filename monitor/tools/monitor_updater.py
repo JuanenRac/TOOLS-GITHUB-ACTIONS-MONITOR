@@ -173,7 +173,7 @@ _add("c.unverified", "This zip cannot be checked against a published SHA-256 (lo
 _add("c.sig_ok", "The release is signed by the project: the Ed25519 signature of SHA256SUMS is valid and names this zip.", "La release está firmada por el proyecto: la firma Ed25519 de SHA256SUMS es válida y nombra este zip.", "Das Release ist vom Projekt signiert: die Ed25519-Signatur von SHA256SUMS ist gültig und nennt dieses Zip.", "La version est signée par le projet : la signature Ed25519 de SHA256SUMS est valide et désigne ce zip.", "La release è firmata dal progetto: la firma Ed25519 di SHA256SUMS è valida e indica questo zip.", "このリリースはプロジェクトが署名しています。SHA256SUMS の Ed25519 署名は有効で、この zip を指しています。", "该发布由项目签名：SHA256SUMS 的 Ed25519 签名有效且指向此 zip。", "A versão está assinada pelo projeto: a assinatura Ed25519 de SHA256SUMS é válida e indica este zip.")
 _add("c.sig_bad", "The signature of the release is NOT valid for this zip: nothing was changed.", "La firma de la release NO es válida para este zip: no se cambió nada.", "Die Signatur des Releases ist für dieses Zip NICHT gültig: nichts wurde geändert.", "La signature de la version n'est PAS valide pour ce zip : rien n'a été modifié.", "La firma della release NON è valida per questo zip: nulla è stato modificato.", "リリースの署名はこの zip に対して無効です。何も変更していません。", "发布签名对此 zip 无效：未做任何更改。", "A assinatura da versão NÃO é válida para este zip: nada foi alterado.")
 _add("c.sig_missing", "Version {version} must be signed and no signature was found (SHA256SUMS.ed25519.sig next to SHA256SUMS): nothing was changed.", "La versión {version} debe estar firmada y no se encontró la firma (SHA256SUMS.ed25519.sig junto a SHA256SUMS): no se cambió nada.", "Version {version} muss signiert sein, aber es wurde keine Signatur gefunden (SHA256SUMS.ed25519.sig neben SHA256SUMS): nichts wurde geändert.", "La version {version} doit être signée et aucune signature n'a été trouvée (SHA256SUMS.ed25519.sig à côté de SHA256SUMS) : rien n'a été modifié.", "La versione {version} deve essere firmata e la firma non è stata trovata (SHA256SUMS.ed25519.sig accanto a SHA256SUMS): nulla è stato modificato.", "バージョン {version} には署名が必須ですが、見つかりません（SHA256SUMS と同じ場所の SHA256SUMS.ed25519.sig）。何も変更していません。", "版本 {version} 必须带签名，但未找到签名（与 SHA256SUMS 同目录的 SHA256SUMS.ed25519.sig）：未做任何更改。", "A versão {version} tem de estar assinada e não foi encontrada a assinatura (SHA256SUMS.ed25519.sig junto de SHA256SUMS): nada foi alterado.")
-_add("c.sig_unsigned", "Version {version} was published without a signature: only the SHA-256 is checked.", "La versión {version} se publicó sin firma: solo se comprueba el SHA-256.", "Version {version} wurde ohne Signatur veröffentlicht: nur der SHA-256 wird geprüft.", "La version {version} a été publiée sans signature : seul le SHA-256 est vérifié.", "La versione {version} è stata pubblicata senza firma: viene controllato solo lo SHA-256.", "バージョン {version} は署名なしで公開されています。SHA-256 のみを確認します。", "版本 {version} 发布时没有签名：仅校验 SHA-256。", "A versão {version} foi publicada sem assinatura: só é verificado o SHA-256.")
+_add("c.sig_unsigned", "Version {version} was published without a signature: only the SHA-256 is checked. From that version on the updater checks no signatures: to come back to 2.2.0 or later use the monitor_updater.py published with that release.", "La versión {version} se publicó sin firma: solo se comprueba el SHA-256. Desde esa versión el actualizador no comprueba firmas: para volver a la 2.2.0 o posterior use el monitor_updater.py publicado con esa versión.", "Version {version} wurde ohne Signatur veröffentlicht: nur der SHA-256 wird geprüft. Ab dieser Version prüft der Aktualisierer keine Signaturen: für die Rückkehr zu 2.2.0 oder neuer die mit jenem Release veröffentlichte monitor_updater.py verwenden.", "La version {version} a été publiée sans signature : seul le SHA-256 est vérifié. À partir de cette version, la mise à jour ne vérifie plus de signatures : pour revenir à la 2.2.0 ou plus récente, utilisez le monitor_updater.py publié avec cette version.", "La versione {version} è stata pubblicata senza firma: viene controllato solo lo SHA-256. Da quella versione l'aggiornatore non controlla firme: per tornare alla 2.2.0 o successiva usa il monitor_updater.py pubblicato con quella versione.", "バージョン {version} は署名なしで公開されています。SHA-256 のみを確認します。 そのバージョンのアップデーターは署名を確認しません。2.2.0 以降に戻るには、そのリリースで公開された monitor_updater.py を使ってください。", "版本 {version} 发布时没有签名：仅校验 SHA-256。该版本的更新器不校验签名：要回到 2.2.0 或更高版本，请使用随该版本发布的 monitor_updater.py。", "A versão {version} foi publicada sem assinatura: só é verificado o SHA-256. A partir dessa versão o atualizador não verifica assinaturas: para voltar à 2.2.0 ou posterior use o monitor_updater.py publicado com essa versão.")
 _add("c.sig_version", "The signed zip holds version {found}, not {version}: nothing was changed.", "El zip firmado contiene la versión {found}, no la {version}: no se cambió nada.", "Das signierte Zip enthält Version {found}, nicht {version}: nichts wurde geändert.", "Le zip signé contient la version {found}, pas la {version} : rien n'a été modifié.", "Lo zip firmato contiene la versione {found}, non la {version}: nulla è stato modificato.", "署名済み zip の中身は {version} ではなくバージョン {found} です。何も変更していません。", "已签名的 zip 内是版本 {found} 而非 {version}：未做任何更改。", "O zip assinado contém a versão {found}, não a {version}: nada foi alterado.")
 _add("c.disk", "Not enough free space: {need} MB needed, {free} MB free in {where}.", "No hay espacio libre suficiente: hacen falta {need} MB y quedan {free} MB en {where}.", "Zu wenig freier Platz: {need} MB nötig, {free} MB frei in {where}.", "Espace libre insuffisant : {need} Mo nécessaires, {free} Mo libres dans {where}.", "Spazio libero insufficiente: servono {need} MB, ne restano {free} MB in {where}.", "空き容量が不足: {where} に {need} MB 必要ですが {free} MB しかありません。", "可用空间不足：{where} 需要 {need} MB，仅剩 {free} MB。", "Sem espaço livre suficiente: são precisos {need} MB e restam {free} MB em {where}.")
 _add("c.perm", "No permission to write in {where}.", "Sin permiso para escribir en {where}.", "Keine Schreibberechtigung in {where}.", "Pas d'autorisation d'écriture dans {where}.", "Nessun permesso di scrittura in {where}.", "{where} への書き込み権限がありません。", "没有写入 {where} 的权限。", "Sem permissão para escrever em {where}.")
@@ -873,7 +873,7 @@ class LocalZipSource:
                         break
         except (OSError, zipfile.BadZipFile) as error:
             raise UpdaterError(FETCH_FAILED, f"{self.path} is not a usable zip: {error}")
-        if not version:
+        if not version or not re.match(r"\d+(\.\d+){1,3}\Z", version):      # it names folders: only a version number
             raise UpdaterError(FETCH_FAILED, f"{self.path} is not a zip of the monitor")
         return [{"tag": "v" + version, "version": version, "name": self.path.name, "published": "", "body": "", "prerelease": False, "draft": False, "assets": {}}]
 
@@ -898,12 +898,13 @@ class LocalZipSource:
 # ---------------------------------------------------------------------------------------------------------------------------------------------
 # The zip: checked before anything is unpacked, unpacked into a new folder, never executed
 # ---------------------------------------------------------------------------------------------------------------------------------------------
-WINDOWS_RESERVED = frozenset(["CON", "PRN", "AUX", "NUL"] + ["COM%d" % n for n in range(1, 10)] + ["LPT%d" % n for n in range(1, 10)])
+WINDOWS_RESERVED = frozenset(["CON", "PRN", "AUX", "NUL"] + ["COM%d" % n for n in range(1, 10)] + ["LPT%d" % n for n in range(1, 10)]
+                             + ["CONIN$", "CONOUT$"] + [name + digit for name in ("COM", "LPT") for digit in "\u00b9\u00b2\u00b3"])
 
 
 def windows_unsafe_part(part):
     """True for a name Windows treats as a device or writes as a hidden stream: a ':' in it, or a reserved device name with or without an extension."""
-    return ":" in part or part.split(".")[0].strip().upper() in WINDOWS_RESERVED
+    return ":" in part or any(c in '<>"|?*' or ord(c) < 32 for c in part) or part.split(".")[0].strip().upper() in WINDOWS_RESERVED
 
 
 def check_zip_members(zf):
@@ -914,6 +915,7 @@ def check_zip_members(zf):
     total = 0
     tops = set()
     files = []
+    seen = set()
     for info in infos:
         name = info.filename
         norm = name.replace("\\", "/")
@@ -931,6 +933,9 @@ def check_zip_members(zf):
         total += info.file_size
         if info.file_size > 1024 * 1024 and info.compress_size and info.file_size / info.compress_size > MAX_RATIO:
             raise UpdaterError(FETCH_FAILED, "suspicious compression ratio: " + name[:80])
+        if norm.casefold() in seen:      # two names that are one file on Windows and macOS
+            raise UpdaterError(FETCH_FAILED, "two names of the zip differ only in case: " + name[:80])
+        seen.add(norm.casefold())
         files.append(info)
     if total > MAX_UNPACKED:
         raise UpdaterError(FETCH_FAILED, "the zip unpacks to more than allowed")
@@ -1770,6 +1775,9 @@ class Updater:
         try:
             self.emit("lock", "start")
             self._take_lock(lock)
+            if read_tool_version(self.root) != installed or self.pending():      # another update or an undo finished while this one was downloading: its plan is old
+                lock.unlink(missing_ok=True)
+                raise UpdaterError(BLOCKED, tr("c.locked"))
             report["steps"].append({"step": "lock", "status": "done", "detail": ""})
             self.emit("lock", "done")
         except UpdaterError as error:
@@ -1849,9 +1857,20 @@ class Updater:
         temp = lock.with_name(f".lock.{secrets.token_hex(4)}")
         temp.write_text(json.dumps({"pid": os.getpid(), "time": time.time()}), encoding="utf-8")
         try:
-            if existed:
+            if existed:      # an old one (lock_state said so): it is moved aside under a name of our own, so two updaters never both remove "the old one"
+                stale = lock.with_name(f".lock.stale.{secrets.token_hex(4)}")
                 with contextlib.suppress(FileNotFoundError):
-                    lock.unlink()      # the one that was there is an old one (lock_state said so)
+                    os.replace(lock, stale)
+                    try:
+                        young = time.time() - float(json.loads(stale.read_text(encoding="utf-8")).get("time") or 0) <= 7200
+                    except (OSError, ValueError, AttributeError):
+                        young = False
+                    if young:      # somebody else rescued it first and this is their new lock: given back
+                        with contextlib.suppress(OSError):
+                            os.link(str(stale), str(lock))
+                    stale.unlink()
+                    if young:
+                        raise UpdaterError(BLOCKED, tr("c.locked"))
             try:
                 os.link(str(temp), str(lock))
             except FileExistsError:
@@ -2430,6 +2449,8 @@ class WebApp:
                 return 200, {"copies": up.copies()}
             if method == "GET" and path == "/api/log":
                 return 200, up.process_log(200)
+            if method == "POST" and path in ("/api/discard", "/api/rollback") and self.job["running"]:      # not while this page is applying
+                return 409, {"error": "busy"}
             if method == "POST" and path == "/api/discard":
                 report = up.discard(str(body.get("name") or ""), bool(body.get("force")), None)      # the page asked the person first (twice for the copy of the way back)
                 if report["ok"]:

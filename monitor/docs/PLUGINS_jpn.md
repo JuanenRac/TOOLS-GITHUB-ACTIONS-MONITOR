@@ -50,6 +50,8 @@ python bin/monitor_cli.py plugin uninstall --name my-plugin
 
 どの OS でもファイルは隠されません。プラグインはあなたのユーザーで動きます。`plugins.worker.platforms_ok` が空なら第三者プラグインは動きません。GitHub の読み取りはモニター経由で、監視中リポジトリに対するマニフェストの `get_paths` のみ許可します。`plugins.worker.timeout_s`、`max_output_kb`、`memory_mb` が各実行を制限します。`security.read_only_strict` または `security.egress_policy` で制限している間は、その制限を別のプログラムの中で強制できません。そのため他者のプラグインは、プロセスが本当にネットワークを持たない場合(ユーザー名前空間のある Linux)にだけ実行されます。それ以外は実行されず、理由は `restricted` になります。
 
+Linux と macOS でこれが防げないこと：「ネットワークなし」でもファイルとしてのソケット（セッションバス、SSH やコンテナのエージェント）には接続できます。プラグインはあなたのファイルを読め、その応答は警告となって通知先や AI に届きます（分割された秘密は認識されません）。プラグインが独自のセッションに切り離したプロセスは残り続けます。実行するプログラムと同じように信頼できる作者のプラグインだけを読み込んでください。
+
 ## 信頼しない出力と状態
 
 題名は整えて切り詰め（`plugins.alert_title_max`）、github.com へのリンクだけを残し、第三者プラグインは重大通知を出せません。プラグインの文章はデータであり AI への指示ではありません。`plugins.breaker.failures` 回連続で失敗すると再開するまで一時停止します。停止や一部失敗は「問題なし」ではありません。doctor の `plugins` 項目と `plugin audit` が失効・変更を報告します。

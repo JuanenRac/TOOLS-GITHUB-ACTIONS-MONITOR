@@ -16,7 +16,7 @@
     body.textContent="";
     const groups=el("ul");
     j.groups.forEach(g=>{
-      const li=el("li"),a=el("a",g.key);a.href="/g/"+encodeURIComponent(g.key);a.target="_blank";a.rel="noopener";
+      const li=el("li"),a=el("a",g.key);a.href="/g/"+encodeURIComponent(g.slug||g.key);a.target="_blank";a.rel="noopener";
       li.append(a,document.createTextNode(" "),state(g.state),document.createTextNode(" "+T("ui.fleet.group_counts",{red:g.red,repos:g.repos})));groups.append(li);
     });
     body.append(groups);

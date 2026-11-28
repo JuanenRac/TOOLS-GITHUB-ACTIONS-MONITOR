@@ -9,6 +9,38 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.1]
+
+### Corregido
+
+- **La comprobación en el navegador de las partes opcionales** vuelve a medir una página, hasta tres veces, cuando el navegador se queda sin búferes de socket (`net::ERR_NO_BUFFER_SPACE`); cualquier otro problema falla enseguida.
+- La comprobación de flujos ya no se pone en verde cuando una lectura por lotes deja más corta una lista que estaba llena: sigue como «desconocido».
+- Una marca de tiempo imposible de un servidor de CI externo marca como degradada solo esa fuente; las demás se siguen leyendo.
+- Con varias cuentas, el proceso de una cuenta cuenta los usuarios del equipo, así que una propuesta de la IA que necesita dos personas ya no la decide una sola.
+- Un historial de descargas y tráfico que no se puede leer ya no se sobrescribe: un archivo dañado se aparta y se conserva.
+- El proxy inverso declarado ya no cuenta como un único visitante en el tope de conexiones por dirección, y una petición que tarda más de 60 segundos en llegar se corta por despacio que siga llegando.
+- «Más lento de lo normal» se juzga por el tiempo que corrieron los trabajos de un flujo, no por la duración total de la ejecución; exige una diferencia y un historial mínimos (`analytics.slow_min_seconds`, `analytics.slow_min_days`), se mantiene hasta que baje claramente y no vuelve a avisar durante un día. Empieza con un historial nuevo, así que los primeros días no dice nada.
+- Un repositorio con una alerta de seguridad abierta se vuelve a leer primero (hasta la mitad de cada ronda), así que una alerta cerrada en GitHub desaparece pronto de la lista.
+- El panel de seguridad abre un solo aviso por repositorio, con los hallazgos de análisis de código dentro.
+- Ya no se dice «la etiqueta es posterior al manifiesto» antes de haber leído el manifiesto de la rama posterior a la release.
+- El manifiesto de un plugin debe nombrar la cuenta vigilada (y, bajo repos/, un repositorio vigilado) en sus rutas de lectura; se rechaza el salto de rutas codificado. En Linux y macOS los procesos que un plugin inició en su grupo terminan con él, y la guía de plugins dice lo que «sin red» no impide.
+- Una fuente de CI externa ya no puede nombrar como token las variables de inicio de sesión de otros programas, y el lector de Vault nunca toma un inicio de sesión de GitHub.
+- La vista previa de una acción por MCP ya no toma el cerrojo de escritor, y cada cuenta tiene su propio cerrojo.
+- Con puntos de control activos, un registro de acciones sin sus puntos o sin su ancla firmada ya no se da por verificado, y una rotación normal ya no deja la cadena rota.
+- La comprobación de postura de un solo repositorio conserva lo que se sabe de los demás y de la organización.
+- El actualizador rechaza un zip local cuya versión no sea un número de versión, vuelve a comprobar con su cerrojo que nada cambió mientras descargaba, y su página no deshace ni descarta mientras aplica.
+- Un servidor de CI externo que responde a gotas se corta tras un límite para la respuesta entera, así que las demás fuentes se siguen leyendo.
+- El modo de solo lectura estricto rechaza cualquier opción de `gh api` que no conozca, incluidas las cortas escritas juntas; el proceso de una cuenta arma sus restricciones al arrancar y guarda su propio cursor de exportación.
+- La huella de un resumen para la IA es la del documento publicado y el redactor ya no la oculta.
+- Una página llena del registro de auditoría de la organización que no sale de la semana se informa como no comprobada por completo.
+- Los ficheros para la IA mantienen el idioma del monitor, sea quien sea el que los refresque; justo al arrancar el panel de flujos en rojo dice que está cargando en vez de «0 de 0»; el doctor espera lo suficiente a /metrics.
+- Una incidencia de compilación fallida sin rojo en la rama principal queda solo para vigilar; los candidatos a release, los tableros de proyecto y las filas informativas ya no abren avisos.
+- El modo de solo lectura estricto solo deja enviar una consulta GraphQL y el token de una instalación.
+- Refuerzos menores: se rechazan claves de orden pequeño; se oculta una contraseña que empiece por cifras; los enlaces escritos por otros quedan como texto en el borrador de triaje; un token sin TLS solo va a una dirección privada escrita y nunca por un proxy; la tabla de destinos juzga direcciones, no prefijos de nombres; la exportación del registro nunca escribe en los ficheros del monitor; las atestaciones se comprueban contra el flujo de release.
+- El actualizador aparta un cerrojo viejo con un nombre propio antes de tomarlo, y rechaza zips con nombres reservados de Windows, caracteres raros o dos nombres que solo difieran en mayúsculas. El aviso al volver a una versión sin firma y la guía de actualización dicen qué se comprueba y qué no desde la 2.1.x.
+- Una fusión o actualización de rama propuesta desde el monitor queda atada al commit de cabeza que se enseñó; los datos de una ejecución solo se leen para repositorios vigilados; la pantalla de un grupo oculta los nombres como las demás pantallas de pared y su dirección funciona con cualquier nombre de grupo; harden-runner no se juzga con la mitad de los trabajos; «Acerca de» solo da nombres de ficheros a un cliente de la red; las direcciones de pantallas llevan al inicio de sesión; el historial de tráfico se recorta también para repositorios que ya no están elegidos y dice cuándo el recuento está cortado.
+- Varios flujos lentos son un solo aviso resumen, y lo que el centinela de seguridad ya dice de un repositorio no lo repite el panel. Un alias de git en la línea de órdenes cuenta como push en modo estricto; una respuesta externa vieja se marca como degradada; dos exportaciones del registro nunca corren a la vez; las descargas de un recuento cortado muestran «≥».
+
 ## [2.2.0]
 
 ### Añadido
@@ -34,8 +66,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Las releases van firmadas y el actualizador comprueba la firma**: desde la versión 2.2.0 una release lleva una firma Ed25519 separada de SHA256SUMS y de cada fichero, hecha en GitHub por el workflow de release. El actualizador (página, ventana, consola y línea de órdenes) rechaza una release desde la 2.2.0 sin firma o con firma incorrecta, y un zip firmado ofrecido con otra versión, antes de descomprimir nada; volver a una versión anterior sin firma está permitido con un aviso.
 - **Dos listas de materiales y atestaciones en cada release**: documentos CycloneDX y SPDX enumeran cada fichero del zip y las librerías opcionales, y el workflow de release atestigua la procedencia de los ficheros, la lista de materiales y el acta de la puerta de calidad.
 - **La puerta de calidad puede ejecutarse en GitHub**: un workflow ejecuta la puerta completa en un runner de Windows, comprueba que una segunda compilación da los mismos bytes y guarda un acta de lo ejecutado; ejecutarla en tu equipo sigue siendo posible y opcional.
-- **Un llavero de claves públicas y la comprobación de una release descargada**: un único sitio para las claves que pueden firmar (un valor privado se rechaza) y la verificación de una carpeta de ficheros de release sin red. Sus órdenes de consola llegan aparte.
-- **Las notas de una release pueden llevar un resumen corto en los ocho idiomas**, leído por la comprobación de versión con la misma petición; además recuerda una versión descartada. La ventana que lo muestra llega aparte.
+- **Un llavero de claves públicas y la comprobación de una release descargada**: un único sitio para las claves que pueden firmar (un valor privado se rechaza) y la verificación de una carpeta de ficheros de release sin red.
+- **Las notas de una release pueden llevar un resumen corto en los ocho idiomas**, leído por la comprobación de versión con la misma petición; además recuerda una versión descartada.
 - **Comprobaciones del repositorio**: revisión de las dependencias que añade un pull request y análisis CodeQL del código.
 
 ### Cambiado
@@ -1658,7 +1690,7 @@ Una versión de integridad y seguridad: sin ninguna función nueva grande. Lo qu
 | `<signed_dir>/lotes/lote_<time>.json` | `<signed_dir>/batches/batch_<time>.json` (los registros antiguos se siguen leyendo) |
 | `parte_history_days` (ajuste) | `report_history_days` (el nombre antiguo se sigue leyendo) |
 | `monitor_y_centinela.zip` y carpeta | `github_actions_monitor.zip` y carpeta; `LEEME_CORREO.txt` pasa a ser `README_MAIL.txt` |
-| A8 buscaba `RECONCILIACION_TOTAL_AUDITORIAS_*.txt`, `MAPA_DE_RONDAS_*` | los nombres son `sentinel.audit_files` (valores neutros por defecto `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); pon ahí los tuyos |
+| A8 buscaba ficheros de informe con nombres fijos | los nombres son `sentinel.audit_files` (valores neutros por defecto `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); pon ahí los tuyos |
 | `ci_red.json`, su esquema y los ficheros de `--export-status` | sin cambios (son un contrato) |
 
 - **Inglés por defecto.** El idioma del sistema ya no decide: las herramientas arrancan en inglés hasta que eliges otro en la pestaña Ajustes, con `language` en `actions_monitor.json`, `MONITOR_LANG` o `--lang`.

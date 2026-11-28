@@ -61,6 +61,8 @@ def clean_entry(raw, scope_required=True):
         raise KeyringError("bad_id", "the id is 1 to 64 letters, digits, dot, dash or underscore")
     if raw.get("algorithm", "ed25519") != "ed25519" or not HEX_RE.match(public) or sigverify._decompress(bytes.fromhex(public)) is None:
         raise KeyringError("bad_key", "the public key is an Ed25519 point written as 64 hex digits")
+    if sigverify._same(sigverify._mul(8, sigverify._decompress(bytes.fromhex(public))), (0, 1, 1, 0)):      # a point of small order: signatures anybody can make would pass
+        raise KeyringError("bad_key", "the public key is a point of small order")
     scopes = raw.get("scopes")
     if not isinstance(scopes, list) or (scope_required and not scopes) or any(s not in SCOPES for s in scopes):
         raise KeyringError("bad_scope", "scopes are a list taken from " + ", ".join(SCOPES))

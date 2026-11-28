@@ -9,19 +9,21 @@ What has shipped, what comes next and what is only an idea, in that order of cer
 
 ## Where the monitor is now
 
-Version 2.2.0. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
+Version 2.2.1. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
 
 ## Planned, in this order
 
 Each version carries only real content: a version with nothing real to add is skipped and never published empty. Nothing here is claimed as proven on live services unless its guide says so.
 
-### 2.2.1 - Corrections only
-
-A version of corrections after a review of 2.2.0, with no new function. What the new optional parts have not been tried against (real external CI servers, real organizations, real AI providers, signing and attestations over several releases) is proved or corrected here and in the versions that follow.
+What the optional parts of 2.2.0 have not been tried against (real external CI servers, real organizations, real AI providers, signing and attestations over several releases) is proved or corrected in the versions that follow.
 
 The monitor's own workflows keep to what the hygiene sentinel will ask of others: actions pinned to a commit, the least permissions and a time limit on every job.
 
-## Done in 1.8.2 to 2.2.0
+## Done in 1.8.2 to 2.2.1
+
+### 2.2.1 - Corrections after a review of 2.2.0 and its real use
+
+Version 2.2.1 has no new function. What was not looked at is no longer shown as fine, there are far fewer false alarms (slow workflows, security alerts already closed, tags, informative rows), and the team approvals, the traffic history, the updater, the plugins, the strict read-only mode and the log of actions are hardened. The detail is in the changelog.
 
 ### 2.2.0 - Signed releases, optional parts for larger setups and a page that fits a phone better
 

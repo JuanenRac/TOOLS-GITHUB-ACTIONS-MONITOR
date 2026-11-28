@@ -9,6 +9,38 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.1]
+
+### Corretto
+
+- **La verifica nel browser delle parti facoltative** misura di nuovo una pagina, fino a tre volte, quando il browser esaurisce i buffer dei socket (`net::ERR_NO_BUFFER_SPACE`); ogni altro problema fallisce subito.
+- Il controllo dei workflow non diventa più verde quando una lettura a lotti accorcia un elenco che era pieno: resta «sconosciuto».
+- Un orario impossibile da un server di CI esterno segna come degradata solo quella fonte; le altre vengono ancora lette.
+- Con più account, il processo di un account conta gli utenti del team: una proposta dell'IA che richiede due persone non viene più decisa da una sola.
+- Una cronologia di download e traffico che non si riesce a leggere non viene più sovrascritta: un file danneggiato viene messo da parte e conservato.
+- Il proxy inverso dichiarato non conta più come un unico visitatore nel limite di connessioni per indirizzo, e una richiesta che impiega più di 60 secondi ad arrivare viene interrotta anche se continua lentamente.
+- «Più lento del solito» si valuta sul tempo di esecuzione dei job di un workflow, non sulla durata totale dell'esecuzione; servono una differenza e uno storico minimi (`analytics.slow_min_seconds`, `analytics.slow_min_days`), la segnalazione resta finché non rientra chiaramente e non si ripresenta per un giorno. Lo storico riparte da zero, quindi nei primi giorni non segnala nulla.
+- Un repository con un avviso di sicurezza aperto viene riletto per primo (fino a metà di ogni giro), così un avviso chiuso su GitHub sparisce presto dall'elenco.
+- Il pannello di sicurezza apre un solo avviso per repository, con i risultati dell'analisi del codice al suo interno.
+- «Il tag è successivo al manifest» non viene più detto prima di aver letto il manifest del ramo dopo la release.
+- Il manifest di un plugin deve nominare l'account sorvegliato (e, sotto repos/, un repository sorvegliato) nei percorsi di lettura; l'attraversamento codificato è rifiutato. Su Linux e macOS i processi avviati nel gruppo del plugin terminano con esso, e la guida dice cosa «senza rete» non impedisce.
+- Una fonte CI esterna non può più indicare come token le variabili di accesso di altri programmi, e il lettore di Vault non prende mai un accesso a GitHub.
+- L'anteprima di un'azione via MCP non prende più il blocco di scrittura, e ogni account ha il proprio blocco.
+- Con i punti di controllo attivi, un registro delle azioni senza i suoi punti o senza l'ancora firmata non risulta più verificato, e una rotazione normale non lascia più la catena rotta.
+- Il controllo di postura di un solo repository conserva ciò che si sa degli altri e dell'organizzazione.
+- L'aggiornatore rifiuta uno zip locale la cui versione non è un numero di versione, ricontrolla con il suo blocco che nulla sia cambiato durante il download, e la sua pagina non annulla né scarta mentre applica.
+- Un server CI esterno che risponde a gocce viene interrotto dopo un limite per l'intera risposta, così le altre fonti vengono ancora lette.
+- La modalità rigorosa di sola lettura rifiuta ogni opzione di `gh api` sconosciuta, comprese quelle brevi unite; il processo di un account attiva le restrizioni all'avvio e tiene un proprio cursore di esportazione.
+- L'impronta di un riepilogo per l'IA è quella del documento pubblicato e non viene più nascosta.
+- Una pagina piena del registro di audit dell'organizzazione che non esce dalla settimana è segnalata come non controllata del tutto.
+- I file per l'IA mantengono la lingua del monitor, chiunque li aggiorni; subito dopo l'avvio il pannello dei workflow rossi dice che sta caricando invece di «0 di 0»; il doctor aspetta abbastanza /metrics.
+- Una segnalazione di build fallita senza rosso sul ramo principale è solo da osservare; i candidati a release, le bacheche di progetto e le righe informative non aprono più avvisi.
+- La modalità rigorosa di sola lettura lascia inviare solo una query GraphQL e il token di un'installazione.
+- Rafforzamenti minori: le chiavi di ordine piccolo sono rifiutate; una password che inizia con cifre viene nascosta; i link scritti da altri restano testo nella bozza di triage; un token senza TLS va solo a un indirizzo privato scritto e mai tramite proxy; la tabella delle destinazioni giudica gli indirizzi, non gli inizi dei nomi; l'esportazione del registro non scrive mai nei file del monitor; le attestazioni sono verificate rispetto al workflow di release.
+- L'aggiornatore mette da parte un vecchio blocco con un nome proprio prima di prenderlo, e rifiuta zip con nomi riservati di Windows, caratteri insoliti o nomi che differiscono solo per maiuscole. L'avviso sul ritorno a una versione senza firma e la guida dicono cosa si controlla e cosa no dalla 2.1.x.
+- Una fusione o un aggiornamento di ramo proposto dal monitor è legato al commit di testa mostrato; i dati di un'esecuzione si leggono solo per i repository sorvegliati; lo schermo di un gruppo nasconde i nomi come gli altri schermi a parete e il suo indirizzo funziona per qualsiasi nome di gruppo; harden-runner non si giudica da metà dei job; «Informazioni» dà a un client di rete solo i nomi dei file; gli indirizzi degli schermi portano all'accesso; la cronologia del traffico si pota anche per i repository non più scelti e segnala un conteggio troncato.
+- Più workflow lenti diventano un unico avviso riassuntivo, e ciò che la sentinella di sicurezza dice già di un repository non viene ripetuto dal pannello. Un alias git sulla riga di comando conta come push in modalità rigorosa; una risposta esterna vecchia è segnata degradata; due esportazioni del registro non girano mai insieme; i download di un conteggio troncato mostrano «≥».
+
 ## [2.2.0]
 
 ### Aggiunto
@@ -34,8 +66,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Le release sono firmate e l'aggiornatore controlla la firma**: dalla 2.2.0 una release porta una firma Ed25519 separata di SHA256SUMS e di ogni file, fatta su GitHub dal workflow di release. L'aggiornatore (pagina, finestra, console e riga di comando) rifiuta una release dalla 2.2.0 senza firma o con firma errata, e uno zip firmato offerto con un'altra versione, prima di scompattare qualsiasi cosa; tornare a una versione precedente non firmata è consentito con un avviso.
 - **Due distinte dei materiali e attestazioni in ogni release**: documenti CycloneDX e SPDX elencano ogni file dello zip e le librerie facoltative, e il workflow attesta la provenienza dei file, la distinta e il verbale del controllo di qualità.
 - **Il controllo di qualità può girare su GitHub**: un workflow esegue l'intero controllo su un runner Windows, verifica che una seconda build dia gli stessi byte e conserva il verbale di ciò che è stato eseguito; eseguirlo sul proprio computer resta possibile e facoltativo.
-- **Un portachiavi di chiavi pubbliche e la verifica di una release scaricata**: un solo posto per le chiavi che possono firmare (un valore privato è rifiutato) e la verifica senza rete di una cartella di file di release. I comandi da console arrivano a parte.
-- **Le note di una release possono portare un breve riassunto nelle otto lingue**, letto dal controllo degli aggiornamenti con la stessa richiesta; ricorda anche una versione scartata. La finestra che lo mostra arriva a parte.
+- **Un portachiavi di chiavi pubbliche e la verifica di una release scaricata**: un solo posto per le chiavi che possono firmare (un valore privato è rifiutato) e la verifica senza rete di una cartella di file di release.
+- **Le note di una release possono portare un breve riassunto nelle otto lingue**, letto dal controllo degli aggiornamenti con la stessa richiesta; ricorda anche una versione scartata.
 - **Controlli del repository**: revisione delle dipendenze aggiunte da una pull request e analisi CodeQL del codice.
 
 ### Modificato
@@ -1656,7 +1688,7 @@ Una versione di integrità e sicurezza: nessuna grande funzione nuova. Ciò che 
 | `<signed_dir>/lotes/lote_<time>.json` | `<signed_dir>/batches/batch_<time>.json` (i vecchi registri vengono ancora letti) |
 | `parte_history_days` (impostazione) | `report_history_days` (il vecchio nome viene ancora letto) |
 | `monitor_y_centinela.zip` e cartella | `github_actions_monitor.zip` e cartella; `LEEME_CORREO.txt` diventa `README_MAIL.txt` |
-| A8 cercava `RECONCILIACION_TOTAL_AUDITORIAS_*.txt`, `MAPA_DE_RONDAS_*` | i nomi sono `sentinel.audit_files` (valori neutri predefiniti `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); inserisci lì i tuoi |
+| A8 cercava file di rapporto con nomi fissi | i nomi sono `sentinel.audit_files` (valori neutri predefiniti `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); inserisci lì i tuoi |
 | `ci_red.json`, il suo schema e i file di `--export-status` | invariati (sono un contratto) |
 
 - **Inglese di default.** La lingua del sistema non decide più: gli strumenti partono in inglese finché non ne scegli un'altra nella scheda Impostazioni, con `language` in `actions_monitor.json`, `MONITOR_LANG` o `--lang`.

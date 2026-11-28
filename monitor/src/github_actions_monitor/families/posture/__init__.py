@@ -40,7 +40,7 @@ def _cli(ctx):
     if ctx["action"] == "check":      # one read of one repository, now
         repo = ctx["args"].repo_name
         if repo:
-            engine.refresh(dict(config, posture=dict(engine.settings(config), enabled=True, refresh_hours=0, org_checks=False)), toolconfig.github_owner(config), [repo])
+            engine.refresh(dict(config, posture=dict(engine.settings(config), enabled=True, refresh_hours=0, org_checks=False)), toolconfig.github_owner(config), [repo], partial=True)
     out = engine.report(config, _account())
     if ctx["action"] == "report":
         return {"ok": True, "compliance": out["compliance"], "trend": out["trend"]}, engine.markdown(out), 0

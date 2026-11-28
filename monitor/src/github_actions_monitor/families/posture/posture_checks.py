@@ -314,7 +314,10 @@ def runner(get, base, ctx):
         name = str(run.get("name") or run.get("path"))
         if name in covered:
             continue
-        jobs = _dicts(_dict(get(f"{base}/actions/runs/{int(run.get('id') or 0)}/jobs?per_page=50")).get("jobs"))
+        answer = _dict(get(f"{base}/actions/runs/{int(run.get('id') or 0)}/jobs?per_page=100"))
+        jobs = _dicts(answer.get("jobs"))
+        if isinstance(answer.get("total_count"), int) and answer["total_count"] > len(jobs):      # not all the jobs were seen: this workflow is not judged from this run
+            continue
         hosted = [j for j in jobs if j.get("steps")]
         if hosted:
             covered[name] = all(any(h in str(s.get("name", "")).lower() for s in _dicts(j.get("steps")) for h in HARDENERS) for j in hosted)
@@ -411,12 +414,17 @@ def audit(get, base, ctx):
     if not ctx["cfg"].get("audit_log"):
         return []
     out = []
-    for row in _dicts(get(f"{base}/audit-log?per_page=100&order=desc")):
+    rows = _dicts(get(f"{base}/audit-log?per_page=100&order=desc"))
+    for row in rows:
         action = str(row.get("action") or "")
         when = (row.get("@timestamp") or row.get("created_at") or 0)
         when = when / 1000 if isinstance(when, (int, float)) else epoch(when)
         if action.startswith(AUDIT_ACTIONS) and ctx["now"] - when < 7 * 86400:
             out.append(finding("org.settings_changed", f"{action} {row.get('repo') or ''}".strip(), row.get("actor")))
+    if len(rows) >= 100:      # a full page that has not left the week: what is further back was not looked at
+        last = rows[-1].get("@timestamp") or rows[-1].get("created_at") or 0
+        if ctx["now"] - (last / 1000 if isinstance(last, (int, float)) else epoch(last)) < 7 * 86400:
+            raise Unread("too_many", out[:20])
     return out[:20]
 
 

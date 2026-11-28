@@ -52,7 +52,13 @@ def redirect(account_id, base=None):
             target = folder / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             setattr(loaded, attribute, target)
+    from github_actions_monitor.integrations import ghactions
+    ghactions.LOCK_FILE = folder / ghactions.LOCK_NAME      # one writer for each account, not one for all of them
+    from github_actions_monitor.integrations import compliance_audit_export
+    compliance_audit_export.STATE_FILE["path"] = folder / compliance_audit_export.STATE_NAME
     config = folder / accounts.CONFIG_NAME
+    from github_actions_monitor.security import compliance_guard
+    compliance_guard.arm_from_file(config)      # the restrictions written in the configuration of the account hold from the start, not from the end of the first cycle
     am.CONFIG_FILE = settings_api.CONFIG_FILE = toolconfig.CONFIG_FILE = config
     settings_api.BACKUP_DIR = folder / "config_backups"
     # the stores built with a fixed default path: the default is read when the function is defined, so the defaults are replaced

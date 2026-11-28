@@ -40,6 +40,8 @@ def _a1(s, owner, t):
 
 def _a2(s, owner, t):
     rows = [_row(r.get("repo"), f"{r.get('workflow')}: {r.get('conclusion')} x{r.get('streak')}", r.get("url"), "bad", f"red:{r.get('workflow')}") for r in s.get("red") or []]
+    if not rows and not s.get("workflows_checked"):      # right after a start nothing has been read: that is not "0 red of 0"
+        return rows, t("ui.loading")
     return rows, t("ui.a2_count", n=len(rows), w=s.get("workflows_checked", 0))
 
 
@@ -160,12 +162,19 @@ def panels(snapshot, t, analytics=None, collab=None, owner=""):
             continue
         build, data = builders[key]
         rows, summary = build(data or {}, owner, t) if key not in ("a12", "a13") else build(data, owner, t)
+        if key == "a1" and (s.get("a2") or {}).get("workflows_checked"):
+            red = {r.get("repo") for r in s["a2"].get("red") or []}
+            for row in rows:      # a manual build on another branch also opens its issue: without a red on the default branch it is something to watch
+                if row["key"].startswith("issue:") and row["repo"] not in red:
+                    row["level"] = "warn"
         if key == "a12":
             level = _level_a12(analytics)
         elif key == "a13":
             level = _level_a13(s.get("lint"))
         else:
             level = (data or {}).get("level") or "unknown"
+            if key == "a2" and not rows and not (data or {}).get("workflows_checked"):
+                level = "unknown"
         out.append({"id": key, "title": t(f"ui.{key}_title"), "level": level, "summary": _text(summary), "rows": rows[:MAX_ROWS]})
     return out
 
@@ -176,12 +185,44 @@ def alert_rows(panel_list):
     for panel in panel_list:
         if panel["level"] not in ("bad", "warn") or panel["id"] == "a2":      # A2 is the red workflows: they are already alerts of their own
             continue
-        for row in panel["rows"]:
+        rows = _one_per_repo(panel["rows"]) if panel["id"] == "a3" else _together(panel["rows"]) if panel["id"] == "a12" else panel["rows"]
+        for row in rows:
+            if _only_informs(panel["id"], row):
+                continue
             level = "bad" if (panel["level"] == "bad" and row["level"] == "bad") else "warn"
             out.append({"repo": row["repo"] or panel["id"].upper(), "workflow": f"{panel['title']} [{row['key']}]", "conclusion": "panel", "streak": 1, "since": None,
                         "url": row["url"], "panel": panel["id"], "level": level, "detail": row["text"], "title": panel["title"],
                         "ident_repo": row.get("ref") or row["repo"] or panel["id"].upper(), "ident_workflow": f"{panel['id']}[{row['key']}]"})      # the id never depends on the language of the title
     return out
+
+
+def _only_informs(panel, row):
+    """Rows that stay on the panel and never open an alert: candidates for a release, the state of the project boards and the sections of A10 that are not a fault."""
+    return (panel == "a5" and row["key"] == "candidate") or panel == "a9" or (panel == "a10" and row["level"] != "bad")
+
+
+def _together(rows):
+    """Several slow workflows are one alert that names them, whose id does not change when the list does."""
+    if len(rows) < 2:
+        return rows
+    return [dict(rows[0], repo="", ref=None, key="slow", text="; ".join(f"{r['repo']}: {r['text']}" for r in rows)[:600])]
+
+
+def _one_per_repo(rows):
+    """The security panel names a repository once for its counts and once for each grave CodeQL finding: one alert per repository, with the findings inside it."""
+    found = {row["repo"]: dict(row) for row in rows if row["key"] == "security"}
+    rest = []
+    for row in rows:
+        if row["key"] == "security":
+            continue
+        main = found.get(row["repo"])
+        if main is None or not row["key"].startswith("codeql:"):
+            rest.append(row)
+            continue
+        main["text"] = f"{main['text']} | {row['text']}"[:600]
+        if row["level"] == "bad":
+            main["level"] = "bad"
+    return list(found.values()) + rest
 
 
 def brief_section(panel_list):

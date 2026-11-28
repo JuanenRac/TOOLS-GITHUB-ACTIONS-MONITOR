@@ -9,6 +9,38 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.1]
+
+### Behoben
+
+- **Die Browserprüfung der optionalen Teile** misst eine Seite bis zu dreimal erneut, wenn dem Browser die Socket-Puffer ausgehen (`net::ERR_NO_BUFFER_SPACE`); jedes andere Problem schlägt sofort fehl.
+- Die Workflow-Prüfung wird nicht mehr grün, wenn ein gebündeltes Lesen eine volle Liste kürzer macht: Sie bleibt „unbekannt“.
+- Ein unmöglicher Zeitstempel eines externen CI-Servers markiert nur diese Quelle als eingeschränkt; die anderen werden weiter gelesen.
+- Bei mehreren Konten zählt der Prozess eines Kontos die Benutzer des Teams, sodass ein KI-Vorschlag, der zwei Personen braucht, nicht mehr von einer entschieden wird.
+- Ein nicht lesbarer Verlauf von Downloads und Zugriffen wird nicht mehr überschrieben: Eine beschädigte Datei wird beiseitegelegt und aufbewahrt.
+- Der eingetragene Reverse-Proxy zählt bei der Verbindungsgrenze je Adresse nicht mehr als einzelner Besucher, und eine Anfrage, die länger als 60 Sekunden zum Eintreffen braucht, wird abgebrochen, auch wenn sie langsam weiterläuft.
+- „Langsamer als üblich“ wird nach der Laufzeit der Jobs eines Workflows beurteilt, nicht nach der Gesamtdauer des Laufs; nötig sind ein Mindestunterschied und ein Mindestverlauf (`analytics.slow_min_seconds`, `analytics.slow_min_days`), die Meldung bleibt, bis es klar wieder normal ist, und kommt einen Tag lang nicht erneut. Der Verlauf beginnt neu, deshalb erscheint in den ersten Tagen nichts.
+- Ein Repository mit offener Sicherheitswarnung wird zuerst erneut gelesen (bis zur Hälfte jeder Runde), sodass eine auf GitHub geschlossene Warnung bald verschwindet.
+- Das Sicherheitspanel öffnet eine Warnung je Repository, mit den Code-Scanning-Funden darin.
+- „Das Tag ist neuer als das Manifest“ wird nicht mehr gemeldet, bevor das Manifest des Zweigs nach dem Release gelesen wurde.
+- Ein Plugin-Manifest muss in seinen Lesepfaden das beobachtete Konto (und unter repos/ ein beobachtetes Repository) nennen; kodierte Pfadwechsel werden abgelehnt. Unter Linux und macOS enden die Prozesse der Plugin-Gruppe mit ihm, und die Plugin-Anleitung sagt, was „ohne Netzwerk“ nicht verhindert.
+- Eine externe CI-Quelle kann nicht mehr die Anmeldevariablen anderer Programme als Token nennen, und der Vault-Leser nimmt nie eine GitHub-Anmeldung.
+- Die Vorschau einer Aktion über MCP nimmt die Schreibsperre nicht mehr, und jedes Konto hat seine eigene Schreibsperre.
+- Mit Prüfpunkten gilt ein Aktionsprotokoll ohne seine Prüfpunkte oder ohne signierten Anker nicht mehr als geprüft, und eine normale Rotation hinterlässt keine gebrochene Kette mehr.
+- Die Posture-Prüfung eines einzelnen Repositorys behält, was über die anderen und die Organisation bekannt ist.
+- Der Aktualisierer lehnt ein lokales Zip ab, dessen Version keine Versionsnummer ist, prüft unter seiner Sperre erneut, dass sich während des Herunterladens nichts geändert hat, und seine Seite macht nichts rückgängig und verwirft nichts, während sie anwendet.
+- Ein externer CI-Server, der tröpfchenweise antwortet, wird nach einer Grenze für die ganze Antwort getrennt, sodass die anderen Quellen weiter gelesen werden.
+- Der strikte Nur-Lese-Modus lehnt jede unbekannte `gh api`-Option ab, auch zusammengeschriebene Kurzoptionen; der Prozess eines Kontos aktiviert seine Beschränkungen beim Start und führt einen eigenen Export-Zeiger.
+- Der Prüfwert eines KI-Briefings gehört zum veröffentlichten Dokument und wird vom Redaktor nicht mehr verdeckt.
+- Eine volle Seite des Audit-Protokolls der Organisation, die die Woche nicht verlässt, wird als nicht vollständig geprüft gemeldet.
+- Die Dateien für die KI behalten die Sprache des Monitors, egal wer sie aktualisiert; direkt nach dem Start meldet das Panel der roten Workflows „lädt“ statt „0 von 0“; der Doctor wartet lange genug auf /metrics.
+- Ein Issue über einen fehlgeschlagenen Build ohne Rot auf dem Hauptzweig ist nur zu beobachten; Release-Kandidaten, Projekt-Boards und reine Informationszeilen öffnen keine Warnungen mehr.
+- Der strikte Nur-Lese-Modus lässt nur eine GraphQL-Abfrage und das Token einer Installation senden.
+- Kleinere Härtungen: Schlüssel kleiner Ordnung werden abgelehnt; ein mit Ziffern beginnendes Passwort wird verdeckt; Links anderer bleiben im Triage-Entwurf Text; ein Token ohne TLS geht nur an eine ausgeschriebene private Adresse und nie über einen Proxy; die Ziel-Tabelle bewertet Adressen, nicht Namensanfänge; der Protokollexport schreibt nie in Dateien des Monitors; Attestierungen werden gegen den Release-Workflow geprüft.
+- Der Aktualisierer legt eine alte Sperre unter eigenem Namen beiseite, bevor er sie nimmt, und lehnt Zips mit reservierten Windows-Namen, ungewöhnlichen Zeichen oder nur in der Schreibweise verschiedenen Namen ab. Der Hinweis zum Zurückgehen auf eine unsignierte Version und die Anleitung sagen, was ab 2.1.x geprüft wird und was nicht.
+- Ein aus dem Monitor vorgeschlagener Merge oder Branch-Update ist an den gezeigten Head-Commit gebunden; Angaben zu einem Lauf werden nur für beobachtete Repositorys gelesen; der Bildschirm einer Gruppe verbirgt Namen wie die anderen Wandbildschirme und seine Adresse funktioniert mit jedem Gruppennamen; harden-runner wird nicht aus der Hälfte der Jobs beurteilt; „Über“ nennt Netzwerk-Clients nur Dateinamen; Bildschirmadressen führen zur Anmeldung; der Zugriffsverlauf wird auch für nicht mehr gewählte Repositorys gekürzt und meldet eine abgeschnittene Zählung.
+- Mehrere langsame Workflows ergeben eine Sammelwarnung, und was der Sicherheits-Wächter zu einem Repository bereits sagt, wiederholt das Sicherheitspanel nicht. Ein Git-Alias auf der Befehlszeile zählt im strikten Modus als Push; eine alte externe Antwort wird als eingeschränkt markiert; zwei Protokollexporte laufen nie gleichzeitig; Downloads einer abgeschnittenen Zählung zeigen „≥“.
+
 ## [2.2.0]
 
 ### Hinzugefügt
@@ -34,8 +66,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Releases sind signiert und der Updater prüft die Signatur**: ab Version 2.2.0 trägt ein Release eine separate Ed25519-Signatur von SHA256SUMS und jeder Datei, erstellt auf GitHub durch den Release-Workflow. Der Updater (Seite, Fenster, Konsole und Befehlszeile) lehnt ein Release ab 2.2.0 mit fehlender oder falscher Signatur sowie ein unter anderer Version angebotenes signiertes Zip ab, bevor etwas entpackt wird; die Rückkehr zu einer älteren unsignierten Version ist mit Warnung erlaubt.
 - **Zwei Stücklisten und Attestierungen bei jedem Release**: CycloneDX- und SPDX-Dokumente listen jede Datei des Zips und die optionalen Bibliotheken, und der Release-Workflow attestiert die Herkunft der Dateien, die Stückliste und das Protokoll der Qualitätsprüfung.
 - **Die Qualitätsprüfung kann auf GitHub laufen**: ein Workflow führt die gesamte Prüfung auf einem Windows-Runner aus, prüft, dass ein zweiter Build dieselben Bytes ergibt, und hält fest, was gelaufen ist; die Ausführung auf dem eigenen Rechner bleibt möglich und optional.
-- **Ein Schlüsselbund öffentlicher Schlüssel und die Prüfung eines heruntergeladenen Releases**: ein Ort für die Schlüssel, die signieren dürfen (ein privater Wert wird abgelehnt), und die Prüfung eines Ordners mit Release-Dateien ohne Netz. Die Konsolenbefehle dazu folgen separat.
-- **Die Release-Notizen können eine kurze Zusammenfassung in acht Sprachen tragen**, die die Versionsprüfung mit derselben Anfrage liest; sie merkt sich auch eine verworfene Version. Das Fenster, das sie zeigt, folgt separat.
+- **Ein Schlüsselbund öffentlicher Schlüssel und die Prüfung eines heruntergeladenen Releases**: ein Ort für die Schlüssel, die signieren dürfen (ein privater Wert wird abgelehnt), und die Prüfung eines Ordners mit Release-Dateien ohne Netz.
+- **Die Release-Notizen können eine kurze Zusammenfassung in acht Sprachen tragen**, die die Versionsprüfung mit derselben Anfrage liest; sie merkt sich auch eine verworfene Version.
 - **Prüfungen des Repositorys**: Überprüfung der Abhängigkeiten, die ein Pull Request hinzufügt, und CodeQL-Analyse des Codes.
 
 ### Geändert
@@ -1657,7 +1689,7 @@ Eine Version für Integrität und Sicherheit: keine große neue Funktion. Was si
 | `<signed_dir>/lotes/lote_<time>.json` | `<signed_dir>/batches/batch_<time>.json` (die alten Protokolle werden weiterhin gelesen) |
 | `parte_history_days` (Einstellung) | `report_history_days` (der alte Name wird weiterhin gelesen) |
 | `monitor_y_centinela.zip` und Ordner | `github_actions_monitor.zip` und Ordner; `LEEME_CORREO.txt` heißt `README_MAIL.txt` |
-| A8 suchte `RECONCILIACION_TOTAL_AUDITORIAS_*.txt`, `MAPA_DE_RONDAS_*` | die Namen stehen in `sentinel.audit_files` (neutrale Standardwerte `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); trage dort deine eigenen ein |
+| A8 suchte Berichtsdateien mit festen Namen | die Namen stehen in `sentinel.audit_files` (neutrale Standardwerte `RECONCILIATION_TOTAL_*.txt`, `ROUNDS_MAP_2*.txt`, `ROUNDS_MAP_EXTRA_*.txt`); trage dort deine eigenen ein |
 | `ci_red.json`, sein Schema und die Dateien von `--export-status` | unverändert (sie sind ein Vertrag) |
 
 - **Standardmäßig Englisch.** Die Systemsprache entscheidet nicht mehr: Die Werkzeuge starten auf Englisch, bis du im Reiter Einstellungen, mit `language` in `actions_monitor.json`, `MONITOR_LANG` oder `--lang` eine andere wählst.

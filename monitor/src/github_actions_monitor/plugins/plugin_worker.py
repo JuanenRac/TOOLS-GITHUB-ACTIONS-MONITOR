@@ -6,6 +6,7 @@ left the network."""
 import json
 import os
 import queue
+import signal
 import subprocess
 import sys
 import tempfile
@@ -171,6 +172,11 @@ def run(folder, manifest, broker, options=None, owner="", timeout_s=20, max_outp
                     send({"error": str(error)[:200]})
             raise WorkerError("output", "the plugin asked too many times")
         finally:
+            if os.name != "nt":      # what the plugin started and left in its group goes with it (the child leads a session of its own)
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except (OSError, AttributeError):
+                    pass
             if process.poll() is None:
                 process.kill()
             try:

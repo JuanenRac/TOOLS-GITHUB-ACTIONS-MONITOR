@@ -50,6 +50,8 @@ python bin/monitor_cli.py plugin uninstall --name my-plugin
 
 En ningún sistema se ocultan tus ficheros a ese complemento: corre con tu usuario. `plugins.worker.platforms_ok` vacío significa que los de terceros nunca se ejecutan. Las lecturas de GitHub se piden al monitor, que solo permite las `get_paths` del manifiesto sobre repositorios vigilados. `plugins.worker.timeout_s`, `max_output_kb` y `memory_mb` acotan cada ejecución. Mientras `security.read_only_strict` o `security.egress_policy` restringen el monitor, esos límites no se pueden imponer dentro de otro programa, así que un plugin de otra persona solo se ejecuta cuando su proceso de verdad no tiene red (Linux con espacios de nombres de usuario); si no, no se ejecuta y su motivo dice `restricted`.
 
+Lo que esto no impide, en Linux y macOS: «sin red» deja alcanzables los sockets que son ficheros (el bus de sesión, un agente SSH o de contenedores); un plugin lee sus ficheros y lo que responde se convierte en avisos que viajan a sus canales y a la IA (un secreto cortado en trozos no se reconoce); un proceso que un plugin separa en una sesión propia le sobrevive. Cargue solo plugins de autores en quienes confíe como en un programa que ejecuta.
+
 ## Salida no fiable y salud
 
 Los títulos se limpian y recortan (`plugins.alert_title_max`), solo se conservan enlaces a github.com y un complemento de terceros no puede levantar un aviso crítico. El texto de un complemento es un dato, nunca una instrucción para una IA. Tras `plugins.breaker.failures` fallos seguidos queda en pausa hasta que lo reanudes; en pausa o degradado no significa «todo bien». La comprobación `plugins` del doctor y `plugin audit` informan de paquetes revocados o cambiados.

@@ -62,9 +62,12 @@ def hosts(config):
     return [found.lower()] if found else []
 
 
+STATE_FILE = {"path": None}      # an account process keeps the cursor of its own log in its folder (accounts/account_child.py)
+
+
 def state_path():
     from github_actions_monitor.util import paths
-    return paths.place(STATE_NAME)
+    return STATE_FILE["path"] or paths.place(STATE_NAME)
 
 
 def load_state(where=None):
@@ -105,8 +108,20 @@ def syslog_frame(entry, hostname=None):
     return str(len(message)).encode("ascii") + b" " + message
 
 
+def own_file(path):
+    """True when `path` is a file of the monitor itself (the log of actions among them): an export must never write into it."""
+    from github_actions_monitor.security import audit_log
+    from github_actions_monitor.util import paths
+    where = Path(path).resolve()
+    if where.name.startswith(audit_log.path().name) and where.parent == audit_log.path().resolve().parent:
+        return True
+    return any(where.is_relative_to(Path(paths.folder(name)).resolve()) for name in ("config", "data", "logs"))
+
+
 def send_file(cfg, rows, env=None):
     where = Path(cfg["path"])
+    if own_file(where):
+        raise OSError("the export file is a file of the monitor: choose one outside its folders")
     with locks.os_lock(where, 5.0):
         if where.is_file() and where.stat().st_size > cfg["max_mb"] * 1_000_000:
             os.replace(where, where.with_name(where.name + ".1"))
@@ -145,6 +160,15 @@ SENDERS = {"file": send_file, "syslog": send_syslog, "http": send_http}
 
 
 def run(config, where=None, log=None, now=None, sender=None):
+    """`_run` with the cursor to itself: the command line and the cycle never send the same lines twice. Never raises."""
+    try:
+        with locks.os_lock(Path(where or state_path()), 30.0):
+            return _run(config, where, log, now, sender)
+    except OSError:
+        return load_state(where)
+
+
+def _run(config, where=None, log=None, now=None, sender=None):
     """One pass: sends what waits, in batches, and moves the cursor after each batch that arrived. Returns the state. Never raises."""
     now = time.time() if now is None else now
     state = load_state(where)

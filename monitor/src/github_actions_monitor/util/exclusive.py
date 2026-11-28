@@ -15,6 +15,7 @@ import urllib.request
 
 REQUEST_TIMEOUT = 30        # seconds a connection may stay without sending or taking a byte (a request that is never completed must not keep a thread for ever)
 MAX_CONNECTIONS = 256       # connections open at the same time on one server
+REQUEST_DEADLINE = 60       # seconds for the whole of a request to arrive (a byte now and then must not keep a thread for ever)
 MAX_PER_ADDRESS = 64        # ... and from one address (this computer and the reverse proxy it declared are not counted: they stand for many people)
 
 
@@ -44,7 +45,8 @@ class BoundedThreads:
         return str(client_address[0]) if client_address else ""
 
     def _counted_for(self, address):
-        return address not in ("127.0.0.1", "::1")
+        from github_actions_monitor.security import localguard
+        return address not in ("127.0.0.1", "::1") and not localguard.trusted_peer((address, 0))
 
     def process_request(self, request, client_address):
         address = self._address_of(client_address)
@@ -83,6 +85,43 @@ class BoundedThreads:
                 counts["by_address"][address] = left
             else:
                 counts["by_address"].pop(address, None)
+
+
+class RequestDeadline:
+    """Mixin for a request handler, placed before it: the reading side of the connection is cut when the request has not arrived in `request_deadline` seconds, however slowly it keeps coming.
+    The clock stops when the answer begins, so a long answer (a live stream) is never cut."""
+
+    request_deadline = REQUEST_DEADLINE
+    _deadline_timer = None
+
+    def cut_reading(self):
+        try:
+            socket.socket.shutdown(self.connection, socket.SHUT_RD)      # not SSLSocket.shutdown: it would drop the TLS layer of what is still to be written
+        except (OSError, ValueError, TypeError):
+            pass
+
+    def start_deadline(self, seconds):
+        self.stop_deadline()
+        self._deadline_timer = threading.Timer(seconds, self.cut_reading)
+        self._deadline_timer.daemon = True
+        self._deadline_timer.start()
+
+    def stop_deadline(self):
+        if self._deadline_timer is not None:
+            self._deadline_timer.cancel()
+            self._deadline_timer = None
+
+    def handle_one_request(self):
+        self.start_deadline(self.request_deadline)
+        try:
+            super().handle_one_request()
+        finally:
+            self.stop_deadline()
+
+    def send_response_only(self, code, message=None):
+        if code >= 200:
+            self.stop_deadline()
+        super().send_response_only(code, message)
 
 
 def monitor_on(port, host="127.0.0.1", timeout=1.5):

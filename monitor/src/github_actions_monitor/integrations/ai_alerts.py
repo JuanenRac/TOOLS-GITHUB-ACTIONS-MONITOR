@@ -363,7 +363,8 @@ def update(config, red_rows, now=None, texts=None, opener=None, runner=None, own
         red_rows = list(red_rows) + list(extra_rows)
     if panels:
         from github_actions_monitor.sentinels import sentinel_panels
-        red_rows = list(red_rows) + sentinel_panels.alert_rows(panels)      # what the panels of the Sentinel tab ask for travels the same way as a red workflow
+        told = {r.get("repo") for r in red_rows if r.get("workflow") in ("security.code_scanning", "security.dependabot", "security.secret")}      # already said by the Security sentinel
+        red_rows = list(red_rows) + [r for r in sentinel_panels.alert_rows(panels) if not (r["panel"] == "a3" and r["repo"] in told)]      # what the panels of the Sentinel tab ask for travels the same way as a red workflow
     fresh = {}      # the diagnoses read from GitHub: they are made BEFORE the state is locked (a log can take long) and written into the state under the lock
     if budget:
         known = _read(folder / STATE, {})
