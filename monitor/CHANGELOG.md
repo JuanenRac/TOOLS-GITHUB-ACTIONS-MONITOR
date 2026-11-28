@@ -21,6 +21,7 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **Downloads and traffic panel:** it says when the history on this computer cannot be read, is damaged or a damaged copy was set aside, instead of looking empty.
 - **Plugins of other people on Linux are held tighter.** A system call filter keeps whatever a plugin starts inside the group that is ended with it, and while the monitor is restricted it also refuses the sockets that are files; where the filter cannot be set, a restricted plugin is not run.
 
 ## [2.2.1]

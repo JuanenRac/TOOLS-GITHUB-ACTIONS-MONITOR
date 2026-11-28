@@ -82,6 +82,25 @@ def load(account=""):
         return {"repos": {}}
 
 
+def history_state(account=""):
+    """{"history": "ok" | "unreadable" | "damaged", "set_aside": a damaged history was moved aside and kept}: an empty panel must say why it is empty."""
+    path = state_file(account)
+    try:
+        read_state(account)
+        history = "ok"
+    except FileNotFoundError:
+        history = "ok"
+    except ValueError:
+        history = "damaged"
+    except OSError:
+        history = "unreadable"
+    try:
+        aside = any(path.parent.glob(path.name + ".damaged-*"))
+    except OSError:
+        aside = False
+    return {"history": history, "set_aside": aside}
+
+
 def load_to_write(account=""):
     """For what will save it again: None when there is a file that cannot be read now (it must not be written over). A damaged one is moved aside, kept, and the history starts anew."""
     try:
@@ -290,7 +309,7 @@ def report(config, owner, account=""):
         latest = entry.get("latest")
         repos.append({"repo": full, "day": entry.get("day", ""), "releases_status": entry.get("releases_status", "pending"), "assets_cut": entry.get("assets_cut") is True, "traffic_status": entry.get("traffic_status", "pending"),
                       "downloads": sum(latest.values()) if isinstance(latest, dict) else None, "days": days})
-    return {"ok": True, "enabled": active(config), "repos": repos}
+    return dict({"ok": True, "enabled": active(config), "repos": repos}, **history_state(account))
 
 
 def cell(value):
