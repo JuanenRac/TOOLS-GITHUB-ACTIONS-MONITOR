@@ -28,6 +28,9 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - La comprobación de postura de un solo repositorio conserva lo que se sabe de los demás y de la organización.
 - El actualizador rechaza un zip local cuya versión no sea un número de versión, vuelve a comprobar con su cerrojo que nada cambió mientras descargaba, y su página no deshace ni descarta mientras aplica.
 - Un servidor de CI externo que responde a gotas se corta tras un límite para la respuesta entera, así que las demás fuentes se siguen leyendo.
+- El modo de solo lectura estricto rechaza cualquier opción de `gh api` que no conozca, incluidas las cortas escritas juntas; el proceso de una cuenta arma sus restricciones al arrancar y guarda su propio cursor de exportación.
+- La huella de un resumen para la IA es la del documento publicado y el redactor ya no la oculta.
+- Una página llena del registro de auditoría de la organización que no sale de la semana se informa como no comprobada por completo.
 
 ## [2.2.0]
 

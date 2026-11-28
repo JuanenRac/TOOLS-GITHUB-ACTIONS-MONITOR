@@ -28,6 +28,9 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - La vérification de posture d'un seul dépôt conserve ce qui est connu des autres et de l'organisation.
 - Le programme de mise à jour refuse un zip local dont la version n'est pas un numéro de version, revérifie sous son verrou que rien n'a changé pendant le téléchargement, et sa page n'annule ni ne supprime pendant qu'elle applique.
 - Un serveur de CI externe qui répond au compte-gouttes est coupé après une limite pour la réponse entière : les autres sources sont toujours lues.
+- Le mode strict en lecture seule refuse toute option de `gh api` inconnue, y compris les options courtes accolées ; le processus d'un compte active ses restrictions au démarrage et garde son propre curseur d'export.
+- L'empreinte d'un résumé pour l'IA est celle du document publié et n'est plus masquée.
+- Une page pleine du journal d'audit de l'organisation qui ne sort pas de la semaine est signalée comme non entièrement vérifiée.
 
 ## [2.2.0]
 

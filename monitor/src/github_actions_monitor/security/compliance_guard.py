@@ -236,6 +236,10 @@ def gh_is_read(args):
     return bool(rest) and rest[0] in verbs
 
 
+#: the options of `gh api` that only choose what is printed or how a read is made
+READ_OPTIONS = ("-H", "--header", "-q", "--jq", "-t", "--template", "--cache", "-p", "--preview", "-i", "--include", "--paginate", "--slurp", "--silent", "--verbose", "--hostname")
+
+
 def _api_is_read(rest):
     method, fields, opaque, endpoint, texts = "", False, False, "", []
     index = 0
@@ -264,6 +268,8 @@ def _api_is_read(rest):
         elif item in value_options:
             index += 2
             continue
+        elif item.startswith("-") and item.partition("=")[0] not in READ_OPTIONS:
+            return False      # an option that is not known to only read (also short ones written together, such as -iXDELETE)
         elif not item.startswith("-") and not endpoint:
             endpoint = item
         index += 1

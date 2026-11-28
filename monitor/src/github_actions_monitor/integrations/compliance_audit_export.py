@@ -62,9 +62,12 @@ def hosts(config):
     return [found.lower()] if found else []
 
 
+STATE_FILE = {"path": None}      # an account process keeps the cursor of its own log in its folder (accounts/account_child.py)
+
+
 def state_path():
     from github_actions_monitor.util import paths
-    return paths.place(STATE_NAME)
+    return STATE_FILE["path"] or paths.place(STATE_NAME)
 
 
 def load_state(where=None):

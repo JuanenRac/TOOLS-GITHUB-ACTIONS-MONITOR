@@ -2271,8 +2271,11 @@ def briefs_get(path, query, client=""):
         return redactor.redact_data(briefs.index(state, lang, i18n.tl)), 200
     if not args.get("tab") or args.get("tab") == "all":      # no tab: every brief in one document (the whole of what the page shows, for a tool that wants it all)
         every = [briefs.brief(tab, state, lang, i18n.tl) for tab in briefs.tabs()]
-        return redactor.redact_data({"schema": briefs.SCHEMA, "kind": "ai-briefs", "edition": state.get("edition", "complete"), "version": state.get("version", ""), "generated_epoch": state.get("generated_epoch", 0),
-                                     "count": len(every), "briefs": every}), 200
+        document = redactor.redact_data({"schema": briefs.SCHEMA, "kind": "ai-briefs", "edition": state.get("edition", "complete"), "version": state.get("version", ""), "generated_epoch": state.get("generated_epoch", 0),
+                                         "count": len(every), "briefs": every})
+        for item in document["briefs"]:
+            briefs.with_digest(item)      # over what is published, after the redactor, which would hide the digest itself
+        return document, 200
     document = briefs.brief(args.get("tab", ""), state, lang, i18n.tl)
     if document is None:
         return {"ok": False, "error": "tab", "tabs": list(briefs.tabs())}, 404
@@ -2282,7 +2285,7 @@ def briefs_get(path, query, client=""):
             briefs.note_access(state_dir(), args["tab"], client)
     except Exception as error:   # noqa: BLE001 - the record never stops the brief
         degraded.note("briefs.access", error)
-    return redactor.redact_data(document), 200
+    return briefs.with_digest(redactor.redact_data(document)), 200
 
 
 def report_get(path, query):

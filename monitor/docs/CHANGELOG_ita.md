@@ -28,6 +28,9 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Il controllo di postura di un solo repository conserva ciò che si sa degli altri e dell'organizzazione.
 - L'aggiornatore rifiuta uno zip locale la cui versione non è un numero di versione, ricontrolla con il suo blocco che nulla sia cambiato durante il download, e la sua pagina non annulla né scarta mentre applica.
 - Un server CI esterno che risponde a gocce viene interrotto dopo un limite per l'intera risposta, così le altre fonti vengono ancora lette.
+- La modalità rigorosa di sola lettura rifiuta ogni opzione di `gh api` sconosciuta, comprese quelle brevi unite; il processo di un account attiva le restrizioni all'avvio e tiene un proprio cursore di esportazione.
+- L'impronta di un riepilogo per l'IA è quella del documento pubblicato e non viene più nascosta.
+- Una pagina piena del registro di audit dell'organizzazione che non esce dalla settimana è segnalata come non controllata del tutto.
 
 ## [2.2.0]
 

@@ -28,6 +28,9 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - A verificação de postura de um só repositório conserva o que se sabe dos outros e da organização.
 - O atualizador recusa um zip local cuja versão não seja um número de versão, volta a verificar com o seu bloqueio que nada mudou enquanto transferia, e a sua página não anula nem elimina enquanto aplica.
 - Um servidor de CI externo que responde às gotas é cortado após um limite para a resposta inteira, pelo que as outras fontes continuam a ser lidas.
+- O modo estrito só de leitura recusa qualquer opção de `gh api` desconhecida, incluindo opções curtas escritas juntas; o processo de uma conta ativa as suas restrições ao arrancar e guarda o seu próprio cursor de exportação.
+- O resumo criptográfico de um resumo para a IA é o do documento publicado e já não é ocultado.
+- Uma página cheia do registo de auditoria da organização que não sai da semana é indicada como não verificada por completo.
 
 ## [2.2.0]
 

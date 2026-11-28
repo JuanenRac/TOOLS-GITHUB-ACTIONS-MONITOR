@@ -28,6 +28,9 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Die Posture-Prüfung eines einzelnen Repositorys behält, was über die anderen und die Organisation bekannt ist.
 - Der Aktualisierer lehnt ein lokales Zip ab, dessen Version keine Versionsnummer ist, prüft unter seiner Sperre erneut, dass sich während des Herunterladens nichts geändert hat, und seine Seite macht nichts rückgängig und verwirft nichts, während sie anwendet.
 - Ein externer CI-Server, der tröpfchenweise antwortet, wird nach einer Grenze für die ganze Antwort getrennt, sodass die anderen Quellen weiter gelesen werden.
+- Der strikte Nur-Lese-Modus lehnt jede unbekannte `gh api`-Option ab, auch zusammengeschriebene Kurzoptionen; der Prozess eines Kontos aktiviert seine Beschränkungen beim Start und führt einen eigenen Export-Zeiger.
+- Der Prüfwert eines KI-Briefings gehört zum veröffentlichten Dokument und wird vom Redaktor nicht mehr verdeckt.
+- Eine volle Seite des Audit-Protokolls der Organisation, die die Woche nicht verlässt, wird als nicht vollständig geprüft gemeldet.
 
 ## [2.2.0]
 

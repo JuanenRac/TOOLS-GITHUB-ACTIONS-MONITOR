@@ -29,6 +29,9 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - A posture check of one repository keeps what is known about the others and about the organization.
 - The updater refuses a local zip whose version is not a version number, checks again under its lock that nothing changed while it downloaded, and its page does not undo or discard while it is applying.
 - An external CI server that drips its answer is cut after a limit for the whole answer, so the other sources are still read.
+- The strict read-only mode refuses any `gh api` option it does not know, including short options written together; an account process arms its restrictions when it starts and keeps its own export cursor.
+- The digest of an AI brief is that of the published document and is no longer hidden by the redactor.
+- A full page of the organization audit log that does not leave the week is reported as not fully checked.
 
 ## [2.2.0]
 
