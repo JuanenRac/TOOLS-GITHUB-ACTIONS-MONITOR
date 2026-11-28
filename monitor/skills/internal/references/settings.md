@@ -140,6 +140,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `analytics.min_samples` | `-` | analytics | Least samples |
 | `analytics.query_timeout_s` | `-` | analytics | Time ceiling of a heavy query |
 | `analytics.slow_factor` | `-` | analytics | Slower than usual |
+| `analytics.slow_min_days` | `-` | analytics | Slower: least history |
+| `analytics.slow_min_seconds` | `-` | analytics | Slower: least difference |
 | `analytics.steps` | `-` | analytics | Time per step |
 | `api.cursor_ttl_seconds` | `900` | advanced | Seconds a page cursor lives |
 | `api.default_limit` | `50` | advanced | Items per page |

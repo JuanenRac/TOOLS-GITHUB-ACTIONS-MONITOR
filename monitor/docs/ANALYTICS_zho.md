@@ -13,7 +13,7 @@
 
 - 每个工作流成功运行时长的 `p50` 和 `p95`;作业开始前等待的时间(从创建到开始);以及工作流每个步骤的 `p50` 和 `p95`。工作流有 `analytics.min_samples` 个样本后才显示数据。
 - 作业和步骤的时间需要已完成运行的作业:每个周期最多读取 `analytics.jobs_per_cycle` 个运行,每个只读一次(0 表示不读)。入站 Webhook 可免费提供这些数据。
-- 它们以 `ghamon_workflow_duration_seconds`、`ghamon_job_queue_seconds` 和 `ghamon_step_duration_seconds` 导出(标签 `quantile` 0.5 / 0.95;需要 `per_repo`),也在 Grafana JSON 数据源中(`durations`、`queue`)。`slower` 列出 p50 达到平时 `analytics.slow_factor` 倍的工作流。
+- 它们以 `ghamon_workflow_duration_seconds`、`ghamon_job_queue_seconds` 和 `ghamon_step_duration_seconds` 导出(标签 `quantile` 0.5 / 0.95;需要 `per_repo`),也在 Grafana JSON 数据源中(`durations`、`queue`)。`slower` 列出 p50 达到平时 `analytics.slow_factor` 倍的工作流。 那里比较的 p50 是取自抽样作业的作业运行时间（不含等待运行器或审批的时间）；它还必须比平时多出 `analytics.slow_min_seconds`，且工作流需要 `analytics.slow_min_days` 天的历史。
 
 
 ## 不稳定的工作流(flaky)

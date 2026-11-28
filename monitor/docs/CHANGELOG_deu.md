@@ -17,6 +17,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Bei mehreren Konten zählt der Prozess eines Kontos die Benutzer des Teams, sodass ein KI-Vorschlag, der zwei Personen braucht, nicht mehr von einer entschieden wird.
 - Ein nicht lesbarer Verlauf von Downloads und Zugriffen wird nicht mehr überschrieben: Eine beschädigte Datei wird beiseitegelegt und aufbewahrt.
 - Der eingetragene Reverse-Proxy zählt bei der Verbindungsgrenze je Adresse nicht mehr als einzelner Besucher, und eine Anfrage, die länger als 60 Sekunden zum Eintreffen braucht, wird abgebrochen, auch wenn sie langsam weiterläuft.
+- „Langsamer als üblich“ wird nach der Laufzeit der Jobs eines Workflows beurteilt, nicht nach der Gesamtdauer des Laufs; nötig sind ein Mindestunterschied und ein Mindestverlauf (`analytics.slow_min_seconds`, `analytics.slow_min_days`), die Meldung bleibt, bis es klar wieder normal ist, und kommt einen Tag lang nicht erneut. Der Verlauf beginnt neu, deshalb erscheint in den ersten Tagen nichts.
+- Ein Repository mit offener Sicherheitswarnung wird zuerst erneut gelesen (bis zur Hälfte jeder Runde), sodass eine auf GitHub geschlossene Warnung bald verschwindet.
 
 ## [2.2.0]
 

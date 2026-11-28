@@ -17,6 +17,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - Com várias contas, o processo de uma conta conta os utilizadores da equipa, pelo que uma proposta da IA que precisa de duas pessoas já não é decidida por uma só.
 - Um histórico de transferências e tráfego que não se consegue ler já não é substituído: um ficheiro danificado é posto de lado e conservado.
 - O proxy inverso declarado já não conta como um único visitante no limite de ligações por endereço, e um pedido que demore mais de 60 segundos a chegar é cortado, por mais devagar que continue a chegar.
+- «Mais lento do que o habitual» é avaliado pelo tempo de execução dos jobs de um workflow e não pela duração total da execução; exige uma diferença e um histórico mínimos (`analytics.slow_min_seconds`, `analytics.slow_min_days`), mantém-se até voltar claramente ao normal e não volta a avisar durante um dia. O histórico começa de novo, por isso nada é assinalado nos primeiros dias.
+- Um repositório com um alerta de segurança aberto é lido primeiro (até metade de cada ronda), pelo que um alerta fechado no GitHub sai depressa da lista.
 
 ## [2.2.0]
 

@@ -13,7 +13,7 @@
 
 - 各ワークフローの成功した実行の所要時間、ジョブが開始前に待った時間(作成から開始まで)、ワークフローの各ステップの `p50` と `p95`。`analytics.min_samples` 件のサンプルが集まると数値を表示します。
 - ジョブとステップの時間には完了した実行のジョブが必要です。1 周期に最大 `analytics.jobs_per_cycle` 件、各実行は 1 回だけ読みます(0 なら読みません)。受信 Webhook なら無料で得られます。
-- `ghamon_workflow_duration_seconds`、`ghamon_job_queue_seconds`、`ghamon_step_duration_seconds`(ラベル `quantile` 0.5 / 0.95。`per_repo` が必要)と Grafana の JSON ソース(`durations`、`queue`)に出力されます。`slower` は p50 が通常の `analytics.slow_factor` 倍に達したワークフローを列挙します。
+- `ghamon_workflow_duration_seconds`、`ghamon_job_queue_seconds`、`ghamon_step_duration_seconds`(ラベル `quantile` 0.5 / 0.95。`per_repo` が必要)と Grafana の JSON ソース(`durations`、`queue`)に出力されます。`slower` は p50 が通常の `analytics.slow_factor` 倍に達したワークフローを列挙します。 そこで比較する p50 は、サンプリングしたジョブから得たジョブの実行時間です（ランナーや承認の待ち時間は含みません）。通常より `analytics.slow_min_seconds` 以上長く、ワークフローに `analytics.slow_min_days` 日分の履歴が必要です。
 
 
 ## 不安定なワークフロー(flaky)

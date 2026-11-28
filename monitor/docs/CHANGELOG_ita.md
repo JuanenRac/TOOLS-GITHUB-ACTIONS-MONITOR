@@ -17,6 +17,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Con più account, il processo di un account conta gli utenti del team: una proposta dell'IA che richiede due persone non viene più decisa da una sola.
 - Una cronologia di download e traffico che non si riesce a leggere non viene più sovrascritta: un file danneggiato viene messo da parte e conservato.
 - Il proxy inverso dichiarato non conta più come un unico visitatore nel limite di connessioni per indirizzo, e una richiesta che impiega più di 60 secondi ad arrivare viene interrotta anche se continua lentamente.
+- «Più lento del solito» si valuta sul tempo di esecuzione dei job di un workflow, non sulla durata totale dell'esecuzione; servono una differenza e uno storico minimi (`analytics.slow_min_seconds`, `analytics.slow_min_days`), la segnalazione resta finché non rientra chiaramente e non si ripresenta per un giorno. Lo storico riparte da zero, quindi nei primi giorni non segnala nulla.
+- Un repository con un avviso di sicurezza aperto viene riletto per primo (fino a metà di ogni giro), così un avviso chiuso su GitHub sparisce presto dall'elenco.
 
 ## [2.2.0]
 

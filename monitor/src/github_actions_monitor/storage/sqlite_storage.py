@@ -323,6 +323,8 @@ class SqliteStorage(base.Storage):
             old = [d for d in data["daily"] if isinstance(d, str) and d < before_day]
             for day in old:
                 del data["daily"][day]
+            for day in [d for d in data.get("daily_exec") or {} if d < before_day]:
+                del data["daily_exec"][day]
             if old:
                 conn.execute("UPDATE analytics_snapshots SET data = ?, updated = ? WHERE account_id = ?", (_dumps(data), time.time(), account_id))
             return {"removed": len(old)}

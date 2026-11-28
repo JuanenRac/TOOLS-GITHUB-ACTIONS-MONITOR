@@ -337,7 +337,11 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         def key(r):
             record = self.state["per_repo"].get(r) or {}
             return (record.get("retry", 0) > now, record.get("logic") == BRANCH_LOGIC, max(record.get("scanned", 0), record.get("tried", 0)) - (self.refresh_seconds * 3 if r in open_in else 0), r)
-        return sorted(repos, key=key)
+        ordered = sorted(repos, key=key)
+        records = self.state["per_repo"]
+        due = [r for r in ordered if r in open_in and (records.get(r) or {}).get("retry", 0) <= now and now - (records.get(r) or {}).get("scanned", 0) >= self.refresh_seconds]
+        first = sorted(due, key=lambda r: ((records.get(r) or {}).get("scanned", 0), r))[:self.cfg["max_repos_per_tick"] // 2]      # up to half of a round: an alert that was closed leaves soon
+        return first + [r for r in ordered if r not in first]
 
     # -- one round
     def tick(self, now=None):

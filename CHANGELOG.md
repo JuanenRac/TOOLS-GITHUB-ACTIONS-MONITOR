@@ -18,6 +18,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - With several accounts, the process of an account counts the users of the team, so a proposal of the AI that needs two people is no longer decided by one.
 - A history of downloads and traffic that cannot be read is no longer written over: a damaged file is moved aside and kept.
 - The declared reverse proxy no longer counts as a single visitor in the ceiling of connections per address, and a request that takes more than 60 seconds to arrive is cut however slowly it keeps coming.
+- "Slower than usual" is judged by the time the jobs of a workflow ran, not by the wall time of the run; it needs a least difference and a least history (`analytics.slow_min_seconds`, `analytics.slow_min_days`), stays until clearly back and is not raised again for a day. It starts from a new history, so it says nothing during the first days.
+- A repository with an open security alert is read again first (up to half of each round), so an alert closed on GitHub leaves the list soon.
 
 ## [2.2.0]
 

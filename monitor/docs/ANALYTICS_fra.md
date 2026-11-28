@@ -13,7 +13,7 @@ Ce que le moniteur apprend des runs qu'il lit déjà, comment il économise le q
 
 - `p50` et `p95` de la durée des runs réussis de chaque workflow ; du temps qu'un job a attendu avant de démarrer (créé à démarré) ; et de chaque étape d'un workflow. Un workflow affiche des chiffres dès qu'il a `analytics.min_samples` échantillons.
 - Les temps des jobs et des étapes demandent les jobs des runs terminés : jusqu'à `analytics.jobs_per_cycle` runs par cycle, chacun lu une fois (0 n'en lit aucun). Le webhook entrant les fournit gratuitement.
-- Ils sont exportés en `ghamon_workflow_duration_seconds`, `ghamon_job_queue_seconds` et `ghamon_step_duration_seconds` (étiquette `quantile` 0.5 / 0.95 ; demande `per_repo`) et dans la source JSON de Grafana (`durations`, `queue`). `slower` liste les workflows dont le p50 vaut `analytics.slow_factor` fois l'habituel.
+- Ils sont exportés en `ghamon_workflow_duration_seconds`, `ghamon_job_queue_seconds` et `ghamon_step_duration_seconds` (étiquette `quantile` 0.5 / 0.95 ; demande `per_repo`) et dans la source JSON de Grafana (`durations`, `queue`). `slower` liste les workflows dont le p50 vaut `analytics.slow_factor` fois l'habituel. Le p50 comparé est la durée d'exécution des jobs (sans l'attente d'un runner ou d'une approbation), prise sur les jobs échantillonnés ; il doit aussi dépasser l'habituel de `analytics.slow_min_seconds` et le workflow a besoin de `analytics.slow_min_days` jours d'historique.
 
 
 ## Workflows instables (flaky)
