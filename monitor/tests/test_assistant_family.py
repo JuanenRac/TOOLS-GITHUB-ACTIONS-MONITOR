@@ -42,8 +42,13 @@ class Proposals(unittest.TestCase):
         proposal = self.propose()
         runner = mock.Mock(side_effect=AssertionError("must not run"))
         self.assertEqual(self.actions.run(proposal["id"], proposal["command"], CONFIG, runner=runner, people=1)["reason"], "not_approved")
-        self.assertEqual(self.actions.review(proposal["id"], "approve", "", "wrong", people=1)["reason"], "confirm")
-        self.assertEqual(self.actions.review(proposal["id"], "approve", "", proposal["hash"][:8].upper(), people=1)["status"], "approved")
+        alone = {"ai": {"actions": {"second_person": "same_user_again", "second_wait_seconds": 5}}}
+        self.assertEqual(self.actions.review(proposal["id"], "approve", "", "wrong", people=1, config=alone)["reason"], "confirm")
+        self.assertEqual(self.actions.review(proposal["id"], "approve", "", proposal["hash"][:8].upper(), people=1, config=alone)["reason"], "needs_second")
+        self.assertEqual(self.actions.review(proposal["id"], "approve", "", proposal["hash"][:8], people=1, config=alone)["reason"], "wait")
+        later = self.actions.clock() + 6
+        self.actions.clock = lambda: later
+        self.assertEqual(self.actions.review(proposal["id"], "approve", "", proposal["hash"][:8], people=1, config=alone)["status"], "approved")
         done = self.actions.run(proposal["id"], proposal["command"], CONFIG, runner=lambda *a, **k: mock.Mock(returncode=0, stdout="", stderr=""), people=1)
         self.assertTrue(done["ok"], done)
 
@@ -75,7 +80,7 @@ class Proposals(unittest.TestCase):
         self.assertEqual(ai_actions.Actions(self.log, persist=True).listing(CONFIG), [])
 
     def test_the_number_of_people_is_the_users_who_can_decide(self):
-        users = [{"active": True, "role": "admin"}, {"active": True, "role": "maintainer"}, {"active": True, "role": "viewer"}, {"active": False, "role": "admin"}]
+        users = [{"active": True, "role": "admin"}, {"active": True, "role": "admin"}, {"active": True, "role": "maintainer"}, {"active": True, "role": "viewer"}, {"active": False, "role": "admin"}]
         with mock.patch("github_actions_monitor.security.auth.settings", return_value={"enabled": True}), mock.patch("github_actions_monitor.security.auth.get_storage"), \
                 mock.patch("github_actions_monitor.security.auth.list_users", return_value=users):
             self.assertEqual(actions_monitor.ai_people({}), 2)

@@ -37,7 +37,7 @@ It writes nothing and reaches nothing on GitHub. What a repository wrote (a titl
 
 ## Proposals that people approve
 
-Every command an AI proposes (`ai.actions.enabled`) is marked as coming from an AI, carries a fingerprint (SHA-256) of what would run and is kept until it expires, also across a restart. It never runs by itself. Approving it from the page or the command line is a decision of people: with two or more users two persons are needed (whoever asked the AI counts as one and cannot approve their own); with one user you type the first eight characters of the fingerprint. One person may reject. With `ai.assistant.can_propose` (off) an answer of the chat may also become a proposal. The Alerts tab shows them.
+Every command an AI proposes (`ai.actions.enabled`) is marked as coming from an AI, carries a fingerprint (SHA-256) of what would run and is kept until it expires, also across a restart. It never runs by itself. Approving it from the page or the command line is a decision of people: who the second person is, is `ai.actions.second_person`: `other_user` (default) needs a user other than the one who asked (without a name of who asked, two different users), so with a single user a proposal cannot be approved; `same_user_again` lets the same person confirm a second time after `ai.actions.second_wait_seconds` (alone, you type the first eight characters of the fingerprint both times). Only administrators approve. One person may reject. With `ai.assistant.can_propose` (off) an answer of the chat may also become a proposal. The Alerts tab shows them.
 
 ## Free chat
 

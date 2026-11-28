@@ -19,14 +19,19 @@
     const bar=el("div");
     if(p.status==="pending"){
       let code=null;
-      if(extras.people<2){
+      if(extras.people<2&&extras.second_person==="same_user_again"){
         const [label,input]=field("ui.assistant.type_code",10);
         code=input;
         bar.append(el("div",T("ui.assistant.code_is",{code:String(p.hash||"").slice(0,8)})),label," ");
-      }else bar.append(el("div",T("ui.assistant.two_people",{done:p.approvals})));
+      }
+      if(extras.second_person==="same_user_again")bar.append(el("div",T("ui.assistant.twice_after")));
+      else if(extras.people<2&&!p.creator)bar.append(el("div",T("ui.assistant.alone")));
+      else bar.append(el("div",T("ui.assistant.two_people",{done:p.approvals})));
       const review=async decision=>{
         try{
           const j=await post("/api/ai/actions/review",{id:p.id,decision:decision,confirm:code?code.value.trim():""});
+          if(j.reason==="alone")return say(out,"ui.assistant.alone");
+          if(j.reason==="wait")return say(out,"ui.assistant.wait",{seconds:j.wait_s});
           if(!j.ok)return say(out,"ui.assistant.refused",{reason:j.reason||j.error||"?"});
           say(out,j.reason==="needs_second"?"ui.assistant.needs_second":"ui.assistant.done");
         }catch(e){say(out,"ui.assistant.refused",{reason:"network"})}

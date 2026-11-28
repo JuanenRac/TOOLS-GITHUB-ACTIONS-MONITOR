@@ -16,7 +16,7 @@ def _on(config, dotted, key="enabled"):
 def extras(request):
     config = request.config
     return {"ok": True, "chat": _on(config, "ai.chat"), "copy_report": _on(config, "ui.copy_report"), "can_propose": _on(config, "ai.assistant", "can_propose"), "rag": _on(config, "ai.rag"),
-            "people": actions_monitor.ai_people(config), "user": request.user, "actions": ai_actions.settings(config)["enabled"]}
+            "people": actions_monitor.ai_people(config), "second_person": ai_actions.settings(config)["second_person"], "user": request.user, "actions": ai_actions.settings(config)["enabled"]}
 
 
 def repo_report(request):
