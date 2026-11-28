@@ -14,6 +14,9 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **La verifica nel browser delle parti facoltative** misura di nuovo una pagina, fino a tre volte, quando il browser esaurisce i buffer dei socket (`net::ERR_NO_BUFFER_SPACE`); ogni altro problema fallisce subito.
 - Il controllo dei workflow non diventa più verde quando una lettura a lotti accorcia un elenco che era pieno: resta «sconosciuto».
 - Un orario impossibile da un server di CI esterno segna come degradata solo quella fonte; le altre vengono ancora lette.
+- Con più account, il processo di un account conta gli utenti del team: una proposta dell'IA che richiede due persone non viene più decisa da una sola.
+- Una cronologia di download e traffico che non si riesce a leggere non viene più sovrascritta: un file danneggiato viene messo da parte e conservato.
+- Il proxy inverso dichiarato non conta più come un unico visitatore nel limite di connessioni per indirizzo, e una richiesta che impiega più di 60 secondi ad arrivare viene interrotta anche se continua lentamente.
 
 ## [2.2.0]
 

@@ -14,6 +14,9 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Die Browserprüfung der optionalen Teile** misst eine Seite bis zu dreimal erneut, wenn dem Browser die Socket-Puffer ausgehen (`net::ERR_NO_BUFFER_SPACE`); jedes andere Problem schlägt sofort fehl.
 - Die Workflow-Prüfung wird nicht mehr grün, wenn ein gebündeltes Lesen eine volle Liste kürzer macht: Sie bleibt „unbekannt“.
 - Ein unmöglicher Zeitstempel eines externen CI-Servers markiert nur diese Quelle als eingeschränkt; die anderen werden weiter gelesen.
+- Bei mehreren Konten zählt der Prozess eines Kontos die Benutzer des Teams, sodass ein KI-Vorschlag, der zwei Personen braucht, nicht mehr von einer entschieden wird.
+- Ein nicht lesbarer Verlauf von Downloads und Zugriffen wird nicht mehr überschrieben: Eine beschädigte Datei wird beiseitegelegt und aufbewahrt.
+- Der eingetragene Reverse-Proxy zählt bei der Verbindungsgrenze je Adresse nicht mehr als einzelner Besucher, und eine Anfrage, die länger als 60 Sekunden zum Eintreffen braucht, wird abgebrochen, auch wenn sie langsam weiterläuft.
 
 ## [2.2.0]
 

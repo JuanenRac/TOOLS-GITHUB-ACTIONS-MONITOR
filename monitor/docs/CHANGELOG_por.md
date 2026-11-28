@@ -14,6 +14,9 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **A verificação no navegador das partes opcionais** volta a medir uma página, até três vezes, quando o navegador fica sem memória intermédia de sockets (`net::ERR_NO_BUFFER_SPACE`); qualquer outro problema falha de imediato.
 - A verificação de workflows já não fica verde quando uma leitura em lote encurta uma lista que estava cheia: mantém-se «desconhecido».
 - Uma data impossível de um servidor de CI externo marca como degradada apenas essa fonte; as outras continuam a ser lidas.
+- Com várias contas, o processo de uma conta conta os utilizadores da equipa, pelo que uma proposta da IA que precisa de duas pessoas já não é decidida por uma só.
+- Um histórico de transferências e tráfego que não se consegue ler já não é substituído: um ficheiro danificado é posto de lado e conservado.
+- O proxy inverso declarado já não conta como um único visitante no limite de ligações por endereço, e um pedido que demore mais de 60 segundos a chegar é cortado, por mais devagar que continue a chegar.
 
 ## [2.2.0]
 

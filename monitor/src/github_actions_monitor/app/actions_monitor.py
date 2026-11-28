@@ -3193,7 +3193,7 @@ STORE_DOWN = [0]      # how many requests found the storage not answering since 
 STORE_RETRY_SECONDS = 5
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
     timeout = exclusive.REQUEST_TIMEOUT      # a connection that sends nothing for this long is closed (plain HTTP too: only the handshake of TLS had a limit); a stream only writes, so it is not affected
 
     def log_message(self, *args):
@@ -3692,6 +3692,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             self.connection.settimeout(DRAIN_WAIT)
+            self.start_deadline(DRAIN_WAIT * 3)      # the whole of the drain, not each read
             while left > 0:
                 chunk = counted.read(min(left, 65536))
                 if not chunk:
@@ -3699,6 +3700,8 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
         except OSError:
             pass
+        finally:
+            self.stop_deadline()
 
     #: besides the routes of the table of audited_posts, the silences also leave a line of their own; the settings are not here on purpose: they must stay open to put the log right
     def do_POST(self):
@@ -5246,9 +5249,9 @@ _register_cloud_hook()
 
 def ai_people(config):
     """How many people can decide on a proposal of the AI: the active users who are not mere viewers in the team mode, else one."""
-    from github_actions_monitor.security import auth
+    from github_actions_monitor.security import auth, auth_http
     try:
-        if not auth.settings(config)["enabled"]:
+        if not os.environ.get(auth_http.CHILD_ENV) and not auth.settings(config)["enabled"]:      # the process of an account: the team mode is in the configuration of the supervisor, so the global users are counted
             return 1
         users = auth.list_users(auth.get_storage(config))
         return max(1, sum(1 for u in users if u["active"] and u["role"] != "viewer"))

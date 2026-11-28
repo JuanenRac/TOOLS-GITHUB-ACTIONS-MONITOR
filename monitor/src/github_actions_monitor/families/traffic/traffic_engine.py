@@ -11,6 +11,7 @@ import threading
 import time
 
 from github_actions_monitor import families, i18n
+from github_actions_monitor.app import degraded
 from github_actions_monitor.storage import state_io
 from github_actions_monitor.util import paths
 
@@ -60,14 +61,45 @@ def state_file(account=""):
     return paths.place("state") / f"traffic{suffix}.json"
 
 
+def read_state(account=""):
+    """The history as it is kept. Raises FileNotFoundError when there is none, OSError when it cannot be read and ValueError when it is damaged or has another shape."""
+    data = state_io.load_json(state_file(account))
+    repos = data.get("repos") if isinstance(data, dict) else None
+    if not isinstance(repos, dict):
+        raise ValueError("no repos")
+    for entry in repos.values():
+        days = entry.get("days", {}) if isinstance(entry, dict) else None
+        if not isinstance(days, dict) or not all(isinstance(row, dict) and isinstance(row.get("assets", {}), dict) for row in days.values()) or not isinstance(entry.get("latest"), (dict, type(None))):
+            raise ValueError("another shape")
+    return data
+
+
 def load(account=""):
+    """For what only shows the history: nothing when there is none or it cannot be read."""
     try:
-        data = state_io.load_json(state_file(account))
-        if isinstance(data, dict) and isinstance(data.get("repos"), dict):
-            return data
+        return read_state(account)
     except (OSError, ValueError):
-        pass
-    return {"repos": {}}
+        return {"repos": {}}
+
+
+def load_to_write(account=""):
+    """For what will save it again: None when there is a file that cannot be read now (it must not be written over). A damaged one is moved aside, kept, and the history starts anew."""
+    try:
+        return read_state(account)
+    except FileNotFoundError:
+        return {"repos": {}}
+    except ValueError as error:
+        degraded.note("loop.extra", error)
+        path = state_file(account)
+        try:
+            path.replace(path.with_name(f"{path.name}.damaged-{time.strftime('%Y%m%d%H%M%S', time.gmtime())}"))
+        except OSError as failed:
+            degraded.note("loop.extra", failed)
+            return None
+        return {"repos": {}}
+    except OSError as error:
+        degraded.note("loop.extra", error)
+        return None
 
 
 def save(data, account=""):
@@ -205,7 +237,9 @@ def refresh(config, owner, account="", get=None, now=None):
     get = get or reader()
     done = []
     with LOCK:
-        data = load(account)
+        data = load_to_write(account)
+        if data is None:
+            return done
         due = [full for full in selected(config, owner) if (data["repos"].get(full) or {}).get("day") != today]
         for full in due[:_number(cfg.get("repos_per_cycle"), 2, 1, 10)]:
             entry = copy.deepcopy(data["repos"].get(full) or {})      # a read cut half way leaves what was kept as it was, so its new downloads are still counted next time

@@ -14,6 +14,9 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **La comprobación en el navegador de las partes opcionales** vuelve a medir una página, hasta tres veces, cuando el navegador se queda sin búferes de socket (`net::ERR_NO_BUFFER_SPACE`); cualquier otro problema falla enseguida.
 - La comprobación de flujos ya no se pone en verde cuando una lectura por lotes deja más corta una lista que estaba llena: sigue como «desconocido».
 - Una marca de tiempo imposible de un servidor de CI externo marca como degradada solo esa fuente; las demás se siguen leyendo.
+- Con varias cuentas, el proceso de una cuenta cuenta los usuarios del equipo, así que una propuesta de la IA que necesita dos personas ya no la decide una sola.
+- Un historial de descargas y tráfico que no se puede leer ya no se sobrescribe: un archivo dañado se aparta y se conserva.
+- El proxy inverso declarado ya no cuenta como un único visitante en el tope de conexiones por dirección, y una petición que tarda más de 60 segundos en llegar se corta por despacio que siga llegando.
 
 ## [2.2.0]
 

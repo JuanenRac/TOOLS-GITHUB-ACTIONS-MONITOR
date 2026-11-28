@@ -14,6 +14,9 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **La vérification dans le navigateur des parties optionnelles** mesure à nouveau une page, jusqu'à trois fois, quand le navigateur n'a plus de tampons de socket (`net::ERR_NO_BUFFER_SPACE`) ; tout autre problème échoue aussitôt.
 - La vérification des workflows ne passe plus au vert lorsqu'une lecture groupée raccourcit une liste qui était pleine : elle reste « inconnue ».
 - Un horodatage impossible d'un serveur de CI externe ne marque comme dégradée que cette source ; les autres sont toujours lues.
+- Avec plusieurs comptes, le processus d'un compte compte les utilisateurs de l'équipe : une proposition de l'IA qui demande deux personnes n'est plus décidée par une seule.
+- Un historique des téléchargements et du trafic illisible n'est plus écrasé : un fichier endommagé est mis de côté et conservé.
+- Le proxy inverse déclaré ne compte plus comme un seul visiteur dans la limite de connexions par adresse, et une requête qui met plus de 60 secondes à arriver est coupée, même si elle continue lentement.
 
 ## [2.2.0]
 

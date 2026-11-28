@@ -15,6 +15,9 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **The browser check of the optional parts** measures a page again, up to three times, when the browser runs out of socket buffers (`net::ERR_NO_BUFFER_SPACE`); any other problem fails at once.
 - A workflow check no longer turns green after a batched read leaves a list that was full shorter than before: it stays "unknown".
 - An impossible timestamp from one external CI server marks only that source as degraded; the other sources are still read.
+- With several accounts, the process of an account counts the users of the team, so a proposal of the AI that needs two people is no longer decided by one.
+- A history of downloads and traffic that cannot be read is no longer written over: a damaged file is moved aside and kept.
+- The declared reverse proxy no longer counts as a single visitor in the ceiling of connections per address, and a request that takes more than 60 seconds to arrive is cut however slowly it keeps coming.
 
 ## [2.2.0]
 
