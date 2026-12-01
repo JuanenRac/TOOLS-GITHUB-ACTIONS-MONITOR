@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "974d90b6a31055b588660d7ff3bfb0dd65c31af65ab357e6626a1ce5f7bc6bcb",
+ "digest": "5816b43cf89f621f09337f323a41a34682c70eb6399e2596270365a82fb49d46",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -216,6 +216,19 @@
    },
    {
     "key": "lint.rules.context_dump.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.custom.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.custom.severity",
     "kind": "enum",
     "bounds": [
      "info",

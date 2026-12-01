@@ -126,3 +126,11 @@ Los grupos son `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`
 ## Quién puede iniciar un workflow y diferencias entre informes
 
 Clases: `outsider`, `privileged`, `scheduled`, `manual`, `code`. `--trigger-class privileged` muestra solo workflows iniciados por esos eventos. `--report hoy.json` y luego `--explain-diff ayer.json hoy.json` dice qué cambió y por qué.
+
+## Tus propias reglas
+
+Activa `lint.policy.enabled` y `lint.rules.custom.enabled`, y en `config/lint_policy.json`: `"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "Fija la imagen del runner."}]`. El patrón es una expresión simple sobre una línea; uno arriesgado se rechaza con su motivo. Una IA nunca interpreta las reglas.
+
+## Veredicto y modo solo asesor
+
+`--decision` imprime `clear` (nada llega a aviso), `review` (avisos), `block` (un hallazgo grave) o `unknown` (algo no se leyó, así que no se afirma nada). `--advisory` lo imprime y termina siempre con 0: úsalo mientras adoptas el linter.

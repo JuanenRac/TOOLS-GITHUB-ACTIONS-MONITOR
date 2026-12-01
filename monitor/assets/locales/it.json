@@ -5581,5 +5581,11 @@
  "lint.help_trigger_class": "solo workflow avviabili da: outsider, privileged, scheduled, manual o code",
  "lint.help_report": "scrivi i risultati con il contesto di questo passaggio (versione, regole, opzioni) in un file",
  "lint.help_explain_diff": "spiega perché due rapporti fatti con --report differiscono",
- "lint.diff_summary": "{n} differenza/e spiegata/e."
+ "lint.diff_summary": "{n} differenza/e spiegata/e.",
+ "lint.rule.custom": "una riga che corrisponde a una regola propria (custom nel file di policy)",
+ "lint.fix.custom": "Fai ciò che chiede il messaggio della tua regola.",
+ "lint.help_decision": "stampa il verdetto del passaggio: clear, review, block o unknown",
+ "lint.help_advisory": "modalità consultiva: dice il verdetto ma termina sempre con 0",
+ "lint.decision": "Verdetto: {state}{advisory}",
+ "lint.advisory_on": " (consultivo: il codice di uscita è 0)"
 }

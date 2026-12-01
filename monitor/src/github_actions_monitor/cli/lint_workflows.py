@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_custom, lint_decision, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -206,7 +206,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                     return True
         return False
 
-    def add(rule, line, detail="", severity=None, kind="", end_line=None, whole_file=False, span=None, observed=None):
+    def add(rule, line, detail="", severity=None, kind="", end_line=None, whole_file=False, span=None, observed=None, message=""):
         cfg = rules.get(rule) or {}
         if cfg.get("enabled", rule not in OPTIONAL) and not silenced(line, rule):
             base = DEFAULT_SEVERITY[rule] if lint_registry.RULES[rule]["fixed_severity"] else cfg.get("severity", DEFAULT_SEVERITY[rule])      # a rule that only informs never goes above it
@@ -214,7 +214,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                 base = severity      # a weaker class never gets more serious than the rule says, only less
             text = "" if whole_file else lines[line - 1]
             secret_like = any(pattern.search(text) for _label, pattern in SECRET_PATTERNS) or bool(ASSIGN_RE.search(text))
-            found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like, span, observed))
+            found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like, span, observed, message))
 
     context = rules.get("_context") is True
     own_info = rules.get("_own") or {}
@@ -291,6 +291,8 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):
+        lint_custom.scan(lines, add, rules["_custom"])
     if context:      # only when a report or a trigger class is asked for: the shape of a finding does not change otherwise
         kinds, digest = lint_context.classes(lint_context.events(lines)), lint_context.sha(text)
         found = [dict(f, triggers=kinds, text_sha=digest) for f in found]
@@ -611,6 +613,8 @@ def main(argv=None):
     ap.add_argument("--trigger-class", action="append", choices=tuple(lint_context.CLASSES), default=[], help=i18n.t("lint.help_trigger_class"))
     ap.add_argument("--report", metavar="FILE", help=i18n.t("lint.help_report"))
     ap.add_argument("--explain-diff", nargs=2, metavar=("OLD", "NEW"), help=i18n.t("lint.help_explain_diff"))
+    ap.add_argument("--decision", action="store_true", help=i18n.t("lint.help_decision"))
+    ap.add_argument("--advisory", action="store_true", help=i18n.t("lint.help_advisory"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -777,9 +781,11 @@ def main(argv=None):
                     print("    " + text)
         print(i18n.t("lint.summary", n=len(findings)))
     limit = SEVERITIES.index(args.fail_on)
-    if any(SEVERITIES.index(f["severity"]) >= limit for f in findings if f["rule"] != "archived_action"):      # that rule only informs
-        return 1
-    return EXIT_NOT_READ if unread else 0      # a repository that could not be read is not a clean one
+    hit = any(SEVERITIES.index(f["severity"]) >= limit for f in findings if f["rule"] != "archived_action")      # that rule only informs
+    state = lint_decision.decide(findings, unread)
+    if args.decision or args.advisory:
+        print(i18n.t("lint.decision", state=state, advisory=i18n.t("lint.advisory_on") if args.advisory else ""), file=sys.stderr)
+    return lint_decision.exit_code(state, args.advisory, hit, unread, EXIT_NOT_READ)      # a repository that could not be read is not a clean one
 
 
 if __name__ == "__main__":

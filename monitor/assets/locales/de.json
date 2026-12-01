@@ -5581,5 +5581,11 @@
  "lint.help_trigger_class": "nur Workflows, die gestartet werden können durch: outsider, privileged, scheduled, manual oder code",
  "lint.help_report": "die Befunde mit dem Kontext dieses Laufs (Version, Regeln, Optionen) in eine Datei schreiben",
  "lint.help_explain_diff": "erklären, warum sich zwei mit --report erstellte Berichte unterscheiden",
- "lint.diff_summary": "{n} Unterschied(e) erklärt."
+ "lint.diff_summary": "{n} Unterschied(e) erklärt.",
+ "lint.rule.custom": "eine Zeile, auf die eine eigene Regel (custom in der Richtliniendatei) passt",
+ "lint.fix.custom": "Tun Sie, was die Meldung Ihrer Regel verlangt.",
+ "lint.help_decision": "das Urteil des Laufs ausgeben: clear, review, block oder unknown",
+ "lint.help_advisory": "Beratungsmodus: Urteil nennen, aber immer mit 0 beenden",
+ "lint.decision": "Urteil: {state}{advisory}",
+ "lint.advisory_on": " (Beratung: Exit-Code 0)"
 }

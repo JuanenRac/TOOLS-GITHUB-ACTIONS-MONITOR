@@ -126,3 +126,11 @@
 ## 起動できる者とレポートの差異
 
 分類: `outsider`、`privileged`、`scheduled`、`manual`、`code`。`--trigger-class privileged` はそのイベントで起動するワークフローだけを表示します。`--report today.json` のあと `--explain-diff yesterday.json today.json` で変更点と理由が分かります。
+
+## 独自規則
+
+`lint.policy.enabled` と `lint.rules.custom.enabled` をオンにし、`config/lint_policy.json` に `"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "ランナーイメージを固定"}]` と書きます。パターンは 1 行に対する単純な式で、危険なものは理由付きで拒否されます。AI が規則を解釈することはありません。
+
+## 判定と助言モード
+
+`--decision` は `clear`（警告に達するものなし）、`review`（警告あり）、`block`（重大な指摘あり）、`unknown`（読めなかったものがあり断定しない）のいずれかを出力します。`--advisory` は出力して常に終了コード 0 で終わります。導入時に使えます。

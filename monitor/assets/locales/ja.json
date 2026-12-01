@@ -5581,5 +5581,11 @@
  "lint.help_trigger_class": "次で起動できるワークフローのみ: outsider、privileged、scheduled、manual、code",
  "lint.help_report": "この実行の文脈（版、規則、オプション）付きで指摘をファイルに書き出す",
  "lint.help_explain_diff": "--report で作った 2 つのレポートが異なる理由を説明",
- "lint.diff_summary": "{n} 件の差異を説明しました。"
+ "lint.diff_summary": "{n} 件の差異を説明しました。",
+ "lint.rule.custom": "独自規則（ポリシーファイルの custom）に一致する行",
+ "lint.fix.custom": "規則のメッセージが求める対応を行ってください。",
+ "lint.help_decision": "実行の判定を表示: clear、review、block、unknown",
+ "lint.help_advisory": "助言モード: 判定を表示しつつ終了コードは常に 0",
+ "lint.decision": "判定: {state}{advisory}",
+ "lint.advisory_on": "（助言のみ: 終了コードは 0）"
 }

@@ -5581,5 +5581,11 @@
  "lint.help_trigger_class": "apenas workflows que podem ser iniciados por: outsider, privileged, scheduled, manual ou code",
  "lint.help_report": "escrever os resultados com o contexto desta passagem (versão, regras, opções) num ficheiro",
  "lint.help_explain_diff": "dizer por que dois relatórios feitos com --report diferem",
- "lint.diff_summary": "{n} diferença(s) explicada(s)."
+ "lint.diff_summary": "{n} diferença(s) explicada(s).",
+ "lint.rule.custom": "uma linha que corresponde a uma regra própria (custom do ficheiro de política)",
+ "lint.fix.custom": "Faça o que a mensagem da sua regra pede.",
+ "lint.help_decision": "imprimir o veredicto da passagem: clear, review, block ou unknown",
+ "lint.help_advisory": "modo apenas consultivo: diz o veredicto mas termina sempre com 0",
+ "lint.decision": "Veredicto: {state}{advisory}",
+ "lint.advisory_on": " (consultivo: o código de saída é 0)"
 }

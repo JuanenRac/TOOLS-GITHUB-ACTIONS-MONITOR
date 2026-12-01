@@ -11,6 +11,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : verdict à quatre états et mode conseil.** `--decision` dit clear, review, block ou unknown (jamais clear si quelque chose n'a pu être lu) et `--advisory` termine toujours avec 0.
+- **Linter de workflows : vos propres règles** (`lint.rules.custom.enabled`, désactivé ; exige aussi `lint.policy.enabled`). `custom` dans `config/lint_policy.json` contient jusqu'à 20 règles avec motif, gravité et message ; le motif est vérifié avant usage et jamais interprété par une IA ni exécuté comme du code.
 - **Linter de workflows : qui peut le lancer et pourquoi deux rapports diffèrent.** `--trigger-class` garde les workflows que peuvent lancer des tiers, des événements privilégiés, des horaires, la main ou des pushs ; `--report FICHIER` enregistre les constats avec le contexte du passage et `--explain-diff ANCIEN NOUVEAU` dit pourquoi deux rapports diffèrent (version, règles, options, fichier modifié).
 - **Linter de workflows : d'où viennent les fichiers.** `--root-aware` trouve le dépôt depuis n'importe quel dossier, `--branches REF` lit d'autres branches avec git et juge une fois un fichier identique sur plusieurs branches ; une ancre YAML est jugée où elle est écrite, avec les lignes de ses alias.
 - **Linter de workflows : résumé du passage et mode PR.** `--summary` dit ce qui a été lu, ignoré (et pourquoi) et lu via GitHub ; `--changed-from REF` ne montre que les workflows touchés.

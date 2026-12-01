@@ -126,3 +126,11 @@
 ## 谁能启动工作流与报告差异
 
 类别：`outsider`、`privileged`、`scheduled`、`manual`、`code`。`--trigger-class privileged` 仅显示由这类事件启动的工作流。先 `--report today.json`，再 `--explain-diff yesterday.json today.json`，即可知道改变了什么及原因。
+
+## 自定义规则
+
+开启 `lint.policy.enabled` 和 `lint.rules.custom.enabled`，然后在 `config/lint_policy.json` 中写：`"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "请固定运行器镜像。"}]`。模式是针对单行的简单表达式；有风险的会被拒绝并说明原因。规则绝不由 AI 解释。
+
+## 结论与仅建议模式
+
+`--decision` 输出 `clear`（无警告级）、`review`（有警告）、`block`（有严重结果）或 `unknown`（有内容未读取，不作断言）。`--advisory` 输出后始终以 0 退出，适合采用初期。

@@ -5581,5 +5581,11 @@
  "lint.help_trigger_class": "仅可由以下方式启动的工作流：outsider、privileged、scheduled、manual 或 code",
  "lint.help_report": "将结果连同本次运行的上下文（版本、规则、选项）写入文件",
  "lint.help_explain_diff": "说明用 --report 生成的两个报告为何不同",
- "lint.diff_summary": "已说明 {n} 处差异。"
+ "lint.diff_summary": "已说明 {n} 处差异。",
+ "lint.rule.custom": "匹配您自定义规则（策略文件中的 custom）的一行",
+ "lint.fix.custom": "请按您规则的提示信息处理。",
+ "lint.help_decision": "输出本次运行的结论：clear、review、block 或 unknown",
+ "lint.help_advisory": "仅建议模式：给出结论但始终以 0 退出",
+ "lint.decision": "结论：{state}{advisory}",
+ "lint.advisory_on": "（仅建议：退出码为 0）"
 }

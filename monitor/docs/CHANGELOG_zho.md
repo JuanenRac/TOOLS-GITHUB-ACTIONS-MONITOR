@@ -11,6 +11,8 @@
 
 ### 新增
 
+- **工作流检查器：四态结论与仅建议模式。** `--decision` 给出 clear、review、block 或 unknown（有内容未能读取时绝不是 clear），`--advisory` 始终以 0 退出。
+- **工作流检查器：自定义规则**（`lint.rules.custom.enabled`，默认关闭；还需 `lint.policy.enabled`）。`config/lint_policy.json` 中的 `custom` 最多包含 20 条带模式、严重度和消息的规则；模式在使用前检查，绝不由 AI 解释或作为代码执行。
 - **工作流检查器：谁能启动它，以及两份报告为何不同。** `--trigger-class` 保留可由外部人员、特权事件、定时、手动或 push 启动的工作流；`--report FILE` 连同运行上下文保存结果，`--explain-diff OLD NEW` 说明两份报告为何不同（版本、规则、选项、改动的文件）。
 - **工作流检查器：文件来源。** `--root-aware` 可从仓库内任意文件夹找到仓库，`--branches REF` 用 git 读取其他分支，多个分支上相同的文件只判定一次；YAML 锚点在其书写处判定，并列出别名所在行。
 - **工作流检查器：运行摘要与 PR 模式。** `--summary` 说明读取、跳过（含原因）及经 GitHub 的读取；`--changed-from REF` 仅显示改动涉及的工作流。

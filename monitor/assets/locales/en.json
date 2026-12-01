@@ -5581,5 +5581,11 @@
  "lint.help_trigger_class": "only workflows that can be started by: outsider, privileged, scheduled, manual or code",
  "lint.help_report": "write the findings with the context of this run (version, rules, options) to a file",
  "lint.help_explain_diff": "say why two reports made with --report differ",
- "lint.diff_summary": "{n} difference(s) explained."
+ "lint.diff_summary": "{n} difference(s) explained.",
+ "lint.rule.custom": "a line that one of your own rules (custom in the policy file) matches",
+ "lint.fix.custom": "Do what the message of your rule asks for.",
+ "lint.help_decision": "print the verdict of the run: clear, review, block or unknown",
+ "lint.help_advisory": "advisory mode: say the verdict but always exit with 0",
+ "lint.decision": "Verdict: {state}{advisory}",
+ "lint.advisory_on": " (advisory: the exit code is 0)"
 }

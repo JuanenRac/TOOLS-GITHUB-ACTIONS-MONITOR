@@ -433,6 +433,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.container_input_name.severity` | `-` | lint | lint.rules.container_input_name.severity |
 | `lint.rules.context_dump.enabled` | `-` | lint | lint.rules.context_dump.enabled |
 | `lint.rules.context_dump.severity` | `-` | lint | lint.rules.context_dump.severity |
+| `lint.rules.custom.enabled` | `-` | lint | lint.rules.custom.enabled |
+| `lint.rules.custom.severity` | `-` | lint | lint.rules.custom.severity |
 | `lint.rules.debug_access.enabled` | `-` | lint | lint.rules.debug_access.enabled |
 | `lint.rules.debug_access.severity` | `-` | lint | lint.rules.debug_access.severity |
 | `lint.rules.deprecated_runner_syntax.enabled` | `-` | lint | lint.rules.deprecated_runner_syntax.enabled |
