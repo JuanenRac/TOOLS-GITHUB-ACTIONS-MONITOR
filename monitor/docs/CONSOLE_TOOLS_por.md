@@ -28,6 +28,32 @@ Duas ferramentas de linha de comandos, opcionais. O monitor em si não precisa d
 - É só de leitura: nenhuma tecla volta a executar, fecha ou escreve nada. Sem o Rich diz como o instalar e sai com o código 3; o monitor e os seus testes nunca precisam do Rich.
 - A aplicação interativa de terminal `bin/tui_textual.py` (`pip install textual`; acrescente `--lite` para a edição lite) edita no separador Definições as definições simples dos grupos que lista, as **listas** (itens separados por vírgulas: `a, b, c`) e os **mapas de números** (`name=3, other=5`); o servidor volta a verificar cada valor, e as opções de segurança só se alteram na página.
 
+## Regras de ataque do linter de workflows
+
+Regras opcionais sobre ataques reais, todas desligadas até as ligar no separador Definições (subseparador do linter de workflows) ou com `lint.rules.<rule>.enabled`. Só leem o texto dos ficheiros de workflow: não chamam nada nem escrevem nada. Ligue as que lhe interessam e silencie um resultado concreto com `# monitor-lint: ignore <rule>`.
+
+- `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisíveis ou bidirecionais no ficheiro. Apague-os: o ficheiro tem de se ler da mesma forma para uma pessoa e para o executor.
+- `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): um executor auto-alojado executa pull requests de forks. Use um executor do GitHub para os pull requests, ou exija aprovação e use executores descartáveis.
+- `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): uma chave de cache usa texto controlado por um fork. Forme a chave com os ficheiros de bloqueio e o sistema, nunca com o ramo ou o título de um pull request.
+- `fork_artifact` (`lint.rules.fork_artifact.enabled`): um artefacto de outra execução é usado com privilégios. Trate-o como não fiável: descomprima-o à parte, verifique o conteúdo e nunca o execute.
+- `unsafe_pr_checkout` (`lint.rules.unsafe_pr_checkout.enabled`): allow-unsafe-pr-checkout deixa entrar código de um pull request. Remova-o, ou mova o trabalho para uma execução de pull_request sem segredos.
+- `bot_condition` (`lint.rules.bot_condition.enabled`): uma condição confia no nome de um bot. Verifique quem abriu o pull request (user.login) e o evento, não o último ator.
+- `input_injection` (`lint.rules.input_injection.enabled`): uma entrada da execução é colada num script. Passe o valor por env: e coloque a variável entre aspas no script.
+- `env_file_write` (`lint.rules.env_file_write.enabled`): um script escreve dados de fora em GITHUB_ENV ou GITHUB_PATH. Valide o valor antes de o escrever, ou use uma saída do passo.
+- `agent_surface` (`lint.rules.agent_surface.enabled`): um agente de IA ou as suas definições podem ser conduzidos de fora. Dê aos agentes apenas texto fiável e nunca escreva as definições deles a partir de um workflow.
+- `checkout_credentials` (`lint.rules.checkout_credentials.enabled`): o checkout deixa o token na pasta do repositório. Defina persist-credentials: false, a não ser que um passo posterior tenha de fazer push.
+- `static_cloud_key` (`lint.rules.static_cloud_key.enabled`): uma chave de nuvem de longa duração em vez de OpenID Connect. Use role-to-assume com id-token: write e apague a chave guardada.
+- `github_app_scope` (`lint.rules.github_app_scope.enabled`): um token de GitHub App com todas as permissões ou nunca revogado. Peça apenas as permissões necessárias (permission-*) e deixe o token ser revogado.
+- `secret_in_command` (`lint.rules.secret_in_command.enabled`): um segredo é colado num comando. Passe-o por env: ou pela entrada padrão, nunca como texto do comando.
+- `secret_build_arg` (`lint.rules.secret_build_arg.enabled`): um segredo vai num argumento de compilação de uma imagem. Os argumentos ficam na imagem: use segredos de compilação.
+- `context_dump` (`lint.rules.context_dump.enabled`): são despejados todos os segredos ou um contexto inteiro. Indique apenas o segredo de que precisa e nunca serialize um contexto.
+- `debug_access` (`lint.rules.debug_access.enabled`): fica aberta uma sessão de depuração ou uma consola remota. Retire o passo ou a variável de depuração depois de encontrar a falha.
+- `publish_job` (`lint.rules.publish_job.enabled`): um trabalho publica sem ambiente protegido, ou compila no mesmo trabalho. Dê um ambiente ao trabalho que publica e compile num trabalho sem segredos.
+- `pipe_to_shell` (`lint.rules.pipe_to_shell.enabled`): uma descarga é executada diretamente numa shell. Descarregue para um ficheiro, verifique o hash ou a assinatura e só depois execute-o.
+- `unpinned_image` (`lint.rules.unpinned_image.enabled`): uma imagem de contentor não fixada por digest. Escreva a imagem como nome@sha256:... para que uma etiqueta movida não a altere.
+- `unlocked_install` (`lint.rules.unlocked_install.enabled`): uma instalação que não segue um ficheiro de bloqueio. Instale a partir do ficheiro de bloqueio, fixe as dependências num commit e ignore os scripts de instalação.
+- `masked_failure` (`lint.rules.masked_failure.enabled`): uma falha fica escondida e a execução continua verde. Retire continue-on-error ou || true, ou verifique o resultado num passo posterior.
+
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 
 Opcional (`lint.rules.container_input_name.enabled`, desligada por predefinição, gravidade `warn`). Para um repositório que tem uma ação executada num contentor (`runs.using: docker` em `action.yml`) procura a armadilha das entradas com hífen: o GitHub passa `fail-on-findings` ao programa como `INPUT_FAIL-ON-FINDINGS`, com os hífenes, pelo que um script que lê `INPUT_FAIL_ON_FINDINGS` nunca vê o valor (e um modo que só avisa deixa de funcionar em silêncio). O achado nomeia o script, a linha e a entrada; a forma de shell `$INPUT_FAIL-ON-FINDINGS` também é nomeada porque a shell corta o nome no hífen. Leia o valor com `printenv` ou a partir do ambiente da sua linguagem.

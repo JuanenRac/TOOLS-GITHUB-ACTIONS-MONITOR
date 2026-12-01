@@ -26,8 +26,8 @@ MAX_SNIPPET = 200
 SECRET_REF = "${{ secrets.NAME }}"
 PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
-USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action")      # about the action, whatever its ref says today
-DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name")
+USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope")      # about the action, whatever its ref says today
+DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name", "publish_job")
 COMMENT_RE = re.compile(r"(^|\s)#.*$")
 
 
@@ -83,6 +83,27 @@ def expectation(rule, detail=""):
         "secrets_inherit": ("secrets: inherit", "secrets: { NAME: " + SECRET_REF + " }"),
         "archived_action": (detail, "<maintained action>"),
         "container_input_name": (detail, detail.replace("-", "_")),
+        "hidden_unicode": (detail, "<visible characters only>"),
+        "self_hosted_fork": ("runs-on: self-hosted", "runs-on: ubuntu-latest"),
+        "cache_poisoning": (detail, "key: ${{ hashFiles(...) }}"),
+        "fork_artifact": (detail, "<check the artifact before using it>"),
+        "unsafe_pr_checkout": ("allow-unsafe-pr-checkout: true", "allow-unsafe-pr-checkout: false"),
+        "bot_condition": (detail, "github.event.pull_request.user.login + github.event_name"),
+        "input_injection": (detail, 'env: VALUE: ${{ ... }}  +  "$VALUE"'),
+        "env_file_write": (detail, "<validated value, never text of an outsider>"),
+        "agent_surface": (detail, "<trusted input only>"),
+        "checkout_credentials": ("", "persist-credentials: false"),
+        "static_cloud_key": ("aws-access-key-id", "role-to-assume + permissions: { id-token: write }"),
+        "github_app_scope": (detail, "permission-<name>: read"),
+        "secret_in_command": ("${{ secrets.%s }}" % detail, "env: VALUE: " + SECRET_REF),
+        "secret_build_arg": ("build-args: ${{ secrets.%s }}" % detail, "secrets: (BuildKit)"),
+        "context_dump": (detail, SECRET_REF),
+        "debug_access": (detail, "<remove>"),
+        "publish_job": (detail, "environment: <name>"),
+        "pipe_to_shell": ("curl ... | sh", "download + checksum + run"),
+        "unpinned_image": (detail, "image@sha256:<digest>"),
+        "unlocked_install": (detail, "npm ci --ignore-scripts"),
+        "masked_failure": (detail, "<let the step fail>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone
@@ -97,4 +118,4 @@ def finding(file, line, rule, severity, detail="", kind="", end_line=None, text=
         end = start
     return {"col": start + 1, "end_col": max(start, end) + 1, "observed": shown, "expected": expected, "file": file, "line": line, "end_line": max(line, end_line or line), "rule": rule, "category": lint_registry.category(rule), "severity": severity,
             "confidence": lint_registry.confidence(rule, kind), "detail": detail, "kind": kind,
-            "snippet": "" if rule == "secrets_in_clear" else snippet(text, secret_like)}
+            "snippet": "" if rule in ("secrets_in_clear", "hidden_unicode") else snippet(text, secret_like)}

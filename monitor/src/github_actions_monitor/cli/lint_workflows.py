@@ -33,6 +33,11 @@ Optional rules (off until `lint.rules.<rule>.enabled` is true):
                      `INPUT_FAIL-ON-FINDINGS`, hyphens kept, so a script that reads `INPUT_FAIL_ON_FINDINGS` never sees the value (a mode that "warns only" silently stops working). It reads the
                      `action.yml` at the root of the folder and the entrypoint scripts next to it; it also names the shell form `$INPUT_FAIL-ON-FINDINGS`, which the shell cuts at the hyphen
 
+Attack rules, all optional (`security/lint_attack.py`; what each one finds and how to fix it is in docs/CONSOLE_TOOLS.md and in `--details`):
+
+  hidden_unicode self_hosted_fork cache_poisoning fork_artifact unsafe_pr_checkout bot_condition input_injection env_file_write agent_surface checkout_credentials static_cloud_key
+  github_app_scope secret_in_command secret_build_arg context_dump debug_access publish_job pipe_to_shell unpinned_image unlocked_install masked_failure
+
 `unpinned_uses` tells an action of your own account (`lint.own_owners`, plus `github_owner`) from one of a third party in the `kind` of the finding; `lint.unpinned_own` can lower the own ones to
 information (`info`) or leave them out (`ignore`); the default (`same`) treats them like the rest.
 
@@ -52,7 +57,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_model, lint_policy, lint_registry  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_model, lint_policy, lint_registry  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -261,6 +266,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     if (rules.get("no_timeout") or {}).get("enabled", False):
         for start, job in jobs_without_timeout(lines):
             add("no_timeout", start, job, end_line=block_end(lines, start))
+    lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     return lint_model.seal(found)
 
 

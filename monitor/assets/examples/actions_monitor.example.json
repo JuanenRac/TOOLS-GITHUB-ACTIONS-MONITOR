@@ -751,6 +751,90 @@
         "enabled": false,
         "severity": "warn"
       },
+      "hidden_unicode": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "self_hosted_fork": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "cache_poisoning": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fork_artifact": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unsafe_pr_checkout": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "bot_condition": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "input_injection": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "env_file_write": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "agent_surface": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "checkout_credentials": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "static_cloud_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "github_app_scope": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_in_command": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_build_arg": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "context_dump": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "debug_access": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "publish_job": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "pipe_to_shell": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unpinned_image": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unlocked_install": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "masked_failure": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

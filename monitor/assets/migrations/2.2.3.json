@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "050fa6b32ab6d44f1fd605f1f3e84ac54caec635ab9a09210cb8aa5e54a92de8",
+ "digest": "123f99ab348d3af02613cf5c953574b360da4988118c58611415b9ff09c90196",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -105,6 +105,279 @@
    {
     "key": "lint.policy.enabled",
     "kind": "bool"
+   },
+   {
+    "key": "lint.rules.agent_surface.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.agent_surface.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.bot_condition.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.bot_condition.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.cache_poisoning.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.cache_poisoning.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.checkout_credentials.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.checkout_credentials.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.context_dump.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.context_dump.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.debug_access.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.debug_access.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.env_file_write.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.env_file_write.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.fork_artifact.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.fork_artifact.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.github_app_scope.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.github_app_scope.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.hidden_unicode.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.hidden_unicode.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.input_injection.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.input_injection.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.masked_failure.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.masked_failure.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.pipe_to_shell.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.pipe_to_shell.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.publish_job.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.publish_job.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.secret_build_arg.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.secret_build_arg.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.secret_in_command.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.secret_in_command.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.self_hosted_fork.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.self_hosted_fork.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.static_cloud_key.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.static_cloud_key.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unlocked_install.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unlocked_install.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unpinned_image.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unpinned_image.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unsafe_pr_checkout.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unsafe_pr_checkout.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
    },
    {
     "key": "posture.ignore_owner_admin",

@@ -28,6 +28,32 @@ Deux outils en ligne de commande, optionnels. Le moniteur lui-même n'a besoin d
 - Elle est en lecture seule : aucune touche ne relance, ne ferme ni n'écrit rien. Sans Rich, elle indique comment l'installer et sort avec le code 3 ; le moniteur et ses tests n'ont jamais besoin de Rich.
 - L'application interactive de terminal `bin/tui_textual.py` (`pip install textual` ; ajoutez `--lite` pour l'édition lite) modifie dans l'onglet Réglages les réglages simples des groupes qu'elle liste, les **listes** (éléments séparés par des virgules : `a, b, c`) et les **tables de nombres** (`name=3, other=5`) ; le serveur revérifie chaque valeur, et les options de sécurité ne se changent que dans la page.
 
+## Règles d'attaque du linter de workflows
+
+Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce que vous les activiez dans l'onglet Réglages (sous-onglet du linter de workflows) ou avec `lint.rules.<rule>.enabled`. Elles lisent seulement le texte des fichiers de workflow : elles n'appellent rien et n'écrivent rien. Activez celles qui vous importent et faites taire un résultat précis avec `# monitor-lint: ignore <rule>`.
+
+- `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caractères invisibles ou bidirectionnels dans le fichier. Supprimez-les : le fichier doit se lire pareil pour une personne et pour l'exécuteur.
+- `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un exécuteur auto-hébergé lance les pull requests de forks. Utilisez un exécuteur hébergé par GitHub pour les pull requests, ou exigez une approbation et des exécuteurs jetables.
+- `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): une clé de cache reprend un texte contrôlé par un fork. Composez la clé avec les fichiers de verrouillage et le système, jamais avec la branche ou le titre d'une pull request.
+- `fork_artifact` (`lint.rules.fork_artifact.enabled`): un artefact d'une autre exécution est utilisé avec des privilèges. Considérez-le comme non fiable : décompressez-le à part, vérifiez son contenu et ne l'exécutez jamais.
+- `unsafe_pr_checkout` (`lint.rules.unsafe_pr_checkout.enabled`): allow-unsafe-pr-checkout laisse entrer le code d'une pull request. Retirez-le, ou déplacez le travail dans une exécution pull_request sans secrets.
+- `bot_condition` (`lint.rules.bot_condition.enabled`): une condition fait confiance au nom d'un bot. Vérifiez qui a ouvert la pull request (user.login) et l'événement, pas le dernier acteur.
+- `input_injection` (`lint.rules.input_injection.enabled`): une entrée de l'exécution est collée dans un script. Passez la valeur par env: et mettez la variable entre guillemets dans le script.
+- `env_file_write` (`lint.rules.env_file_write.enabled`): un script écrit des données externes dans GITHUB_ENV ou GITHUB_PATH. Validez la valeur avant de l'écrire, ou utilisez une sortie d'étape.
+- `agent_surface` (`lint.rules.agent_surface.enabled`): un agent d'IA ou ses réglages peuvent être pilotés de l'extérieur. Ne donnez aux agents que du texte fiable et n'écrivez jamais leurs réglages depuis un workflow.
+- `checkout_credentials` (`lint.rules.checkout_credentials.enabled`): checkout laisse le jeton dans le dossier du dépôt. Mettez persist-credentials: false sauf si une étape suivante doit pousser.
+- `static_cloud_key` (`lint.rules.static_cloud_key.enabled`): une clé cloud à longue durée de vie au lieu d'OpenID Connect. Utilisez role-to-assume avec id-token: write et supprimez la clé enregistrée.
+- `github_app_scope` (`lint.rules.github_app_scope.enabled`): un jeton de GitHub App avec toutes les permissions ou jamais révoqué. Ne demandez que les permissions utiles (permission-*) et laissez le jeton être révoqué.
+- `secret_in_command` (`lint.rules.secret_in_command.enabled`): un secret est collé dans une commande. Passez-le par env: ou par l'entrée standard, jamais dans le texte de la commande.
+- `secret_build_arg` (`lint.rules.secret_build_arg.enabled`): un secret passe par un argument de construction d'image. Les arguments restent dans l'image : utilisez les secrets de construction.
+- `context_dump` (`lint.rules.context_dump.enabled`): tous les secrets ou un contexte entier sont affichés. Nommez seulement le secret utile et ne sérialisez jamais un contexte.
+- `debug_access` (`lint.rules.debug_access.enabled`): une session de débogage ou un shell distant reste ouvert. Retirez l'étape ou la variable de débogage une fois la panne trouvée.
+- `publish_job` (`lint.rules.publish_job.enabled`): un job publie sans environnement protégé, ou construit dans le même job. Donnez un environnement au job qui publie et construisez dans un job sans secrets.
+- `pipe_to_shell` (`lint.rules.pipe_to_shell.enabled`): un téléchargement est exécuté directement dans un shell. Téléchargez dans un fichier, vérifiez son condensat ou sa signature, puis exécutez-le.
+- `unpinned_image` (`lint.rules.unpinned_image.enabled`): une image de conteneur non épinglée par condensat. Écrivez l'image sous la forme nom@sha256:... pour qu'une étiquette déplacée ne la change pas.
+- `unlocked_install` (`lint.rules.unlocked_install.enabled`): une installation qui ne suit pas un fichier de verrouillage. Installez depuis le fichier de verrouillage, épinglez les dépendances à un commit et ignorez les scripts d'installation.
+- `masked_failure` (`lint.rules.masked_failure.enabled`): un échec est masqué et l'exécution reste verte. Retirez continue-on-error ou || true, ou vérifiez le résultat dans une étape suivante.
+
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 
 Facultative (`lint.rules.container_input_name.enabled`, désactivée par défaut, gravité `warn`). Pour un dépôt qui contient une action exécutée dans un conteneur (`runs.using: docker` dans `action.yml`), elle cherche le piège des entrées avec tiret : GitHub transmet `fail-on-findings` au programme sous le nom `INPUT_FAIL-ON-FINDINGS`, tirets conservés, si bien qu'un script qui lit `INPUT_FAIL_ON_FINDINGS` ne voit jamais la valeur (et un mode qui ne fait qu'avertir cesse de fonctionner sans bruit). Le constat nomme le script, la ligne et l'entrée ; la forme shell `$INPUT_FAIL-ON-FINDINGS` est nommée aussi car le shell coupe le nom au tiret. Lisez la valeur avec `printenv` ou depuis l'environnement de votre langage.

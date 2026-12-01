@@ -412,11 +412,35 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
 | `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
 | `lint.refresh_seconds` | `-` | lint | Scan every |
+| `lint.rules.agent_surface.enabled` | `-` | lint | lint.rules.agent_surface.enabled |
+| `lint.rules.agent_surface.severity` | `-` | lint | lint.rules.agent_surface.severity |
 | `lint.rules.archived_action.enabled` | `-` | lint | lint.rules.archived_action.enabled |
+| `lint.rules.bot_condition.enabled` | `-` | lint | lint.rules.bot_condition.enabled |
+| `lint.rules.bot_condition.severity` | `-` | lint | lint.rules.bot_condition.severity |
+| `lint.rules.cache_poisoning.enabled` | `-` | lint | lint.rules.cache_poisoning.enabled |
+| `lint.rules.cache_poisoning.severity` | `-` | lint | lint.rules.cache_poisoning.severity |
+| `lint.rules.checkout_credentials.enabled` | `-` | lint | lint.rules.checkout_credentials.enabled |
+| `lint.rules.checkout_credentials.severity` | `-` | lint | lint.rules.checkout_credentials.severity |
 | `lint.rules.container_input_name.enabled` | `-` | lint | lint.rules.container_input_name.enabled |
 | `lint.rules.container_input_name.severity` | `-` | lint | lint.rules.container_input_name.severity |
+| `lint.rules.context_dump.enabled` | `-` | lint | lint.rules.context_dump.enabled |
+| `lint.rules.context_dump.severity` | `-` | lint | lint.rules.context_dump.severity |
+| `lint.rules.debug_access.enabled` | `-` | lint | lint.rules.debug_access.enabled |
+| `lint.rules.debug_access.severity` | `-` | lint | lint.rules.debug_access.severity |
+| `lint.rules.env_file_write.enabled` | `-` | lint | lint.rules.env_file_write.enabled |
+| `lint.rules.env_file_write.severity` | `-` | lint | lint.rules.env_file_write.severity |
+| `lint.rules.fork_artifact.enabled` | `-` | lint | lint.rules.fork_artifact.enabled |
+| `lint.rules.fork_artifact.severity` | `-` | lint | lint.rules.fork_artifact.severity |
+| `lint.rules.github_app_scope.enabled` | `-` | lint | lint.rules.github_app_scope.enabled |
+| `lint.rules.github_app_scope.severity` | `-` | lint | lint.rules.github_app_scope.severity |
+| `lint.rules.hidden_unicode.enabled` | `-` | lint | lint.rules.hidden_unicode.enabled |
+| `lint.rules.hidden_unicode.severity` | `-` | lint | lint.rules.hidden_unicode.severity |
 | `lint.rules.injection.enabled` | `-` | lint | lint.rules.injection.enabled |
 | `lint.rules.injection.severity` | `-` | lint | lint.rules.injection.severity |
+| `lint.rules.input_injection.enabled` | `-` | lint | lint.rules.input_injection.enabled |
+| `lint.rules.input_injection.severity` | `-` | lint | lint.rules.input_injection.severity |
+| `lint.rules.masked_failure.enabled` | `-` | lint | lint.rules.masked_failure.enabled |
+| `lint.rules.masked_failure.severity` | `-` | lint | lint.rules.masked_failure.severity |
 | `lint.rules.no_timeout.enabled` | `-` | lint | lint.rules.no_timeout.enabled |
 | `lint.rules.no_timeout.severity` | `-` | lint | lint.rules.no_timeout.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |
@@ -425,14 +449,32 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.permissions.severity` | `-` | lint | lint.rules.permissions.severity |
 | `lint.rules.permissions_top.enabled` | `-` | lint | lint.rules.permissions_top.enabled |
 | `lint.rules.permissions_top.severity` | `-` | lint | lint.rules.permissions_top.severity |
+| `lint.rules.pipe_to_shell.enabled` | `-` | lint | lint.rules.pipe_to_shell.enabled |
+| `lint.rules.pipe_to_shell.severity` | `-` | lint | lint.rules.pipe_to_shell.severity |
 | `lint.rules.pr_target.enabled` | `-` | lint | lint.rules.pr_target.enabled |
 | `lint.rules.pr_target.severity` | `-` | lint | lint.rules.pr_target.severity |
+| `lint.rules.publish_job.enabled` | `-` | lint | lint.rules.publish_job.enabled |
+| `lint.rules.publish_job.severity` | `-` | lint | lint.rules.publish_job.severity |
+| `lint.rules.secret_build_arg.enabled` | `-` | lint | lint.rules.secret_build_arg.enabled |
+| `lint.rules.secret_build_arg.severity` | `-` | lint | lint.rules.secret_build_arg.severity |
+| `lint.rules.secret_in_command.enabled` | `-` | lint | lint.rules.secret_in_command.enabled |
+| `lint.rules.secret_in_command.severity` | `-` | lint | lint.rules.secret_in_command.severity |
 | `lint.rules.secrets_in_clear.enabled` | `-` | lint | lint.rules.secrets_in_clear.enabled |
 | `lint.rules.secrets_in_clear.severity` | `-` | lint | lint.rules.secrets_in_clear.severity |
 | `lint.rules.secrets_inherit.enabled` | `-` | lint | lint.rules.secrets_inherit.enabled |
 | `lint.rules.secrets_inherit.severity` | `-` | lint | lint.rules.secrets_inherit.severity |
+| `lint.rules.self_hosted_fork.enabled` | `-` | lint | lint.rules.self_hosted_fork.enabled |
+| `lint.rules.self_hosted_fork.severity` | `-` | lint | lint.rules.self_hosted_fork.severity |
+| `lint.rules.static_cloud_key.enabled` | `-` | lint | lint.rules.static_cloud_key.enabled |
+| `lint.rules.static_cloud_key.severity` | `-` | lint | lint.rules.static_cloud_key.severity |
+| `lint.rules.unlocked_install.enabled` | `-` | lint | lint.rules.unlocked_install.enabled |
+| `lint.rules.unlocked_install.severity` | `-` | lint | lint.rules.unlocked_install.severity |
+| `lint.rules.unpinned_image.enabled` | `-` | lint | lint.rules.unpinned_image.enabled |
+| `lint.rules.unpinned_image.severity` | `-` | lint | lint.rules.unpinned_image.severity |
 | `lint.rules.unpinned_uses.enabled` | `-` | lint | lint.rules.unpinned_uses.enabled |
 | `lint.rules.unpinned_uses.severity` | `-` | lint | lint.rules.unpinned_uses.severity |
+| `lint.rules.unsafe_pr_checkout.enabled` | `-` | lint | lint.rules.unsafe_pr_checkout.enabled |
+| `lint.rules.unsafe_pr_checkout.severity` | `-` | lint | lint.rules.unsafe_pr_checkout.severity |
 | `lint.source` | `-` | lint | Where the workflow files are read |
 | `lint.sparse.max_repos_per_tick` | `-` | lint | Sparse clones per cycle |
 | `lint.sparse.refresh_seconds` | `-` | lint | Refresh a sparse clone after |
