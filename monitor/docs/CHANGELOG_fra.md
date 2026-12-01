@@ -9,6 +9,47 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Les exécutions en cours, suivies en direct** (`follow.enabled`, désactivé ; Complete). Une arborescence exécution, jobs et étapes à la fin de l'onglet Maintenant, avec des chronomètres qui avancent dans la page, ce que chaque job attend, la file d'attente et le runner, et les annotations (`follow.annotations`, désactivé). Seules les exécutions non terminées sont lues, avec des ETags, pendant que quelqu'un regarde ; la lecture s'arrête à un plancher du quota et à un plafond par heure, et propose le journal de chaque étape une fois son job terminé (`follow.step_logs`, désactivé). `follow.wake_on_webhook` (désactivé) lit immédiatement à l'arrivée d'un événement webhook.
+- **Un échec que le moniteur avale encore et encore est désormais une alerte** (`system.repeated_failure`, un avertissement qui nomme l'endroit) après `selfwatch.repeated_failure_after` fois (100 ; 0 jamais), tant qu'il se produit.
+- **Les étapes lentes sont nommées dans le journal** (`slow step=... took=...`) : une partie de l'entretien d'un cycle de plus de 30 secondes, ou une partie de `GET /api/ai/state` de plus de 10.
+- **La fréquence d'écriture du fichier des lectures conditionnelles** est un réglage (`cache.etag.save_every_s`, 120 secondes par défaut ; c'était après chaque cycle).
+- **Linter de workflows : un modèle de constat unique.** Chaque constat porte désormais sa plage de lignes, sa catégorie, sa gravité et sa fiabilité (deux choses distinctes) et un court extrait de la ligne, laissé vide dès que la ligne pourrait contenir un secret. L'extrait ne fait jamais partie des données que reçoit la page.
+- **Linter de workflows : métadonnées complètes des règles.** Un registre unique garde pour chaque règle sa catégorie, sa gravité par défaut, sa fiabilité, son caractère facultatif, la page de la documentation de GitHub à son sujet et, dans les huit langues, la façon de la corriger.
+- **Linter de workflows : empreinte stable d'un constat.** Chaque constat a un identifiant à la recette versionnée qui survit aux modifications ailleurs dans le fichier et à une nouvelle étiquette de la même action ; aucun secret n'en fait jamais partie.
+- **Linter de workflows : observé et attendu, avec la portion exacte.** Chaque constat dit ce que le fichier contient et ce qu'il devrait contenir, et les colonnes de ce qui a correspondu. `lint_workflows.py --details` l'affiche avec la façon de corriger la règle.
+- **Linter de workflows : la politique sous forme de code.** Facultative (`lint.policy.enabled`, désactivée) : `config/lint_policy.json` du moniteur fixe la gravité et l'interrupteur de chaque règle, les dérogations par dépôt et les exemptions avec leur motif. Elle n'est jamais lue dans le dépôt analysé, et un fichier comportant la moindre erreur n'est pas appliqué et il est signalé.
+
+### Modifié
+
+- **La posture ne signale plus votre propre rôle d'administrateur comme un moyen de contourner la protection d'une branche** sur les dépôts d'un compte personnel (`posture.ignore_owner_admin`, activé ; désactivez-le pour le revoir).
+- **Qui est la deuxième personne lorsqu'une proposition de l'IA est approuvée** est désormais un réglage, `ai.actions.second_person`. La valeur par défaut `other_user` exige un utilisateur différent de celui qui l'a demandée, si bien qu'avec un seul utilisateur une proposition ne peut plus être approuvée en tapant son empreinte ; `same_user_again` permet à la même personne de confirmer une seconde fois après `ai.actions.second_wait_seconds`. Seuls les administrateurs approuvent et sont comptés.
+
+### Corrigé
+
+- **Le linter de workflows ne retient plus un cycle ni l'état destiné à l'IA pendant des minutes** : les fichiers de workflow d'un clone ne sont relus avec git que lorsqu'une référence de son origin a changé (sur 136 clones, d'environ 1250 processus git et plus de deux minutes à moins de cinq secondes), et une seule analyse tourne à la fois ; qui demande entre-temps reçoit l'image précédente.
+- **Une étiquette n'est plus dite postérieure au manifeste quand le manifeste de la branche n'a pas pu être lu** : la lecture est retentée une heure plus tard et, d'ici là, rien n'est jugé à partir du clone.
+- **Un brouillon de release n'est publié que si les signatures de ses fichiers sont vérifiées**, et pas seulement quand les quatre noms sont là.
+- **La vérification de l'attestation nomme qui doit l'avoir faite** : le workflow de release, exécuté sur la branche main.
+- **La porte de qualité d'une release installe ses paquets épinglés par version et empreinte.**
+- **Un coffre de secrets qui répond lentement ne retient plus un appel de gh** : le jeton lu auparavant est utilisé entre-temps.
+- **Après un changement de propriétaire, les mises en silence de l'ancien sont mises de côté avant que le premier cycle ne juge quoi que ce soit** (aussi dans l'édition lite), et ce qui est mis de côté est écrit avant tout autre changement.
+- **La démo statique charge son interpréteur Python avec l'empreinte du fichier.**
+- **L'échantillon des jobs des exécutions terminées ne retient plus le cycle pendant des minutes** : il ne lance plus de nouvelles lectures après `analytics.jobs_budget_s` secondes (90), et un échec passager l'arrête jusqu'au cycle suivant au lieu d'ignorer l'exécution pour de bon.
+- **Les lignes du journal sont dans l'ordre** : la ligne d'un cycle porte l'instant où elle est écrite, et à la fin l'instant de sa lecture (`read=`).
+- **Le nombre de workflows du panneau des workflows en rouge reste le même** d'un cycle à l'autre : il compte les workflows vus au cours des 14 derniers jours, et pas seulement ceux du dernier échantillon.
+- **Une lecture des téléchargements ou du trafic qui a échoué** pour une raison passagère est retentée une heure plus tard au lieu du lendemain.
+- **La tendance de la posture** ne paraît plus pire du seul fait que davantage de dépôts ont été lus : l'ancien chiffre est ramené au nombre lu maintenant.
+- **La synthèse des leçons** est de nouveau écrite quand un type d'échec n'a pas encore de leçon ; auparavant, un seul type de ce genre empêchait la mise à jour de tout le fichier.
+- **La part des lectures répondues par 304** ne compte que les lectures du processus en cours ; après un redémarrage, elle pouvait afficher un pourcentage impossible.
+- **Les fichiers temporaires laissés par un processus arrêté** pendant l'écriture sont supprimés au démarrage suivant (seulement ceux de plus d'un jour).
+- **Les échecs sur des branches non surveillées** ne sont plus listés une fois la branche supprimée (une étiquette de ce nom garde la ligne).
+- **Hooks d'un runner auto-hébergé avec plusieurs comptes :** `runner-hook` et `actions` acceptent `--account`, et l'événement est écrit sous le même verrou que celui du moniteur.
+- **Posture :** le journal d'audit d'une organisation très active est lu action par action jusqu'au début de la semaine au lieu de s'arrêter à une page.
+- **Panneau des téléchargements et du trafic :** il indique quand l'historique de cet ordinateur est illisible, endommagé ou qu'une copie endommagée a été mise de côté, au lieu de paraître vide.
+- **Les plugins de tiers sous Linux sont tenus plus fermement.** Un filtre d'appels système maintient tout ce qu'un plugin lance dans le groupe qui se termine avec lui et, tant que le moniteur est restreint, il refuse aussi les sockets qui sont des fichiers ; là où le filtre ne peut pas être posé, un plugin restreint n'est pas exécuté.
+
 ## [2.2.1]
 
 ### Corrigé

@@ -9,6 +9,47 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Laufende Läufe, live verfolgt** (`follow.enabled`, aus; Complete). Ein Baum aus Lauf, Jobs und Schritten am Ende des Tabs Jetzt, mit Uhren, die in der Seite weiterlaufen, worauf jeder Job wartet, Warteschlange und Runner sowie Anmerkungen (`follow.annotations`, aus). Gelesen werden nur die nicht beendeten Läufe, mit ETags, solange jemand hinschaut; es hält an einer Untergrenze des Kontingents und an einer Obergrenze je Stunde an und bietet das Protokoll jedes Schritts an, sobald sein Job beendet ist (`follow.step_logs`, aus). `follow.wake_on_webhook` (aus) liest bei einem Webhook-Ereignis sofort.
+- **Ein Fehler, den der Monitor immer wieder verschluckt, ist jetzt ein Alarm** (`system.repeated_failure`, eine Warnung, die die Stelle nennt) nach `selfwatch.repeated_failure_after` Mal (100; 0 nie), solange er noch passiert.
+- **Langsame Schritte werden im Protokoll genannt** (`slow step=... took=...`): ein Teil der Pflege eines Zyklus über 30 Sekunden oder ein Teil von `GET /api/ai/state` über 10.
+- **Wie oft die Datei der bedingten Lesezugriffe geschrieben wird**, ist eine Einstellung (`cache.etag.save_every_s`, standardmäßig 120 Sekunden; vorher nach jedem Zyklus).
+- **Workflow-Linter: ein einheitliches Befundmodell.** Jeder Befund trägt jetzt seinen Zeilenbereich, Kategorie, Schweregrad und Zuverlässigkeit (zwei verschiedene Dinge) und einen kurzen Auszug der Zeile, der leer bleibt, sobald die Zeile ein Geheimnis enthalten könnte. Der Auszug gehört nie zu den Daten, die die Seite erhält.
+- **Workflow-Linter: vollständige Regelmetadaten.** Ein Verzeichnis hält zu jeder Regel Kategorie, Standard-Schweregrad, Zuverlässigkeit, ob sie optional ist, die Seite der GitHub-Dokumentation dazu und, in den acht Sprachen, wie man sie behebt.
+- **Workflow-Linter: stabiler Fingerabdruck eines Befunds.** Jeder Befund hat eine Kennung mit versioniertem Rezept, die Änderungen an anderen Stellen der Datei und ein neues Tag derselben Action übersteht; ein Geheimnis ist nie Teil davon.
+- **Workflow-Linter: Vorgefundenes und Erwartetes, mit der genauen Spanne.** Jeder Befund sagt, was die Datei hat und was sie haben sollte, und nennt die Spalten des Treffers. `lint_workflows.py --details` gibt es zusammen mit der Behebung der Regel aus.
+- **Workflow-Linter: Richtlinie als Code.** Optional (`lint.policy.enabled`, aus): `config/lint_policy.json` des Monitors setzt je Regel Schweregrad und Schalter, Abweichungen je Repository und Ausnahmen mit Begründung. Sie wird nie aus dem analysierten Repository gelesen, und eine Datei mit irgendeinem Fehler wird nicht angewendet und gemeldet.
+
+### Geändert
+
+- **Die Sicherheitslage meldet deine eigene Administratorrolle nicht mehr als Umgehung eines Branch-Schutzes** bei Repositorys eines persönlichen Kontos (`posture.ignore_owner_admin`, an; ausschalten, um sie wieder zu sehen).
+- **Wer die zweite Person ist, wenn ein Vorschlag der KI genehmigt wird**, ist jetzt eine Einstellung, `ai.actions.second_person`. Der Standard `other_user` braucht einen anderen Benutzer als den anfragenden, sodass bei nur einem Benutzer ein Vorschlag nicht mehr durch Eintippen seines Fingerabdrucks genehmigt werden kann; `same_user_again` lässt dieselbe Person nach `ai.actions.second_wait_seconds` ein zweites Mal bestätigen. Nur Administratoren genehmigen und werden gezählt.
+
+### Behoben
+
+- **Der Workflow-Linter hält Zyklus und KI-Zustand nicht mehr minutenlang auf**: Die Workflow-Dateien eines Klons werden nur dann erneut mit git gelesen, wenn sich eine Referenz seines origin geändert hat (bei 136 Klonen von rund 1250 git-Prozessen und über zwei Minuten auf unter fünf Sekunden), und es läuft immer nur eine Prüfung; wer währenddessen fragt, bekommt das vorherige Bild.
+- **Ein Tag gilt nicht mehr als neuer als das Manifest, wenn das Manifest des Branches nicht gelesen werden konnte**: Der Lesezugriff wird eine Stunde später wiederholt, und bis dahin wird aus dem Klon nichts beurteilt.
+- **Ein Release-Entwurf wird nur veröffentlicht, wenn die Signaturen seiner Dateien gültig sind**, nicht schon, wenn die vier Namen da sind.
+- **Die Prüfung der Attestierung nennt, wer sie erstellt haben muss**: der Release-Workflow, ausgeführt auf dem Branch main.
+- **Das Qualitätstor eines Release installiert seine Pakete mit festgelegter Version und Hash.**
+- **Ein langsam antwortender Geheimnisspeicher hält keinen gh-Aufruf mehr auf**: Bis dahin wird das zuvor gelesene Token verwendet.
+- **Nach einem Wechsel des Besitzers werden die Stummschaltungen des früheren beiseitegelegt, bevor der erste Zyklus etwas beurteilt** (auch in der Lite-Ausgabe), und das Beiseitegelegte wird geschrieben, bevor irgendetwas anderes geändert wird.
+- **Die statische Demo lädt ihren Python-Interpreter mit dem Hash der Datei.**
+- **Die Stichprobe der Jobs beendeter Läufe hält den Zyklus nicht mehr minutenlang auf**: Nach `analytics.jobs_budget_s` Sekunden (90) beginnt sie keine neuen Lesezugriffe, und ein vorübergehender Fehler stoppt sie bis zum nächsten Zyklus, statt den Lauf für immer zu überspringen.
+- **Die Zeilen des Protokolls stehen in der richtigen Reihenfolge**: Die Zeile eines Zyklus trägt den Zeitpunkt, zu dem sie geschrieben wird, und am Ende den Zeitpunkt seines Lesens (`read=`).
+- **Die Zahl der Workflows im Feld der roten Workflows bleibt gleich** von einem Zyklus zum nächsten: Gezählt werden die in den letzten 14 Tagen gesehenen Workflows, nicht nur die der letzten Stichprobe.
+- **Ein Lesen von Downloads oder Traffic, das** aus vorübergehendem Grund **fehlschlug**, wird eine Stunde später wiederholt statt am nächsten Tag.
+- **Der Trend der Sicherheitslage** wirkt nicht mehr schlechter, nur weil mehr Repositorys gelesen wurden: Der ältere Wert wird auf die jetzt gelesene Anzahl gebracht.
+- **Die Kurzfassung der Lektionen** wird wieder geschrieben, wenn eine Fehlerart noch keine Lektion hat; vorher verhinderte schon eine solche Art die Aktualisierung der ganzen Datei.
+- **Der Anteil der mit 304 beantworteten Lesezugriffe** zählt nur die des laufenden Prozesses; nach einem Neustart konnte er einen unmöglichen Prozentwert zeigen.
+- **Temporäre Dateien eines Prozesses, der beim Schreiben beendet wurde**, werden beim nächsten Start entfernt (nur solche, die älter als ein Tag sind).
+- **Fehler auf nicht überwachten Branches** werden nicht mehr aufgeführt, sobald der Branch gelöscht ist (ein Tag dieses Namens behält die Zeile).
+- **Hooks eines selbst gehosteten Runners mit mehreren Konten:** `runner-hook` und `actions` nehmen `--account` an, und das Ereignis wird unter derselben Sperre geschrieben, die der Monitor verwendet.
+- **Sicherheitslage:** Das Audit-Protokoll einer sehr aktiven Organisation wird Aktion für Aktion bis zum Wochenbeginn gelesen, statt nach einer Seite aufzuhören.
+- **Feld Downloads und Traffic:** Es sagt, wenn der Verlauf auf diesem Computer nicht lesbar oder beschädigt ist oder eine beschädigte Kopie beiseitegelegt wurde, statt leer zu wirken.
+- **Fremde Plugins unter Linux werden fester gehalten.** Ein Filter für Systemaufrufe hält alles, was ein Plugin startet, in der Gruppe, die mit ihm beendet wird, und solange der Monitor eingeschränkt ist, weist er auch die Sockets ab, die Dateien sind; wo der Filter nicht gesetzt werden kann, wird ein eingeschränktes Plugin nicht ausgeführt.
+
 ## [2.2.1]
 
 ### Behoben
