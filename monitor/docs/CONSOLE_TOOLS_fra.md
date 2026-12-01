@@ -82,3 +82,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 
 Facultative (`lint.rules.container_input_name.enabled`, désactivée par défaut, gravité `warn`). Pour un dépôt qui contient une action exécutée dans un conteneur (`runs.using: docker` dans `action.yml`), elle cherche le piège des entrées avec tiret : GitHub transmet `fail-on-findings` au programme sous le nom `INPUT_FAIL-ON-FINDINGS`, tirets conservés, si bien qu'un script qui lit `INPUT_FAIL_ON_FINDINGS` ne voit jamais la valeur (et un mode qui ne fait qu'avertir cesse de fonctionner sans bruit). Le constat nomme le script, la ligne et l'entrée ; la forme shell `$INPUT_FAIL-ON-FINDINGS` est nommée aussi car le shell coupe le nom au tiret. Lisez la valeur avec `printenv` ou depuis l'environnement de votre langage.
+
+## Sûreté du linter
+
+Vos expressions sont refusées si elles dépassent 200 caractères, répètent un groupe répété, répètent une alternative, utilisent des références arrière ou comptent plus de cinq répétitions. Le moniteur signale une entrée mal écrite de `lint.ignore`. Un fichier de workflow qui est un lien sortant du dossier analysé n'est pas lu.

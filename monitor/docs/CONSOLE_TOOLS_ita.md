@@ -82,3 +82,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 ## Regola `container_input_name`: input con trattino in una action di container
 
 Facoltativa (`lint.rules.container_input_name.enabled`, disattivata per impostazione predefinita, gravità `warn`). Per un repository che contiene una action eseguita in un container (`runs.using: docker` in `action.yml`) cerca la trappola degli input con trattino: GitHub passa `fail-on-findings` al programma come `INPUT_FAIL-ON-FINDINGS`, con i trattini, quindi uno script che legge `INPUT_FAIL_ON_FINDINGS` non vede mai il valore (e una modalità che si limita ad avvisare smette di funzionare in silenzio). Il rilievo nomina lo script, la riga e l'input; viene nominata anche la forma shell `$INPUT_FAIL-ON-FINDINGS` perché la shell taglia il nome al trattino. Leggi il valore con `printenv` o dall'ambiente del tuo linguaggio.
+
+## Sicurezza del linter
+
+Le espressioni scritte da te vengono rifiutate se superano 200 caratteri, ripetono un gruppo già ripetuto, ripetono un'alternativa, usano riferimenti all'indietro o hanno più di cinque ripetizioni. Il monitor segnala una voce scritta male di `lint.ignore`. Un file di workflow che è un collegamento fuori dalla cartella analizzata non viene letto.

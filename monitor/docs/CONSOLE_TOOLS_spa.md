@@ -82,3 +82,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 
 Opcional (`lint.rules.container_input_name.enabled`, apagada por defecto, gravedad `warn`). Para un repositorio que tiene una acción que se ejecuta en un contenedor (`runs.using: docker` en `action.yml`) busca la trampa de las entradas con guion: GitHub pasa `fail-on-findings` al programa como `INPUT_FAIL-ON-FINDINGS`, con los guiones, así que un script que lee `INPUT_FAIL_ON_FINDINGS` nunca ve el valor (y un modo que solo avisa deja de funcionar sin ruido). El hallazgo nombra el script, la línea y la entrada; también se nombra la forma de shell `$INPUT_FAIL-ON-FINDINGS` porque el shell corta el nombre en el guion. Lee el valor con `printenv` o desde el entorno de tu lenguaje.
+
+## Seguridad del linter
+
+Las expresiones que escribes se rechazan si pasan de 200 caracteres, repiten un grupo ya repetido, repiten una alternativa, usan referencias atrás o tienen más de cinco repeticiones. El monitor avisa de una entrada mal escrita de `lint.ignore`. Un fichero de workflow que es un enlace hacia fuera de la carpeta analizada no se lee.

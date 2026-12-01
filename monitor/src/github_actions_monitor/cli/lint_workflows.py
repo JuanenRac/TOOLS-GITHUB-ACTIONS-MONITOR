@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_safe, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -127,6 +127,7 @@ def settings(config):
         if mine:
             out["rules"]["_own"]["owners"].append(mine.lower())
     out["policy"] = {"state": "off", "errors": []}
+    out["ignore_errors"] = []
     user = (config or {}).get("lint")
     if not isinstance(user, dict):
         return out
@@ -144,7 +145,11 @@ def settings(config):
     if user.get("unpinned_own") in OWN_MODES:
         out["rules"]["_own"]["unpinned"] = user["unpinned_own"]
     if isinstance(user.get("ignore"), list):
-        out["ignore"] = [x for x in user["ignore"] if isinstance(x, str) and IGNORE_PATTERN_RE.match(x)]
+        good = lambda x: isinstance(x, str) and bool(IGNORE_PATTERN_RE.match(x))      # noqa: E731
+        lint_safe.safety_list(user["ignore"], good, "lint.ignore", out["ignore_errors"])      # a mistake is said; the good entries still apply (an exemption less, never one more)
+        out["ignore"] = [x for x in user["ignore"] if good(x)]
+    elif user.get("ignore") is not None:
+        out["ignore_errors"].append("lint.ignore: not a list")
     if isinstance(user.get("enabled"), bool):
         out["enabled"] = user["enabled"]
     if isinstance(user.get("in_report"), bool):
@@ -401,6 +406,9 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
     if not Path(path).exists():
         return out, [(str(path), "not_found")]
     for file in workflow_files(path):
+        if Path(path).is_dir() and lint_safe.inside(path, file.resolve()) is None:      # a link that leaves the folder that was asked for is not followed
+            problems.append((str(file), "outside"))
+            continue
         try:
             with open(file, "r", encoding="utf-8", errors="replace") as handle:
                 text = handle.read(MAX_TEXT)

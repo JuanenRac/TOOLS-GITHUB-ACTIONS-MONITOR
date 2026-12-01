@@ -82,3 +82,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 
 Opcional (`lint.rules.container_input_name.enabled`, desligada por predefinição, gravidade `warn`). Para um repositório que tem uma ação executada num contentor (`runs.using: docker` em `action.yml`) procura a armadilha das entradas com hífen: o GitHub passa `fail-on-findings` ao programa como `INPUT_FAIL-ON-FINDINGS`, com os hífenes, pelo que um script que lê `INPUT_FAIL_ON_FINDINGS` nunca vê o valor (e um modo que só avisa deixa de funcionar em silêncio). O achado nomeia o script, a linha e a entrada; a forma de shell `$INPUT_FAIL-ON-FINDINGS` também é nomeada porque a shell corta o nome no hífen. Leia o valor com `printenv` ou a partir do ambiente da sua linguagem.
+
+## Segurança do linter
+
+As expressões escritas por si são recusadas se passarem de 200 caracteres, repetirem um grupo já repetido, repetirem uma alternativa, usarem referências anteriores ou tiverem mais de cinco repetições. O monitor assinala uma entrada mal escrita de `lint.ignore`. Um ficheiro de workflow que seja uma ligação para fora da pasta analisada não é lido.

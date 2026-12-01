@@ -82,3 +82,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 
 Optional (`lint.rules.container_input_name.enabled`, standardmäßig aus, Stufe `warn`). Für ein Repository mit einer Action, die in einem Container läuft (`runs.using: docker` in `action.yml`), sucht sie die Falle der Eingaben mit Bindestrich: GitHub übergibt `fail-on-findings` als `INPUT_FAIL-ON-FINDINGS` an das Programm, mit Bindestrichen, ein Skript, das `INPUT_FAIL_ON_FINDINGS` liest, sieht den Wert also nie (und ein Modus, der nur warnt, hört lautlos auf zu funktionieren). Der Fund nennt Skript, Zeile und Eingabe; auch die Shell-Form `$INPUT_FAIL-ON-FINDINGS` wird genannt, weil die Shell den Namen am Bindestrich abschneidet. Den Wert mit `printenv` oder aus der Umgebung der Sprache lesen.
+
+## Sicherheit des Linters
+
+Eigene Ausdrücke werden abgelehnt, wenn sie länger als 200 Zeichen sind, eine wiederholte Gruppe wiederholen, eine Alternative wiederholen, Rückverweise nutzen oder mehr als fünf Wiederholungen enthalten. Ein fehlerhafter Eintrag in `lint.ignore` wird vom Monitor gemeldet. Eine Workflow-Datei, die als Link aus dem geprüften Ordner führt, wird nicht gelesen.

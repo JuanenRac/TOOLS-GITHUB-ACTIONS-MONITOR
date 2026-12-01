@@ -82,3 +82,7 @@
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
 可选（`lint.rules.container_input_name.enabled`，默认关闭，严重程度 `warn`）。对于包含在容器中运行的操作（`action.yml` 中的 `runs.using: docker`）的仓库，它会查找带连字符输入的陷阱：GitHub 会把 `fail-on-findings` 以 `INPUT_FAIL-ON-FINDINGS`（保留连字符）传给程序，因此读取 `INPUT_FAIL_ON_FINDINGS` 的脚本永远看不到该值（只警告的模式会悄悄失效）。发现项会指出脚本、行号和输入名；也会指出 shell 形式 `$INPUT_FAIL-ON-FINDINGS`，因为 shell 会在连字符处截断名称。请用 `printenv` 或所用语言的环境变量读取该值。
+
+## 检查器的安全性
+
+您编写的表达式在以下情况会被拒绝：超过 200 个字符、重复已重复的分组、重复分支选择、使用反向引用或包含五个以上的重复。`lint.ignore` 中写错的条目由监视器报告。指向扫描文件夹之外的链接工作流文件不会被读取。

@@ -82,3 +82,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 
 Optional (`lint.rules.container_input_name.enabled`, off by default, severity `warn`). For a repository that holds an action that runs in a container (`runs.using: docker` in `action.yml`) it looks for the trap of the inputs with a hyphen: GitHub passes `fail-on-findings` to the program as `INPUT_FAIL-ON-FINDINGS`, hyphens kept, so a script that reads `INPUT_FAIL_ON_FINDINGS` never sees the value (and a mode that only warns silently stops working). The finding names the script, the line and the input; the shell form `$INPUT_FAIL-ON-FINDINGS` is named too because the shell cuts the name at the hyphen. Read the value with `printenv` or from the environment of your language.
+
+## Linter safety
+
+Expressions written by you are refused when they are longer than 200 characters, repeat a repeated group, repeat an alternation, use back references or have more than five repeats. A mistyped entry of `lint.ignore` is reported by the monitor. A workflow file that is a link out of the scanned folder is not read.
