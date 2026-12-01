@@ -103,9 +103,11 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai_alerts.client_hook.max_lines` | `12` | ai | Alert lines shown |
 | `ai_alerts.client_hook.stale_hours` | `3` | ai | Warn when the brief is older than |
 | `ai_alerts.diagnose.enabled` (secure) | `false` | ai | Read the failing step of a red run |
+| `ai_alerts.diagnose.executed_refs` (secure) | `false` | ai | Name references that ran another commit |
 | `ai_alerts.diagnose.log_lines` | `10` | ai | Lines of log kept |
 | `ai_alerts.diagnose.max_bytes` | `1500` | ai | Size of a diagnosis |
 | `ai_alerts.diagnose.max_per_cycle` | `3` | ai | Diagnoses per cycle |
+| `ai_alerts.diagnose.startup_lint` (secure) | `false` | ai | Explain a run that did not start |
 | `ai_alerts.enabled` | `false` | ai | Write the alert feed for AIs |
 | `ai_alerts.folder` | `""` | ai | Folder of the feed |
 | `ai_alerts.heartbeat.enabled` | `true` | ai | Note when an AI reads the feed |
@@ -391,9 +393,11 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `kiosk.scale_with_window` | `false` | general | Kiosk type grows with the window |
 | `language` | `""` | general | Language of the tools |
 | `lessons.allow_write` (secure) | `false` | ai | Allow writing lessons |
+| `lessons.blocked_egress` | `false` | ai | Tell refused destinations apart |
 | `lessons.brief_max_bytes` | `3000` | ai | Size of ai/LESSONS.md |
 | `lessons.enabled` | `true` | ai | Keep the book of failures |
 | `lessons.max_entries` | `5000` | ai | Most lines in the book |
+| `lessons.oidc_exchange` | `false` | ai | Tell refused identity exchanges apart |
 | `lessons.recurring_from` | `2` | ai | A kind of failure repeats from |
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
@@ -406,9 +410,12 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
 | `lint.branches.enabled` | `-` | lint | Also read the other branches |
 | `lint.branches.max` | `-` | lint | Branches to read |
+| `lint.call_home.actions` | `-` | lint | Actions that report to a service |
+| `lint.call_home.mirrors` | `-` | lint | Mirrors of actions with moving tags |
 | `lint.enabled` | `-` | lint | Linter on |
 | `lint.exposure.enabled` | `-` | lint | Say who can start each workflow |
 | `lint.ignore` | `-` | lint | Ignored findings |
+| `lint.immutable_tags.enabled` | `-` | lint | Accept tags of immutable releases |
 | `lint.in_report` | `-` | lint | Warn in the report |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |
 | `lint.maintenance.inactive_years` | `-` | lint | Years without activity |
@@ -434,6 +441,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.cache_poisoning.severity` | `-` | lint | lint.rules.cache_poisoning.severity |
 | `lint.rules.cache_write_privileged.enabled` | `-` | lint | lint.rules.cache_write_privileged.enabled |
 | `lint.rules.cache_write_privileged.severity` | `-` | lint | lint.rules.cache_write_privileged.severity |
+| `lint.rules.call_home_action.enabled` | `-` | lint | lint.rules.call_home_action.enabled |
+| `lint.rules.call_home_action.severity` | `-` | lint | lint.rules.call_home_action.severity |
 | `lint.rules.checkout_credentials.enabled` | `-` | lint | lint.rules.checkout_credentials.enabled |
 | `lint.rules.checkout_credentials.severity` | `-` | lint | lint.rules.checkout_credentials.severity |
 | `lint.rules.container_input_name.enabled` | `-` | lint | lint.rules.container_input_name.enabled |
@@ -464,6 +473,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.github_app_scope.severity` | `-` | lint | lint.rules.github_app_scope.severity |
 | `lint.rules.hidden_unicode.enabled` | `-` | lint | lint.rules.hidden_unicode.enabled |
 | `lint.rules.hidden_unicode.severity` | `-` | lint | lint.rules.hidden_unicode.severity |
+| `lint.rules.image_index_digest.enabled` | `-` | lint | lint.rules.image_index_digest.enabled |
+| `lint.rules.image_index_digest.severity` | `-` | lint | lint.rules.image_index_digest.severity |
+| `lint.rules.image_stale_digest.enabled` | `-` | lint | lint.rules.image_stale_digest.enabled |
+| `lint.rules.image_stale_digest.severity` | `-` | lint | lint.rules.image_stale_digest.severity |
 | `lint.rules.impostor_commit.enabled` | `-` | lint | lint.rules.impostor_commit.enabled |
 | `lint.rules.impostor_commit.severity` | `-` | lint | lint.rules.impostor_commit.severity |
 | `lint.rules.injection.enabled` | `-` | lint | lint.rules.injection.enabled |
@@ -484,6 +497,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.no_timeout.severity` | `-` | lint | lint.rules.no_timeout.severity |
 | `lint.rules.obfuscated_code.enabled` | `-` | lint | lint.rules.obfuscated_code.enabled |
 | `lint.rules.obfuscated_code.severity` | `-` | lint | lint.rules.obfuscated_code.severity |
+| `lint.rules.oidc_identity.enabled` | `-` | lint | lint.rules.oidc_identity.enabled |
+| `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
+| `lint.rules.oidc_subject.enabled` | `-` | lint | lint.rules.oidc_subject.enabled |
+| `lint.rules.oidc_subject.severity` | `-` | lint | lint.rules.oidc_subject.severity |
 | `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
 | `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |
