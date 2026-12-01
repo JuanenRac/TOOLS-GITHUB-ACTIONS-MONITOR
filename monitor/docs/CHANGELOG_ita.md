@@ -29,6 +29,9 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- Una copia di sicurezza di un solo account non prende più il posto di una completa: ha un proprio nome e una propria rotazione e non viene registrata come la copia dell'installazione (l'eliminazione e i controlli continuano a richiedere una copia completa).
+- I messaggi inviati con ntfy, Teams e posta elettronica mantengono le righe, e un riepilogo troppo lungo conserva gli avvisi più recenti invece dei più vecchi.
+- Una lacuna nel registro delle azioni esportato viene contata una sola volta, non a ogni passaggio finché la destinazione è irraggiungibile.
 - **Il linter dei workflow non trattiene più per minuti un ciclo e lo stato per l'IA**: i file di workflow di un clone vengono riletti con git solo quando è cambiato un riferimento del suo origin (su 136 cloni, da circa 1250 processi git e più di due minuti a meno di cinque secondi), e gira una sola scansione alla volta; chi chiede nel frattempo riceve il quadro precedente.
 - **Un tag non viene più detto successivo al manifesto quando il manifesto del branch non si è potuto leggere**: la lettura viene ritentata un'ora dopo e fino ad allora non si giudica nulla a partire dal clone.
 - **Una bozza di release viene pubblicata solo quando le firme dei suoi file sono verificate**, non solo quando ci sono i quattro nomi.

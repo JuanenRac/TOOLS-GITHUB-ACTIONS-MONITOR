@@ -29,6 +29,9 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- Uma cópia de segurança de uma só conta já não ocupa o lugar de uma completa: tem o seu próprio nome e a sua própria rotação e não fica registada como a cópia da instalação (a purga e as verificações continuam a pedir uma cópia completa).
+- As mensagens enviadas por ntfy, Teams e correio eletrónico mantêm as linhas, e um resumo que não cabe conserva os alertas mais recentes em vez dos mais antigos.
+- Uma falha no registo de ações exportado é contada uma única vez, e não em cada passagem enquanto o destino está em baixo.
 - **O linter de workflows deixa de reter durante minutos um ciclo e o estado para a IA**: os ficheiros de workflow de um clone só voltam a ser lidos com git quando muda uma referência do seu origin (em 136 clones, de cerca de 1250 processos git e mais de dois minutos para menos de cinco segundos), e só corre uma análise de cada vez; quem pede entretanto recebe a imagem anterior.
 - **Uma etiqueta deixa de ser dada como posterior ao manifesto quando não foi possível ler o manifesto do ramo**: a leitura é repetida uma hora depois e, até lá, nada é avaliado a partir do clone.
 - **Um rascunho de release só é publicado quando as assinaturas dos seus ficheiros são verificadas**, e não apenas quando os quatro nomes estão presentes.

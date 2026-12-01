@@ -29,6 +29,9 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- Une sauvegarde d'un seul compte ne prend plus la place d'une sauvegarde complète : elle a son propre nom, sa propre rotation et n'est pas enregistrée comme la copie de l'installation (la purge et les vérifications exigent toujours une copie complète).
+- Les messages envoyés par ntfy, Teams et courriel gardent leurs lignes, et un résumé trop long conserve les alertes les plus récentes au lieu des plus anciennes.
+- Un trou dans le journal des actions exporté n'est compté qu'une fois, et non à chaque passage tant que la destination est indisponible.
 - **Le linter de workflows ne retient plus un cycle ni l'état destiné à l'IA pendant des minutes** : les fichiers de workflow d'un clone ne sont relus avec git que lorsqu'une référence de son origin a changé (sur 136 clones, d'environ 1250 processus git et plus de deux minutes à moins de cinq secondes), et une seule analyse tourne à la fois ; qui demande entre-temps reçoit l'image précédente.
 - **Une étiquette n'est plus dite postérieure au manifeste quand le manifeste de la branche n'a pas pu être lu** : la lecture est retentée une heure plus tard et, d'ici là, rien n'est jugé à partir du clone.
 - **Un brouillon de release n'est publié que si les signatures de ses fichiers sont vérifiées**, et pas seulement quand les quatre noms sont là.

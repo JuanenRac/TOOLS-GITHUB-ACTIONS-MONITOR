@@ -29,6 +29,9 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- Eine Sicherung eines einzelnen Kontos verdrängt keine vollständige mehr: Sie hat einen eigenen Namen und eine eigene Rotation und wird nicht als Sicherung der Installation vermerkt (das Löschen und die Prüfungen verlangen weiterhin eine vollständige Sicherung).
+- Die über ntfy, Teams und E-Mail gesendeten Nachrichten behalten ihre Zeilen, und eine zu lange Zusammenfassung behält die neuesten statt der ältesten Meldungen.
+- Eine Lücke im exportierten Aktionsprotokoll wird nur einmal gezählt, nicht bei jedem Durchlauf, solange das Ziel nicht erreichbar ist.
 - **Der Workflow-Linter hält Zyklus und KI-Zustand nicht mehr minutenlang auf**: Die Workflow-Dateien eines Klons werden nur dann erneut mit git gelesen, wenn sich eine Referenz seines origin geändert hat (bei 136 Klonen von rund 1250 git-Prozessen und über zwei Minuten auf unter fünf Sekunden), und es läuft immer nur eine Prüfung; wer währenddessen fragt, bekommt das vorherige Bild.
 - **Ein Tag gilt nicht mehr als neuer als das Manifest, wenn das Manifest des Branches nicht gelesen werden konnte**: Der Lesezugriff wird eine Stunde später wiederholt, und bis dahin wird aus dem Klon nichts beurteilt.
 - **Ein Release-Entwurf wird nur veröffentlicht, wenn die Signaturen seiner Dateien gültig sind**, nicht schon, wenn die vier Namen da sind.
