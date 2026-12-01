@@ -18,6 +18,7 @@ when this file and `tool_version.py` disagree.
 ### Fixed
 
 - **A read of downloads or traffic that failed** for a passing reason is tried again an hour later instead of the next day.
+- **The trend of the posture** no longer reads as worse only because more repositories had been read: the older figure is brought to the number read now.
 - **The brief of lessons** is written again when a kind of failure has no lesson yet; before, one such kind stopped the whole file from being updated.
 - **The share of reads answered 304** counts only the reads of the running process; after a restart it could show an impossible percentage.
 - **Temporary files left by a process that was ended** while writing are removed at the next start (only those older than a day).

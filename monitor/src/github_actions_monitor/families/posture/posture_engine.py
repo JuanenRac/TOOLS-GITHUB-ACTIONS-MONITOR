@@ -296,7 +296,10 @@ def trend(history):
     older = [h for h in history if h["day"] <= week]
     if not older:
         return {"direction": "unknown", "since": "", "delta": 0}
-    delta = newest["error"] + newest["warning"] - older[-1]["error"] - older[-1]["warning"]
+    before, then, now_read = older[-1]["error"] + older[-1]["warning"], older[-1].get("repos"), newest.get("repos")
+    if then and now_read and then != now_read:      # more (or fewer) repositories read is not a change of posture: the older figure is brought to the number read now
+        before = round(before * now_read / then)
+    delta = newest["error"] + newest["warning"] - before
     return {"direction": "better" if delta < 0 else "worse" if delta > 0 else "same", "since": older[-1]["day"], "delta": delta}
 
 
