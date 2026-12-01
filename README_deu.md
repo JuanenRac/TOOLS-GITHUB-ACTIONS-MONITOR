@@ -52,6 +52,7 @@ So liest man es: Alles gibt es **nur in Complete**, außer wo *beide Editionen* 
 
 - **CI** (ein): die Prüfungen von Läufen und Workflows, Sicherheitsalarme, Hygiene, releasereife Versionen und Builds, die auf eine Signatur warten.
 - **Collab, Security, Lieferkette und Delivery** (jeweils aus): Issues und Pull Requests, die einen Menschen brauchen; Dependabot, Code- und Secret-Scanning und Branch-Regeln ([Anleitung](monitor/docs/SENTINEL_SECURITY_deu.md)); nicht fixierte Actions und weite Berechtigungen ([Anleitung](monitor/docs/SENTINEL_SUPPLY_deu.md)); Releases und Tags. Was nicht gelesen werden konnte, wird benannt und nie als in Ordnung gezählt.
+- **Workflow-Prüfer**: festgelegte Versionen und Berechtigungen, dazu optionale Regeln zu echten Angriffen, jede aus, bis Sie sie einschalten; ein Befund lässt sich in der Datei stummschalten ([Anleitung](monitor/docs/CONSOLE_TOOLS_deu.md)).
 - **Eine Alarmliste** mit Filter nach Herkunft und Stummschaltungen, die von selbst enden.
 - **Externe CI** (aus, nur lesend): Buildbot, GitLab CI, Jenkins und Azure Pipelines. Nur gegen simulierte Server getestet; Jenkins und Azure sind experimentell und haben einen eigenen Schalter ([Anleitung](monitor/docs/EXTERNAL_CI_deu.md)).
 - **Sicherheitslage** (aus, nur lesend): wie Repositories und Organisation geschützt sind, bezogen auf OWASP und CIS. Keine Zertifizierung; die Organisationsprüfungen sind nur mit erfundenen Antworten getestet ([Anleitung](monitor/docs/POSTURE_deu.md)).

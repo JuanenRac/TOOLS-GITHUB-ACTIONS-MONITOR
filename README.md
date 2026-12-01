@@ -52,6 +52,7 @@ How to read it: everything is **Complete only** unless it says *both editions*. 
 
 - **CI** (on): the checks of runs and workflows, security alerts, hygiene, releases ready to cut and builds waiting to be signed.
 - **Collab, Security, Supply chain, Delivery** (each off): issues and pull requests that need a person; Dependabot, code and secret scanning and branch rules ([guide](monitor/docs/SENTINEL_SECURITY.md)); unpinned actions and wide permissions ([guide](monitor/docs/SENTINEL_SUPPLY.md)); releases and tags. What could not be read is named, never counted as fine.
+- **Workflow linter**: pins and permissions, plus optional rules about real attacks, each off until you switch it on; a finding can be silenced in the file ([guide](monitor/docs/CONSOLE_TOOLS.md)).
 - **One list of alerts** with a filter by origin and silences that end by themselves.
 - **External CI** (off, read only): Buildbot, GitLab CI, Jenkins and Azure Pipelines. Tested against fake servers only; Jenkins and Azure are experimental and have their own switch ([guide](monitor/docs/EXTERNAL_CI.md)).
 - **Posture** (off, read only): how repositories and organization are protected, mapped to OWASP and CIS. Not a certification; organization checks tested with made-up answers only ([guide](monitor/docs/POSTURE.md)).
