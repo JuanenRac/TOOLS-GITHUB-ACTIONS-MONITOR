@@ -5587,5 +5587,8 @@
  "lint.help_decision": "输出本次运行的结论：clear、review、block 或 unknown",
  "lint.help_advisory": "仅建议模式：给出结论但始终以 0 退出",
  "lint.decision": "结论：{state}{advisory}",
- "lint.advisory_on": "（仅建议：退出码为 0）"
+ "lint.advisory_on": "（仅建议：退出码为 0）",
+ "cfg.f.ai.answer_first": "先给答案再给推理",
+ "cfg.h.ai.answer_first": "默认关闭。开启后，会写出推理（think 块）的模型，其答案先显示，推理在后并被截短。CodeQL 警报的结论只读取第一行，因此被引用的代码无法改变它。",
+ "ai.reasoning_label": "模型的推理："
 }

@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **The answer of the AI before its reasoning** (`ai.answer_first`, off). A model that writes its reasoning shows the answer first and the reasoning after it, cut; the verdict of a CodeQL alert is read from the first line only. Every answer carries a `finding_id` made from the question and the cleaned data, never from what the model wrote.
 - **Workflow linter: verdict in four states and advisory mode.** `--decision` says clear, review, block or unknown (never clear when something could not be read) and `--advisory` always exits with 0.
 - **Workflow linter: your own rules** (`lint.rules.custom.enabled`, off; also needs `lint.policy.enabled`). `custom` in `config/lint_policy.json` holds up to 20 rules with a pattern, a severity and a message; the pattern is checked before use and nothing of it is interpreted by an AI or run as code.
 - **Workflow linter: who can start it, and why two reports differ.** `--trigger-class` keeps the workflows that outsiders, privileged events, schedules, hands or pushes can start; `--report FILE` saves the findings with the context of the run and `--explain-diff OLD NEW` says why two reports differ (version, rules, options, changed file).

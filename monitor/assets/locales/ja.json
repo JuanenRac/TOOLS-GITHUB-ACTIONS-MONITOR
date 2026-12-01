@@ -5587,5 +5587,8 @@
  "lint.help_decision": "実行の判定を表示: clear、review、block、unknown",
  "lint.help_advisory": "助言モード: 判定を表示しつつ終了コードは常に 0",
  "lint.decision": "判定: {state}{advisory}",
- "lint.advisory_on": "（助言のみ: 終了コードは 0）"
+ "lint.advisory_on": "（助言のみ: 終了コードは 0）",
+ "cfg.f.ai.answer_first": "推論より先に回答",
+ "cfg.h.ai.answer_first": "既定ではオフ。オンにすると、推論（think ブロック）を書くモデルの回答を先に、推論を短縮して後に表示します。CodeQL アラートの判定は 1 行目だけから読むため、引用されたコードで変わることはありません。",
+ "ai.reasoning_label": "モデルの推論:"
 }

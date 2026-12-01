@@ -519,6 +519,7 @@
       "max": 5
     },
     "skill": true,
+    "answer_first": false,
     "skill_max_chars": 3000,
     "untrusted_text_max": 2000
   },

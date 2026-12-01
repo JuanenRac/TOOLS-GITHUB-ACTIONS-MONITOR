@@ -5587,5 +5587,8 @@
  "lint.help_decision": "print the verdict of the run: clear, review, block or unknown",
  "lint.help_advisory": "advisory mode: say the verdict but always exit with 0",
  "lint.decision": "Verdict: {state}{advisory}",
- "lint.advisory_on": " (advisory: the exit code is 0)"
+ "lint.advisory_on": " (advisory: the exit code is 0)",
+ "cfg.f.ai.answer_first": "Answer before the reasoning",
+ "cfg.h.ai.answer_first": "Off by default. With it on, the answer of a model that writes its reasoning (a think block) is shown first and the reasoning after it, cut. The verdict of a CodeQL alert is read from the first line only, so quoted code cannot change it.",
+ "ai.reasoning_label": "Reasoning of the model:"
 }

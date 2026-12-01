@@ -26,6 +26,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.airgapped` (secure) | `-` | ai | Air-gapped mode of the AI |
 | `ai.allow_private_targets` (secure) | `-` | ai | Allow an AI provider on a private address |
 | `ai.allowed_repos` | `-` | ai | Repositories it may see |
+| `ai.answer_first` | `-` | ai | Answer before the reasoning |
 | `ai.answer_language` | `-` | ai | Language of the answers |
 | `ai.api_key_env` | `-` | ai | Key variable |
 | `ai.assistant.can_propose` (secure) | `false` | ai | The assistant may propose actions |

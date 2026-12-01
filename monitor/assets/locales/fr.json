@@ -5587,5 +5587,8 @@
  "lint.help_decision": "afficher le verdict du passage : clear, review, block ou unknown",
  "lint.help_advisory": "mode conseil : dit le verdict mais termine toujours avec 0",
  "lint.decision": "Verdict : {state}{advisory}",
- "lint.advisory_on": " (conseil : le code de sortie est 0)"
+ "lint.advisory_on": " (conseil : le code de sortie est 0)",
+ "cfg.f.ai.answer_first": "Réponse avant le raisonnement",
+ "cfg.h.ai.answer_first": "Désactivé par défaut. Activé, la réponse d'un modèle qui écrit son raisonnement (un bloc think) s'affiche d'abord et le raisonnement après, coupé. Le verdict d'une alerte CodeQL n'est lu que sur la première ligne : du code cité ne peut pas le changer.",
+ "ai.reasoning_label": "Raisonnement du modèle :"
 }

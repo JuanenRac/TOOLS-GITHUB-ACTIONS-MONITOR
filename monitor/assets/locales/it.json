@@ -5587,5 +5587,8 @@
  "lint.help_decision": "stampa il verdetto del passaggio: clear, review, block o unknown",
  "lint.help_advisory": "modalità consultiva: dice il verdetto ma termina sempre con 0",
  "lint.decision": "Verdetto: {state}{advisory}",
- "lint.advisory_on": " (consultivo: il codice di uscita è 0)"
+ "lint.advisory_on": " (consultivo: il codice di uscita è 0)",
+ "cfg.f.ai.answer_first": "Risposta prima del ragionamento",
+ "cfg.h.ai.answer_first": "Spento di default. Attivo, la risposta di un modello che scrive il proprio ragionamento (un blocco think) è mostrata per prima e il ragionamento dopo, abbreviato. Il verdetto di un avviso CodeQL è letto solo dalla prima riga, quindi il codice citato non lo cambia.",
+ "ai.reasoning_label": "Ragionamento del modello:"
 }

@@ -5587,5 +5587,8 @@
  "lint.help_decision": "das Urteil des Laufs ausgeben: clear, review, block oder unknown",
  "lint.help_advisory": "Beratungsmodus: Urteil nennen, aber immer mit 0 beenden",
  "lint.decision": "Urteil: {state}{advisory}",
- "lint.advisory_on": " (Beratung: Exit-Code 0)"
+ "lint.advisory_on": " (Beratung: Exit-Code 0)",
+ "cfg.f.ai.answer_first": "Antwort vor der Begründung",
+ "cfg.h.ai.answer_first": "Standardmäßig aus. Eingeschaltet wird die Antwort eines Modells, das seine Begründung schreibt (ein think-Block), zuerst gezeigt und die Begründung danach, gekürzt. Das Urteil einer CodeQL-Meldung wird nur aus der ersten Zeile gelesen, zitierter Code kann es nicht ändern.",
+ "ai.reasoning_label": "Begründung des Modells:"
 }

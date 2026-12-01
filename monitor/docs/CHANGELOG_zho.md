@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **AI 的答案先于推理**（`ai.answer_first`，默认关闭）。会写出推理的模型先显示答案，再显示被截短的推理；CodeQL 警报的结论只读取第一行。每个答案的 `finding_id` 由问题和清理后的数据生成，绝不取自模型写的文字。
 - **工作流检查器：四态结论与仅建议模式。** `--decision` 给出 clear、review、block 或 unknown（有内容未能读取时绝不是 clear），`--advisory` 始终以 0 退出。
 - **工作流检查器：自定义规则**（`lint.rules.custom.enabled`，默认关闭；还需 `lint.policy.enabled`）。`config/lint_policy.json` 中的 `custom` 最多包含 20 条带模式、严重度和消息的规则；模式在使用前检查，绝不由 AI 解释或作为代码执行。
 - **工作流检查器：谁能启动它，以及两份报告为何不同。** `--trigger-class` 保留可由外部人员、特权事件、定时、手动或 push 启动的工作流；`--report FILE` 连同运行上下文保存结果，`--explain-diff OLD NEW` 说明两份报告为何不同（版本、规则、选项、改动的文件）。

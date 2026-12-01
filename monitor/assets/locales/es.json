@@ -5587,5 +5587,8 @@
  "lint.help_decision": "imprimir el veredicto de la pasada: clear, review, block o unknown",
  "lint.help_advisory": "modo solo asesor: dice el veredicto pero termina siempre con 0",
  "lint.decision": "Veredicto: {state}{advisory}",
- "lint.advisory_on": " (solo asesor: el código de salida es 0)"
+ "lint.advisory_on": " (solo asesor: el código de salida es 0)",
+ "cfg.f.ai.answer_first": "Respuesta antes del razonamiento",
+ "cfg.h.ai.answer_first": "Apagado por defecto. Con él activo, la respuesta de un modelo que escribe su razonamiento (un bloque think) se muestra primero y el razonamiento después, recortado. El veredicto de una alerta de CodeQL se lee solo de la primera línea, así que el código citado no lo cambia.",
+ "ai.reasoning_label": "Razonamiento del modelo:"
 }

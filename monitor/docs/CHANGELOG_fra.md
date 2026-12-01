@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **La réponse de l'IA avant son raisonnement** (`ai.answer_first`, désactivé). Un modèle qui écrit son raisonnement montre d'abord la réponse puis le raisonnement, coupé ; le verdict d'une alerte CodeQL n'est lu que sur la première ligne. Chaque réponse porte un `finding_id` fait de la question et des données nettoyées, jamais de ce que le modèle a écrit.
 - **Linter de workflows : verdict à quatre états et mode conseil.** `--decision` dit clear, review, block ou unknown (jamais clear si quelque chose n'a pu être lu) et `--advisory` termine toujours avec 0.
 - **Linter de workflows : vos propres règles** (`lint.rules.custom.enabled`, désactivé ; exige aussi `lint.policy.enabled`). `custom` dans `config/lint_policy.json` contient jusqu'à 20 règles avec motif, gravité et message ; le motif est vérifié avant usage et jamais interprété par une IA ni exécuté comme du code.
 - **Linter de workflows : qui peut le lancer et pourquoi deux rapports diffèrent.** `--trigger-class` garde les workflows que peuvent lancer des tiers, des événements privilégiés, des horaires, la main ou des pushs ; `--report FICHIER` enregistre les constats avec le contexte du passage et `--explain-diff ANCIEN NOUVEAU` dit pourquoi deux rapports diffèrent (version, règles, options, fichier modifié).

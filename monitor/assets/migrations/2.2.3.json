@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "5816b43cf89f621f09337f323a41a34682c70eb6399e2596270365a82fb49d46",
+ "digest": "98d67c8198a10fccdbd9d63cffe39ea72650c3af97084fc8d04f392a0f5fabbc",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -23,6 +23,10 @@
      5,
      1800
     ]
+   },
+   {
+    "key": "ai.answer_first",
+    "kind": "bool"
    },
    {
     "key": "analytics.jobs_budget_s",
