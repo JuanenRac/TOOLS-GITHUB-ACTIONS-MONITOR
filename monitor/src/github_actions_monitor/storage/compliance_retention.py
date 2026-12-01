@@ -131,7 +131,7 @@ def run(config, now=None, places=None):
                 removed[name] = purge_files(places[name], "report_*", before, group=lambda p: (report_service.NAME_RE.match(p.name) or [p.name, p.name])[1] + p.suffix)
             elif name == "backups":
                 from github_actions_monitor.ops import bundle
-                removed[name] = purge_files(places[name], "*", before, group=lambda p: "copy" if bundle.NAME_RE.match(p.name) else "other:" + p.name)
+                removed[name] = purge_files(places[name], "*", before, group=lambda p: "copy:" + (found["account"] or "") if (found := bundle.NAME_RE.match(p.name)) else "other:" + p.name)
             else:
                 removed[name] = purge_lines(places[name], before)
     for name, count in removed.items():
