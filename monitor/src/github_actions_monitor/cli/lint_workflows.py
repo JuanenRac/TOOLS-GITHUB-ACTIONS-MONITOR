@@ -51,6 +51,8 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
 
+Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha
+
 Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
 
 About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners evil_merge dependabot_cooldown self_repository sts_policy versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
@@ -74,7 +76,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -539,6 +541,19 @@ def anonymous_allowed(config):
     return block.get("anonymous_public") is True
 
 
+def lint_log_file(name, rules):
+    """`(findings, reason)` for one run log (a file, or `-` for the standard input). `reason` is None when it was read, otherwise why not; what is not read is never a clean log."""
+    try:
+        if name == "-":
+            text = sys.stdin.read(lint_runlog.MAX_CHARS)
+        else:
+            with open(name, "r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(lint_runlog.MAX_CHARS)
+    except OSError as error:
+        return [], "not_found" if isinstance(error, FileNotFoundError) else "error"
+    return lint_runlog.lint_log(text, "stdin" if name == "-" else Path(name).name, rules), None
+
+
 def lint_remote_name(name, read=None):
     """The findings of `OWNER/REPO` read through the API of GitHub (no clone): `[{"file", "line", "rule", "severity", "detail"}]`, file names as `.github/workflows/NAME`. A repository that cannot be
     read prints why on the standard error (SSO not authorised, no access...) and gives no findings; `lint_remote_status` also tells whether it was read."""
@@ -588,6 +603,7 @@ def main(argv=None):
     ap.add_argument("--check-actions", action="store_true", help=i18n.t("lint.help_check_actions"))
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
     ap.add_argument("--use-settings", action="store_true", help=i18n.t("lint.help_use_settings"))
+    ap.add_argument("--log", action="append", metavar="FILE", help=i18n.t("lint.help_log"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -611,11 +627,21 @@ def main(argv=None):
             limits = rules.get("_limits") or {}
             online = lint_online.Online(_gh_json, limits.get("max_calls", lint_online.MAX_CALLS), limits.get("cooldown_days", lint_online.COOLDOWN_DAYS))
             rules = dict(rules, _online=online)
-    for path in args.paths or ([] if args.remote else ["."]):
+    for path in args.paths or ([] if args.remote or args.log else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
+            unread += 1
+    for name in args.log or []:      # the log of a run, read with the rules that read logs: none switched on says so, it is never a clean log
+        if not any((rules or {}).get(rule, {}).get("enabled") for rule in lint_runlog.RULES):
+            print(i18n.t("lint.log_no_rule", rules=" ".join(lint_runlog.RULES), name=name), file=sys.stderr)
+            unread += 1
+            continue
+        found, reason = lint_log_file(name, rules)
+        findings += found
+        if reason:
+            print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
             unread += 1
     config = None
     if args.anon:

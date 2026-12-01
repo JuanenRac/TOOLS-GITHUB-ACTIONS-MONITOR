@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : le commit réellement exécuté par une exécution** (`lint.rules.executed_sha.enabled`, désactivée) : `lint-workflows --use-settings --log FICHIER` lit les lignes "Download action repository" du journal d'une exécution (étape "Set up job") et dit sur quel commit chaque étiquette ou branche a été résolue ; il lit un fichier, sans réseau.
 - **Vérificateur de workflows : actions compromises et à risque** (`lint.rules.<rule>.enabled`, toutes désactivées) : liste intégrée et personnelle d'actions compromises (`lint.compromised_actions`) ; avec `--use-settings`, en ligne de commande seulement, avis publiés, versions toutes neuves, références sans action ou dépôt déplacé et actions non fixées dans les composites, avec une limite d'appels (`lint.online.max_calls`).
 - **Vérificateur de workflows : changements cachés dans les fusions** (`lint.rules.evil_merge.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : délai (cooldown) pour Dependabot** (`lint.rules.dependabot_cooldown.enabled`, désactivée ; lu lors de la vérification d'un dossier local).

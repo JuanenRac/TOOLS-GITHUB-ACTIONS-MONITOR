@@ -34,6 +34,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 
 `--use-settings`: wendet die lint-Einstellungen aus actions_monitor.json an (optionale Regeln, Listen, Ausnahmen); ohne die Option gelten die Standardwerte.
 
+`--log FILE`: liest das Log eines Laufs (eine Datei oder - für die Standardeingabe) mit den Regeln, die Logs lesen; braucht --use-settings und die eingeschaltete Regel; für mehrere Logs wiederholen
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): unsichtbare oder bidirektionale Zeichen in der Datei. Löschen Sie sie: Die Datei muss für Menschen und Runner gleich lauten.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): ein selbst gehosteter Runner führt Pull Requests von Forks aus. Nutzen Sie für Pull Requests einen Runner von GitHub, oder verlangen Sie eine Freigabe und Wegwerf-Runner.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): ein Cache-Schlüssel enthält Text, den ein Fork bestimmt. Bilden Sie den Schlüssel aus Lockfiles und System, nie aus Branch oder Titel eines Pull Requests.
@@ -101,6 +103,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `composite_action` (`lint.rules.composite_action.enabled`): eine Composite-Action nutzt weiter unten eine nicht fixierte Action. Wählen Sie eine Action, die fixiert, was sie nutzt, oder bitten Sie den Autor darum.
 - `fresh_action` (`lint.rules.fresh_action.enabled`): eine erst vor wenigen Tagen veröffentlichte Action-Version. Warten Sie die Karenzzeit ab und fixieren Sie sie per Commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): die Referenz enthält keine Action, oder das Repository der Action ist umgezogen. Nennen Sie Besitzer und Repository von heute und eine Referenz mit action.yml.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): Ein Lauf lud eine Action über ein Tag oder einen Branch: das Log nennt den Commit, der wirklich lief. Fixieren Sie die Action auf den genannten Commit, mit der Version als Kommentar, und prüfen Sie diesen Commit einmal.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

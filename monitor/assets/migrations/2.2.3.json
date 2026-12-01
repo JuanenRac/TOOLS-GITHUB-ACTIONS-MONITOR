@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "6a86ff090ca5e5705791d626b485e6d2aa7bfdc0b983bc57c485417f30a119a3",
+ "digest": "fdc75cae36a56fb2305e998dc5d94c25a36f3c59bee9e16f5945ce4ea34c50ac",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -391,6 +391,19 @@
    },
    {
     "key": "lint.rules.evil_merge.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.executed_sha.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.executed_sha.severity",
     "kind": "enum",
     "bounds": [
      "info",

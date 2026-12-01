@@ -34,6 +34,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 
 `--use-settings`: apply the lint settings of actions_monitor.json (optional rules, lists, ignore); without it the command uses the defaults.
 
+`--log FILE`: read the log of a run (a file, or - for the standard input) with the rules that read logs; needs --use-settings and the rule switched on; repeat it for several logs
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): invisible or bidirectional characters in the file. Delete them: the file must read the same to a person and to the runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): a self-hosted runner runs on pull requests of forks. Use a GitHub-hosted runner for pull requests, or require approval and use throwaway runners.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): a cache key takes text a fork controls. Build the key from the lock files and the system, never from the branch or title of a pull request.
@@ -101,6 +103,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `composite_action` (`lint.rules.composite_action.enabled`): a composite action uses, further down, an action that is not pinned. Choose an action that pins what it uses, or ask its author to.
 - `fresh_action` (`lint.rules.fresh_action.enabled`): an action version published only a few days ago. Wait out the cooldown before taking it, and pin it by commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): the reference has no action in it, or the repository of the action moved. Name the current owner and repository, and a reference that holds action.yml.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): a run downloaded an action by a tag or a branch: the log says which commit it really ran. Pin the action to the commit shown, with the version as a comment, and check that commit once.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

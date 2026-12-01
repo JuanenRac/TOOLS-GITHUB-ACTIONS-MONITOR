@@ -1025,6 +1025,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "executed_sha": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

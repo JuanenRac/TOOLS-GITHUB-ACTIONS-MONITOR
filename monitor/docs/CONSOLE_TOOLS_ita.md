@@ -34,6 +34,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 
 `--use-settings`: applica le impostazioni lint di actions_monitor.json (regole facoltative, elenchi, esclusioni); senza, il comando usa i valori predefiniti.
 
+`--log FILE`: legge il log di un'esecuzione (un file, o - per lo standard input) con le regole che leggono i log; richiede --use-settings e la regola attiva; ripetilo per più log
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caratteri invisibili o bidirezionali nel file. Cancellali: il file deve leggersi allo stesso modo per una persona e per il runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un runner autogestito esegue le pull request dei fork. Usa un runner di GitHub per le pull request, o richiedi l'approvazione e runner usa e getta.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una chiave di cache usa testo controllato da un fork. Componi la chiave con i lockfile e il sistema, mai con il ramo o il titolo di una pull request.
@@ -101,6 +103,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `composite_action` (`lint.rules.composite_action.enabled`): un'azione composita usa, più in basso, un'azione non fissata. Scegli un'azione che fissa ciò che usa, o chiedilo al suo autore.
 - `fresh_action` (`lint.rules.fresh_action.enabled`): una versione di un'azione pubblicata da pochi giorni. Attendi il periodo di attesa prima di usarla e fissala per commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): il riferimento non contiene un'azione, oppure il repository dell'azione si è spostato. Indica proprietario e repository attuali e un riferimento con action.yml.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): un'esecuzione ha scaricato un'azione tramite tag o ramo: il log dice quale commit è stato davvero eseguito. Fissa l'azione al commit indicato, con la versione come commento, e controlla quel commit una volta.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: il commit realmente eseguito da un'esecuzione** (`lint.rules.executed_sha.enabled`, spenta): `lint-workflows --use-settings --log FILE` legge le righe "Download action repository" del log di un'esecuzione (passo "Set up job") e dice a quale commit è stato risolto ogni tag o ramo; legge un file, senza rete.
 - **Controllo dei workflow: azioni compromesse e a rischio** (`lint.rules.<rule>.enabled`, tutte spente): elenco incluso e personale di azioni compromesse (`lint.compromised_actions`); con `--use-settings`, solo da riga di comando, avvisi pubblicati, versioni appena uscite, riferimenti senza azione o repository spostato e azioni non fissate dentro quelle composite, con un limite di chiamate (`lint.online.max_calls`).
 - **Controllo dei workflow: modifiche nascoste nelle unioni** (`lint.rules.evil_merge.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: attesa (cooldown) per Dependabot** (`lint.rules.dependabot_cooldown.enabled`, spenta; letta controllando una cartella locale).

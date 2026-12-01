@@ -461,6 +461,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.env_file_write.severity` | `-` | lint | lint.rules.env_file_write.severity |
 | `lint.rules.evil_merge.enabled` | `-` | lint | lint.rules.evil_merge.enabled |
 | `lint.rules.evil_merge.severity` | `-` | lint | lint.rules.evil_merge.severity |
+| `lint.rules.executed_sha.enabled` | `-` | lint | lint.rules.executed_sha.enabled |
+| `lint.rules.executed_sha.severity` | `-` | lint | lint.rules.executed_sha.severity |
 | `lint.rules.false_green.enabled` | `-` | lint | lint.rules.false_green.enabled |
 | `lint.rules.false_green.severity` | `-` | lint | lint.rules.false_green.severity |
 | `lint.rules.fork_artifact.enabled` | `-` | lint | lint.rules.fork_artifact.enabled |

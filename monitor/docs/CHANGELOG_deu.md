@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: der Commit, den ein Lauf wirklich ausführte** (`lint.rules.executed_sha.enabled`, aus): `lint-workflows --use-settings --log DATEI` liest die Zeilen "Download action repository" eines Lauf-Logs (Schritt "Set up job") und nennt den Commit, auf den jedes Tag oder jeder Branch aufgelöst wurde; liest eine Datei, kein Netzwerk.
 - **Workflow-Linter: kompromittierte und riskante Actions** (`lint.rules.<rule>.enabled`, alle aus): eingebaute und eigene Liste kompromittierter Actions (`lint.compromised_actions`); mit `--use-settings`, nur auf der Kommandozeile, Sicherheitsmeldungen, frische Versionen, Referenzen ohne Action oder umgezogene Repositorys und nicht fixierte Actions in Composite-Actions, mit Aufruflimit (`lint.online.max_calls`).
 - **Workflow-Linter: in Merges versteckte Änderungen** (`lint.rules.evil_merge.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: Cooldown für Dependabot** (`lint.rules.dependabot_cooldown.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).

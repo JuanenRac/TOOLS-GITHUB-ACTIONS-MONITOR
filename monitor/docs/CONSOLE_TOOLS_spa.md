@@ -34,6 +34,8 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 
 `--use-settings`: aplica los ajustes de lint de actions_monitor.json (reglas opcionales, listas, exclusiones); sin ella la orden usa los valores por defecto.
 
+`--log FILE`: lee el registro de una ejecución (un fichero, o - para la entrada estándar) con las reglas que leen registros; necesita --use-settings y la regla activada; repítela para varios registros
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisibles o bidireccionales en el fichero. Bórralos: el fichero debe leerse igual para una persona que para el corredor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un corredor autoalojado ejecuta pull requests de forks. Usa un corredor de GitHub para las pull requests, o exige aprobación y usa corredores desechables.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una clave de caché usa texto que controla un fork. Forma la clave con los ficheros de bloqueo y el sistema, nunca con la rama o el título de una pull request.
@@ -101,6 +103,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `composite_action` (`lint.rules.composite_action.enabled`): una acción compuesta usa, por dentro, una acción sin fijar. Elige una acción que fije lo que usa o pídeselo a su autor.
 - `fresh_action` (`lint.rules.fresh_action.enabled`): una versión de una acción publicada hace pocos días. Espera a que pase el periodo de enfriamiento y fíjala por commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): la referencia no contiene ninguna acción, o el repositorio de la acción se movió. Pon el propietario y repositorio actuales y una referencia que tenga action.yml.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): una ejecución descargó una acción por etiqueta o rama: el registro dice qué commit ejecutó de verdad. Fija la acción al commit indicado, con la versión como comentario, y revisa ese commit una vez.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

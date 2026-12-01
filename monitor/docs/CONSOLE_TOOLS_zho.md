@@ -34,6 +34,8 @@
 
 `--use-settings`: 应用 actions_monitor.json 中的 lint 设置(可选规则、列表、忽略项);不加此项时使用默认值.
 
+`--log FILE`: 用读取日志的规则读取一次运行的日志(文件,或用 - 表示标准输入);需要 --use-settings 并启用该规则;多个日志请重复使用
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): 文件中有不可见或双向控制字符. 请删除：文件在人眼和运行器看来必须一致。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): 自托管运行器会运行派生仓库的拉取请求. 拉取请求请使用 GitHub 托管的运行器，或要求审批并使用一次性运行器。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): 缓存键使用了派生仓库可控制的文本. 缓存键应由锁文件和系统生成，绝不要用拉取请求的分支名或标题。
@@ -101,6 +103,7 @@
 - `composite_action` (`lint.rules.composite_action.enabled`): 复合动作在内部使用了未固定的动作. 选择固定其依赖的动作,或请作者这样做。
 - `fresh_action` (`lint.rules.fresh_action.enabled`): 某动作版本仅发布了几天. 过了冷却期再采用,并按提交固定。
 - `missing_action` (`lint.rules.missing_action.enabled`): 该引用中没有动作,或动作仓库已迁移. 使用当前的所有者和仓库,以及包含 action.yml 的引用。
+- `executed_sha` (`lint.rules.executed_sha.enabled`): 运行通过标签或分支下载了动作:日志记录了实际执行的提交. 将动作固定到所示提交,版本写在注释里,并检查该提交一次。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

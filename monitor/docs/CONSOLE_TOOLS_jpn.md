@@ -34,6 +34,8 @@
 
 `--use-settings`: actions_monitor.json の lint 設定 (任意ルール、リスト、除外) を適用します。指定しない場合は既定値を使います.
 
+`--log FILE`: 実行ログ(ファイル、または標準入力の -)をログ用ルールで読みます。--use-settings とルールの有効化が必要です。複数のログには繰り返し指定します
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
@@ -101,6 +103,7 @@
 - `composite_action` (`lint.rules.composite_action.enabled`): 複合アクションが内部で固定されていないアクションを使っています. 内部の参照を固定しているアクションを選ぶか、作者に依頼してください。
 - `fresh_action` (`lint.rules.fresh_action.enabled`): 数日前に公開されたばかりのアクションのバージョンです. 待機期間を過ぎてから採用し、コミットで固定してください。
 - `missing_action` (`lint.rules.missing_action.enabled`): 参照先にアクションがないか、アクションのリポジトリが移動しています. 現在の所有者とリポジトリ、action.yml を含む参照を指定してください。
+- `executed_sha` (`lint.rules.executed_sha.enabled`): 実行がタグまたはブランチでアクションを取得しました。ログに実際に動いたコミットが記録されています. 示されたコミットにアクションを固定し、バージョンをコメントに書いて、そのコミットを一度確認してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

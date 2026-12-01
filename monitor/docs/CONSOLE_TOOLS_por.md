@@ -34,6 +34,8 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 
 `--use-settings`: aplica as definições de lint de actions_monitor.json (regras opcionais, listas, exclusões); sem ela o comando usa as predefinições.
 
+`--log FILE`: lê o registo de uma execução (um ficheiro, ou - para a entrada padrão) com as regras que leem registos; precisa de --use-settings e da regra ativada; repita para vários registos
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisíveis ou bidirecionais no ficheiro. Apague-os: o ficheiro tem de se ler da mesma forma para uma pessoa e para o executor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): um executor auto-alojado executa pull requests de forks. Use um executor do GitHub para os pull requests, ou exija aprovação e use executores descartáveis.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): uma chave de cache usa texto controlado por um fork. Forme a chave com os ficheiros de bloqueio e o sistema, nunca com o ramo ou o título de um pull request.
@@ -101,6 +103,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `composite_action` (`lint.rules.composite_action.enabled`): uma ação composta usa, mais abaixo, uma ação não fixada. Escolha uma ação que fixe o que usa ou peça-o ao autor.
 - `fresh_action` (`lint.rules.fresh_action.enabled`): uma versão de uma ação publicada há poucos dias. Aguarde o período de espera antes de a adotar e fixe-a por commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): a referência não contém nenhuma ação, ou o repositório da ação mudou. Indique o proprietário e o repositório atuais e uma referência com action.yml.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): uma execução descarregou uma ação por etiqueta ou ramo: o registo diz que commit correu de facto. Fixe a ação ao commit indicado, com a versão como comentário, e verifique esse commit uma vez.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

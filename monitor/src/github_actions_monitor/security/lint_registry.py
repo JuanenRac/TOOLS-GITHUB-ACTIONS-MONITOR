@@ -99,6 +99,7 @@ RULES = {      # the order is the one of the settings screen
     "composite_action": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True),
     "fresh_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
     "missing_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True),
+    "executed_sha": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])
