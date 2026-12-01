@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
 - **Workflow linter: optional adapters of actionlint, zizmor and shellcheck** (`lint.rules.<tool>.enabled`, off): used only when installed on this computer, offline, on local files.

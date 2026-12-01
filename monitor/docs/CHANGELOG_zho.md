@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
 - **工作流检查器：严格设置**（`lint.strict_config.enabled`，关闭）：写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 - **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。
 - **工作流检查器：可选的 actionlint、zizmor、shellcheck 适配器**（`lint.rules.<tool>.enabled`，关闭）：仅在本机已安装时离线用于本地文件。

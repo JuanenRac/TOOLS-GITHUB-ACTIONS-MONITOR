@@ -1184,6 +1184,8 @@
  "cfg.f.sentinels.security.signals.runs_deleted.check_window_days": "运行的监视天数",
  "cfg.h.sentinels.security.signals.runs_deleted.check_window_days": "比这更早的运行不再查询:它可能已被账户的保留策略清除,并不是有人抹去的痕迹。已发现的删除会以同样的天数保留为提醒。",
  "cfg.f.sentinels.security.signals.runs_deleted.max_checks": "每个仓库的请求数",
+ "cfg.f.sentinels.security.signals.code_scanning.by_tool": "按工具统计代码扫描",
+ "cfg.h.sentinels.security.signals.code_scanning.by_tool": "默认关闭。打开后，仓库的代码扫描提示还会说明每个工具（CodeQL、zizmor 等）各有多少结果。使用已读取的告警，不增加任何调用。",
  "cfg.h.sentinels.security.signals.runs_deleted.max_checks": "当运行不再出现在列表中时,每个仓库每轮逐个查询的最大数量。",
  "cfg.h.sentinels.security.signals.dependabot.enabled": "对仓库中未处理的 Dependabot 告警发出告警。",
  "cfg.h.sentinels.security.signals.dependabot.min_severity": "只统计此严重程度及以上的告警（low、medium、high、critical）。",

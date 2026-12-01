@@ -273,6 +273,7 @@
           "min_severity": "high"
         },
         "code_scanning": {
+          "by_tool": false,
           "enabled": true,
           "min_severity": "high"
         },

@@ -1184,6 +1184,8 @@
  "cfg.f.sentinels.security.signals.runs_deleted.check_window_days": "Jours de surveillance d'une exécution",
  "cfg.h.sentinels.security.signals.runs_deleted.check_window_days": "Une exécution plus ancienne n'est plus interrogée : elle peut avoir été purgée par la rétention du compte, ce qui n'est pas une trace effacée par quelqu'un. Une suppression constatée reste signalée pendant le même nombre de jours.",
  "cfg.f.sentinels.security.signals.runs_deleted.max_checks": "Requêtes par dépôt",
+ "cfg.f.sentinels.security.signals.code_scanning.by_tool": "Code scanning par outil",
+ "cfg.h.sentinels.security.signals.code_scanning.by_tool": "Désactivé par défaut. Activé, l'alerte code scanning d'un dépôt indique aussi combien de résultats chaque outil a produits (CodeQL, zizmor...). Elle utilise les alertes déjà lues : aucun appel de plus.",
  "cfg.h.sentinels.security.signals.runs_deleted.max_checks": "Le nombre maximal d'exécutions interrogées une à une, par dépôt et par tour, quand elles ne figurent plus dans la liste.",
  "cfg.h.sentinels.security.signals.dependabot.enabled": "Déclenche une alerte pour les alertes Dependabot ouvertes d'un dépôt.",
  "cfg.h.sentinels.security.signals.dependabot.min_severity": "Seules comptent les alertes de cette gravité ou plus (low, medium, high, critical).",

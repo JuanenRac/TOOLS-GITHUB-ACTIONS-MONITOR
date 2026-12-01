@@ -1184,6 +1184,8 @@
  "cfg.f.sentinels.security.signals.runs_deleted.check_window_days": "Dias em que uma execução é vigiada",
  "cfg.h.sentinels.security.signals.runs_deleted.check_window_days": "Uma execução mais antiga já não é consultada: pode ter sido eliminada pela retenção da conta, o que não é um rasto apagado por alguém. Uma eliminação detetada mantém-se como aviso durante o mesmo número de dias.",
  "cfg.f.sentinels.security.signals.runs_deleted.max_checks": "Pedidos por repositório",
+ "cfg.f.sentinels.security.signals.code_scanning.by_tool": "Code scanning por ferramenta",
+ "cfg.h.sentinels.security.signals.code_scanning.by_tool": "Desligado por predefinição. Ligado, o aviso de code scanning de um repositório diz também quantos resultados cada ferramenta gerou (CodeQL, zizmor...). Usa os alertas já lidos: nenhuma chamada a mais.",
  "cfg.h.sentinels.security.signals.runs_deleted.max_checks": "O máximo de execuções que se consultam uma a uma, por repositório e ronda, quando já não estão na lista.",
  "cfg.h.sentinels.security.signals.dependabot.enabled": "Gera um alerta pelos alertas do Dependabot abertos de um repositório.",
  "cfg.h.sentinels.security.signals.dependabot.min_severity": "Só contam os alertas desta gravidade ou superior (low, medium, high, critical).",

@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Code scanning agrupado por ferramenta** (`sentinels.security.signals.code_scanning.by_tool`, desligado): o aviso diz quantos resultados cada ferramenta gerou, sem chamadas novas.
 - **Linter de workflows: definições estritas** (`lint.strict_config.enabled`, desligado): entradas de segurança mal escritas e padrões inválidos ou descontrolados são nomeados em vez de descartados.
 - **Linter de workflows: porque uma execução não arrancou** (`--startup`): as regras de validade, ativas só nessa chamada, indicam o que leva o GitHub a rejeitar um workflow.
 - **Linter de workflows: adaptadores opcionais de actionlint, zizmor e shellcheck** (`lint.rules.<tool>.enabled`, desligado): só se instalados, sem rede, em ficheiros locais.

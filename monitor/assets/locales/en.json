@@ -1184,6 +1184,8 @@
  "cfg.f.sentinels.security.signals.runs_deleted.check_window_days": "Days a run is watched",
  "cfg.h.sentinels.security.signals.runs_deleted.check_window_days": "A run older than this is no longer asked for: it may have been purged by the retention of the account, which is not a trace removed by somebody. A deletion that was noticed stays as an alert for the same number of days.",
  "cfg.f.sentinels.security.signals.runs_deleted.max_checks": "Requests per repository",
+ "cfg.f.sentinels.security.signals.code_scanning.by_tool": "Code scanning by tool",
+ "cfg.h.sentinels.security.signals.code_scanning.by_tool": "Off by default. With it on, the code scanning alert of a repository also says how many findings each tool raised (CodeQL, zizmor...). It uses the alerts already read: no further calls.",
  "cfg.h.sentinels.security.signals.runs_deleted.max_checks": "The most runs that are asked for one by one, per repository and round, when they are no longer in the list.",
  "cfg.h.sentinels.security.signals.dependabot.enabled": "Raises an alert for the open Dependabot alerts of a repository.",
  "cfg.h.sentinels.security.signals.dependabot.min_severity": "Only the alerts at this severity or above count (low, medium, high, critical).",

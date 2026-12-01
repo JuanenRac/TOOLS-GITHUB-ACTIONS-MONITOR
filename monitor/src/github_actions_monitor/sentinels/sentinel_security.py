@@ -92,6 +92,8 @@ def settings(config):
                 merged["signals"][name]["enabled"] = entry["enabled"]
             if name == "branch" and isinstance(entry.get("require"), list) and all(isinstance(x, str) and re.fullmatch(r"[a-z_]{1,40}", x) for x in entry["require"]):
                 merged["signals"]["branch"]["require"] = sorted(set(entry["require"]))
+            if name == "code_scanning" and isinstance(entry.get("by_tool"), bool):
+                merged["signals"][name]["by_tool"] = entry["by_tool"]
             if "min_severity" in merged["signals"][name] and entry.get("min_severity") in SEVERITIES:
                 merged["signals"][name]["min_severity"] = entry["min_severity"]
             for key, (low, high) in (("check_window_days", (1, 90)), ("max_checks", (1, 500))):
@@ -184,6 +186,18 @@ def counts(kind, items, min_severity):
     return out
 
 
+def by_tool(items, min_severity):
+    """"CodeQL 3, zizmor 1": the code scanning alerts already read, at or above the least severity wanted, counted by the tool that raised them (no further call)."""
+    floor = SEVERITIES.index(min_severity)
+    found = {}
+    for raw in items:
+        if isinstance(raw, dict) and SEVERITIES.index(severity_of("code_scanning", raw)) >= floor:
+            tool = raw.get("tool")
+            name = re.sub(r"[^A-Za-z0-9 ._+-]", "", str(tool.get("name") if isinstance(tool, dict) else ""))[:40] or "?"
+            found[name] = found.get(name, 0) + 1
+    return ", ".join("%s %d" % pair for pair in sorted(found.items(), key=lambda p: (-p[1], p[0]))[:8])
+
+
 def evaluate(repo, facts, cfg, now, known=None):
     """{alert id: alert} of one repository from the facts read about it (see `SentinelSecurity.scan`), at time `now`. Pure. `known` are the alerts already open (they keep their `created_at`)."""
     known, found = known or {}, {}
@@ -198,6 +212,8 @@ def evaluate(repo, facts, cfg, now, known=None):
         if rules[kind]["enabled"] and isinstance(fact, dict) and fact.get("items") is not None:
             c = counts(kind, fact["items"], rules[kind]["min_severity"])
             if c["n"]:
+                if kind == "code_scanning" and rules[kind].get("by_tool"):
+                    c["tools"] = by_tool(fact["items"], rules[kind]["min_severity"])
                 add(code, "critical" if c["critical"] else ("error" if c["high"] else "warning"), **c)
     secret = facts.get("secret")
     if rules["secret"]["enabled"] and isinstance(secret, dict) and secret.get("items"):
@@ -519,7 +535,8 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         d = alert.get("detail") or {}
         if alert["code"] == "security.branch_unprotected" and d.get("missing"):
             return i18n.t("security.t.branch_weak", repo=alert["repo"], branch=d.get("branch", ""), missing=d["missing"])
-        return i18n.t(TITLE_KEYS[alert["code"]], repo=alert["repo"], n=d.get("n", 0), critical=d.get("critical", 0), workflow=d.get("workflow", ""), actor=d.get("actor", ""), high=d.get("high", 0), branch=d.get("branch", ""))
+        tools = " (%s)" % d["tools"] if d.get("tools") else ""
+        return i18n.t(TITLE_KEYS[alert["code"]], repo=alert["repo"], n=d.get("n", 0), critical=d.get("critical", 0), workflow=d.get("workflow", ""), actor=d.get("actor", ""), high=d.get("high", 0), branch=d.get("branch", "")) + tools
 
     def _event(self, kind, alert):
         title = self._title(alert)

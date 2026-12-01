@@ -1184,6 +1184,8 @@
  "cfg.f.sentinels.security.signals.runs_deleted.check_window_days": "Tage, die ein Run beobachtet wird",
  "cfg.h.sentinels.security.signals.runs_deleted.check_window_days": "Ein Run, der älter ist, wird nicht mehr abgefragt: Er kann durch die Aufbewahrungsfrist des Kontos entfernt worden sein, was keine von jemandem beseitigte Spur ist. Eine bemerkte Löschung bleibt ebenso viele Tage als Meldung bestehen.",
  "cfg.f.sentinels.security.signals.runs_deleted.max_checks": "Anfragen pro Repository",
+ "cfg.f.sentinels.security.signals.code_scanning.by_tool": "Code Scanning nach Werkzeug",
+ "cfg.h.sentinels.security.signals.code_scanning.by_tool": "Standardmäßig aus. Eingeschaltet nennt die Code-Scanning-Meldung eines Repositorys auch, wie viele Befunde jedes Werkzeug erzeugt hat (CodeQL, zizmor...). Genutzt werden die schon gelesenen Meldungen: keine weiteren Aufrufe.",
  "cfg.h.sentinels.security.signals.runs_deleted.max_checks": "Die höchste Zahl an Runs, die pro Repository und Runde einzeln abgefragt werden, wenn sie nicht mehr in der Liste stehen.",
  "cfg.h.sentinels.security.signals.dependabot.enabled": "Löst eine Warnung für die offenen Dependabot-Warnungen eines Repositorys aus.",
  "cfg.h.sentinels.security.signals.dependabot.min_severity": "Nur Warnungen dieser Schwere oder höher zählen (low, medium, high, critical).",

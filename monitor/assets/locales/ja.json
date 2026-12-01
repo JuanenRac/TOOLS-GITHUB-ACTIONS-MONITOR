@@ -1184,6 +1184,8 @@
  "cfg.f.sentinels.security.signals.runs_deleted.check_window_days": "run を監視する日数",
  "cfg.h.sentinels.security.signals.runs_deleted.check_window_days": "これより古い run は問い合わせません。アカウントの保持期間で消えた可能性があり、誰かが痕跡を消したとは限らないためです。検出した削除は同じ日数だけ通知として残ります。",
  "cfg.f.sentinels.security.signals.runs_deleted.max_checks": "リポジトリごとのリクエスト数",
+ "cfg.f.sentinels.security.signals.code_scanning.by_tool": "ツール別のコードスキャン",
+ "cfg.h.sentinels.security.signals.code_scanning.by_tool": "既定はオフです。オンにすると、リポジトリのコードスキャン通知にツール（CodeQL、zizmor など）ごとの件数も示します。読み込み済みのアラートを使うので追加の呼び出しはありません。",
  "cfg.h.sentinels.security.signals.runs_deleted.max_checks": "一覧からなくなった run を 1 件ずつ問い合わせる、リポジトリ・ラウンドあたりの最大数です。",
  "cfg.h.sentinels.security.signals.dependabot.enabled": "リポジトリの未解決の Dependabot アラートについてアラートを出します。",
  "cfg.h.sentinels.security.signals.dependabot.min_severity": "この重大度以上のアラートだけを数えます（low, medium, high, critical）。",
