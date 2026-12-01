@@ -57,6 +57,8 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
 Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`) unresolved_action (asks GitHub only when it may, with the same limit of calls) oidc_exchange
 
+The lockfile of the workflows (`.github/workflows.lock.json`, format in the guide), only when a local folder is linted: workflow_lockfile (asks GitHub only for the numbers of the repositories, with the same limit); `--make-lock PATH` prints one
+
 Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
 
 About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners evil_merge dependabot_cooldown self_repository sts_policy versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
@@ -80,7 +82,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_model, lint_online, lint_phone, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_lock, lint_model, lint_online, lint_phone, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -133,7 +135,7 @@ UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|commen
 LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions")      # lists of `lint` that some rules read
 
 
-ASK_RULES = ("unresolved_action",)      # rules of the logs that may also ask GitHub, with the same limit of calls
+ASK_RULES = ("unresolved_action", "workflow_lockfile")      # rules of the logs that may also ask GitHub, with the same limit of calls
 
 ONLINE_RANGES = {"max_calls": (1, 500), "cooldown_days": (1, 365)}      # `lint.online`
 
@@ -165,6 +167,8 @@ def settings(config):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
         out["rules"]["_own"]["unpinned"] = user["unpinned_own"]
+    if isinstance(user.get("lock_max_age_days"), int) and not isinstance(user.get("lock_max_age_days"), bool) and 1 <= user["lock_max_age_days"] <= 1000:
+        out["rules"].setdefault("_options", {})["lock_max_age_days"] = user["lock_max_age_days"]
     if isinstance(user.get("immutable_release_ok"), bool):
         out["rules"].setdefault("_options", {})["immutable_release_ok"] = user["immutable_release_ok"]
     if isinstance(user.get("ledger_file"), str) and 0 < len(user["ledger_file"].strip()) <= 260:
@@ -469,7 +473,7 @@ def repository_findings(root, rules):
     def add(rule, file, line, detail="", kind=""):
         found.append(lint_model.finding(file, line, rule, rules[rule].get("severity", DEFAULT_SEVERITY[rule]), detail, kind))
 
-    lint_repo.scan(root, add, wanted, rules.get("_lists"))
+    lint_repo.scan(root, add, wanted, rules.get("_lists"), rules.get("_online"), rules.get("_options"))
     return lint_model.seal(found)
 
 
@@ -551,6 +555,37 @@ def anonymous_allowed(config):
     """`lint.anonymous_public` (off by default): true only when the person switched the anonymous read of public repositories on."""
     block = (config or {}).get("lint") if isinstance((config or {}).get("lint"), dict) else {}
     return block.get("anonymous_public") is True
+
+
+def make_lock(path, logs, resolve):
+    """Prints the lockfile of the workflows under `path` (`security/lint_lock.py`) and says how many references it could not lock (a commit comes from the reference itself, from a log or, with `resolve`, from GitHub)."""
+    if not (Path(path) / ".github" / "workflows").is_dir():
+        print(i18n.t("lint.path_unread", name=str(path), reason=i18n.t("lint.reason.not_found")), file=sys.stderr)
+        return EXIT_NOT_READ
+    shas = {}
+    for name in logs or []:
+        text = ""
+        try:
+            with open(name, "r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(lint_runlog.MAX_CHARS)
+        except OSError:
+            print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason.error")), file=sys.stderr)
+        for _number, spec, sha, _raw in lint_runlog.executed(lint_runlog.bounded(text)):
+            shas.setdefault(spec.lower(), sha)
+    online = None
+    if resolve:
+        from github_actions_monitor.app import toolconfig, updatecheck
+        if updatecheck.settings(toolconfig.raw_config())["airgapped"]:
+            print(i18n.t("lint.lock_airgapped"), file=sys.stderr)
+        else:
+            online = lint_online.Online(_gh_json)
+    data, missing = lint_lock.make(path, shas, online)
+    print(json.dumps(data, ensure_ascii=False, indent=1))
+    if online is not None:
+        print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
+    if missing:
+        print(i18n.t("lint.lock_not_locked", n=len(missing), first=missing[0]), file=sys.stderr)
+    return EXIT_NOT_READ if missing else 0
 
 
 def oidc_inventory(paths):
@@ -636,6 +671,8 @@ def main(argv=None):
     ap.add_argument("--check-actions", action="store_true", help=i18n.t("lint.help_check_actions"))
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
     ap.add_argument("--use-settings", action="store_true", help=i18n.t("lint.help_use_settings"))
+    ap.add_argument("--make-lock", metavar="PATH", help=i18n.t("lint.help_make_lock"))
+    ap.add_argument("--resolve", action="store_true", help=i18n.t("lint.help_resolve"))
     ap.add_argument("--oidc-inventory", action="store_true", help=i18n.t("lint.help_oidc_inventory"))
     ap.add_argument("--log", action="append", metavar="FILE", help=i18n.t("lint.help_log"))
     ap.add_argument("--ledger", metavar="FILE", help=i18n.t("lint.help_ledger"))
@@ -643,6 +680,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
+    if args.make_lock:      # prints a lockfile for the folder: from commits, from the logs given with --log and, only with --resolve, from GitHub with a limit of calls
+        return make_lock(args.make_lock, args.log, args.resolve)
     if args.oidc_inventory:      # a list of what the files say, not a check: nothing is switched on and nothing is asked
         return oidc_inventory(args.paths or ["."])
     findings = []

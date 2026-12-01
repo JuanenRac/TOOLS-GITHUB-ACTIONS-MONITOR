@@ -40,6 +40,10 @@
 
 `--oidc-inventory`: 以 JSON 列出通过 OIDC 获取云凭据的工作流作业,以及信任策略必须接受的主体(不做检查,也不发出任何请求)
 
+`--make-lock PATH`: 输出 PATH 下工作流的锁文件(.github/workflows.lock.json):每个动作的提交来自其引用、用 --log 给出的日志,或在使用 --resolve 时来自 GitHub
+
+`--resolve`: 与 --make-lock 一起使用时,向 GitHub 询问其他方式无法解析的引用的提交和仓库编号(受调用上限限制;隔离网络的电脑上从不执行)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): 文件中有不可见或双向控制字符. 请删除：文件在人眼和运行器看来必须一致。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): 自托管运行器会运行派生仓库的拉取请求. 拉取请求请使用 GitHub 托管的运行器，或要求审批并使用一次性运行器。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): 缓存键使用了派生仓库可控制的文本. 缓存键应由锁文件和系统生成，绝不要用拉取请求的分支名或标题。
@@ -113,6 +117,7 @@
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 运行无法与云交换其 OIDC 令牌:日志说明了提供商和失败类型. 请一并检查三件事:作业中的 id-token: write、受众,以及信任策略的主体(日志会显示实际发送的主体)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): 作业通过 OIDC 获取云凭据,但主体只是分支或拉取请求,而不是环境. 为作业设置带必需审查者的环境,并让信任策略只接受 repo:OWNER/REPO:environment:NAME。
 - `phone_home_action` (`lint.rules.phone_home_action.enabled`): 某个动作会把运行数据发送到其作者的服务. 确保该去向是你的选择:阅读它发送的内容,并把接受的动作写入 lint.phone_home_allowed。
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): 缺少工作流的锁文件,或其内容与工作流使用的不一致. 用 lint-workflows --make-lock 生成 .github/workflows.lock.json,在拉取请求中审查,并在动作变化时更新。
   类型(`kind`):`no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`;提供商(aws、azure、gcp、octo-sts)和运行发送的主体在详情中。
 
 
@@ -127,6 +132,19 @@
 | `ossf/scorecard-action` | securityscorecards.dev | 分析结果,仅在 `publish_results: true` 时 | Apache-2.0 | https://github.com/ossf/scorecard-action |
 
 许可证是 GitHub 为该动作仓库显示的许可证;来源是其页面。该表只是已知情况的清单,不是扫描:不在表中的动作并不代表没有问题。
+
+
+## 工作流锁文件(`workflow_lockfile`)
+
+文件为 `.github/workflows.lock.json`(JSON,最大 512 KiB)。`lint-workflows --make-lock 路径` 可输出一份;请把它放在仓库中,并像代码一样审查。
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` 为 1。`locked_at` 是生成或更新的日期。`actions` 的每个键是 `uses:` 的原文(小写;包含文件夹中动作和可复用工作流的路径)。`sha` 是该引用所指的提交。`repo_id`(可选)是仓库编号:重命名后保持不变,别人删除并重新创建仓库时会变化。
+
+该规则报告:`missing`(有外部动作但没有文件)、`unreadable`、`unlocked`(文件中没有的 `uses:`)、`sha_mismatch`(提交形式的引用指向另一个提交)、`bad_entry`、`stale`(早于 `lint.lock_max_age_days`)、`unowned`(CODEOWNERS 未覆盖该文件),以及在 `lint.online.max_calls` 范围内询问 GitHub 后的 `repo_changed` 或 `repo_gone`(仓库编号与文件中的不同)。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

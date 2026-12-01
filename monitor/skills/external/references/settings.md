@@ -410,6 +410,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.immutable_release_ok` | `-` | lint | A tag of an immutable release counts as pinned |
 | `lint.in_report` | `-` | lint | Warn in the report |
 | `lint.ledger_file` | `-` | lint | File that remembers the commits of tags and branches |
+| `lint.lock_max_age_days` | `-` | lint | Days a workflow lockfile may be old |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |
 | `lint.maintenance.inactive_years` | `-` | lint | Years without activity |
 | `lint.maintenance.max_calls_per_tick` | `-` | lint | Reads of actions per scan |
@@ -585,6 +586,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.versioned_binary.severity` | `-` | lint | lint.rules.versioned_binary.severity |
 | `lint.rules.with_injection.enabled` | `-` | lint | lint.rules.with_injection.enabled |
 | `lint.rules.with_injection.severity` | `-` | lint | lint.rules.with_injection.severity |
+| `lint.rules.workflow_lockfile.enabled` | `-` | lint | lint.rules.workflow_lockfile.enabled |
+| `lint.rules.workflow_lockfile.severity` | `-` | lint | lint.rules.workflow_lockfile.severity |
 | `lint.rules.workflow_owners.enabled` | `-` | lint | lint.rules.workflow_owners.enabled |
 | `lint.rules.workflow_owners.severity` | `-` | lint | lint.rules.workflow_owners.severity |
 | `lint.rules.write_unused.enabled` | `-` | lint | lint.rules.write_unused.enabled |

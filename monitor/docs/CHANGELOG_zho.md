@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器:工作流的锁文件**(`lint.rules.workflow_lockfile.enabled`,关闭):文件 `.github/workflows.lock.json`(格式见指南)记录仓库所用每个动作的提交,也可记录其仓库编号;该规则报告缺少的、不一致的、超过 `lint.lock_max_age_days` 或未被 CODEOWNERS 覆盖的内容,并在 `lint.online.max_calls` 范围内询问 GitHub,找出编号已变化的仓库;`lint-workflows --make-lock 路径`(加 `--resolve` 可询问 GitHub)可输出一份。
 - **工作流检查器:不可变发布的标签视为已固定**(`lint.immutable_release_ok`,关闭):在命令行使用 `--use-settings` 时,`unpinned_uses` 不再报告对 GitHub 发布不可变的标签的引用;在 `lint.online.max_calls` 的调用上限内询问 GitHub,读取不到的标签仍会被报告。
 - **工作流检查器:会发送数据的动作**(`lint.rules.phone_home_action.enabled`,关闭):内置一张已知动作表,这些动作会把运行数据发送到其作者的服务(主机、发送内容、许可证和来源见指南);用 `lint.phone_home_allowed` 列出你接受的,用 `lint.phone_home_actions` 添加你自己的。不联网。
 - **工作流检查器:通过 OIDC 从云获取的身份**(`lint.rules.oidc_identity.enabled`,关闭):对于拥有 `id-token: write` 且没有 `environment:` 就登录 AWS、Azure、Google Cloud、Vault 或 octo-sts 的作业会给出提示,因为其令牌的主体只是分支或拉取请求;`lint-workflows --oidc-inventory 路径` 会列出这些作业以及信任策略必须接受的主体。不联网。

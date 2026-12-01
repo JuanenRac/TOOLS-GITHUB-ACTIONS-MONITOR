@@ -40,6 +40,10 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 
 `--oidc-inventory`: liste, en JSON, les jobs des workflows qui prennent des identifiants cloud par OIDC, avec le sujet que la politique de confiance doit accepter (rien n'est vérifié ni demandé)
 
+`--make-lock PATH`: affiche le fichier de verrouillage (.github/workflows.lock.json) des workflows sous CHEMIN : le commit de chaque action vient de sa référence, des journaux donnés avec --log ou, avec --resolve, de GitHub
+
+`--resolve`: avec --make-lock, demande à GitHub le commit et le numéro de dépôt des références que rien d'autre ne résout (dans la limite d'appels ; jamais sur un ordinateur isolé)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caractères invisibles ou bidirectionnels dans le fichier. Supprimez-les : le fichier doit se lire pareil pour une personne et pour l'exécuteur.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un exécuteur auto-hébergé lance les pull requests de forks. Utilisez un exécuteur hébergé par GitHub pour les pull requests, ou exigez une approbation et des exécuteurs jetables.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): une clé de cache reprend un texte contrôlé par un fork. Composez la clé avec les fichiers de verrouillage et le système, jamais avec la branche ou le titre d'une pull request.
@@ -113,6 +117,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): une exécution n'a pas pu échanger son jeton OIDC avec le cloud : le journal dit quel fournisseur et quel type d'échec. Vérifiez trois choses ensemble : id-token: write dans le job, l'audience et le sujet de la politique de confiance (le journal montre celui qui a été envoyé).
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): un job prend des identifiants cloud par OIDC avec un sujet qui n'est qu'une branche ou une pull request, pas un environnement. Donnez au job un environnement avec relecteurs obligatoires et faites accepter à la politique de confiance seulement repo:PROPRIETAIRE/DEPOT:environment:NOM.
 - `phone_home_action` (`lint.rules.phone_home_action.enabled`): une action envoie des données sur l'exécution à un service de son auteur. Assurez-vous que cette destination est un choix : lisez ce qui est envoyé et notez les actions acceptées dans lint.phone_home_allowed.
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): le fichier de verrouillage des workflows manque ou ne correspond pas à ce que les workflows utilisent. Créez .github/workflows.lock.json avec lint-workflows --make-lock, relisez-le dans une pull request et renouvelez-le quand une action change.
   Classes (`kind`) : `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired` ; le fournisseur (aws, azure, gcp, octo-sts) et le sujet envoyé par l'exécution figurent dans le détail.
 
 
@@ -127,6 +132,19 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 | `ossf/scorecard-action` | securityscorecards.dev | les résultats de l'analyse, seulement avec `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
 
 La licence est celle que GitHub indique pour le dépôt de l'action ; la source est sa page. La table liste des cas connus, ce n'est pas une analyse : une action absente n'est pas déclarée saine.
+
+
+## Fichier de verrouillage des workflows (`workflow_lockfile`)
+
+Le fichier est `.github/workflows.lock.json` (JSON, 512 Kio au plus). `lint-workflows --make-lock CHEMIN` en affiche un ; gardez-le dans le dépôt et relisez-le comme du code.
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` vaut 1. `locked_at` est le jour de création ou de renouvellement. Chaque clé de `actions` est le texte de `uses:` tel qu'écrit (en minuscules ; avec le chemin d'une action dans un dossier et d'un workflow réutilisable). `sha` est le commit que la référence désignait. `repo_id` (facultatif) est le numéro du dépôt : il survit à un renommage et change quand quelqu'un d'autre supprime le dépôt et le recrée.
+
+La règle signale : `missing` (des actions externes et pas de fichier), `unreadable`, `unlocked` (un `uses:` absent du fichier), `sha_mismatch` (une référence qui est un commit indique un autre commit), `bad_entry`, `stale` (plus ancien que `lint.lock_max_age_days`), `unowned` (CODEOWNERS ne couvre pas le fichier) et, en interrogeant GitHub dans la limite de `lint.online.max_calls`, `repo_changed` ou `repo_gone` (le numéro du dépôt n'est pas celui du fichier).
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

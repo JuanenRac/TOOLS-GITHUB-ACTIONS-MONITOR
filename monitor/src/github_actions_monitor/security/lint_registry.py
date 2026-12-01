@@ -105,6 +105,7 @@ RULES = {      # the order is the one of the settings screen
     "oidc_exchange": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"no_token_permission": "high", "token_expired": "high", "provider_missing": "high"}),
     "oidc_identity": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"pull_request_subject": "high"}),
     "phone_home_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"listed": "medium"}),
+    "workflow_lockfile": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"stale": "medium", "unowned": "medium", "repo_gone": "medium"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

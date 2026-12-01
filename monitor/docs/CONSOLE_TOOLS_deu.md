@@ -40,6 +40,10 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 
 `--oidc-inventory`: listet als JSON die Jobs der Workflows, die Cloud-Zugangsdaten per OIDC holen, mit dem Subject, das die Vertrauensrichtlinie akzeptieren muss (nichts wird geprüft oder abgefragt)
 
+`--make-lock PATH`: gibt die Lock-Datei (.github/workflows.lock.json) der Workflows unter PFAD aus: der Commit jeder Action stammt aus ihrer Referenz, aus den mit --log gegebenen Logs oder, mit --resolve, von GitHub
+
+`--resolve`: fragt mit --make-lock GitHub nach Commit und Repository-Nummer der Referenzen, die sonst nichts auflöst (im Aufruflimit; nie auf einem abgeschotteten Rechner)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): unsichtbare oder bidirektionale Zeichen in der Datei. Löschen Sie sie: Die Datei muss für Menschen und Runner gleich lauten.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): ein selbst gehosteter Runner führt Pull Requests von Forks aus. Nutzen Sie für Pull Requests einen Runner von GitHub, oder verlangen Sie eine Freigabe und Wegwerf-Runner.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): ein Cache-Schlüssel enthält Text, den ein Fork bestimmt. Bilden Sie den Schlüssel aus Lockfiles und System, nie aus Branch oder Titel eines Pull Requests.
@@ -113,6 +117,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): ein Lauf konnte sein OIDC-Token nicht bei der Cloud eintauschen: das Log nennt Anbieter und Art des Fehlers. Prüfen Sie drei Dinge zusammen: id-token: write im Job, die Audience und das Subject der Vertrauensrichtlinie (das Log zeigt das gesendete).
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): ein Job holt Cloud-Zugangsdaten per OIDC mit einem Subject, das nur ein Branch oder ein Pull Request ist, keine Umgebung. Geben Sie dem Job eine Umgebung mit Pflicht-Reviewern und lassen Sie die Vertrauensrichtlinie nur repo:OWNER/REPO:environment:NAME akzeptieren.
 - `phone_home_action` (`lint.rules.phone_home_action.enabled`): eine Action sendet Daten über den Lauf an einen Dienst ihres Herstellers. Stellen Sie sicher, dass dieses Ziel Ihre Entscheidung ist: lesen Sie, was gesendet wird, und tragen Sie akzeptierte Actions in lint.phone_home_allowed ein.
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): die Lock-Datei der Workflows fehlt oder passt nicht zu dem, was die Workflows verwenden. Erzeugen Sie .github/workflows.lock.json mit lint-workflows --make-lock, prüfen Sie es in einem Pull Request und erneuern Sie es, wenn sich eine Action ändert.
   Klassen (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; Anbieter (aws, azure, gcp, octo-sts) und das vom Lauf gesendete Subject stehen im Detail.
 
 
@@ -127,6 +132,19 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 | `ossf/scorecard-action` | securityscorecards.dev | die Analyseergebnisse, nur mit `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
 
 Die Lizenz ist die, die GitHub für das Repository der Action angibt; die Quelle ist seine Seite. Die Tabelle listet bekannte Fälle, sie ist keine Prüfung: eine Action, die fehlt, gilt nicht als unbedenklich.
+
+
+## Lock-Datei der Workflows (`workflow_lockfile`)
+
+Die Datei ist `.github/workflows.lock.json` (JSON, höchstens 512 KiB). `lint-workflows --make-lock PFAD` gibt eine aus; legen Sie sie im Repository ab und prüfen Sie sie wie Code.
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` ist 1. `locked_at` ist der Tag der Erstellung oder Erneuerung. Jeder Schlüssel von `actions` ist der Text von `uses:` wie geschrieben (klein; mit dem Pfad einer Action in einem Ordner und einem wiederverwendbaren Workflow). `sha` ist der Commit, den die Referenz meinte. `repo_id` (optional) ist die Nummer des Repositorys: sie übersteht eine Umbenennung und ändert sich, wenn jemand anderes das Repository löscht und neu anlegt.
+
+Die Regel meldet: `missing` (externe Actions, keine Datei), `unreadable`, `unlocked` (ein `uses:`, das nicht in der Datei steht), `sha_mismatch` (eine Referenz, die ein Commit ist, nennt einen anderen Commit), `bad_entry`, `stale` (älter als `lint.lock_max_age_days`), `unowned` (CODEOWNERS deckt die Datei nicht ab) und, mit Abfrage bei GitHub im Rahmen von `lint.online.max_calls`, `repo_changed` oder `repo_gone` (die Repository-Nummer ist nicht die in der Datei).
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

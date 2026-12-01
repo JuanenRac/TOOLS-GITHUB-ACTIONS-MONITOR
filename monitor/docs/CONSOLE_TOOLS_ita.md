@@ -40,6 +40,10 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 
 `--oidc-inventory`: elenca, in JSON, i job dei workflow che prendono credenziali cloud tramite OIDC, con il soggetto che la policy di fiducia deve accettare (nulla viene controllato o chiesto)
 
+`--make-lock PATH`: stampa il file di blocco (.github/workflows.lock.json) dei workflow sotto PERCORSO: il commit di ogni azione viene dal suo riferimento, dai log dati con --log o, con --resolve, da GitHub
+
+`--resolve`: con --make-lock, chiede a GitHub il commit e il numero del repository dei riferimenti che nient'altro risolve (entro il limite di chiamate; mai su un computer isolato)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caratteri invisibili o bidirezionali nel file. Cancellali: il file deve leggersi allo stesso modo per una persona e per il runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un runner autogestito esegue le pull request dei fork. Usa un runner di GitHub per le pull request, o richiedi l'approvazione e runner usa e getta.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una chiave di cache usa testo controllato da un fork. Componi la chiave con i lockfile e il sistema, mai con il ramo o il titolo di una pull request.
@@ -113,6 +117,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): un'esecuzione non ha potuto scambiare il suo token OIDC con il cloud: il log dice quale provider e che tipo di errore. Controlla insieme tre cose: id-token: write nel job, l'audience e il soggetto della policy di fiducia (il log mostra quello inviato).
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): un job prende credenziali cloud tramite OIDC con un soggetto che è solo un ramo o una pull request, non un ambiente. Dai al job un ambiente con revisori obbligatori e fai accettare alla policy di fiducia solo repo:PROPRIETARIO/REPO:environment:NOME.
 - `phone_home_action` (`lint.rules.phone_home_action.enabled`): un'azione invia dati sull'esecuzione a un servizio del suo autore. Assicurati che quella destinazione sia una tua scelta: leggi cosa invia e indica le azioni che accetti in lint.phone_home_allowed.
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): manca il file di blocco dei workflow, o non corrisponde a ciò che usano i workflow. Crea .github/workflows.lock.json con lint-workflows --make-lock, rivedilo in una pull request e rinnovalo quando cambia un'azione.
   Classi (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; il provider (aws, azure, gcp, octo-sts) e il soggetto inviato dall'esecuzione sono nel dettaglio.
 
 
@@ -127,6 +132,19 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 | `ossf/scorecard-action` | securityscorecards.dev | i risultati dell'analisi, solo con `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
 
 La licenza è quella che GitHub indica per il repository dell'azione; la fonte è la sua pagina. La tabella elenca casi noti, non è un'analisi: un'azione assente non è dichiarata pulita.
+
+
+## File di blocco dei workflow (`workflow_lockfile`)
+
+Il file è `.github/workflows.lock.json` (JSON, al massimo 512 KiB). `lint-workflows --make-lock PERCORSO` ne stampa uno; tienilo nel repository e rivedilo come codice.
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` è 1. `locked_at` è il giorno in cui è stato fatto o rinnovato. Ogni chiave di `actions` è il testo di `uses:` come scritto (minuscolo; con il percorso di un'azione in una cartella e di un workflow riutilizzabile). `sha` è il commit che il riferimento indicava. `repo_id` (facoltativo) è il numero del repository: sopravvive a un cambio di nome e cambia quando qualcun altro elimina il repository e lo ricrea.
+
+La regola segnala: `missing` (azioni esterne e nessun file), `unreadable`, `unlocked` (un `uses:` non presente nel file), `sha_mismatch` (un riferimento che è un commit indica un altro commit), `bad_entry`, `stale` (più vecchio di `lint.lock_max_age_days`), `unowned` (CODEOWNERS non copre il file) e, interrogando GitHub entro `lint.online.max_calls`, `repo_changed` o `repo_gone` (il numero del repository non è quello del file).
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

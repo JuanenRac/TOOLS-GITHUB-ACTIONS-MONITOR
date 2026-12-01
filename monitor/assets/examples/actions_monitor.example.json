@@ -715,6 +715,7 @@
     "online": {"max_calls": 40, "cooldown_days": 14},
     "compromised_actions": [],
     "ledger_file": "",
+    "lock_max_age_days": 90,
     "immutable_release_ok": false,
     "phone_home_allowed": [],
     "phone_home_actions": [],
@@ -1052,6 +1053,10 @@
       "phone_home_action": {
         "enabled": false,
         "severity": "info"
+      },
+      "workflow_lockfile": {
+        "enabled": false,
+        "severity": "warn"
       },
       "archived_action": {
         "enabled": false

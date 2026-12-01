@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: ワークフローのロックファイル**(`lint.rules.workflow_lockfile.enabled`、オフ): ファイル `.github/workflows.lock.json`(形式はガイドに記載)にリポジトリが使う各アクションのコミットと、必要ならリポジトリ番号を記録します。ルールは、足りないもの、一致しないもの、`lint.lock_max_age_days` より古いもの、CODEOWNERS に含まれないもの、そして `lint.online.max_calls` の範囲で GitHub に尋ねてリポジトリ番号が変わったものを報告します。`lint-workflows --make-lock PATH`(`--resolve` で GitHub に問い合わせ)で出力できます。
 - **ワークフロー検査: イミュータブルなリリースのタグは固定済みとみなす**(`lint.immutable_release_ok`、オフ): コマンドラインで `--use-settings` を付けると、GitHub のリリースがイミュータブルなタグへの参照を `unpinned_uses` が報告しなくなります。`lint.online.max_calls` の呼び出し上限内で GitHub に尋ね、読めないタグは報告されたままです。
 - **ワークフロー検査: データを送信するアクション**(`lint.rules.phone_home_action.enabled`、オフ): 実行に関するデータを作成元のサービスへ送る既知のアクションの内蔵表(ホスト、送信内容、ライセンス、出典はガイドに記載)。受け入れるものは `lint.phone_home_allowed`、独自のものは `lint.phone_home_actions` に書きます。ネットワークは使いません。
 - **ワークフロー検査: OIDC でクラウドから取得する ID**(`lint.rules.oidc_identity.enabled`、オフ): `id-token: write` を持ち、`environment:` なしで AWS・Azure・Google Cloud・Vault・octo-sts にサインインするジョブを報告します。トークンのサブジェクトがブランチまたはプルリクエストだけだからです。`lint-workflows --oidc-inventory PATH` はそれらのジョブと、信頼ポリシーが受け入れるべきサブジェクトを一覧表示します。ネットワークは使いません。

@@ -40,6 +40,10 @@
 
 `--oidc-inventory`: OIDC でクラウドの認証情報を取得するワークフローのジョブを、信頼ポリシーが受け入れるべきサブジェクトとともに JSON で一覧表示します(検査も問い合わせもしません)
 
+`--make-lock PATH`: PATH 以下のワークフローのロックファイル(.github/workflows.lock.json)を出力します。各アクションのコミットは参照自体、--log で渡したログ、または --resolve 指定時は GitHub から得ます
+
+`--resolve`: --make-lock と併用し、他で解決できない参照のコミットとリポジトリ番号を GitHub に尋ねます(呼び出し上限内。エアギャップ環境では行いません)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
@@ -113,6 +117,7 @@
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 実行が OIDC トークンをクラウドと交換できませんでした。ログにプロバイダーと失敗の種類があります. 次の3点を合わせて確認してください。ジョブの id-token: write、audience、信頼ポリシーのサブジェクト(送信されたものはログに出ます)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): ジョブが OIDC でクラウドの認証情報を取得しますが、サブジェクトが環境ではなくブランチまたはプルリクエストだけです. ジョブに必須レビュアー付きの環境を設定し、信頼ポリシーが repo:OWNER/REPO:environment:NAME だけを受け入れるようにしてください。
 - `phone_home_action` (`lint.rules.phone_home_action.enabled`): アクションが実行に関するデータを作成元のサービスへ送信します. その送信先が自分の選択であることを確認してください。送信内容を読み、受け入れるアクションを lint.phone_home_allowed に書いてください。
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): ワークフローのロックファイルがないか、ワークフローが使うものと一致しません. lint-workflows --make-lock で .github/workflows.lock.json を作り、プルリクエストでレビューし、アクションが変わったら更新してください。
   種類(`kind`): `no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`。プロバイダー(aws、azure、gcp、octo-sts)と実行が送ったサブジェクトは詳細に入ります。
 
 
@@ -127,6 +132,19 @@
 | `ossf/scorecard-action` | securityscorecards.dev | 分析結果(`publish_results: true` の場合のみ) | Apache-2.0 | https://github.com/ossf/scorecard-action |
 
 ライセンスは GitHub がアクションのリポジトリについて示すもの、出典はそのページです。この表は既知の例の一覧であり、検査ではありません。載っていないアクションが安全だという意味ではありません。
+
+
+## ワークフローのロックファイル(`workflow_lockfile`)
+
+ファイルは `.github/workflows.lock.json`(JSON、最大 512 KiB)です。`lint-workflows --make-lock PATH` で出力できます。リポジトリに置き、コードと同じようにレビューしてください。
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` は 1。`locked_at` は作成または更新した日。`actions` の各キーは `uses:` の書かれたとおりの文字列(小文字。フォルダ内のアクションや再利用可能ワークフローのパスを含む)。`sha` は参照が指していたコミット。`repo_id`(任意)はリポジトリ番号で、名前変更では変わらず、別の人がリポジトリを削除して作り直すと変わります。
+
+ルールは次を報告します。`missing`(外部アクションがあるのにファイルがない)、`unreadable`、`unlocked`(ファイルにない `uses:`)、`sha_mismatch`(コミットの参照が別のコミットを示す)、`bad_entry`、`stale`(`lint.lock_max_age_days` より古い)、`unowned`(CODEOWNERS がファイルを含まない)、そして `lint.online.max_calls` の範囲で GitHub に尋ねた場合の `repo_changed` と `repo_gone`(リポジトリ番号がファイルと異なる)。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

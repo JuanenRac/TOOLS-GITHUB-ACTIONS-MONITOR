@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "d27e2b6d35f377073392da81a752de456f044ef6ecbdc851a69d2754a045302d",
+ "digest": "1b093456b514912b6c54cad6298fb6a824dc81b682563e929ef500797cc21780",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -121,6 +121,14 @@
    {
     "key": "lint.ledger_file",
     "kind": "path"
+   },
+   {
+    "key": "lint.lock_max_age_days",
+    "kind": "int",
+    "bounds": [
+     1,
+     1000
+    ]
    },
    {
     "key": "lint.moving_tags",
@@ -1070,6 +1078,19 @@
    },
    {
     "key": "lint.rules.with_injection.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.workflow_lockfile.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.workflow_lockfile.severity",
     "kind": "enum",
     "bounds": [
      "info",
