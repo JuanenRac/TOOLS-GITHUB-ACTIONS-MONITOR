@@ -72,11 +72,50 @@ MAX_WORKFLOWS = 60
 MAX_WORKFLOW_BYTES = 1_048_576
 
 
+_KEPT_TEXTS = {}      # clone -> (signature of its references of origin, texts): an unchanged clone costs no git process
+
+
+def _remote_signature(clone):
+    """What changes when a reference of origin of `clone` changes, read from the files of git with no process; None when it cannot be told (a worktree, no file of references): then nothing is kept."""
+    gitdir = Path(clone) / ".git"
+    found = []
+    try:
+        if not gitdir.is_dir():
+            return None
+        with os.scandir(gitdir / "refs" / "remotes" / "origin") as entries:
+            for entry in entries:
+                if entry.is_dir():      # a branch with "/" in its name: it could be the default one, and a change inside it would not be seen
+                    inner = os.scandir(entry.path)
+                    with inner:
+                        for deeper in inner:
+                            info = os.stat(deeper.path)
+                            found.append((entry.name + "/" + deeper.name, info.st_mtime_ns, info.st_size, info.st_ino))
+                else:
+                    info = os.stat(entry.path)
+                    found.append((entry.name, info.st_mtime_ns, info.st_size, info.st_ino))
+    except FileNotFoundError:
+        pass      # every reference is packed
+    except OSError:
+        return None
+    try:
+        info = os.stat(gitdir / "packed-refs")
+        found.append(("packed-refs", info.st_mtime_ns, info.st_size, info.st_ino))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return None
+    return tuple(sorted(found)) or None
+
+
 def workflow_texts(clone):
     """({file name: text}, note) of the workflow files (`.github/workflows/*.yml|yaml`) of a clone, taken from the default branch of the remote like the CHANGELOG: a clone on an old branch of an agent
     must not make the linter and the scanners judge a workflow that main no longer has. `note` is "" when that was possible, otherwise it says why the working tree was read (same words as
     `read_file`). At most 60 files of 1 MiB; a file that cannot be read is left out."""
     clone = Path(clone)
+    signature = _remote_signature(clone)
+    kept = _KEPT_TEXTS.get(str(clone))
+    if signature is not None and kept and kept[0] == signature:
+        return dict(kept[1]), ""
     ref, _branch = default_ref(clone)
     texts = {}
     if ref:
@@ -85,6 +124,10 @@ def workflow_texts(clone):
             good, text = _git(clone, "show", f"{ref}:{path}")
             if good:
                 texts[path.rsplit("/", 1)[-1]] = text[:MAX_WORKFLOW_BYTES]
+            else:
+                signature = None      # a read that failed is tried again
+        if ok and signature is not None:
+            _KEPT_TEXTS[str(clone)] = (signature, dict(texts))
         return texts, ""
     folder = clone / ".github" / "workflows"
     try:

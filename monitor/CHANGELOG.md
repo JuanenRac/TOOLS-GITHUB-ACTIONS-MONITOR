@@ -29,6 +29,7 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **The workflow linter no longer holds a cycle and the state for the AI for minutes**: the workflow files of a clone are read with git again only when a reference of its origin changed (on 136 clones, from about 1250 git processes and over two minutes to under five seconds), and only one scan runs at a time; whoever asks meanwhile gets the previous picture.
 - **A release draft is published only when the signatures of its files verify**, not only when the four names are there.
 - **The check of the attestation names who must have made it**: the release workflow, run on the main branch.
 - **The quality gate of a release installs its packages pinned by version and hash.**
