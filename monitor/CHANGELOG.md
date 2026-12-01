@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: where the files come from.** `--root-aware` finds the repository from any folder inside it, `--branches REF` reads other branches with git and judges a file that is the same on several branches once, and a YAML anchor is judged where it is written, with the lines of its aliases listed.
 - **Workflow linter: run summary and pull request mode.** `--summary` says what was read, skipped (and why) and read through GitHub; `--changed-from REF` shows only the workflow files the change touches.
 - **Workflow linter: more outputs.** `--format github` (annotations on the line), `--template TEXT` with a fixed set of fields and `--policy-schema`, the JSON Schema of the policy file.
 - **Workflow linter: start-up helpers.** `--list-rules`, `--select RULE`, `--repos-file FILE` (up to 50 repositories) and `--init FILE`, which writes a first policy from what is found.

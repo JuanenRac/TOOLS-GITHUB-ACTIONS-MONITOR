@@ -5575,5 +5575,7 @@
  "lint.help_changed_from": "apenas os workflows alterados desde esta referência git (o que a PR toca)",
  "lint.bad_ref": "Não é possível comparar com {ref}: {reason}",
  "lint.run_summary": "Passagem: {files} ficheiro(s) locais, {remote} repositório(s) remotos, {calls} leitura(s) de repositório pelo GitHub, {skipped} omitidos.",
- "lint.unchanged_files": "ficheiros inalterados com resultados"
+ "lint.unchanged_files": "ficheiros inalterados com resultados",
+ "lint.help_root_aware": "a partir de uma pasta dentro de um repositório, ler os workflows desse repositório",
+ "lint.help_branches": "ler também os workflows deste ramo git (local; o mesmo ficheiro em vários ramos é avaliado uma vez)"
 }

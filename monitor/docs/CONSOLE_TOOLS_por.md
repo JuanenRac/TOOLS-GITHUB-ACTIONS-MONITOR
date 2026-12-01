@@ -118,3 +118,7 @@ Os grupos são `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`
 ## Resumo e pull requests
 
 `--summary` explica a passagem. Na verificação de uma PR: `--changed-from origin/main`. Se o git não puder comparar, o código de saída é 2, nunca um resultado limpo.
+
+## De onde vêm os ficheiros
+
+`--root-aware` permite executar o linter a partir de uma subpasta. `--branches main --branches release` lê também esses ramos (git local, sem rede); um resultado lista os seus `branches`. Uma âncora `&nome` é avaliada na sua linha e os usos `*nome` aparecem em `alias_lines`.

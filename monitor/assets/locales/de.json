@@ -5575,5 +5575,7 @@
  "lint.help_changed_from": "nur seit dieser Git-Referenz geänderte Workflows (was der PR berührt)",
  "lint.bad_ref": "Vergleich mit {ref} nicht möglich: {reason}",
  "lint.run_summary": "Lauf: {files} lokale Datei(en), {remote} entfernte(s) Repository(s), {calls} Repository-Abruf(e) über GitHub, {skipped} übersprungen.",
- "lint.unchanged_files": "unveränderte Dateien mit Befunden"
+ "lint.unchanged_files": "unveränderte Dateien mit Befunden",
+ "lint.help_root_aware": "aus einem Ordner im Repository die Workflows dieses Repositorys lesen",
+ "lint.help_branches": "auch die Workflows dieses Git-Zweigs lesen (lokal; gleiche Datei auf mehreren Zweigen wird einmal bewertet)"
 }

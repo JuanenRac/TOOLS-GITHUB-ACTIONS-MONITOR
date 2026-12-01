@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Herkunft der Dateien.** `--root-aware` findet das Repository aus jedem Ordner darin, `--branches REF` liest andere Zweige mit git und bewertet eine auf mehreren Zweigen gleiche Datei einmal; ein YAML-Anker wird dort bewertet, wo er steht, mit den Zeilen seiner Aliase.
 - **Workflow-Linter: Laufübersicht und PR-Modus.** `--summary` nennt Gelesenes, Übersprungenes (mit Grund) und GitHub-Abrufe; `--changed-from REF` zeigt nur die von der Änderung berührten Workflows.
 - **Workflow-Linter: weitere Ausgaben.** `--format github` (Anmerkungen an der Zeile), `--template TEXT` mit festen Feldern und `--policy-schema`, das JSON-Schema der Richtliniendatei.
 - **Workflow-Linter: Einstiegshilfen.** `--list-rules`, `--select REGEL`, `--repos-file DATEI` (bis zu 50 Repositorys) und `--init DATEI`, das eine erste Richtlinie aus den Befunden schreibt.

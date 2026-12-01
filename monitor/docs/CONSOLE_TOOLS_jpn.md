@@ -118,3 +118,7 @@
 ## 要約とプルリクエスト
 
 `--summary` は実行内容を説明します。PR の検査では `--changed-from origin/main`。git が比較できない場合は終了コード 2 で、問題なしにはなりません。
+
+## ファイルの取得元
+
+`--root-aware` でサブフォルダーから実行できます。`--branches main --branches release` はそれらのブランチも読み（ローカル git、ネットワークなし）、指摘に `branches` を示します。アンカー `&name` は自身の行で判定し、`*name` の使用箇所は `alias_lines` に出ます。

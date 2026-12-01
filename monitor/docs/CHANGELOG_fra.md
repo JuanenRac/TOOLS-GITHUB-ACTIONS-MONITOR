@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : d'où viennent les fichiers.** `--root-aware` trouve le dépôt depuis n'importe quel dossier, `--branches REF` lit d'autres branches avec git et juge une fois un fichier identique sur plusieurs branches ; une ancre YAML est jugée où elle est écrite, avec les lignes de ses alias.
 - **Linter de workflows : résumé du passage et mode PR.** `--summary` dit ce qui a été lu, ignoré (et pourquoi) et lu via GitHub ; `--changed-from REF` ne montre que les workflows touchés.
 - **Linter de workflows : autres sorties.** `--format github` (annotations sur la ligne), `--template TEXTE` avec des champs fixes et `--policy-schema`, le JSON Schema du fichier de politique.
 - **Linter de workflows : aides au démarrage.** `--list-rules`, `--select RÈGLE`, `--repos-file FICHIER` (jusqu'à 50 dépôts) et `--init FICHIER`, qui écrit une première politique selon les constats.

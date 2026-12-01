@@ -118,3 +118,7 @@
 ## 摘要与拉取请求
 
 `--summary` 说明本次运行。在 PR 检查中使用 `--changed-from origin/main`。若 git 无法比较，退出码为 2，绝不视为通过。
+
+## 文件来源
+
+`--root-aware` 允许在子文件夹中运行。`--branches main --branches release` 也会读取这些分支（本地 git，无网络），结果会列出其 `branches`。锚点 `&name` 在自身所在行判定，`*name` 的使用位置出现在 `alias_lines`。

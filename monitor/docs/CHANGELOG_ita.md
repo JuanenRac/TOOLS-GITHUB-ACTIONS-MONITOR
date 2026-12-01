@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: da dove vengono i file.** `--root-aware` trova il repository da qualunque cartella interna, `--branches REF` legge altri rami con git e valuta una volta un file uguale su più rami; un'ancora YAML è valutata dove è scritta, con le righe dei suoi alias.
 - **Linter dei workflow: riepilogo e modalità PR.** `--summary` dice cosa è stato letto, saltato (e perché) e letto da GitHub; `--changed-from REF` mostra solo i workflow toccati.
 - **Linter dei workflow: altre uscite.** `--format github` (annotazioni sulla riga), `--template TESTO` con campi fissi e `--policy-schema`, il JSON Schema del file di policy.
 - **Linter dei workflow: aiuti per iniziare.** `--list-rules`, `--select REGOLA`, `--repos-file FILE` (fino a 50 repository) e `--init FILE`, che scrive una prima policy da ciò che trova.

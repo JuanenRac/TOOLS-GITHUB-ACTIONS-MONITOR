@@ -5575,5 +5575,7 @@
  "lint.help_changed_from": "仅此 git 引用之后改动的工作流（PR 涉及部分）",
  "lint.bad_ref": "无法与 {ref} 比较：{reason}",
  "lint.run_summary": "本次运行：本地文件 {files} 个，远程仓库 {remote} 个，经 GitHub 读取仓库 {calls} 次，跳过 {skipped} 项。",
- "lint.unchanged_files": "有结果的未改动文件"
+ "lint.unchanged_files": "有结果的未改动文件",
+ "lint.help_root_aware": "从仓库内的文件夹读取该仓库的工作流",
+ "lint.help_branches": "同时读取此 git 分支的工作流（本地；多分支相同文件只判定一次）"
 }

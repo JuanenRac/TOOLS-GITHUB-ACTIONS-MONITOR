@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -602,6 +602,8 @@ def main(argv=None):
     ap.add_argument("--policy-schema", action="store_true", help=i18n.t("lint.help_policy_schema"))
     ap.add_argument("--summary", action="store_true", help=i18n.t("lint.help_summary"))
     ap.add_argument("--changed-from", metavar="REF", help=i18n.t("lint.help_changed_from"))
+    ap.add_argument("--root-aware", action="store_true", help=i18n.t("lint.help_root_aware"))
+    ap.add_argument("--branches", action="append", metavar="REF", default=[], help=i18n.t("lint.help_branches"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -654,7 +656,19 @@ def main(argv=None):
         rules = rules or settings(None)["rules"]
         for name in RULES:
             rules[name]["enabled"] = name in args.select if args.select else True
-    for path in args.paths or ([] if args.remote or args.repos_file else ["."]):
+    paths = args.paths or ([] if args.remote or args.repos_file else ["."])
+    if args.root_aware:      # from any folder inside a repository, its own workflows
+        paths = [str((lint_collect.find_root(p) or Path(p)) if not workflow_files(p) else p) for p in paths]
+    if args.branches:
+        try:
+            for text, refs, name in lint_collect.branch_texts(paths[0] if paths else ".", args.branches).values():      # the same text on several branches is judged once
+                lines = bounded(text)
+                for f in lint_text(text, name, rules):
+                    findings.append(dict(f, branches=refs, alias_lines=lint_collect.alias_lines(lines, f)))
+        except ValueError as error:
+            print(i18n.t("lint.bad_ref", ref=",".join(args.branches)[:80], reason=str(error)), file=sys.stderr)
+            return EXIT_NOT_READ
+    for path in paths:
         found, problems = lint_path_status(path, rules, None, health)
         findings += found
         skipped += problems

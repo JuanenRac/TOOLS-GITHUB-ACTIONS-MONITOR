@@ -5575,5 +5575,7 @@
  "lint.help_changed_from": "only the workflow files changed since this git ref (what the pull request touches)",
  "lint.bad_ref": "Cannot compare with {ref}: {reason}",
  "lint.run_summary": "Run: {files} local file(s), {remote} remote repository(ies), {calls} repository read(s) through GitHub, {skipped} skipped.",
- "lint.unchanged_files": "unchanged files with findings"
+ "lint.unchanged_files": "unchanged files with findings",
+ "lint.help_root_aware": "from a folder inside a repository, read the workflows of that repository",
+ "lint.help_branches": "also read the workflows of this git branch (local; the same file on several branches is judged once)"
 }

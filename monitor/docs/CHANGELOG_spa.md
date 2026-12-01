@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: de dónde salen los ficheros.** `--root-aware` encuentra el repositorio desde cualquier carpeta de dentro, `--branches REF` lee otras ramas con git y juzga una sola vez un fichero igual en varias ramas, y un ancla YAML se juzga donde está escrita, con las líneas de sus alias.
 - **Linter de workflows: resumen de la pasada y modo PR.** `--summary` dice qué se leyó, qué se omitió (y por qué) y qué se leyó por GitHub; `--changed-from REF` muestra solo los workflows que toca el cambio.
 - **Linter de workflows: más salidas.** `--format github` (anotaciones en la línea), `--template TEXTO` con un juego fijo de campos y `--policy-schema`, el JSON Schema del fichero de política.
 - **Linter de workflows: ayudas para empezar.** `--list-rules`, `--select REGLA`, `--repos-file FICHERO` (hasta 50 repositorios) e `--init FICHERO`, que escribe una primera política con lo encontrado.
