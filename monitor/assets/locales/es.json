@@ -5577,5 +5577,9 @@
  "lint.run_summary": "Pasada: {files} fichero(s) locales, {remote} repositorio(s) remotos, {calls} lectura(s) de repositorio por GitHub, {skipped} omitidos.",
  "lint.unchanged_files": "ficheros sin cambios con hallazgos",
  "lint.help_root_aware": "desde una carpeta dentro de un repositorio, leer los workflows de ese repositorio",
- "lint.help_branches": "leer también los workflows de esta rama de git (local; el mismo fichero en varias ramas se juzga una vez)"
+ "lint.help_branches": "leer también los workflows de esta rama de git (local; el mismo fichero en varias ramas se juzga una vez)",
+ "lint.help_trigger_class": "solo workflows que pueden iniciar: outsider (ajenos), privileged, scheduled, manual o code",
+ "lint.help_report": "escribir los hallazgos con el contexto de esta pasada (versión, reglas, opciones) en un fichero",
+ "lint.help_explain_diff": "decir por qué difieren dos informes hechos con --report",
+ "lint.diff_summary": "{n} diferencia(s) explicada(s)."
 }

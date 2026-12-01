@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -216,6 +216,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             secret_like = any(pattern.search(text) for _label, pattern in SECRET_PATTERNS) or bool(ASSIGN_RE.search(text))
             found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like, span, observed))
 
+    context = rules.get("_context") is True
     own_info = rules.get("_own") or {}
     own_owners, own_mode = set(own_info.get("owners") or ()), own_info.get("unpinned", "same")
     has_permissions = any(re.match(r"^permissions\s*:", l) for l in lines)
@@ -290,6 +291,9 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    if context:      # only when a report or a trigger class is asked for: the shape of a finding does not change otherwise
+        kinds, digest = lint_context.classes(lint_context.events(lines)), lint_context.sha(text)
+        found = [dict(f, triggers=kinds, text_sha=digest) for f in found]
     return lint_select.shown(lint_model.seal(found), rules.get("_show"), never)      # sealed first: a fingerprint never depends on what is shown
 
 
@@ -604,6 +608,9 @@ def main(argv=None):
     ap.add_argument("--changed-from", metavar="REF", help=i18n.t("lint.help_changed_from"))
     ap.add_argument("--root-aware", action="store_true", help=i18n.t("lint.help_root_aware"))
     ap.add_argument("--branches", action="append", metavar="REF", default=[], help=i18n.t("lint.help_branches"))
+    ap.add_argument("--trigger-class", action="append", choices=tuple(lint_context.CLASSES), default=[], help=i18n.t("lint.help_trigger_class"))
+    ap.add_argument("--report", metavar="FILE", help=i18n.t("lint.help_report"))
+    ap.add_argument("--explain-diff", nargs=2, metavar=("OLD", "NEW"), help=i18n.t("lint.help_explain_diff"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -613,6 +620,16 @@ def main(argv=None):
     if wrong:      # a filter that is not understood never runs half
         print(i18n.t("lint.bad_filter", text=wrong[0][:80]), file=sys.stderr)
         return EXIT_NOT_READ
+    if args.explain_diff:
+        try:
+            diff = lint_context.why(*(lint_context.load(p) for p in args.explain_diff))
+        except (ValueError, KeyError, TypeError) as error:
+            print(i18n.t("lint.bad_repos_file", name=" ".join(args.explain_diff), reason=str(error)[:80]), file=sys.stderr)
+            return EXIT_NOT_READ
+        for reason, detail in diff:
+            print(f"{reason}: {detail}")
+        print(i18n.t("lint.diff_summary", n=len(diff)))
+        return 0
     if args.policy_schema:
         print(lint_output.policy_schema())
         return 0
@@ -652,6 +669,9 @@ def main(argv=None):
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
+    if args.trigger_class or args.report:
+        rules = rules or settings(None)["rules"]
+        rules["_context"] = True
     if args.select or args.init:      # exactly the chosen rules; for a first policy, every rule
         rules = rules or settings(None)["rules"]
         for name in RULES:
@@ -694,6 +714,16 @@ def main(argv=None):
         calls += 0 if args.anon else 1
     if health is not None:
         _say_maintenance(health.summary())
+    if args.trigger_class:      # a file whose events cannot be read is kept, never dropped
+        findings = [f for f in findings if not f.get("triggers") or set(f["triggers"]) & set(args.trigger_class)]
+    if args.report:
+        flags = {k: v for k, v in vars(args).items() if v and k in ("sensitivity", "min_confidence", "group", "skip_group", "select", "trigger_class", "changed_from", "branches")}
+        on = [r for r in RULES if ((rules or {}).get(r) or {}).get("enabled", r not in OPTIONAL)]
+        try:
+            Path(args.report).write_text(json.dumps(lint_context.report(findings, flags, on, "off"), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        except OSError as error:
+            print(i18n.t("lint.bad_repos_file", name=args.report, reason=type(error).__name__), file=sys.stderr)
+            return EXIT_NOT_READ
     if args.init:
         try:
             with open(args.init, "x", encoding="utf-8", newline="\n") as handle:      # never over an existing file

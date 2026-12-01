@@ -122,3 +122,7 @@
 ## 文件来源
 
 `--root-aware` 允许在子文件夹中运行。`--branches main --branches release` 也会读取这些分支（本地 git，无网络），结果会列出其 `branches`。锚点 `&name` 在自身所在行判定，`*name` 的使用位置出现在 `alias_lines`。
+
+## 谁能启动工作流与报告差异
+
+类别：`outsider`、`privileged`、`scheduled`、`manual`、`code`。`--trigger-class privileged` 仅显示由这类事件启动的工作流。先 `--report today.json`，再 `--explain-diff yesterday.json today.json`，即可知道改变了什么及原因。

@@ -5577,5 +5577,9 @@
  "lint.run_summary": "Run: {files} local file(s), {remote} remote repository(ies), {calls} repository read(s) through GitHub, {skipped} skipped.",
  "lint.unchanged_files": "unchanged files with findings",
  "lint.help_root_aware": "from a folder inside a repository, read the workflows of that repository",
- "lint.help_branches": "also read the workflows of this git branch (local; the same file on several branches is judged once)"
+ "lint.help_branches": "also read the workflows of this git branch (local; the same file on several branches is judged once)",
+ "lint.help_trigger_class": "only workflows that can be started by: outsider, privileged, scheduled, manual or code",
+ "lint.help_report": "write the findings with the context of this run (version, rules, options) to a file",
+ "lint.help_explain_diff": "say why two reports made with --report differ",
+ "lint.diff_summary": "{n} difference(s) explained."
 }

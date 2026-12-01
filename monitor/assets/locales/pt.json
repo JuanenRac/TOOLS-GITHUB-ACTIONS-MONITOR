@@ -5577,5 +5577,9 @@
  "lint.run_summary": "Passagem: {files} ficheiro(s) locais, {remote} repositório(s) remotos, {calls} leitura(s) de repositório pelo GitHub, {skipped} omitidos.",
  "lint.unchanged_files": "ficheiros inalterados com resultados",
  "lint.help_root_aware": "a partir de uma pasta dentro de um repositório, ler os workflows desse repositório",
- "lint.help_branches": "ler também os workflows deste ramo git (local; o mesmo ficheiro em vários ramos é avaliado uma vez)"
+ "lint.help_branches": "ler também os workflows deste ramo git (local; o mesmo ficheiro em vários ramos é avaliado uma vez)",
+ "lint.help_trigger_class": "apenas workflows que podem ser iniciados por: outsider, privileged, scheduled, manual ou code",
+ "lint.help_report": "escrever os resultados com o contexto desta passagem (versão, regras, opções) num ficheiro",
+ "lint.help_explain_diff": "dizer por que dois relatórios feitos com --report diferem",
+ "lint.diff_summary": "{n} diferença(s) explicada(s)."
 }

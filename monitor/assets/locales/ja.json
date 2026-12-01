@@ -5577,5 +5577,9 @@
  "lint.run_summary": "実行: ローカル {files} ファイル、リモート {remote} リポジトリ、GitHub 経由の読み取り {calls} 回、省略 {skipped} 件。",
  "lint.unchanged_files": "指摘のある未変更ファイル",
  "lint.help_root_aware": "リポジトリ内のフォルダーから、そのリポジトリのワークフローを読む",
- "lint.help_branches": "この git ブランチのワークフローも読む（ローカル。複数ブランチの同一ファイルは 1 回だけ判定）"
+ "lint.help_branches": "この git ブランチのワークフローも読む（ローカル。複数ブランチの同一ファイルは 1 回だけ判定）",
+ "lint.help_trigger_class": "次で起動できるワークフローのみ: outsider、privileged、scheduled、manual、code",
+ "lint.help_report": "この実行の文脈（版、規則、オプション）付きで指摘をファイルに書き出す",
+ "lint.help_explain_diff": "--report で作った 2 つのレポートが異なる理由を説明",
+ "lint.diff_summary": "{n} 件の差異を説明しました。"
 }

@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: chi può avviarlo e perché due rapporti differiscono.** `--trigger-class` mantiene i workflow avviabili da esterni, eventi privilegiati, pianificazioni, mano o push; `--report FILE` salva i risultati con il contesto del passaggio e `--explain-diff VECCHIO NUOVO` spiega perché due rapporti differiscono (versione, regole, opzioni, file modificato).
 - **Linter dei workflow: da dove vengono i file.** `--root-aware` trova il repository da qualunque cartella interna, `--branches REF` legge altri rami con git e valuta una volta un file uguale su più rami; un'ancora YAML è valutata dove è scritta, con le righe dei suoi alias.
 - **Linter dei workflow: riepilogo e modalità PR.** `--summary` dice cosa è stato letto, saltato (e perché) e letto da GitHub; `--changed-from REF` mostra solo i workflow toccati.
 - **Linter dei workflow: altre uscite.** `--format github` (annotazioni sulla riga), `--template TESTO` con campi fissi e `--policy-schema`, il JSON Schema del file di policy.

@@ -5577,5 +5577,9 @@
  "lint.run_summary": "本次运行：本地文件 {files} 个，远程仓库 {remote} 个，经 GitHub 读取仓库 {calls} 次，跳过 {skipped} 项。",
  "lint.unchanged_files": "有结果的未改动文件",
  "lint.help_root_aware": "从仓库内的文件夹读取该仓库的工作流",
- "lint.help_branches": "同时读取此 git 分支的工作流（本地；多分支相同文件只判定一次）"
+ "lint.help_branches": "同时读取此 git 分支的工作流（本地；多分支相同文件只判定一次）",
+ "lint.help_trigger_class": "仅可由以下方式启动的工作流：outsider、privileged、scheduled、manual 或 code",
+ "lint.help_report": "将结果连同本次运行的上下文（版本、规则、选项）写入文件",
+ "lint.help_explain_diff": "说明用 --report 生成的两个报告为何不同",
+ "lint.diff_summary": "已说明 {n} 处差异。"
 }

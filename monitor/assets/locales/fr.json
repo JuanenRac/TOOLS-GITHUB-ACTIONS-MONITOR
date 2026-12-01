@@ -5577,5 +5577,9 @@
  "lint.run_summary": "Passage : {files} fichier(s) locaux, {remote} dépôt(s) distants, {calls} lecture(s) de dépôt via GitHub, {skipped} ignorés.",
  "lint.unchanged_files": "fichiers inchangés avec constats",
  "lint.help_root_aware": "depuis un dossier d'un dépôt, lire les workflows de ce dépôt",
- "lint.help_branches": "lire aussi les workflows de cette branche git (local ; le même fichier sur plusieurs branches est jugé une fois)"
+ "lint.help_branches": "lire aussi les workflows de cette branche git (local ; le même fichier sur plusieurs branches est jugé une fois)",
+ "lint.help_trigger_class": "seulement les workflows pouvant être lancés par : outsider, privileged, scheduled, manual ou code",
+ "lint.help_report": "écrire les constats avec le contexte de ce passage (version, règles, options) dans un fichier",
+ "lint.help_explain_diff": "dire pourquoi deux rapports faits avec --report diffèrent",
+ "lint.diff_summary": "{n} différence(s) expliquée(s)."
 }

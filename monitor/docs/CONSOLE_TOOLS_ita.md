@@ -122,3 +122,7 @@ I gruppi sono `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`,
 ## Da dove vengono i file
 
 `--root-aware` permette di eseguire il linter da una sottocartella. `--branches main --branches release` legge anche quei rami (git locale, senza rete); un risultato elenca i suoi `branches`. Un'ancora `&nome` è valutata sulla sua riga e i suoi usi `*nome` compaiono in `alias_lines`.
+
+## Chi può avviare un workflow e differenze tra rapporti
+
+Classi: `outsider`, `privileged`, `scheduled`, `manual`, `code`. `--trigger-class privileged` mostra solo i workflow avviati da quegli eventi. `--report oggi.json` poi `--explain-diff ieri.json oggi.json` dice cosa è cambiato e perché.

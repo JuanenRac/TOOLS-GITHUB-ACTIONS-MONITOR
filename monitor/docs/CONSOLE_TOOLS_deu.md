@@ -122,3 +122,7 @@ Die Gruppen sind `supply_chain`, `permissions`, `secrets`, `injection`, `trigger
 ## Herkunft der Dateien
 
 `--root-aware` erlaubt den Start aus einem Unterordner. `--branches main --branches release` liest auch diese Zweige (lokales git, kein Netz); ein Befund nennt seine `branches`. Ein Anker `&name` wird in seiner Zeile bewertet, seine `*name`-Verwendungen stehen in `alias_lines`.
+
+## Wer einen Workflow starten kann, und Berichtsunterschiede
+
+Klassen: `outsider`, `privileged`, `scheduled`, `manual`, `code`. `--trigger-class privileged` zeigt nur dadurch gestartete Workflows. `--report heute.json`, dann `--explain-diff gestern.json heute.json` sagt, was sich warum geändert hat.

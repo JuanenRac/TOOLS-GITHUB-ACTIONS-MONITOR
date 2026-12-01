@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: quién lo puede iniciar y por qué difieren dos informes.** `--trigger-class` conserva los workflows que pueden iniciar ajenos, eventos privilegiados, horarios, manos o pushes; `--report FICHERO` guarda los hallazgos con el contexto de la pasada y `--explain-diff VIEJO NUEVO` dice por qué difieren dos informes (versión, reglas, opciones, fichero cambiado).
 - **Linter de workflows: de dónde salen los ficheros.** `--root-aware` encuentra el repositorio desde cualquier carpeta de dentro, `--branches REF` lee otras ramas con git y juzga una sola vez un fichero igual en varias ramas, y un ancla YAML se juzga donde está escrita, con las líneas de sus alias.
 - **Linter de workflows: resumen de la pasada y modo PR.** `--summary` dice qué se leyó, qué se omitió (y por qué) y qué se leyó por GitHub; `--changed-from REF` muestra solo los workflows que toca el cambio.
 - **Linter de workflows: más salidas.** `--format github` (anotaciones en la línea), `--template TEXTO` con un juego fijo de campos y `--policy-schema`, el JSON Schema del fichero de política.

@@ -5577,5 +5577,9 @@
  "lint.run_summary": "Lauf: {files} lokale Datei(en), {remote} entfernte(s) Repository(s), {calls} Repository-Abruf(e) über GitHub, {skipped} übersprungen.",
  "lint.unchanged_files": "unveränderte Dateien mit Befunden",
  "lint.help_root_aware": "aus einem Ordner im Repository die Workflows dieses Repositorys lesen",
- "lint.help_branches": "auch die Workflows dieses Git-Zweigs lesen (lokal; gleiche Datei auf mehreren Zweigen wird einmal bewertet)"
+ "lint.help_branches": "auch die Workflows dieses Git-Zweigs lesen (lokal; gleiche Datei auf mehreren Zweigen wird einmal bewertet)",
+ "lint.help_trigger_class": "nur Workflows, die gestartet werden können durch: outsider, privileged, scheduled, manual oder code",
+ "lint.help_report": "die Befunde mit dem Kontext dieses Laufs (Version, Regeln, Optionen) in eine Datei schreiben",
+ "lint.help_explain_diff": "erklären, warum sich zwei mit --report erstellte Berichte unterscheiden",
+ "lint.diff_summary": "{n} Unterschied(e) erklärt."
 }

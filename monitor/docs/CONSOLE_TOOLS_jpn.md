@@ -122,3 +122,7 @@
 ## ファイルの取得元
 
 `--root-aware` でサブフォルダーから実行できます。`--branches main --branches release` はそれらのブランチも読み（ローカル git、ネットワークなし）、指摘に `branches` を示します。アンカー `&name` は自身の行で判定し、`*name` の使用箇所は `alias_lines` に出ます。
+
+## 起動できる者とレポートの差異
+
+分類: `outsider`、`privileged`、`scheduled`、`manual`、`code`。`--trigger-class privileged` はそのイベントで起動するワークフローだけを表示します。`--report today.json` のあと `--explain-diff yesterday.json today.json` で変更点と理由が分かります。
