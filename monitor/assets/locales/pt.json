@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "mostrar apenas os resultados que não estão neste ficheiro de linha de base",
  "lint.help_write_baseline": "escrever o que é encontrado agora num ficheiro de linha de base",
  "lint.bad_baseline": "Linha de base {name} inutilizável ({reason}); nada foi ocultado nem lido.",
- "lint.baseline_written": "{n} resultado(s) escritos em {name}."
+ "lint.baseline_written": "{n} resultado(s) escritos em {name}.",
+ "lint.help_never_suppress": "uma regra que nenhum filtro ou linha de base pode ocultar",
+ "lint.help_preview_ignore": "dizer o que esta isenção ocultaria, sem o ocultar",
+ "lint.help_exempt_topic": "com --remote: ignorar os repositórios com este tópico",
+ "lint.preview": "Esta isenção ocultaria {hidden} de {total} resultado(s):",
+ "lint.topic_exempt": "{name}: ignorado, isento pelo tópico {topic}."
 }

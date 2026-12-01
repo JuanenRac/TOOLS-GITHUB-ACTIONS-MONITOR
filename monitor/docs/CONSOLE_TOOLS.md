@@ -98,3 +98,7 @@ Expressions written by you are refused when they are longer than 200 characters,
 ## Baseline
 
 Adopt the linter without noise: `--write-baseline lint_baseline.json` once, then `--baseline lint_baseline.json`. A finding is recognised after the file is edited elsewhere.
+
+## Safe exemptions
+
+In the policy file, `"never_suppress": ["secrets_in_clear"]` keeps a rule visible whatever comments, exemptions or filters say, and `"exempt_topics"` lists topics. Try an exemption first: `--preview-ignore ':release*:*'`.

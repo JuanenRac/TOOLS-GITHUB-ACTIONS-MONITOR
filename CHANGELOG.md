@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Workflow linter: safe exemptions.** `never_suppress` in the policy file (and `--never-suppress`) names rules nothing can silence; `--preview-ignore` shows what an exemption would hide; `--exempt-topic` skips remote repositories by topic (one read each, at most 20).
 - **Workflow linter: baseline.** `--write-baseline FILE` records what is there today and `--baseline FILE` shows only what is new. A baseline with a mistake hides nothing.
 - **Workflow linter: ignore by position and filter.** `--ignore FILE:RULE[:LINE[:COL]]`, `--exclude-path`, `--exclude-message`, the comment `# monitor-lint: ignore-file RULE`, and `line` and `message` in the exemptions of the policy file.
 - **Workflow linter: sensitivity and confidence.** `--sensitivity` (auditor, pedantic, regular) and `--min-confidence`, also as `sensitivity` and `min_confidence` of the policy file. Nothing is hidden unless asked.

@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: sichere Ausnahmen.** `never_suppress` in der Richtlinie (und `--never-suppress`) nennt Regeln, die nichts stummschalten kann; `--preview-ignore` zeigt, was eine Ausnahme ausblenden würde; `--exempt-topic` überspringt entfernte Repositorys nach Topic (je ein Lesezugriff, höchstens 20).
 - **Workflow-Linter: Baseline.** `--write-baseline DATEI` hält den heutigen Stand fest, `--baseline DATEI` zeigt nur Neues. Eine fehlerhafte Baseline blendet nichts aus.
 - **Workflow-Linter: nach Position ignorieren und filtern.** `--ignore DATEI:REGEL[:ZEILE[:SPALTE]]`, `--exclude-path`, `--exclude-message`, der Kommentar `# monitor-lint: ignore-file REGEL` sowie `line` und `message` in den Ausnahmen der Richtlinie.
 - **Workflow-Linter: Empfindlichkeit und Sicherheit.** `--sensitivity` (auditor, pedantic, regular) und `--min-confidence`, auch als `sensitivity` und `min_confidence` der Richtliniendatei. Ohne Auswahl wird nichts ausgeblendet.

@@ -98,3 +98,7 @@ Eigene Ausdrücke werden abgelehnt, wenn sie länger als 200 Zeichen sind, eine 
 ## Baseline
 
 Den Linter ohne Lärm einführen: einmal `--write-baseline lint_baseline.json`, danach `--baseline lint_baseline.json`. Ein Befund wird auch nach Änderungen an anderer Stelle erkannt.
+
+## Sichere Ausnahmen
+
+In der Richtliniendatei hält `"never_suppress": ["secrets_in_clear"]` eine Regel sichtbar, egal was Kommentare, Ausnahmen oder Filter sagen; `"exempt_topics"` listet Topics. Eine Ausnahme zuerst prüfen: `--preview-ignore ':release*:*'`.

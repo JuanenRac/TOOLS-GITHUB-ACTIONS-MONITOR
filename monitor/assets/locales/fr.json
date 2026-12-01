@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "montrer seulement les constats absents de ce fichier de référence",
  "lint.help_write_baseline": "écrire les constats actuels dans un fichier de référence",
  "lint.bad_baseline": "Référence {name} inutilisable ({reason}) ; rien n'a été masqué ni lu.",
- "lint.baseline_written": "{n} constat(s) écrits dans {name}."
+ "lint.baseline_written": "{n} constat(s) écrits dans {name}.",
+ "lint.help_never_suppress": "une règle qu'aucun filtre ni référence ne peut masquer",
+ "lint.help_preview_ignore": "dire ce que cette exemption masquerait, sans le masquer",
+ "lint.help_exempt_topic": "avec --remote : ignorer les dépôts ayant ce sujet",
+ "lint.preview": "Cette exemption masquerait {hidden} constat(s) sur {total} :",
+ "lint.topic_exempt": "{name} : ignoré, exempté par son sujet {topic}."
 }

@@ -98,3 +98,7 @@
 ## ベースライン
 
 ノイズなしで導入できます。最初に `--write-baseline lint_baseline.json`、以後は `--baseline lint_baseline.json`。他の場所を編集しても指摘は識別されます。
+
+## 安全な除外
+
+ポリシーファイルの `"never_suppress": ["secrets_in_clear"]` は、コメント・除外・フィルターに関係なく規則を表示し続けます。`"exempt_topics"` はトピックの一覧です。先に `--preview-ignore ':release*:*'` で確認できます。

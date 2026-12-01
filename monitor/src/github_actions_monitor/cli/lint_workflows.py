@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_flow, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_exempt, lint_flow, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -192,8 +192,11 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lines = bounded(text)
     found = []
     whole = {match.group(1) for line in lines for match in [IGNORE_FILE_RE.match(line)] if match}
+    never = rules.get("_never") or ()
 
     def silenced(number, rule):
+        if rule in never:      # no comment can silence it
+            return False
         if whole & {rule, "all"}:
             return True
         for index in (number - 1, number - 2):      # the line itself and the one before
@@ -287,7 +290,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
-    return lint_select.shown(lint_model.seal(found), rules.get("_show"))      # sealed first: a fingerprint never depends on what is shown
+    return lint_select.shown(lint_model.seal(found), rules.get("_show"), never)      # sealed first: a fingerprint never depends on what is shown
 
 
 def block_end(lines, start):
@@ -462,7 +465,8 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
 def _lint_repo(repo, texts, rules, ignore, maintenance):
     """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
     mine = lint_policy.rules_for(rules, repo)
-    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]
+    never = (mine or {}).get("_never") or ()
+    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if f["rule"] in never or (not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f))]
 
 
 def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
@@ -542,6 +546,22 @@ def details(finding):
             i18n.t("lint.observed", text=finding["observed"] or "-"), i18n.t("lint.expected", text=finding["expected"]), i18n.t(lint_registry.fix_key(finding["rule"]))]
 
 
+MAX_TOPIC_READS = 20
+
+
+def repo_topics(name):
+    """The topics of OWNER/REPO (one read); [] when they cannot be read, so the repository is NOT exempted."""
+    from github_actions_monitor.integrations import remote_workflows
+    owner, _, repo = str(name).partition("/")
+    if not (remote_workflows.NAME_RE.match(owner) and remote_workflows.NAME_RE.match(repo)):
+        return []
+    try:
+        names = _gh_json(f"repos/{owner}/{repo}/topics").get("names")
+    except Exception:      # noqa: BLE001
+        return []
+    return names if isinstance(names, list) else []
+
+
 def _say_maintenance(summary):
     """On the standard error, what the check of archived actions could and could not do (so a run with no network is never read as 'all actions are healthy')."""
     if summary["unread"] or summary["skipped"]:
@@ -567,6 +587,9 @@ def main(argv=None):
     ap.add_argument("--exclude-message", action="append", metavar="REGEX", default=[], help=i18n.t("lint.help_exclude_message"))
     ap.add_argument("--baseline", metavar="FILE", help=i18n.t("lint.help_baseline"))
     ap.add_argument("--write-baseline", metavar="FILE", help=i18n.t("lint.help_write_baseline"))
+    ap.add_argument("--never-suppress", action="append", metavar="RULE", choices=RULES, default=[], help=i18n.t("lint.help_never_suppress"))
+    ap.add_argument("--preview-ignore", metavar="REPO:FILE:RULE", help=i18n.t("lint.help_preview_ignore"))
+    ap.add_argument("--exempt-topic", action="append", metavar="TOPIC", default=[], help=i18n.t("lint.help_exempt_topic"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -601,13 +624,23 @@ def main(argv=None):
     if args.anon:
         from github_actions_monitor.app import toolconfig
         config = toolconfig.raw_config()
-    for name in args.remote or []:
+    for index, name in enumerate(args.remote or []):
+        if args.exempt_topic and index < MAX_TOPIC_READS:      # one read per repository, capped
+            topic = lint_exempt.exempt_topic(repo_topics(name), args.exempt_topic)
+            if topic:
+                print(i18n.t("lint.topic_exempt", name=name, topic=topic), file=sys.stderr)
+                continue
         found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health)
         findings += [dict(f, repo=name) for f in found]
         unread += 1 if failure else 0
     if health is not None:
         _say_maintenance(health.summary())
-    findings = lint_ignore.keep(findings, specs, args.exclude_path, args.exclude_message, lambda rule: i18n.t("lint.rule." + rule))
+    findings = lint_ignore.keep(findings, specs, args.exclude_path, args.exclude_message, lambda rule: i18n.t("lint.rule." + rule), args.never_suppress)
+    if args.preview_ignore:      # says what an exemption would hide; hides nothing
+        hidden, kept = lint_exempt.preview(findings, args.preview_ignore, never=args.never_suppress)
+        print(i18n.t("lint.preview", hidden=len(hidden), total=len(hidden) + len(kept)), file=sys.stderr)
+        for f in hidden:
+            print(f"  {f['file']}:{f['line']}: {f['rule']}", file=sys.stderr)
     if args.write_baseline:
         try:
             Path(args.write_baseline).write_text(lint_baseline.dump(findings), encoding="utf-8", newline="\n")
@@ -615,7 +648,7 @@ def main(argv=None):
             print(i18n.t("lint.bad_baseline", name=args.write_baseline, reason=type(error).__name__), file=sys.stderr)
             return EXIT_NOT_READ
         print(i18n.t("lint.baseline_written", n=len(findings), name=args.write_baseline), file=sys.stderr)
-    findings = lint_baseline.new_only(findings, known)
+    findings = lint_baseline.new_only(findings, known, args.never_suppress)
     if args.sensitivity or args.min_confidence:
         findings = lint_select.shown(findings, {"sensitivity": args.sensitivity, "min_confidence": args.min_confidence})
     if args.json:

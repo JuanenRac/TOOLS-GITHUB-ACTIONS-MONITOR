@@ -98,3 +98,7 @@ As expressões escritas por si são recusadas se passarem de 200 caracteres, rep
 ## Linha de base
 
 Adote o linter sem ruído: `--write-baseline lint_baseline.json` uma vez e depois `--baseline lint_baseline.json`. Um resultado é reconhecido mesmo depois de o ficheiro ser editado noutro ponto.
+
+## Isenções seguras
+
+No ficheiro de política, `"never_suppress": ["secrets_in_clear"]` mantém uma regra visível digam o que disserem comentários, isenções ou filtros, e `"exempt_topics"` enumera tópicos. Experimente primeiro: `--preview-ignore ':release*:*'`.

@@ -98,3 +98,7 @@ Las expresiones que escribes se rechazan si pasan de 200 caracteres, repiten un 
 ## Línea base
 
 Adopta el linter sin ruido: `--write-baseline lint_baseline.json` una vez y después `--baseline lint_baseline.json`. Un hallazgo se reconoce aunque el fichero se edite en otro sitio.
+
+## Exenciones seguras
+
+En el fichero de política, `"never_suppress": ["secrets_in_clear"]` mantiene visible una regla digan lo que digan comentarios, exenciones o filtros, y `"exempt_topics"` lista topics. Prueba antes una exención: `--preview-ignore ':release*:*'`.

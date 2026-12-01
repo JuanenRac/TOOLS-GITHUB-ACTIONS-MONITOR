@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : exemptions sûres.** `never_suppress` dans la politique (et `--never-suppress`) nomme des règles impossibles à faire taire ; `--preview-ignore` montre ce qu'une exemption masquerait ; `--exempt-topic` ignore des dépôts distants par sujet (une lecture chacun, 20 au plus).
 - **Linter de workflows : référence.** `--write-baseline FICHIER` note l'existant et `--baseline FICHIER` ne montre que le nouveau. Une référence erronée ne masque rien.
 - **Linter de workflows : ignorer par position et filtrer.** `--ignore FICHIER:RÈGLE[:LIGNE[:COL]]`, `--exclude-path`, `--exclude-message`, le commentaire `# monitor-lint: ignore-file RÈGLE`, et `line` et `message` dans les exemptions de la politique.
 - **Linter de workflows : sensibilité et confiance.** `--sensitivity` (auditor, pedantic, regular) et `--min-confidence`, aussi comme `sensitivity` et `min_confidence` du fichier de politique. Rien n'est masqué sans demande.

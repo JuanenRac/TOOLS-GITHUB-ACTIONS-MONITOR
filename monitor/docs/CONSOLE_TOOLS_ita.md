@@ -98,3 +98,7 @@ Le espressioni scritte da te vengono rifiutate se superano 200 caratteri, ripeto
 ## Riferimento
 
 Adotta il linter senza rumore: `--write-baseline lint_baseline.json` una volta, poi `--baseline lint_baseline.json`. Un risultato viene riconosciuto anche dopo modifiche altrove.
+
+## Esenzioni sicure
+
+Nel file di policy, `"never_suppress": ["secrets_in_clear"]` mantiene visibile una regola qualunque cosa dicano commenti, esenzioni o filtri, e `"exempt_topics"` elenca topic. Prova prima: `--preview-ignore ':release*:*'`.

@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "nur Befunde zeigen, die nicht in dieser Baseline-Datei stehen",
  "lint.help_write_baseline": "die jetzigen Befunde in eine Baseline-Datei schreiben",
  "lint.bad_baseline": "Baseline {name} nicht nutzbar ({reason}); nichts ausgeblendet oder gelesen.",
- "lint.baseline_written": "{n} Befund(e) nach {name} geschrieben."
+ "lint.baseline_written": "{n} Befund(e) nach {name} geschrieben.",
+ "lint.help_never_suppress": "eine Regel, die kein Filter und keine Baseline ausblenden kann",
+ "lint.help_preview_ignore": "zeigen, was diese Ausnahme ausblenden würde, ohne es zu tun",
+ "lint.help_exempt_topic": "mit --remote: Repositorys mit diesem Topic überspringen",
+ "lint.preview": "Diese Ausnahme würde {hidden} von {total} Befund(en) ausblenden:",
+ "lint.topic_exempt": "{name}: übersprungen, wegen Topic {topic} ausgenommen."
 }

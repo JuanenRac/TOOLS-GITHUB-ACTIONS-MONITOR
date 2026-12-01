@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "mostra solo i risultati assenti da questo file di riferimento",
  "lint.help_write_baseline": "scrivi i risultati attuali in un file di riferimento",
  "lint.bad_baseline": "Riferimento {name} non utilizzabile ({reason}); nulla è stato nascosto o letto.",
- "lint.baseline_written": "{n} risultato/i scritti in {name}."
+ "lint.baseline_written": "{n} risultato/i scritti in {name}.",
+ "lint.help_never_suppress": "una regola che nessun filtro o riferimento può nascondere",
+ "lint.help_preview_ignore": "mostra cosa nasconderebbe questa esenzione, senza nasconderlo",
+ "lint.help_exempt_topic": "con --remote: salta i repository con questo topic",
+ "lint.preview": "Questa esenzione nasconderebbe {hidden} di {total} risultato/i:",
+ "lint.topic_exempt": "{name}: saltato, esente per il topic {topic}."
 }

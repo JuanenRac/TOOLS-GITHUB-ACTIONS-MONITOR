@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "mostrar solo los hallazgos que no están en este fichero de línea base",
  "lint.help_write_baseline": "escribir lo que se encuentra ahora en un fichero de línea base",
  "lint.bad_baseline": "Línea base {name} no utilizable ({reason}); no se ocultó ni leyó nada.",
- "lint.baseline_written": "{n} hallazgo(s) escritos en {name}."
+ "lint.baseline_written": "{n} hallazgo(s) escritos en {name}.",
+ "lint.help_never_suppress": "una regla que ningún filtro ni línea base puede ocultar",
+ "lint.help_preview_ignore": "decir qué ocultaría esta exención, sin ocultarlo",
+ "lint.help_exempt_topic": "con --remote: saltar los repositorios que tienen este topic",
+ "lint.preview": "Esta exención ocultaría {hidden} de {total} hallazgo(s):",
+ "lint.topic_exempt": "{name}: omitido, exento por su topic {topic}."
 }

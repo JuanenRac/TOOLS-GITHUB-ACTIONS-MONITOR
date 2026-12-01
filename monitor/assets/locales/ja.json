@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "このベースラインにない指摘だけを表示",
  "lint.help_write_baseline": "現在の指摘をベースラインファイルに書き出す",
  "lint.bad_baseline": "ベースライン {name} は使用できません（{reason}）。何も隠さず、読み込みもしていません。",
- "lint.baseline_written": "{n} 件の指摘を {name} に書き出しました。"
+ "lint.baseline_written": "{n} 件の指摘を {name} に書き出しました。",
+ "lint.help_never_suppress": "フィルターやベースラインで隠せない規則",
+ "lint.help_preview_ignore": "この除外で隠れる内容を示す（実際には隠さない）",
+ "lint.help_exempt_topic": "--remote 使用時、このトピックを持つリポジトリを省略",
+ "lint.preview": "この除外では {total} 件中 {hidden} 件が隠れます:",
+ "lint.topic_exempt": "{name}: トピック {topic} により除外しました。"
 }

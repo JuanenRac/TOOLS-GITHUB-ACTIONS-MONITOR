@@ -98,3 +98,7 @@
 ## 基线
 
 无噪声地采用检查器：先运行一次 `--write-baseline lint_baseline.json`，之后使用 `--baseline lint_baseline.json`。文件其他位置被修改后，结果仍能识别。
+
+## 安全豁免
+
+在策略文件中，`"never_suppress": ["secrets_in_clear"]` 使规则无论注释、豁免或过滤如何都保持可见，`"exempt_topics"` 列出主题。先试用：`--preview-ignore ':release*:*'`。

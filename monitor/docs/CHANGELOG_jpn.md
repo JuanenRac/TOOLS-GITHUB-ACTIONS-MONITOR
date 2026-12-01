@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローリンター: 安全な除外。** ポリシーの `never_suppress`（と `--never-suppress`）は何も抑止できない規則を指定します。`--preview-ignore` は除外で隠れる内容を示し、`--exempt-topic` はトピックでリモートリポジトリを省略します（各 1 回の読み取り、最大 20）。
 - **ワークフローリンター: ベースライン。** `--write-baseline FILE` で現状を記録し、`--baseline FILE` で新しいものだけを表示します。誤りのあるベースラインは何も隠しません。
 - **ワークフローリンター: 位置指定の無視とフィルター。** `--ignore FILE:RULE[:LINE[:COL]]`、`--exclude-path`、`--exclude-message`、コメント `# monitor-lint: ignore-file RULE`、ポリシーの除外項目の `line` と `message`。
 - **ワークフローリンター: 感度と信頼度。** `--sensitivity`（auditor、pedantic、regular）と `--min-confidence`。ポリシーファイルの `sensitivity` と `min_confidence` でも指定できます。指定しなければ何も隠しません。

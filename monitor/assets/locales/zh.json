@@ -5552,5 +5552,10 @@
  "lint.help_baseline": "仅显示不在此基线文件中的结果",
  "lint.help_write_baseline": "将当前结果写入基线文件",
  "lint.bad_baseline": "基线 {name} 不可用（{reason}）；未隐藏或读取任何内容。",
- "lint.baseline_written": "已将 {n} 条结果写入 {name}。"
+ "lint.baseline_written": "已将 {n} 条结果写入 {name}。",
+ "lint.help_never_suppress": "任何过滤条件或基线都无法隐藏的规则",
+ "lint.help_preview_ignore": "说明此豁免会隐藏什么，但不实际隐藏",
+ "lint.help_exempt_topic": "配合 --remote：跳过带有此主题的仓库",
+ "lint.preview": "此豁免将隐藏 {total} 条结果中的 {hidden} 条：",
+ "lint.topic_exempt": "{name}：因主题 {topic} 豁免，已跳过。"
 }

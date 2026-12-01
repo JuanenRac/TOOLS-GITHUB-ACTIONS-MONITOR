@@ -15,7 +15,7 @@ import fnmatch
 import json
 import re
 
-from github_actions_monitor.security import lint_registry, lint_safe, lint_select
+from github_actions_monitor.security import lint_exempt, lint_registry, lint_safe, lint_select
 from github_actions_monitor.util import paths
 
 FILE_NAME = "lint_policy.json"
@@ -58,7 +58,7 @@ def _check_rules(rules, where, errors):
 def problems(data):
     """The mistakes of a policy (empty = valid)."""
     errors = []
-    if not _keys(data, ("version", "rules", "overrides", "ignore", "sensitivity", "min_confidence"), "policy", errors):
+    if not _keys(data, ("version", "rules", "overrides", "ignore", "sensitivity", "min_confidence", "never_suppress", "exempt_topics"), "policy", errors):
         return errors
     if data.get("version") != 1:
         errors.append("version: must be 1")
@@ -66,6 +66,8 @@ def problems(data):
         if key in data and data[key] not in allowed:
             errors.append(f"{key}: not one of {', '.join(allowed)}")
     _check_rules(data.get("rules", {}), "rules", errors)
+    lint_safe.safety_list(data.get("never_suppress", []), lint_exempt.rule_name, "never_suppress", errors)
+    lint_safe.safety_list(data.get("exempt_topics", []), lint_exempt.topic_name, "exempt_topics", errors)
     for block, limit in (("overrides", MAX_OVERRIDES), ("ignore", MAX_IGNORE)):
         items = data.get(block, [])
         if not isinstance(items, list) or len(items) > limit:
@@ -122,6 +124,8 @@ def _merge(rules, changes):
 def apply(rules, data):
     """Puts a valid policy into the rules handed to the linter, in place: its `rules` at once, its overrides and exemptions to be read for each repository."""
     _merge(rules, data.get("rules", {}))
+    rules["_never"] = tuple(data.get("never_suppress", []))
+    rules["_topics"] = tuple(data.get("exempt_topics", []))
     choice = {key: data[key] for key in ("sensitivity", "min_confidence") if key in data}
     if choice:
         rules["_show"] = choice
@@ -143,6 +147,8 @@ def rules_for(rules, repo):
 def exempted(rules, repo, finding):
     """True when an exemption of the policy covers the finding of `repo`."""
     names = (finding["file"], finding["file"].rsplit("/", 1)[-1])
+    if finding["rule"] in (rules or {}).get("_never", ()):
+        return False
     text = f"{finding.get('detail', '')} {finding.get('observed', '')}"
     return any(fnmatch.fnmatchcase(repo, repos) and (finding["rule"] in which or "*" in which) and any(fnmatch.fnmatchcase(name, files) for name in names)
                and line in (None, finding.get("line")) and (message is None or lint_safe.search(message, text) is not None)
