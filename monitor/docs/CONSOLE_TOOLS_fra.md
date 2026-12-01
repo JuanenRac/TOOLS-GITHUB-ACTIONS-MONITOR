@@ -96,6 +96,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: passe une entrée que l'action ne déclare pas. Utilisez une entrée listée dans le action.yml de cette action.
 - `--uses` affiche un enregistrement par `uses:` (forme, ref, fixation, note de version). La lecture se fait par lignes : un `uses:` construit avec des ancres ou en flux n'est pas vu.
 - `lint.local_actions.enabled` : les actions composites utilisées sont lues avec les règles actives.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

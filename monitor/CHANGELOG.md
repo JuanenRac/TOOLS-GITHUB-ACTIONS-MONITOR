@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: your own table of retired actions** (`lint.actions_table.enabled`, off; `config/lint_actions.json`).
 - **Workflow linter: local composite actions** (`lint.local_actions.enabled`, off) are read with the same rules, and files are told apart by their keys.
 - **Workflow linter: record of every action used** (`--uses`): form, ref, how it is pinned and the version note, with the limits written down.
 - **Workflow linter: inputs of actions** (`lint.rules.unknown_with.enabled`, off): `with:` is checked against the action.yml of your local actions; with `--check-with` the command also reads the one of third-party actions (at most 20 calls).

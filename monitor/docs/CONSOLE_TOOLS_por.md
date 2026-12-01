@@ -96,6 +96,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: passa uma entrada que a action não declara. Use uma entrada indicada no action.yml dessa action.
 - `--uses` mostra um registo por cada `uses:` (forma, ref, como está fixado, nota de versão). Lê por linhas: um `uses:` feito com âncoras ou mapas em linha não é visto.
 - `lint.local_actions.enabled`: as actions compostas usadas pelos workflows são lidas com as regras ativas.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

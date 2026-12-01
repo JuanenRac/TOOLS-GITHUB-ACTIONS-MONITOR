@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローのリンター: 古いアクションの独自表**（`lint.actions_table.enabled`、オフ。`config/lint_actions.json`）。
 - **ワークフローのリンター: ローカル複合アクション**（`lint.local_actions.enabled`、オフ）を同じルールで読み、ファイルはキーで判別します。
 - **ワークフローのリンター: 利用アクションの記録**（`--uses`）: 形式、ref、固定方法、バージョン注記。制限事項も明記します。
 - **ワークフローのリンター: アクションの入力**（`lint.rules.unknown_with.enabled`、オフ）: `with:` をローカルアクションの action.yml と照合します。`--check-with` を付けると外部アクションの分も読みます（最大 20 回）。

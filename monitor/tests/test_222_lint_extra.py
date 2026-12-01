@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE / "tests"))
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
 from github_actions_monitor.integrations import action_inputs  # noqa: E402
-from github_actions_monitor.security import lint_expr, lint_reach, lint_uses  # noqa: E402
+from github_actions_monitor.security import lint_validity, lint_expr, lint_reach, lint_uses  # noqa: E402
 
 SHA = "a" * 40
 HIDDEN = chr(0x202E)
@@ -212,6 +212,16 @@ class Composite(unittest.TestCase):
             found = lw.lint_path(folder, rules_with("unpinned_uses", _local_actions=True))
         self.assertEqual([(f["file"], f["rule"]) for f in found], [("a/action.yml", "unpinned_uses")])
         self.assertTrue(lw.settings({"lint": {"local_actions": {"enabled": True}}})["rules"]["_local_actions"])
+
+class ActionsTable(unittest.TestCase):
+    def test_the_person_table(self):
+        with repo({"t.json": '{"version": 1, "oldest_major": {"Me/Tool": 3}}', "bad.json": '{"version": 1, "oldest_major": {"x": "1"}}'}) as folder:
+            table = lint_validity.user_table(Path(folder) / "t.json")
+            self.assertEqual(lint_validity.user_table(Path(folder) / "bad.json"), {})
+            self.assertEqual(lint_validity.user_table(Path(folder) / "none.json"), {})
+        text = job("      - uses: me/tool@v2\n")
+        self.assertEqual(lw.lint_text(text, "ci.yml", rules_with("outdated_action")), [])
+        self.assertEqual([f["rule"] for f in lw.lint_text(text, "ci.yml", rules_with("outdated_action", _actions=table))], ["outdated_action"])
 
 
 if __name__ == "__main__":

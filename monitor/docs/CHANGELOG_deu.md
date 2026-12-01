@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: eigene Tabelle veralteter Actions** (`lint.actions_table.enabled`, aus; `config/lint_actions.json`).
 - **Workflow-Linter: lokale Composite-Actions** (`lint.local_actions.enabled`, aus) werden mit denselben Regeln gelesen; Dateien werden an ihren Schlüsseln unterschieden.
 - **Workflow-Linter: Datensatz je genutzter Action** (`--uses`): Form, Ref, Fixierung und Versionshinweis, mit beschriebenen Grenzen.
 - **Workflow-Linter: Eingaben von Actions** (`lint.rules.unknown_with.enabled`, aus): `with:` wird gegen die action.yml lokaler Actions geprüft; mit `--check-with` liest der Befehl auch die fremder Actions (höchstens 20 Aufrufe).

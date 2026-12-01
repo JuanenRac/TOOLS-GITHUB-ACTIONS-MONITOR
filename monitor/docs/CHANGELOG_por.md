@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Linter de workflows: tabela própria de actions obsoletas** (`lint.actions_table.enabled`, desligado; `config/lint_actions.json`).
 - **Linter de workflows: actions compostas locais** (`lint.local_actions.enabled`, desligado) lidas com as mesmas regras; os ficheiros distinguem-se pelas chaves.
 - **Linter de workflows: registo de cada action usada** (`--uses`): forma, ref, como está fixada e nota de versão, com as limitações descritas.
 - **Linter de workflows: entradas das actions** (`lint.rules.unknown_with.enabled`, desligado): `with:` é verificado contra o action.yml das actions locais; com `--check-with` o comando lê também o de terceiros (no máximo 20 chamadas).

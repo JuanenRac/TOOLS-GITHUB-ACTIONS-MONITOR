@@ -5352,6 +5352,8 @@
  "cfg.f.lint.evaluate.enabled": "Ausdrücke und Matrizen auswerten",
  "cfg.f.lint.simulate.enabled": "if: für Außenstehende simulieren",
  "cfg.f.lint.local_actions.enabled": "Auch eigene Composite-Actions prüfen",
+ "cfg.f.lint.actions_table.enabled": "Eigene Tabelle veralteter Actions",
+ "cfg.h.lint.actions_table.enabled": "Standardmäßig aus. Eingeschaltet liest die Regel outdated_action auch config/lint_actions.json des Monitors: {\"version\": 1, \"oldest_major\": {\"owner/name\": 3}}. Eigene Einträge ergänzen oder ersetzen die eingebauten. Eine fehlerhafte Datei wird nicht angewendet.",
  "cfg.h.lint.local_actions.enabled": "Standardmäßig aus. Eingeschaltet lesen die aktiven Regeln auch die Composite-Actions des Repositorys, die seine Workflows nutzen (höchstens 20 action.yml).",
  "cfg.h.lint.simulate.enabled": "Standardmäßig aus. Eingeschaltet berechnet der Linter das if: jedes Jobs für einen Lauf von jemandem ohne Rechte am Repository; Befunde zu Auslösern und Injektion in einem Job, den ein solcher Lauf nie starten kann, informieren nur. Eine Umgebung oder unbekannte Bedingung ändert nichts.",
  "cfg.h.lint.evaluate.enabled": "Standardmäßig aus. Eingeschaltet berechnet der Linter die in der Datei geschriebenen Bedingungen und Matrixwerte und entfernt Injektionsbefunde, die nicht eintreten können (ein Schritt, der nie läuft, ein fest vorgegebener Matrixwert). Was er nicht wissen kann, bleibt wie es war.",

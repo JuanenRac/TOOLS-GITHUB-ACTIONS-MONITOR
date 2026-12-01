@@ -96,6 +96,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: passa un input che l'action non dichiara. Usa un input elencato nell'action.yml di quell'action.
 - `--uses` mostra un record per ogni `uses:` (forma, ref, come è fissato, nota di versione). Legge per righe: un `uses:` costruito con ancore o mappe in linea non si vede.
 - `lint.local_actions.enabled`: le action composite usate dai workflow si leggono con le regole attive.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

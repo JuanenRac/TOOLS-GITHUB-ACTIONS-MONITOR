@@ -96,6 +96,7 @@
 - `unknown_with` (`lint.rules.unknown_with.enabled`)：with: がアクションの宣言していない入力を渡しています。そのアクションの action.yml にある入力を使ってください
 - `--uses` は `uses:` ごとに記録（形式、ref、固定方法、バージョン注記）を表示します。行単位で読むため、アンカーやフロー形式で作られた `uses:` は見えません。
 - `lint.local_actions.enabled`: ワークフローが使う複合アクションも有効なルールで読みます。
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

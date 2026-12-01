@@ -96,6 +96,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: übergibt eine Eingabe, die die Action nicht deklariert. Verwende eine in der action.yml dieser Action aufgeführte Eingabe.
 - `--uses` gibt je `uses:` einen Datensatz aus (Form, Ref, Fixierung, Versionshinweis). Gelesen wird zeilenweise: ein `uses:` aus Ankern oder Flow-Mappings wird nicht gesehen.
 - `lint.local_actions.enabled`: die von den Workflows genutzten Composite-Actions werden mit den aktiven Regeln gelesen.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

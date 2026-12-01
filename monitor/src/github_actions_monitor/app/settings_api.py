@@ -872,6 +872,7 @@ _f("lint", "main", "lint.scripts.enabled", "bool", restart=False, secure=True)
 _f("lint", "main", "lint.evaluate.enabled", "bool", restart=False)
 _f("lint", "main", "lint.simulate.enabled", "bool", restart=False)
 _f("lint", "main", "lint.local_actions.enabled", "bool", restart=False)
+_f("lint", "main", "lint.actions_table.enabled", "bool", restart=False, secure=True)
 for _rule in lint_registry.NAMES:
     _f("lint", "rule_" + _rule, f"lint.rules.{_rule}.enabled", "bool", label=["cfg.p.rule_on"], help="cfg.h.rule_on")
     if _rule != "archived_action":      # that rule only informs: it has no severity to choose

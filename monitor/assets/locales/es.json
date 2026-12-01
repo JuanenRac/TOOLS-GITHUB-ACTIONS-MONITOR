@@ -5352,6 +5352,8 @@
  "cfg.f.lint.evaluate.enabled": "Evaluar expresiones y matrices",
  "cfg.f.lint.simulate.enabled": "Simular el if: de alguien de fuera",
  "cfg.f.lint.local_actions.enabled": "Revisar también tus actions compuestas",
+ "cfg.f.lint.actions_table.enabled": "Tu tabla de actions obsoletas",
+ "cfg.h.lint.actions_table.enabled": "Apagado por defecto. Encendido, la regla outdated_action lee además config/lint_actions.json del monitor: {\"version\": 1, \"oldest_major\": {\"owner/name\": 3}}. Tus entradas se suman a las incluidas o las sustituyen. Un fichero con cualquier error no se aplica.",
  "cfg.h.lint.local_actions.enabled": "Apagado por defecto. Encendido, las reglas activas del linter leen también las actions compuestas del repositorio que usan sus workflows (como mucho 20 ficheros action.yml).",
  "cfg.h.lint.simulate.enabled": "Apagado por defecto. Encendido, el linter calcula el if: de cada job para una ejecución arrancada por alguien sin permisos en el repositorio; los avisos de disparadores e inyección de un job que esa ejecución nunca puede arrancar quedan como información. Un entorno o una condición desconocida no cambian nada.",
  "cfg.h.lint.evaluate.enabled": "Apagado por defecto. Encendido, el linter calcula las condiciones y los valores de matrix escritos en el fichero y quita los avisos de inyección que no pueden ocurrir (un paso que nunca corre, un valor de matriz fijado en el fichero). Lo que no puede saber queda igual.",

@@ -66,6 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
+from github_actions_monitor.util import paths  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
@@ -150,6 +151,8 @@ def settings(config):
         out["rules"]["_simulate"] = True
     if _on(user, "local_actions"):
         out["rules"]["_local_actions"] = True
+    if _on(user, "actions_table"):
+        out["rules"]["_actions"] = lint_validity.user_table(paths.folder("config") / "lint_actions.json")
     if _on(user, "scripts"):
         out["rules"]["_scripts"] = True
     if isinstance(user.get("own_owners"), list):
@@ -290,7 +293,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             add("no_timeout", start, job, end_line=block_end(lines, start))
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
-    lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
     lint_schema.scan(lines, add, {rule for rule in lint_schema.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_context.scan(lines, add, {rule for rule in lint_context.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_evaluate"):

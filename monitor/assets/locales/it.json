@@ -5352,6 +5352,8 @@
  "cfg.f.lint.evaluate.enabled": "Valutare espressioni e matrici",
  "cfg.f.lint.simulate.enabled": "Simulare l'if: di un estraneo",
  "cfg.f.lint.local_actions.enabled": "Controllare anche le action composite",
+ "cfg.f.lint.actions_table.enabled": "La tua tabella di action superate",
+ "cfg.h.lint.actions_table.enabled": "Disattivato per impostazione predefinita. Attivato, la regola outdated_action legge anche config/lint_actions.json del monitor: {\"version\": 1, \"oldest_major\": {\"owner/name\": 3}}. Le tue voci si aggiungono a quelle incluse o le sostituiscono. Un file con errori non viene applicato.",
  "cfg.h.lint.local_actions.enabled": "Disattivato per impostazione predefinita. Attivato, le regole attive leggono anche le action composite del repository usate dai suoi workflow (al massimo 20 file action.yml).",
  "cfg.h.lint.simulate.enabled": "Disattivato per impostazione predefinita. Attivato, il linter calcola l'if: di ogni job per un'esecuzione avviata da chi non ha diritti sul repository; le segnalazioni su trigger e iniezione di un job che non può mai avviare sono solo informative. Un ambiente o una condizione ignota non cambia nulla.",
  "cfg.h.lint.evaluate.enabled": "Disattivato per impostazione predefinita. Attivato, il linter calcola le condizioni e i valori di matrice scritti nel file ed elimina le segnalazioni di iniezione impossibili (un passo che non gira mai, un valore di matrice fissato nel file). Ciò che non può sapere resta com'era.",
