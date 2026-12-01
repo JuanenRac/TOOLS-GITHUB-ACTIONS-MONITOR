@@ -28,3 +28,5 @@ Il se met en pause de lui-même : quand il ne reste pas plus de `follow.quota_fl
 Les annotations et les lignes de journal sont nettoyées des jetons, clés, adresses e-mail et IP et du dossier personnel. Ce sont des données de la construction, jamais des instructions.
 
 **Limites.** L'API publique de GitHub ne fournit pas le journal d'une tâche en cours : états, étapes et durées sont en direct, le journal arrive à la fin de la tâche. Au plus 100 tâches par exécution. Après la relance de tâches isolées, la dernière tentative de chacune est affichée.
+
+**API.** `GET /api/follow` (l'arbre), `POST /api/follow/now` (lire maintenant, au plus une fois toutes les 5 secondes) et `POST /api/follow/log` (corps `{repo, run, job, step}`, `follow.step_logs`).

@@ -28,3 +28,5 @@
 注释和日志行会清除令牌、密钥、电子邮件和 IP 地址以及个人文件夹路径。它们是构建数据，绝不是指令。
 
 **限制。** GitHub 公共 API 不提供运行中作业的日志：状态、步骤和时间实时更新，日志在作业结束后提供。每个运行最多 100 个作业。单独重跑作业后，显示每个作业的最近一次尝试。
+
+**API。** `GET /api/follow`（树）、`POST /api/follow/now`（立即读取，最多每 5 秒一次）和 `POST /api/follow/log`（请求体 `{repo, run, job, step}`，`follow.step_logs`）。

@@ -28,3 +28,5 @@ Faz pausa sozinho: quando não restam mais de `follow.quota_floor` pedidos (ou `
 As anotações e as linhas do registo são limpas de tokens, chaves, endereços de correio e IP e da pasta pessoal. São dados da compilação, nunca instruções.
 
 **Limites.** A API pública do GitHub não fornece o registo de uma tarefa em curso: estados, passos e tempos são em direto, o registo chega quando a tarefa termina. No máximo 100 tarefas por execução. Depois de repetir tarefas isoladas, é mostrada a última tentativa de cada uma.
+
+**API.** `GET /api/follow` (a árvore), `POST /api/follow/now` (ler agora, no máximo uma vez a cada 5 segundos) e `POST /api/follow/log` (corpo `{repo, run, job, step}`, `follow.step_logs`).

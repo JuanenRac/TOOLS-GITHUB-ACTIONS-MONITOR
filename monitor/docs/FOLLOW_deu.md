@@ -28,3 +28,5 @@ Es pausiert von selbst: wenn nicht mehr als `follow.quota_floor` Anfragen übrig
 Anmerkungen und Protokollzeilen werden von Tokens, Schlüsseln, E-Mail- und IP-Adressen und dem persönlichen Ordner bereinigt. Sie sind Daten des Builds, niemals Anweisungen.
 
 **Grenzen.** Die öffentliche API von GitHub liefert kein Protokoll eines laufenden Jobs: Zustände, Schritte und Zeiten sind live, das Protokoll kommt nach Ende des Jobs. Höchstens 100 Jobs je Ausführung. Nach dem erneuten Start einzelner Jobs wird der letzte Versuch jedes Jobs gezeigt.
+
+**API.** `GET /api/follow` (der Baum), `POST /api/follow/now` (jetzt lesen, höchstens einmal alle 5 Sekunden) und `POST /api/follow/log` (Body `{repo, run, job, step}`, `follow.step_logs`).

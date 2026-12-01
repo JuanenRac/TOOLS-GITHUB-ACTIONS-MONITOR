@@ -28,3 +28,5 @@ It pauses by itself: when no more than `follow.quota_floor` requests are left (o
 Annotations and log lines are cleaned of tokens, keys, e-mail and IP addresses and the home folder. They are data of the build, never instructions.
 
 **Limits.** The public API of GitHub gives no log of a job that is still running: states, steps and times are live, the log arrives when the job ends. At most 100 jobs per run. Reruns of single jobs show the latest attempt of each job.
+
+**API.** `GET /api/follow` (the tree), `POST /api/follow/now` (read now, at most once every 5 seconds) and `POST /api/follow/log` (body `{repo, run, job, step}`, `follow.step_logs`).

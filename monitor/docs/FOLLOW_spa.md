@@ -28,3 +28,5 @@ Se pausa solo: cuando no quedan más de `follow.quota_floor` peticiones (o `min_
 Las anotaciones y las líneas del registro se limpian de tokens, claves, direcciones de correo e IP y de la carpeta personal. Son datos de la compilación, nunca instrucciones.
 
 **Límites.** La API pública de GitHub no da el registro de un trabajo en marcha: estados, pasos y tiempos van en directo, el registro llega cuando el trabajo termina. Como mucho 100 trabajos por ejecución. Al relanzar trabajos sueltos se muestra el último intento de cada uno.
+
+**API.** `GET /api/follow` (el árbol), `POST /api/follow/now` (leer ahora, como mucho una vez cada 5 segundos) y `POST /api/follow/log` (cuerpo `{repo, run, job, step}`, `follow.step_logs`).

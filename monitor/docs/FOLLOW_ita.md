@@ -28,3 +28,5 @@ Si mette in pausa da sé: quando non restano più di `follow.quota_floor` richie
 Annotazioni e righe del log vengono ripulite da token, chiavi, indirizzi e-mail e IP e dalla cartella personale. Sono dati della compilazione, mai istruzioni.
 
 **Limiti.** L'API pubblica di GitHub non fornisce il log di un job in corso: stati, passaggi e tempi sono dal vivo, il log arriva quando il job termina. Al massimo 100 job per esecuzione. Dopo il rilancio di singoli job è mostrato l'ultimo tentativo di ciascuno.
+
+**API.** `GET /api/follow` (l'albero), `POST /api/follow/now` (leggi ora, al massimo una volta ogni 5 secondi) e `POST /api/follow/log` (corpo `{repo, run, job, step}`, `follow.step_logs`).
