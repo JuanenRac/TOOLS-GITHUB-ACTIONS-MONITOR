@@ -24,7 +24,7 @@ SECRET_USE_RE = re.compile(r"\$\{\{\s*secrets\.([A-Za-z0-9_]{1,100})")
 DUMP_RE = re.compile(r"(?i)\btoJSON\(\s{0,8}(secrets|github)\s{0,8}\)")
 DYNAMIC_RE = re.compile(r"\bsecrets\[\s{0,8}(?![\s'\"])")
 BOT_RE = re.compile(r"github\.(?:actor|triggering_actor|event\.pull_request\.user\.login)\s{0,8}==\s{0,8}['\"]([A-Za-z0-9-]{1,60}\[bot\])['\"]")
-SHELLS_RE = re.compile(r"^\s*(?:sudo\s+(?:-[A-Za-z]+\s+)*)?(?:(?:ba|z|da)?sh|python3?|perl|ruby|node|iex|Invoke-Expression)(?:\s+-[^\s]*)*\s*(?:\Z|[;&)\"'])", re.IGNORECASE)
+SHELLS_RE = re.compile(r"^\s*(?:sudo\s+(?:-[A-Za-z]+\s+)*)?(?:(?:ba|z|da)?sh|python3?|perl|ruby|node|iex|Invoke-Expression)(?:\s+-(?![cem](?:\s|\Z))[^\s]*)*\s*(?:\Z|[;&)\"'])", re.IGNORECASE)
 FETCH_RE = re.compile(r"(?i)(?:^|[\s;&(\"'$])(?:curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\s")
 SUBSHELL_FETCH_RE = re.compile(r"(?:(?:ba|z)?sh\s+(?:-c\s+)?|source\s+)[\"']?(?:<\(|\$\()\s{0,4}(?:curl|wget)\s")
 REVERSE_SHELL_RE = re.compile(r"/dev/tcp/|\b(?:nc|ncat)\s+(?:-[A-Za-z]+\s+){0,4}-e\s")
@@ -195,6 +195,7 @@ def scan(lines, add, on):
     from_fork = bool(events & {"pull_request", "pull_request_target"})
     privileged = bool(events & {"pull_request_target", "workflow_run", "issue_comment"})
     has_secrets = any("secrets." in line for line in lines)
+    reads_status = any("$?" in line or "PIPESTATUS" in line or "LASTEXITCODE" in line for line in lines)
 
     for index, raw in enumerate(lines):
         stripped = raw.strip()
@@ -249,7 +250,7 @@ def scan(lines, add, on):
                 add("secret_build_arg", number, secret.group(1), span=secret.span())
 
         if kind:
-            _command(line, number, column, kind, add, privileged, has_secrets)
+            _command(line, number, column, kind, add, privileged, has_secrets, reads_status)
 
     if "publish_job" in on:
         _publishing(lines, program, add)
@@ -287,7 +288,7 @@ def _uses(lines, index, uses, add, events):
             add("agent_surface", number, name, kind="agent_input", span=span)
 
 
-def _command(line, number, column, kind, add, privileged, has_secrets):
+def _command(line, number, column, kind, add, privileged, has_secrets, reads_status):
     text = line[column:]
     value = INPUT_RE.search(text)
     untrusted = UNTRUSTED_RE.search(text)
@@ -313,6 +314,10 @@ def _command(line, number, column, kind, add, privileged, has_secrets):
         add("pipe_to_shell", number, "")
     if re.search(r"\|\|\s*(?:true|:|exit\s+0)\s*(?:\Z|[;)])", text):
         add("masked_failure", number, "|| true", kind="ignored_exit")
+    elif re.search(r"\|\|\s*echo\b(?![^\n]{0,400}?\bexit\b)", text):
+        add("masked_failure", number, "|| echo", kind="ignored_exit")
+    elif not reads_status and re.match(r"\s*set\s+\+e\b", text):
+        add("masked_failure", number, "set +e", kind="ignored_exit")
     npm = NPM_INSTALL_RE.search(text)
     lock = LOCK_RE.search(text)
     dependency = BRANCH_DEP_RE.search(text) if INSTALLER_RE.search(text) else None

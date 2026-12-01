@@ -26,8 +26,8 @@ MAX_SNIPPET = 200
 SECRET_REF = "${{ secrets.NAME }}"
 PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
-USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope")      # about the action, whatever its ref says today
-DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name", "publish_job")
+USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version")      # about the action, whatever its ref says today
+DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
 COMMENT_RE = re.compile(r"(^|\s)#.*$")
 
 
@@ -104,6 +104,25 @@ def expectation(rule, detail=""):
         "unpinned_image": (detail, "image@sha256:<digest>"),
         "unlocked_install": (detail, "npm ci --ignore-scripts"),
         "masked_failure": (detail, "<let the step fail>"),
+        "write_unused": (detail, PERMISSIONS),
+        "static_publish_credential": (detail, "trusted publishing + permissions: { id-token: write }"),
+        "unmasked_secret": ("fromJSON(secrets.%s)" % detail, SECRET_REF),
+        "obfuscated_code": (detail, "<readable script in the repository>"),
+        "with_injection": (detail, 'env: VALUE: ${{ ... }}  +  "$VALUE"'),
+        "privilege_escalation": (detail, "<only the access the step needs>"),
+        "secret_egress": (detail, "<only hosts you trust>"),
+        "fork_code_with_secrets": (detail, "<no secrets next to the code of a pull request>"),
+        "moving_pr_ref": (detail, "ref: ${{ github.event.pull_request.head.sha }}"),
+        "no_concurrency": ("", "concurrency: { group: release }"),
+        "deprecated_runner_syntax": (detail, ">> $GITHUB_OUTPUT"),
+        "adhoc_install": (detail, "<manifest with locked versions>"),
+        "tainted_output": (detail, 'env: VALUE: ${{ ... }}  +  "$VALUE"'),
+        "build_of_fork_code": (detail, "on: pull_request"),
+        "mutable_remote_code": (detail, "<URL of a commit or a version + checksum>"),
+        "unsigned_release": ("", "actions/attest-build-provenance"),
+        "app_key_in_pr": (detail, "<environment with required reviewers>"),
+        "sha_without_version": (detail, "uses: owner/action@<SHA> # v1.2.3"),
+        "broad_trigger": (detail, "branches: / types:"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone
