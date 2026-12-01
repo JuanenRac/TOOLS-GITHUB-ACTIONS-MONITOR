@@ -30,6 +30,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **Fewer restarts of the watchdog**: the files of the clones, the signed folders and the linter are read before the lock of the picture (a slow scan held the refresh cycle and every request of the page behind it); the first scan after a start reads several clones at a time; the time the computer was asleep no longer counts as a stuck cycle; the optional reads after a cycle stop after a third of `watchdog_minutes` and go on in the next one; the ecosystem file is read again only when it changes.
 - **The workflow linter no longer holds a cycle and the state for the AI for minutes**: the workflow files of a clone are read with git again only when a reference of its origin changed (on 136 clones, from about 1250 git processes and over two minutes to under five seconds), and only one scan runs at a time; whoever asks meanwhile gets the previous picture.
 - **A tag is no longer called later than the manifest when the manifest of the branch could not be read**: the read is tried again an hour later, and until then nothing is judged from the clone.
 - **A release draft is published only when the signatures of its files verify**, not only when the four names are there.
