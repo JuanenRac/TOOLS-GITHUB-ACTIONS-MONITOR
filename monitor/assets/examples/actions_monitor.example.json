@@ -1076,6 +1076,10 @@
         "enabled": false,
         "severity": "info"
       },
+      "image_index_digest": {
+      },
+      "image_stale_digest": {
+      },
       "archived_action": {
         "enabled": false
       },

@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー Linter: イメージのダイジェスト** (`image_index_digest` と `image_stale_digest`、いずれもオフ): `container:`、`services:`、`docker://` でダイジェスト固定されたイメージのレジストリ (Docker Hub、GHCR、Quay、MCR、匿名) を読み、固定がタグのインデックスではなく 1 つのプラットフォームのものである場合、タグが別のイメージを指している場合、レジストリにダイジェストがない場合に知らせます。読み取りは上限 `lint.maintenance.max_calls_per_tick` を共有し、`lint.maintenance.refresh_seconds` の間保持され、呼び出しが残っていなければ何も判定しません。
 - **ワークフロー Linter: 紛らわしいアクション名** (`typosquat_action`、オフ): 所有者に加えて、有名なアクションと 1 文字違いのリポジトリ名 (本物の所有者の下、または紛らわしい所有者との組み合わせ) も報告します。
 - **ワークフローリンター: 参照、到達範囲、他のブランチ** (すべてオフ): ルール `repo_jacking`、`ref_version_mismatch`、`impostor_commit` は `lint.maintenance.max_calls_per_tick` の上限内で GitHub に問い合わせます。`lint.exposure.enabled` は誰がワークフローを起動できるかを示し、チームしか届かないものを下げます。`lint.branches.enabled` はローカルクローンの最大 `lint.branches.max` ブランチのワークフローも読みます。
 - **ワークフローリンター: リポジトリが受け入れるものに関する任意ルール 6 件** (`lint.rules.<rule>.enabled`、すべてオフ): リスト外のアクション (`lint.actions.allowed`、`lint.actions.forbidden`)、特権実行が書き込むキャッシュ、名前のない定義、実行時に組み立てる変数名、書き込み権限とシークレットを持つ外部起動イベント、外部コードを実行する Dependabot。

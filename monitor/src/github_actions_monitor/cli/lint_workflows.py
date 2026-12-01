@@ -73,9 +73,9 @@ import sys
 from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
-from github_actions_monitor.integrations import action_health, action_refs, external_linters  # noqa: E402
+from github_actions_monitor.integrations import action_health, action_refs, external_linters, image_digests  # noqa: E402
 from github_actions_monitor.util import paths  # noqa: E402
-from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_supply, lint_uses, lint_validity  # noqa: E402
+from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_images, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_supply, lint_uses, lint_validity  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_validity  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_custom, lint_decision, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
@@ -350,6 +350,11 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_simulate"):
         found = lint_reach.behind_gates(found, lines)
+    if maintenance is not None and any((rules.get(r) or {}).get("enabled", False) for r in image_digests.RULES):
+        asked = [r for r in image_digests.RULES if (rules.get(r) or {}).get("enabled", False)]
+        for number, image, span in lint_images.refs(lines):
+            for rule, what, why in maintenance.images.findings(image, asked):
+                add(rule, number, what, kind=why, span=span)
     if rules.get("_exposure"):
         by_exposure(found, lint_attack.triggers(lines))
     if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):

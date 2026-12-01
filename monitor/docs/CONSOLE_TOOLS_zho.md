@@ -134,6 +134,8 @@
 - `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck 的结果（本机已安装）。按 shellcheck 代码的说明处理
 - `--startup` 用于排查未启动的运行（STARTUP_FAILURE）：只运行全部有效性规则。
 - `lint.strict_config.enabled`: 写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): 镜像的摘要属于单个平台，而不是其标签的索引. 固定索引（即标签）的摘要，使每种架构都能找到自己的镜像。
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): 镜像的标签现在指向另一个镜像，或者镜像仓库已不再有该摘要. 重新读取标签的摘要并更新固定值，或选择仍然存在的镜像。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

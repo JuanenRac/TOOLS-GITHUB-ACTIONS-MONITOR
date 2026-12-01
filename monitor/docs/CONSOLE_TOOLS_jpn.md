@@ -134,6 +134,8 @@
 - `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck の指摘（このコンピューターにインストール済み）。shellcheck のコードの説明に従ってください
 - `--startup` は開始しなかった実行（STARTUP_FAILURE）向けで、妥当性ルールだけをすべて実行します。
 - `lint.strict_config.enabled`: 誤記された安全設定や無効・暴走するパターンを黙って捨てず指摘します。
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): イメージのダイジェストがタグのインデックスではなく 1 つのプラットフォームのものです. 各アーキテクチャが自分のイメージを見つけられるよう、(タグの) インデックスのダイジェストを固定してください。
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): イメージのタグが別のイメージを指しているか、レジストリにそのダイジェストがもうありません. タグのダイジェストを読み直して固定を更新するか、まだ存在するイメージを選んでください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

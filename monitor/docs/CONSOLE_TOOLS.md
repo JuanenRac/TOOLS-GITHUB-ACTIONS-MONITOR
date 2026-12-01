@@ -134,6 +134,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `shellcheck` (`lint.rules.shellcheck.enabled`): finding of shellcheck (installed on this computer). Follow the explanation of the shellcheck code.
 - `--startup` helps with a run that did not start (STARTUP_FAILURE): only the validity rules run, all on.
 - `lint.strict_config.enabled`: misspelled safety entries and invalid or runaway patterns are named instead of dropped.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): the digest of an image is that of one platform, not of the index of its tag. Pin the digest of the index (the one of the tag) so that every architecture finds its image.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): the tag of the image points to another image now, or the registry no longer has that digest. Read the digest of the tag again and update the pin, or choose an image that still exists.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

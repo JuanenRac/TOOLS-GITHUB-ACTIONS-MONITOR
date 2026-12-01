@@ -134,6 +134,8 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `shellcheck` (`lint.rules.shellcheck.enabled`): hallazgo de shellcheck (instalado en este equipo). Sigue la explicación del código de shellcheck.
 - `--startup` ayuda con una ejecución que no arrancó (STARTUP_FAILURE): corren solo las reglas de validez, todas activas.
 - `lint.strict_config.enabled`: las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): el digest de la imagen es el de una plataforma, no el del índice de su etiqueta. Fija el digest del índice (el de la etiqueta) para que cada arquitectura encuentre su imagen.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): la etiqueta de la imagen apunta ahora a otra imagen, o el registro ya no tiene ese digest. Vuelve a leer el digest de la etiqueta y actualiza la fijación, o elige una imagen que siga existiendo.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

@@ -134,6 +134,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `shellcheck` (`lint.rules.shellcheck.enabled`): segnalazione di shellcheck (installato su questo computer). Segui la spiegazione del codice di shellcheck.
 - `--startup` aiuta con un'esecuzione non partita (STARTUP_FAILURE): girano solo le regole di validità, tutte attive.
 - `lint.strict_config.enabled`: voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): il digest dell'immagine è quello di una piattaforma, non quello dell'indice della sua etichetta. Fissa il digest dell'indice (quello dell'etichetta) così ogni architettura trova la sua immagine.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): l'etichetta dell'immagine punta ora a un'altra immagine, oppure il registro non ha più quel digest. Rileggi il digest dell'etichetta e aggiorna il pin, oppure scegli un'immagine che esiste ancora.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

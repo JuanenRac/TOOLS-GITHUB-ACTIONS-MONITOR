@@ -124,6 +124,8 @@ RULES = {      # the order is the one of the settings screen
     "zizmor": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
     "shellcheck": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
     "custom": _rule("maintenance", "info", "high", SYNTAX, optional=True),      # the rules written by the person (`custom` of the policy file)
+    "image_index_digest": _rule("reliability", "info", "high", HARDENING, optional=True),
+    "image_stale_digest": _rule("maintenance", "warn", "medium", HARDENING, optional=True, kinds={"gone": "high"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

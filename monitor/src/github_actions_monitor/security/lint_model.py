@@ -175,6 +175,8 @@ def expectation(rule, detail=""):
         "zizmor": (detail, '<zizmor clean>'),
         "shellcheck": (detail, '<shellcheck clean>'),
         "custom": (detail, "<what your rule asks for>"),
+        "image_index_digest": (detail, "<the digest of the index of the tag, not of one platform>"),
+        "image_stale_digest": (detail, "<the digest the tag points to now>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone
