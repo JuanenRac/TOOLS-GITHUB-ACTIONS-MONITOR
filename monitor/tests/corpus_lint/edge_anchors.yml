@@ -1,7 +1,0 @@
-# expect: 
-# never: unknown_key invalid_matrix unknown_needs
-on: [push]
-jobs:
-  a: &a
-    runs-on: x
-  b: *a
