@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Runs in progress, followed live** (`follow.enabled`, off; Complete). A tree of run, jobs and steps at the end of the Right now tab, with clocks that move in the page, what each job waits for, queue and runner, and annotations (`follow.annotations`, off). It reads only the unfinished runs, with ETags, while somebody looks, stops at a floor of the allowance and at a cap per hour, and offers the log of each step once its job has ended (`follow.step_logs`, off). `follow.wake_on_webhook` (off) reads at once on a webhook event.
 - **A failure the monitor swallows again and again is now an alert** (`system.repeated_failure`, a warning that names the place) after `selfwatch.repeated_failure_after` times (100; 0 never), while it is still happening.
 - **Slow steps are named in the log** (`slow step=... took=...`): a part of the upkeep of a cycle over 30 seconds, or a part of `GET /api/ai/state` over 10.
 - **How often the file of the conditional reads is written** is a setting (`cache.etag.save_every_s`, 120 seconds by default; it was after every cycle).

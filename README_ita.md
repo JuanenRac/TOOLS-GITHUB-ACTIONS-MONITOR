@@ -64,6 +64,7 @@ Come leggerlo: tutto è **solo di Complete** salvo dove dice *entrambe le edizio
 - **Report** su richiesta, o pianificati (spento) ([guida](monitor/docs/REPORT_SCHEDULE_ita.md)). TXT, PDF o JSON di una scheda.
 - **Errori e lezioni** (acceso, locale): un libro degli errori e un riepilogo prima del push ([LESSONS](monitor/docs/LESSONS_ita.md)).
 - **Download e traffico** (spento): cronologia locale con CSV; visite e cloni richiedono il permesso di push ([TRAFFIC](monitor/docs/TRAFFIC_ita.md)).
+- **Esecuzioni in corso dal vivo** (disattivato): albero di esecuzione, job e passaggi con cronometri, dipendenze e coda; log al termine di un job ([FOLLOW](monitor/docs/FOLLOW_ita.md)).
 - **Flotta per ruolo e gruppo**; API di lettura CCTray e sicurezza (spente) ([guida](monitor/docs/FLEET_APIS_ita.md)).
 
 <a name="writes"></a>
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_ita.md`](monitor/docs/POSTURE_ita.md): Postura di repository e organizzazione, sola lettura
 - [`monitor/docs/COMPLIANCE_ita.md`](monitor/docs/COMPLIANCE_ita.md): Conformità: sola lettura rigorosa, criterio di rete, rapporto, conservazione e blocco legale, registro delle azioni firmato ed esportato
 - [`monitor/docs/TRAFFIC_ita.md`](monitor/docs/TRAFFIC_ita.md): Download e traffico
+- [`monitor/docs/FOLLOW_ita.md`](monitor/docs/FOLLOW_ita.md): Esecuzioni in corso, seguite dal vivo
 - [`monitor/docs/ECOSYSTEM_TOOLS_ita.md`](monitor/docs/ECOSYSTEM_TOOLS_ita.md): Gli strumenti attorno al monitor e il loro livello di supporto
 - [`monitor/docs/EDITIONS_ita.md`](monitor/docs/EDITIONS_ita.md): Completa e Lite: cosa c'è in ciascuna edizione
 - [`monitor/docs/COLLABORATION_ita.md`](monitor/docs/COLLABORATION_ita.md): Viste di collaborazione e azioni facoltative su GitHub

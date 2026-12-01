@@ -64,6 +64,7 @@ So liest man es: Alles gibt es **nur in Complete**, außer wo *beide Editionen* 
 - **Berichte** auf Anforderung oder nach Zeitplan (aus) ([Anleitung](monitor/docs/REPORT_SCHEDULE_deu.md)). TXT, PDF oder JSON eines Reiters.
 - **Fehler und Lehren** (ein, lokal): ein Fehlerbuch und eine Kurzinfo vor dem Push ([LESSONS](monitor/docs/LESSONS_deu.md)).
 - **Downloads und Zugriffe** (aus): lokaler Verlauf mit CSV; Besuche und Klone verlangen Push-Rechte ([TRAFFIC](monitor/docs/TRAFFIC_deu.md)).
+- **Laufende Ausführungen live** (aus): Baum aus Ausführung, Jobs und Schritten mit Uhren, Abhängigkeiten und Warteschlange; Protokolle nach Ende eines Jobs ([FOLLOW](monitor/docs/FOLLOW_deu.md)).
 - **Flotte nach Rolle und Gruppe**; Lese-APIs für CCTray und Sicherheit (aus) ([Anleitung](monitor/docs/FLEET_APIS_deu.md)).
 
 <a name="writes"></a>
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_deu.md`](monitor/docs/POSTURE_deu.md): Sicherheitslage von Repositorys und Organisation, nur lesend
 - [`monitor/docs/COMPLIANCE_deu.md`](monitor/docs/COMPLIANCE_deu.md): Compliance: strikter Nur-Lese-Modus, Netzwerkrichtlinie, Bericht, Aufbewahrung und Sperre, signiertes und exportiertes Aktionsprotokoll
 - [`monitor/docs/TRAFFIC_deu.md`](monitor/docs/TRAFFIC_deu.md): Downloads und Zugriffe
+- [`monitor/docs/FOLLOW_deu.md`](monitor/docs/FOLLOW_deu.md): Laufende Ausführungen, live verfolgt
 - [`monitor/docs/ECOSYSTEM_TOOLS_deu.md`](monitor/docs/ECOSYSTEM_TOOLS_deu.md): Die Werkzeuge rund um den Monitor und ihre Unterstützung
 - [`monitor/docs/EDITIONS_deu.md`](monitor/docs/EDITIONS_deu.md): Vollständig und Lite: was in jeder Edition steckt
 - [`monitor/docs/COLLABORATION_deu.md`](monitor/docs/COLLABORATION_deu.md): Ansichten der Zusammenarbeit und optionale GitHub-Aktionen
