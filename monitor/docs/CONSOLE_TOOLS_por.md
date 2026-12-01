@@ -97,6 +97,9 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `--uses` mostra um registo por cada `uses:` (forma, ref, como está fixado, nota de versão). Lê por linhas: um `uses:` feito com âncoras ou mapas em linha não é visto.
 - `lint.local_actions.enabled`: as actions compostas usadas pelos workflows são lidas com as regras ativas.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): resultado do actionlint (instalado neste computador). Siga a explicação do código do actionlint.
+- `zizmor` (`lint.rules.zizmor.enabled`): resultado do zizmor (instalado neste computador). Siga a explicação do código do zizmor.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): resultado do shellcheck (instalado neste computador). Siga a explicação do código do shellcheck.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

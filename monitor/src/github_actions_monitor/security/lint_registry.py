@@ -90,6 +90,9 @@ RULES = {      # the order is the one of the settings screen
     "reusable_call": _rule("reliability", "warn", "high", HARDENING, optional=True),
     "undeclared_reference": _rule("reliability", "warn", "medium", HARDENING, optional=True),
     "unknown_with": _rule("reliability", "warn", "high", HARDENING, optional=True),
+    "actionlint": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
+    "zizmor": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
+    "shellcheck": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

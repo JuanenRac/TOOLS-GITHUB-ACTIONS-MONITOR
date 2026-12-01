@@ -97,6 +97,9 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `--uses` muestra un registro por cada `uses:` (forma, ref, cómo está fijado, nota de versión). Lee el fichero por líneas: no ve un `uses:` hecho con anclas o mapas en una línea.
 - `lint.local_actions.enabled`: las actions compuestas que usan los workflows se leen con las reglas activas.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): hallazgo de actionlint (instalado en este equipo). Sigue la explicación del código de actionlint.
+- `zizmor` (`lint.rules.zizmor.enabled`): hallazgo de zizmor (instalado en este equipo). Sigue la explicación del código de zizmor.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): hallazgo de shellcheck (instalado en este equipo). Sigue la explicación del código de shellcheck.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

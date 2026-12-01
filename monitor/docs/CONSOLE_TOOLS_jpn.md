@@ -97,6 +97,9 @@
 - `--uses` は `uses:` ごとに記録（形式、ref、固定方法、バージョン注記）を表示します。行単位で読むため、アンカーやフロー形式で作られた `uses:` は見えません。
 - `lint.local_actions.enabled`: ワークフローが使う複合アクションも有効なルールで読みます。
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`)：actionlint の指摘（このコンピューターにインストール済み）。actionlint のコードの説明に従ってください
+- `zizmor` (`lint.rules.zizmor.enabled`)：zizmor の指摘（このコンピューターにインストール済み）。zizmor のコードの説明に従ってください
+- `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck の指摘（このコンピューターにインストール済み）。shellcheck のコードの説明に従ってください
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : adaptateurs facultatifs d'actionlint, zizmor et shellcheck** (`lint.rules.<tool>.enabled`, désactivé) : seulement s'ils sont installés, hors ligne, sur des fichiers locaux.
 - **Linter de workflows : table propre des actions obsolètes** (`lint.actions_table.enabled`, désactivé ; `config/lint_actions.json`).
 - **Linter de workflows : actions composites locales** (`lint.local_actions.enabled`, désactivé) lues avec les mêmes règles ; les fichiers sont distingués par leurs clés.
 - **Linter de workflows : un enregistrement par action utilisée** (`--uses`) : forme, ref, fixation et note de version, avec les limites décrites.

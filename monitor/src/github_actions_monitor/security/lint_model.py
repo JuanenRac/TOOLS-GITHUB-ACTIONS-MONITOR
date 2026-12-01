@@ -141,6 +141,9 @@ def expectation(rule, detail=""):
         "reusable_call": (detail, '<what the called workflow declares>'),
         "undeclared_reference": (detail, '<declare it under on:>'),
         "unknown_with": (detail, '<an input of the action>'),
+        "actionlint": (detail, '<actionlint clean>'),
+        "zizmor": (detail, '<zizmor clean>'),
+        "shellcheck": (detail, '<shellcheck clean>'),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

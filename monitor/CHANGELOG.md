@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: optional adapters of actionlint, zizmor and shellcheck** (`lint.rules.<tool>.enabled`, off): used only when installed on this computer, offline, on local files.
 - **Workflow linter: your own table of retired actions** (`lint.actions_table.enabled`, off; `config/lint_actions.json`).
 - **Workflow linter: local composite actions** (`lint.local_actions.enabled`, off) are read with the same rules, and files are told apart by their keys.
 - **Workflow linter: record of every action used** (`--uses`): form, ref, how it is pinned and the version note, with the limits written down.

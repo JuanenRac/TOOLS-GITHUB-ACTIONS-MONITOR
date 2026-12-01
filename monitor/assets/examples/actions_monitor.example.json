@@ -998,6 +998,18 @@
         "enabled": false,
         "severity": "warn"
       },
+      "actionlint": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "zizmor": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "shellcheck": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

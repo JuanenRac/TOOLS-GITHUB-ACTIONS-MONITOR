@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：可选的 actionlint、zizmor、shellcheck 适配器**（`lint.rules.<tool>.enabled`，关闭）：仅在本机已安装时离线用于本地文件。
 - **工作流检查器：自定义过时 action 表**（`lint.actions_table.enabled`，关闭；`config/lint_actions.json`）。
 - **工作流检查器：本地复合 action**（`lint.local_actions.enabled`，关闭）用同一套规则读取，并按顶层键区分文件类型。
 - **工作流检查器：每个 action 引用的记录**（`--uses`）：形式、ref、固定方式和版本注释，并写明局限。

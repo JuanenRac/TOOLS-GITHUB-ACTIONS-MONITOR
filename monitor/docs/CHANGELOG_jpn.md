@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローのリンター: actionlint・zizmor・shellcheck の任意アダプター**（`lint.rules.<tool>.enabled`、オフ）: インストール済みの場合のみ、オフラインでローカルファイルに使います。
 - **ワークフローのリンター: 古いアクションの独自表**（`lint.actions_table.enabled`、オフ。`config/lint_actions.json`）。
 - **ワークフローのリンター: ローカル複合アクション**（`lint.local_actions.enabled`、オフ）を同じルールで読み、ファイルはキーで判別します。
 - **ワークフローのリンター: 利用アクションの記録**（`--uses`）: 形式、ref、固定方法、バージョン注記。制限事項も明記します。

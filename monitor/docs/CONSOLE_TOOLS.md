@@ -97,6 +97,9 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `--uses` prints one record for every `uses:` (form, ref, how it is pinned, version note). It reads the file by lines: a `uses:` built with anchors or flow mappings is not seen.
 - `lint.local_actions.enabled`: the composite actions the workflows use are read with the rules that are on.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): finding of actionlint (installed on this computer). Follow the explanation of the actionlint code.
+- `zizmor` (`lint.rules.zizmor.enabled`): finding of zizmor (installed on this computer). Follow the explanation of the zizmor code.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): finding of shellcheck (installed on this computer). Follow the explanation of the shellcheck code.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

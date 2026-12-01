@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: adattatori opzionali di actionlint, zizmor e shellcheck** (`lint.rules.<tool>.enabled`, spento): solo se installati, senza rete, su file locali.
 - **Linter dei workflow: tabella propria delle action superate** (`lint.actions_table.enabled`, spento; `config/lint_actions.json`).
 - **Linter dei workflow: action composite locali** (`lint.local_actions.enabled`, spento) lette con le stesse regole; i file si distinguono dalle chiavi.
 - **Linter dei workflow: record di ogni action usata** (`--uses`): forma, ref, come è fissata e nota di versione, con i limiti dichiarati.

@@ -97,6 +97,9 @@
 - `--uses` 为每个 `uses:` 输出一条记录（形式、ref、固定方式、版本注释）。按行读取：用锚点或流式映射构造的 `uses:` 无法识别。
 - `lint.local_actions.enabled`：工作流使用的复合 action 也按已启用规则读取。
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`)：actionlint 的结果（本机已安装）。按 actionlint 代码的说明处理
+- `zizmor` (`lint.rules.zizmor.enabled`)：zizmor 的结果（本机已安装）。按 zizmor 代码的说明处理
+- `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck 的结果（本机已安装）。按 shellcheck 代码的说明处理
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

@@ -65,7 +65,7 @@ import sys
 from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
-from github_actions_monitor.integrations import action_health  # noqa: E402
+from github_actions_monitor.integrations import action_health, external_linters  # noqa: E402
 from github_actions_monitor.util import paths  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
 
@@ -441,6 +441,10 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
     if base is not None and (rules or {}).get("_scripts"):
         under = sorted(p.relative_to(base).as_posix() for p in (base / ".github").rglob("*") if p.suffix in lint_scripts.SUFFIXES and p.is_file())[:lint_scripts.MAX_FILES]
         out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules), under)
+    if any(((rules or {}).get(tool) or {}).get("enabled", False) for tool in external_linters.RULES):
+        extra, failed = external_linters.scan(workflow_files(path), rules)
+        out += extra
+        problems += [(tool, "not_run") for tool in failed]      # a tool that is on and did not run is never a clean file
     cfg = (rules or {}).get("container_input_name") or {}
     if cfg.get("enabled", False):      # optional: the action and its scripts are read only when the rule is on
         action = action_files(root or path)

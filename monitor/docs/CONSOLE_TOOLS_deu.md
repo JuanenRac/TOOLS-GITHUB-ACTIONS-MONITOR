@@ -97,6 +97,9 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `--uses` gibt je `uses:` einen Datensatz aus (Form, Ref, Fixierung, Versionshinweis). Gelesen wird zeilenweise: ein `uses:` aus Ankern oder Flow-Mappings wird nicht gesehen.
 - `lint.local_actions.enabled`: die von den Workflows genutzten Composite-Actions werden mit den aktiven Regeln gelesen.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): Befund von actionlint (auf diesem Rechner installiert). Folge der Erklärung des actionlint-Codes.
+- `zizmor` (`lint.rules.zizmor.enabled`): Befund von zizmor (auf diesem Rechner installiert). Folge der Erklärung des zizmor-Codes.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): Befund von shellcheck (auf diesem Rechner installiert). Folge der Erklärung des shellcheck-Codes.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

@@ -97,6 +97,9 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `--uses` mostra un record per ogni `uses:` (forma, ref, come è fissato, nota di versione). Legge per righe: un `uses:` costruito con ancore o mappe in linea non si vede.
 - `lint.local_actions.enabled`: le action composite usate dai workflow si leggono con le regole attive.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): segnalazione di actionlint (installato su questo computer). Segui la spiegazione del codice di actionlint.
+- `zizmor` (`lint.rules.zizmor.enabled`): segnalazione di zizmor (installato su questo computer). Segui la spiegazione del codice di zizmor.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): segnalazione di shellcheck (installato su questo computer). Segui la spiegazione del codice di shellcheck.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

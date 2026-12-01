@@ -97,6 +97,9 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `--uses` affiche un enregistrement par `uses:` (forme, ref, fixation, note de version). La lecture se fait par lignes : un `uses:` construit avec des ancres ou en flux n'est pas vu.
 - `lint.local_actions.enabled` : les actions composites utilisées sont lues avec les règles actives.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): résultat de actionlint (installé sur cet ordinateur). Suivez l'explication du code actionlint.
+- `zizmor` (`lint.rules.zizmor.enabled`): résultat de zizmor (installé sur cet ordinateur). Suivez l'explication du code zizmor.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): résultat de shellcheck (installé sur cet ordinateur). Suivez l'explication du code shellcheck.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

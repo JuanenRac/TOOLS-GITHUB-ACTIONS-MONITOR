@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: adaptadores opcionales de actionlint, zizmor y shellcheck** (`lint.rules.<tool>.enabled`, apagado): solo si están instalados en el equipo, sin red, sobre ficheros locales.
 - **Linter de workflows: tabla propia de actions obsoletas** (`lint.actions_table.enabled`, apagado; `config/lint_actions.json`).
 - **Linter de workflows: actions compuestas locales** (`lint.local_actions.enabled`, apagado): se leen con las mismas reglas, y los ficheros se distinguen por sus claves.
 - **Linter de workflows: registro de cada action usada** (`--uses`): forma, ref, cómo está fijada y nota de versión, con las limitaciones escritas.

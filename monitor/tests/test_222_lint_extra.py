@@ -13,7 +13,7 @@ sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
-from github_actions_monitor.integrations import action_inputs  # noqa: E402
+from github_actions_monitor.integrations import action_inputs, external_linters  # noqa: E402
 from github_actions_monitor.security import lint_validity, lint_expr, lint_reach, lint_uses  # noqa: E402
 
 SHA = "a" * 40
@@ -222,6 +222,15 @@ class ActionsTable(unittest.TestCase):
         text = job("      - uses: me/tool@v2\n")
         self.assertEqual(lw.lint_text(text, "ci.yml", rules_with("outdated_action")), [])
         self.assertEqual([f["rule"] for f in lw.lint_text(text, "ci.yml", rules_with("outdated_action", _actions=table))], ["outdated_action"])
+
+class External(unittest.TestCase):
+    def test_preprocess_and_missing_tool(self):
+        text = job("      - run: |\n          echo ${{ github.ref }}\n          ls\n")
+        self.assertEqual(external_linters.scripts(text), [(7, "echo " + "_" * 17 + "\nls\n")])
+        with repo({".github/workflows/ci.yml": text}) as folder:
+            files = lw.workflow_files(folder)
+            self.assertEqual(external_linters.scan(files, rules_with(), which=lambda name: None), ([], []))
+            self.assertEqual(external_linters.scan(files, rules_with("actionlint"), which=lambda name: None), ([], ["actionlint"]))
 
 
 if __name__ == "__main__":
