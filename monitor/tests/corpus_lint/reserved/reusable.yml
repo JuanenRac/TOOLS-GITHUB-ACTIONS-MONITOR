@@ -1,0 +1,16 @@
+# expect: 
+# never: unknown_key context_unavailable unknown_function unreachable_job
+on:
+  workflow_call:
+    inputs:
+      go:
+        type: boolean
+jobs:
+  t:
+    if: ${{ inputs.go && !cancelled() }}
+    runs-on: x
+    outputs:
+      v: ${{ steps.s.outputs.v }}
+    steps:
+      - id: s
+        run: echo v=1 >> "$GITHUB_OUTPUT"

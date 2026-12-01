@@ -1,0 +1,11 @@
+# expect: injection attack_path
+# never: 
+on: [issue_comment]
+permissions: write-all
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.comment.body }}"
+        env:
+          K: ${{ secrets.KEY }}

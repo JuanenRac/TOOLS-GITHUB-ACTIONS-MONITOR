@@ -1,0 +1,3 @@
+# expect: 
+# never: unknown_key unreachable_job
+{on: [push], jobs: {a: {runs-on: x}}}

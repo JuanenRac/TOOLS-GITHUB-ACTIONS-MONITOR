@@ -1,0 +1,15 @@
+# expect: 
+# never: unknown_key unknown_needs unknown_step_ref context_unavailable unknown_function injection
+on: [push]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    env:
+      TITLE: ${{ github.event.head_commit.id }}
+    steps:
+      - run: |
+          needs: nothing
+          foo: bar
+          echo "$TITLE" 'steps.x.outputs.y'
