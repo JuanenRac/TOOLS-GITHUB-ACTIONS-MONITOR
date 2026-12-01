@@ -966,6 +966,18 @@
         "enabled": false,
         "severity": "info"
       },
+      "package_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "package_lifecycle": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

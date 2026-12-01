@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查:仓库的包管理器** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:移动标签、一律按摘要固定、无法固定的动作** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`,默认关闭):可自定义移动标签 (`lint.moving_tags`) 与必须用标签引用的动作 (`lint.tag_required`)。
 - **工作流检查:认可其他工具的版本注释** (`lint.rules.sha_without_version.enabled`):提交 SHA 旁的 `# ratchet:owner/action@v3`、`# pin@v3`、`# tag=v3`、`# frizbee: main` 视为版本说明。
 - **工作流检查:所有者与自动合并** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`,默认关闭):`.github/` 没有代码所有者(检查本地文件夹时),以及不经检查就合并机器人拉取请求的工作流。

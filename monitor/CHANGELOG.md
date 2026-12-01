@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: the package managers of the repository** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, off; read when a local folder is linted).
 - **Workflow linter: moving tags, everything by digest and actions that cannot be pinned** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, both off): your own list of moving tags (`lint.moving_tags`) and of actions that must be named by tag (`lint.tag_required`).
 - **Workflow linter: version comments of other tools count** (`lint.rules.sha_without_version.enabled`): `# ratchet:owner/action@v3`, `# pin@v3`, `# tag=v3` and `# frizbee: main` next to a commit SHA are accepted as its version note.
 - **Workflow linter: owners of the workflows and automatic merges** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, both off): no code owner over `.github/` (when a local folder is linted) and workflows that merge the pull requests of a bot without checks.

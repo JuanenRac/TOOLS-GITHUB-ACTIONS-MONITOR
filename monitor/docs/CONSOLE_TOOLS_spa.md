@@ -87,6 +87,9 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): un workflow fusiona las PR de un bot sin esperar las comprobaciones ni limitar la actualización. Usa auto-merge con comprobaciones obligatorias, nunca --admin, y limítalo por tipo de actualización.
 - `moving_tag` (`lint.rules.moving_tag.enabled`): una acción se nombra con una etiqueta o rama que se mueve por diseño. Fíjala a un commit o, al menos, a una versión publicada.
 - `tag_pin` (`lint.rules.tag_pin.enabled`): todo por digest: una acción no está fijada a un commit. Fíjala a un commit; apunta en lint.tag_required las acciones que exigen etiqueta.
+- `package_registry` (`lint.rules.package_registry.enabled`): un gestor de paquetes del repositorio tiene un ajuste de registro inseguro. Usa https, toma los tokens del entorno y un solo índice.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): un fichero del repositorio ejecuta código al instalar los paquetes. Revisa qué ejecuta e instala sin scripts donde puedas.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): el gestor de paquetes toma una versión nada más publicarse. Pon una antigüedad mínima de publicación en su configuración.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

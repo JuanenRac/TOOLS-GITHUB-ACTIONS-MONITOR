@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Verificador de workflows: os gestores de pacotes do repositório** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: etiquetas móveis, tudo por digest e ações que não se podem fixar** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, desligadas): a sua lista de etiquetas móveis (`lint.moving_tags`) e de ações que exigem etiqueta (`lint.tag_required`).
 - **Verificador de workflows: contam os comentários de versão de outras ferramentas** (`lint.rules.sha_without_version.enabled`): `# ratchet:owner/action@v3`, `# pin@v3`, `# tag=v3` e `# frizbee: main` junto a um SHA são aceites como nota de versão.
 - **Verificador de workflows: proprietários e fusões automáticas** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, desligadas): nenhum proprietário do código sobre `.github/` (ao verificar uma pasta local) e workflows que fundem os PR de um bot sem verificações.

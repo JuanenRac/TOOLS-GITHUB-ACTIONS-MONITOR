@@ -85,6 +85,9 @@ RULES = {      # the order is the one of the settings screen
     "bot_automerge": _rule("permissions", "warn", "medium", HARDENING, optional=True, kinds={"admin": "high"}),
     "moving_tag": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True),
     "tag_pin": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "package_registry": _rule("supply_chain", "warn", "high", HARDENING, optional=True),
+    "package_lifecycle": _rule("supply_chain", "info", "high", HARDENING, optional=True),
+    "package_cooldown": _rule("supply_chain", "info", "medium", HARDENING, optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

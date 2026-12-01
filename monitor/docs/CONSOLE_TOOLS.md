@@ -87,6 +87,9 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): a workflow merges the pull requests of a bot without waiting for the checks or limiting the update. Use auto-merge with required checks, never --admin, and limit it by the kind of update.
 - `moving_tag` (`lint.rules.moving_tag.enabled`): an action is named by a tag or branch that moves by design. Pin it to a commit, or at least to a released version.
 - `tag_pin` (`lint.rules.tag_pin.enabled`): everything by digest: an action is not pinned to a commit. Pin it to a commit; list in lint.tag_required the actions that must be named by tag.
+- `package_registry` (`lint.rules.package_registry.enabled`): a package manager of the repository reads from an unsafe registry setting. Use https, take tokens from the environment and one index only.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): a file of the repository runs code when the packages are installed. Check what it runs, and install with scripts off where you can.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): the package manager takes a version as soon as it is published. Set a minimum release age in its configuration.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

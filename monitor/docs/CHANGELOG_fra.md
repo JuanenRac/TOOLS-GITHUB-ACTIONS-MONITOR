@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Vérificateur de workflows : les gestionnaires de paquets du dépôt** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : étiquettes mouvantes, tout par empreinte et actions non fixables** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, désactivées) : votre liste d'étiquettes mouvantes (`lint.moving_tags`) et d'actions qui exigent une étiquette (`lint.tag_required`).
 - **Vérificateur de workflows : les commentaires de version d'autres outils comptent** (`lint.rules.sha_without_version.enabled`) : `# ratchet:owner/action@v3`, `# pin@v3`, `# tag=v3` et `# frizbee: main` à côté d'un SHA valent note de version.
 - **Vérificateur de workflows : propriétaires et fusions automatiques** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, désactivées) : aucun propriétaire de code sur `.github/` (lors de la vérification d'un dossier local) et workflows qui fusionnent les PR d'un robot sans vérifications.

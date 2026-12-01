@@ -87,6 +87,9 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): ein Workflow führt die Pull Requests eines Bots zusammen, ohne auf Prüfungen zu warten oder das Update zu begrenzen. Nutzen Sie Auto-Merge mit Pflichtprüfungen, nie --admin, und begrenzen Sie es nach Update-Art.
 - `moving_tag` (`lint.rules.moving_tag.enabled`): eine Action wird über ein Tag oder einen Branch benannt, der sich planmäßig bewegt. Fixieren Sie sie auf einen Commit oder zumindest auf eine veröffentlichte Version.
 - `tag_pin` (`lint.rules.tag_pin.enabled`): alles per Digest: eine Action ist nicht auf einen Commit fixiert. Fixieren Sie sie auf einen Commit; Actions, die ein Tag verlangen, gehören in lint.tag_required.
+- `package_registry` (`lint.rules.package_registry.enabled`): ein Paketmanager des Repositorys hat eine unsichere Registry-Einstellung. Nutzen Sie https, Tokens aus der Umgebung und nur einen Index.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): eine Datei des Repositorys führt beim Installieren der Pakete Code aus. Prüfen Sie, was ausgeführt wird, und installieren Sie möglichst ohne Skripte.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): der Paketmanager nimmt eine Version sofort nach der Veröffentlichung. Setzen Sie ein Mindestalter für Veröffentlichungen in seiner Konfiguration.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: リポジトリのパッケージマネージャー** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: 移動タグ、ダイジェスト固定、固定できないアクション** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`、初期値オフ): 移動タグの独自リスト (`lint.moving_tags`) とタグ指定が必要なアクション (`lint.tag_required`) に対応します。
 - **ワークフロー検査: 他のツールのバージョンコメントを認識** (`lint.rules.sha_without_version.enabled`): コミット SHA の横の `# ratchet:owner/action@v3`、`# pin@v3`、`# tag=v3`、`# frizbee: main` をバージョン注記として扱います。
 - **ワークフロー検査: オーナーと自動マージ** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`、初期値オフ): `.github/` のコードオーナー不在 (ローカルフォルダー検査時) と、チェックなしでボットの PR をマージするワークフローを指摘します。

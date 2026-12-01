@@ -87,6 +87,9 @@
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): ワークフローが、チェックを待たず更新の種類も限定せずにボットのプルリクエストをマージします. 必須チェック付きの自動マージを使い、--admin は使わず、更新の種類で限定してください。
 - `moving_tag` (`lint.rules.moving_tag.enabled`): アクションが、設計上移動するタグやブランチで指定されています. コミット、少なくとも公開済みのバージョンに固定してください。
 - `tag_pin` (`lint.rules.tag_pin.enabled`): すべてダイジェスト固定: アクションがコミットに固定されていません. コミットに固定してください。タグ指定が必要なアクションは lint.tag_required に登録します。
+- `package_registry` (`lint.rules.package_registry.enabled`): リポジトリのパッケージマネージャーに安全でないレジストリ設定があります. https を使い、トークンは環境から渡し、インデックスは一つにしてください。
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): パッケージのインストール時にコードを実行するファイルがリポジトリにあります. 実行内容を確認し、可能な場合はスクリプトを無効にしてインストールしてください。
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): パッケージマネージャーが公開直後のバージョンをそのまま取り込みます. 設定でリリースの最小経過日数を指定してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

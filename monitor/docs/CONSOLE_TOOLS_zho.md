@@ -87,6 +87,9 @@
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): 工作流在不等待检查、也不限制更新类型的情况下合并机器人的拉取请求. 使用带必需检查的自动合并,绝不使用 --admin,并按更新类型加以限制。
 - `moving_tag` (`lint.rules.moving_tag.enabled`): 某个动作使用按设计会移动的标签或分支引用. 固定到提交,至少固定到已发布的版本。
 - `tag_pin` (`lint.rules.tag_pin.enabled`): 一律按摘要固定:某个动作未固定到提交. 固定到提交;必须用标签引用的动作请列入 lint.tag_required。
+- `package_registry` (`lint.rules.package_registry.enabled`): 仓库的包管理器有不安全的仓库源设置. 使用 https,从环境变量读取令牌,并只用一个索引源。
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): 仓库中有文件会在安装软件包时执行代码. 检查它执行什么,并尽可能关闭脚本安装。
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): 包管理器在版本一发布就立即采用. 在其配置中设置版本最小发布天数。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

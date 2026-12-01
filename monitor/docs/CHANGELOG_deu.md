@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: die Paketmanager des Repositorys** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: bewegliche Tags, alles per Digest und nicht fixierbare Actions** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, aus): eigene Liste beweglicher Tags (`lint.moving_tags`) und von Actions, die ein Tag verlangen (`lint.tag_required`).
 - **Workflow-Linter: Versionskommentare anderer Werkzeuge zählen** (`lint.rules.sha_without_version.enabled`): `# ratchet:owner/action@v3`, `# pin@v3`, `# tag=v3` und `# frizbee: main` neben einer Commit-SHA gelten als Versionsangabe.
 - **Workflow-Linter: Owner der Workflows und automatische Merges** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, aus): kein Code-Owner für `.github/` (beim Prüfen eines lokalen Ordners) und Workflows, die Bot-PRs ohne Prüfungen zusammenführen.

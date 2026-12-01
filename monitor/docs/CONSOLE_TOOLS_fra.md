@@ -87,6 +87,9 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): un workflow fusionne les PR d'un robot sans attendre les vérifications ni limiter la mise à jour. Utilisez la fusion automatique avec des vérifications obligatoires, jamais --admin, et limitez-la selon le type de mise à jour.
 - `moving_tag` (`lint.rules.moving_tag.enabled`): une action est désignée par une étiquette ou une branche qui bouge par conception. Fixez-la sur un commit, ou au moins sur une version publiée.
 - `tag_pin` (`lint.rules.tag_pin.enabled`): tout par empreinte : une action n'est pas fixée sur un commit. Fixez-la sur un commit ; notez dans lint.tag_required les actions qui exigent une étiquette.
+- `package_registry` (`lint.rules.package_registry.enabled`): un gestionnaire de paquets du dépôt a un réglage de registre dangereux. Utilisez https, des jetons tirés de l'environnement et un seul index.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): un fichier du dépôt exécute du code à l'installation des paquets. Vérifiez ce qu'il exécute et installez sans scripts quand c'est possible.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): le gestionnaire de paquets prend une version dès sa publication. Définissez un âge minimal de publication dans sa configuration.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 
