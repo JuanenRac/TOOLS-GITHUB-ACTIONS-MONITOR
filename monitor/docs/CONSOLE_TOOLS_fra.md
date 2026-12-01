@@ -89,6 +89,9 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): le commit figé n'est sur aucune étiquette, tête de branche ni branche principale. Il n'existe peut-être que dans un fork : figez le commit d'une étiquette publiée.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): le digest de l'image est celui d'une plateforme, pas celui de l'index de son étiquette. Épinglez le digest de l'index (celui de l'étiquette) pour que chaque architecture trouve son image.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): l'étiquette de l'image pointe maintenant vers une autre image, ou le registre n'a plus ce digest. Relisez le digest de l'étiquette et mettez l'épinglage à jour, ou choisissez une image qui existe encore.
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): une étape prend l'identité d'un cloud (inventaire). Comparez-la avec la politique de confiance du cloud : elle doit nommer ce dépôt et, mieux, un environnement.
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): la revendication qui nomme l'appelant dit peu de choses sur qui exécute ce job. Placez le job dans un environnement avec ses propres règles et donnez id-token: write seulement à ce job ; n'utilisez pas l'identité dans une exécution que des inconnus peuvent lancer.
+- `call_home_action` (`lint.rules.call_home_action.enabled`): une action de votre liste de celles qui font un rapport à un service, ou un miroir dont les étiquettes bougent. Vérifiez ce qu'elle envoie et épinglez-la sur un commit ; pour un miroir, épinglez le commit du miroir et comparez-le à l'original.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

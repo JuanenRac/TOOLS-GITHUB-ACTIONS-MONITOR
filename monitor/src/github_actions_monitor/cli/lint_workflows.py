@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health, action_refs, image_digests  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_images, lint_model, lint_policy, lint_registry, lint_supply, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_calls, lint_flow, lint_identity, lint_images, lint_model, lint_policy, lint_registry, lint_supply, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -131,6 +131,7 @@ def settings(config):
     if not isinstance(user, dict):
         return out
     out["rules"]["_actions"] = lint_supply.lists(user.get("actions"))      # not a rule: the lists of forbidden_action
+    out["rules"]["_call_home"] = lint_calls.lists(user.get("call_home"))
     out["rules"]["_immutable"] = isinstance(user.get("immutable_tags"), dict) and user["immutable_tags"].get("enabled") is True
     out["rules"]["_exposure"] = isinstance(user.get("exposure"), dict) and user["exposure"].get("enabled") is True
     branches = user.get("branches") if isinstance(user.get("branches"), dict) else {}
@@ -291,6 +292,8 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_supply.scan(lines, add, {rule for rule in lint_supply.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
+    lint_identity.scan(lines, add, {rule for rule in lint_identity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_calls.scan(lines, add, {rule for rule in lint_calls.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_call_home"))
     if maintenance is not None and any((rules.get(r) or {}).get("enabled", False) for r in image_digests.RULES):
         asked = [r for r in image_digests.RULES if (rules.get(r) or {}).get("enabled", False)]
         for number, image, span in lint_images.refs(lines):

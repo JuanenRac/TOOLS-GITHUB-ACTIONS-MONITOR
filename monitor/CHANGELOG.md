@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: cloud identities and actions that report** (`oidc_identity`, `oidc_subject` and `call_home_action`, all off): the first lists the identity each step takes (AWS role, Google workload identity provider, Azure client, Vault role); the second says when the claim that names the caller says little (an event that outsiders start, a job without an environment, the token given to every job); the third lists the actions of your own table `lint.call_home.actions` and the moving tags of your `lint.call_home.mirrors`. The monitor carries no table of other people's code.
 - **Workflow linter: tags of immutable releases** (`lint.immutable_tags.enabled`, off): an action pinned to a version tag is not reported as unpinned when GitHub keeps the release of that tag immutable, since the tag can no longer move. One read per tag, inside the cap of `lint.maintenance.max_calls_per_tick`.
 - **Failures filed by refused identity exchange** (`lessons.oidc_exchange`, off): a red whose log shows that the cloud, Vault or octo-sts refused to exchange the identity token of the run is filed under its own kind, `oidc_exchange`, with a lesson that points at the trust policy.
 - **Workflow linter: property tests with a fixed seed.** Hundreds of broken and hostile files made by cutting, repeating, swapping and breaking lines of real shapes are linted with every rule on: the linter must return in time, with findings that point inside the file, the same ones every time and whatever the line endings.

@@ -703,6 +703,10 @@
       "allowed": [],
       "forbidden": []
     },
+    "call_home": {
+      "actions": [],
+      "mirrors": []
+    },
     "exposure": {
       "enabled": false
     },
@@ -992,6 +996,18 @@
       "image_stale_digest": {
         "enabled": false,
         "severity": "warn"
+      },
+      "oidc_identity": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "oidc_subject": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "call_home_action": {
+        "enabled": false,
+        "severity": "info"
       },
       "archived_action": {
         "enabled": false

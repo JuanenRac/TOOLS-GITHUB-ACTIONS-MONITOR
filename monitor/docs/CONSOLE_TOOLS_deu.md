@@ -89,6 +89,9 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): der fixierte Commit liegt auf keinem Tag, Branch-Ende oder Hauptzweig. Er könnte nur in einem Fork existieren: fixiere den Commit eines veröffentlichten Tags.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): der Digest des Images gehört zu einer Plattform, nicht zum Index seines Tags. Fixieren Sie den Digest des Index (den des Tags), damit jede Architektur ihr Image findet.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): das Tag des Images zeigt jetzt auf ein anderes Image, oder die Registry hat diesen Digest nicht mehr. Lesen Sie den Digest des Tags neu und aktualisieren Sie die Fixierung, oder wählen Sie ein Image, das noch existiert.
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): ein Schritt nimmt die Identität einer Cloud an (Inventar). Vergleichen Sie sie mit der Vertrauensrichtlinie der Cloud: Sie muss dieses Repository und besser eine Umgebung nennen.
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): der Claim, der den Aufrufer nennt, sagt wenig darüber, wer diesen Job ausführt. Legen Sie den Job in eine Umgebung mit eigenen Regeln und geben Sie id-token: write nur diesem Job; nutzen Sie die Identität nicht in einem Lauf, den Außenstehende starten.
+- `call_home_action` (`lint.rules.call_home_action.enabled`): eine Aktion Ihrer Liste derer, die an einen Dienst melden, oder ein Mirror mit beweglichen Tags. Prüfen Sie, was sie sendet, und fixieren Sie sie auf einen Commit; bei einem Mirror fixieren Sie den Commit des Mirrors und vergleichen ihn mit dem Original.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

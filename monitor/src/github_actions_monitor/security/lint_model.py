@@ -26,7 +26,7 @@ MAX_SNIPPET = 200
 SECRET_REF = "${{ secrets.NAME }}"
 PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
-USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action")      # about the action, whatever its ref says today
+USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action", "call_home_action")      # about the action, whatever its ref says today
 DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
 COMMENT_RE = re.compile(r"(^|\s)#.*$")
 
@@ -138,6 +138,9 @@ def expectation(rule, detail=""):
         "repo_jacking": (detail, "<an action whose owner exists under that name>"),
         "ref_version_mismatch": (detail, "<the commit of the tag the comment names>"),
         "impostor_commit": (detail, "<a commit of a tag or of the default branch>"),
+        "oidc_identity": (detail, "<an identity whose trust policy names this repository and this environment>"),
+        "oidc_subject": (detail, "<a job with environment: and the identity token only for who may reach it>"),
+        "call_home_action": (detail, "<an action you checked, or a commit of a mirror>"),
         "image_index_digest": (detail, "<the digest of the index of the tag, not of one platform>"),
         "image_stale_digest": (detail, "<the digest the tag points to now>"),
     }

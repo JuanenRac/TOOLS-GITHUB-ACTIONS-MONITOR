@@ -89,6 +89,9 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): the pinned commit is not on a tag, a branch tip or the default branch. It may exist only in a fork: pin a commit of a published tag.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): the digest of an image is that of one platform, not of the index of its tag. Pin the digest of the index (the one of the tag) so that every architecture finds its image.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): the tag of the image points to another image now, or the registry no longer has that digest. Read the digest of the tag again and update the pin, or choose an image that still exists.
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): a step takes the identity of a cloud (an inventory). Compare it with the trust policy of the cloud: it must name this repository and, better, an environment.
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): the claim that names the caller says little about who runs this job. Put the job in an environment with its own rules and give id-token: write only to that job; do not use the identity in a run that outsiders start.
+- `call_home_action` (`lint.rules.call_home_action.enabled`): an action of your own list of ones that report to a service, or a mirror whose tags move. Check what it sends and pin it to a commit; for a mirror, pin the commit of the mirror and compare it with the original.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

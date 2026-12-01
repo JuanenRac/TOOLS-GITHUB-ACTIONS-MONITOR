@@ -89,6 +89,9 @@
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定したコミットがタグ・ブランチ先端・既定ブランチのいずれにもありません. フォークにしか存在しない可能性があります。公開されたタグのコミットを固定してください。
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): イメージのダイジェストがタグのインデックスではなく 1 つのプラットフォームのものです. 各アーキテクチャが自分のイメージを見つけられるよう、(タグの) インデックスのダイジェストを固定してください。
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): イメージのタグが別のイメージを指しているか、レジストリにそのダイジェストがもうありません. タグのダイジェストを読み直して固定を更新するか、まだ存在するイメージを選んでください。
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): ステップがクラウドの ID を利用します (一覧). クラウドの信頼ポリシーと比べてください。このリポジトリ、できれば環境も指定されている必要があります。
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): 呼び出し元を示すクレームは、このジョブを誰が実行するかをほとんど示しません. ジョブを独自のルールを持つ環境に置き、id-token: write はそのジョブにだけ与えてください。部外者が開始できる実行では ID を使わないでください。
+- `call_home_action` (`lint.rules.call_home_action.enabled`): サービスに報告するアクションの自前の一覧に載っているもの、またはタグが動くミラーです. 何を送信するかを確認してコミットに固定してください。ミラーの場合はミラーのコミットを固定し、元と比較してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

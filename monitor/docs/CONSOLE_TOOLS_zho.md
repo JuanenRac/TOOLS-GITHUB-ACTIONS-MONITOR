@@ -89,6 +89,9 @@
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定的提交不在任何标签、分支顶端或默认分支上. 它可能只存在于某个 fork：请固定已发布标签的提交。
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): 镜像的摘要属于单个平台，而不是其标签的索引. 固定索引（即标签）的摘要，使每种架构都能找到自己的镜像。
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): 镜像的标签现在指向另一个镜像，或者镜像仓库已不再有该摘要. 重新读取标签的摘要并更新固定值，或选择仍然存在的镜像。
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): 某个步骤使用云的身份（清单）. 与云端的信任策略比对：它必须指明此仓库，最好还指明一个环境。
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): 标识调用者的声明几乎无法说明是谁在运行此作业. 把该作业放入有独立规则的环境，只给该作业 id-token: write；不要在外部人员可启动的运行中使用该身份。
+- `call_home_action` (`lint.rules.call_home_action.enabled`): 属于你列表中会向某服务报告的操作，或标签会移动的镜像. 检查它发送了什么并固定到某个提交；对于镜像，固定镜像的提交并与原仓库比对。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

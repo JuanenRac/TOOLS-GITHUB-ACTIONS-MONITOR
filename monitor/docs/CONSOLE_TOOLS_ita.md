@@ -89,6 +89,9 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): il commit fissato non è su un tag, una punta di ramo o il ramo principale. Potrebbe esistere solo in un fork: fissa il commit di un tag pubblicato.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): il digest dell'immagine è quello di una piattaforma, non quello dell'indice della sua etichetta. Fissa il digest dell'indice (quello dell'etichetta) così ogni architettura trova la sua immagine.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): l'etichetta dell'immagine punta ora a un'altra immagine, oppure il registro non ha più quel digest. Rileggi il digest dell'etichetta e aggiorna il pin, oppure scegli un'immagine che esiste ancora.
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): un passo assume l'identità di un cloud (inventario). Confrontala con la politica di fiducia del cloud: deve nominare questo repository e, meglio, un ambiente.
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): il claim che nomina il chiamante dice poco su chi esegue questo job. Metti il job in un ambiente con regole proprie e dai id-token: write solo a quel job; non usare l'identità in un'esecuzione che può avviare chiunque.
+- `call_home_action` (`lint.rules.call_home_action.enabled`): un'azione della tua lista di quelle che riferiscono a un servizio, o uno specchio le cui etichette si spostano. Controlla cosa invia e fissala a un commit; per uno specchio, fissa il commit dello specchio e confrontalo con l'originale.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

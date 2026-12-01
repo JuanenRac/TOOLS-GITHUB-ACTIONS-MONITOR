@@ -89,6 +89,9 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): o commit fixado não está numa etiqueta, ponta de ramo ou no ramo principal. Pode existir apenas num fork: fixe o commit de uma etiqueta publicada.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): o digest da imagem é o de uma plataforma, não o do índice da sua etiqueta. Fixe o digest do índice (o da etiqueta) para que cada arquitetura encontre a sua imagem.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): a etiqueta da imagem aponta agora para outra imagem, ou o registo já não tem esse digest. Leia de novo o digest da etiqueta e atualize a fixação, ou escolha uma imagem que ainda exista.
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): um passo assume a identidade de uma nuvem (inventário). Compare-a com a política de confiança da nuvem: deve nomear este repositório e, melhor, um ambiente.
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): a declaração que nomeia quem chama diz pouco sobre quem executa este trabalho. Ponha o trabalho num ambiente com regras próprias e dê id-token: write só a esse trabalho; não use a identidade numa execução que gente de fora possa lançar.
+- `call_home_action` (`lint.rules.call_home_action.enabled`): uma ação da sua lista das que reportam a um serviço, ou um espelho cujas etiquetas se movem. Verifique o que envia e fixe-a a um commit; se for um espelho, fixe o commit do espelho e compare-o com o original.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

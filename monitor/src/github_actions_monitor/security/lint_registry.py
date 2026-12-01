@@ -89,6 +89,10 @@ RULES = {      # the order is the one of the settings screen
     "impostor_commit": _rule("supply_chain", "bad", "low", HARDENING, optional=True, kinds={"unknown_commit": "medium"}),
     "image_index_digest": _rule("reliability", "info", "high", HARDENING, optional=True),
     "image_stale_digest": _rule("maintenance", "warn", "medium", HARDENING, optional=True, kinds={"gone": "high"}),
+    "oidc_identity": _rule("secrets", "info", "high", DOCS + "security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect", optional=True, fixed_severity=True),
+    "oidc_subject": _rule("secrets", "warn", "medium", DOCS + "security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect", optional=True,
+                          kinds={"outsider_event": "high", "workflow_level": "low"}),
+    "call_home_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"mirror": "medium"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])
