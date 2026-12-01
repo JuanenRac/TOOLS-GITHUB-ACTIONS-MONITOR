@@ -101,6 +101,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `zizmor` (`lint.rules.zizmor.enabled`): resultado do zizmor (instalado neste computador). Siga a explicação do código do zizmor.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): resultado do shellcheck (instalado neste computador). Siga a explicação do código do shellcheck.
 - `--startup` ajuda numa execução que não arrancou (STARTUP_FAILURE): correm só as regras de validade, todas ativas.
+- `lint.strict_config.enabled`: entradas de segurança mal escritas e padrões inválidos ou descontrolados são nomeados em vez de descartados.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.
 - **Linter dei workflow: adattatori opzionali di actionlint, zizmor e shellcheck** (`lint.rules.<tool>.enabled`, spento): solo se installati, senza rete, su file locali.
 - **Linter dei workflow: tabella propria delle action superate** (`lint.actions_table.enabled`, spento; `config/lint_actions.json`).

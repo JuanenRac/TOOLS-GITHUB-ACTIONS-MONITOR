@@ -67,7 +67,7 @@ from pathlib import Path
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health, external_linters  # noqa: E402
 from github_actions_monitor.util import paths  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
+from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -654,6 +654,12 @@ def startup_rules(rules=None):
     return rules
 
 
+def strict_problems(config):
+    """With `lint.strict_config.enabled`, the entries of the settings that are not applied; [] when it is off."""
+    block = (config or {}).get("lint") if isinstance((config or {}).get("lint"), dict) else {}
+    return config_guard.lint_problems(config, IGNORE_PATTERN_RE.match, OWNER_RE.match) if _on(block, "strict_config") else []
+
+
 def main(argv=None):
     i18n.cli_language()
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
@@ -692,6 +698,11 @@ def main(argv=None):
         rules["_with_reader"] = action_inputs.Reader(_gh_json).text
     if args.startup:
         rules = startup_rules(rules)
+    from github_actions_monitor.app import toolconfig as _toolconfig
+    wrong = strict_problems(_toolconfig.raw_config())
+    for key, entry, why in wrong:
+        print(i18n.t("lint.config_problem", key=key, entry=entry, why=why), file=sys.stderr)
+    unread += len(wrong)      # a setting that is not applied never reads as a clean run
     for path in args.paths or ([] if args.remote else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += found

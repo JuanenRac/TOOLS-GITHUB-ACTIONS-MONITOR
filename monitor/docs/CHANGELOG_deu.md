@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.
 - **Workflow-Linter: optionale Adapter für actionlint, zizmor und shellcheck** (`lint.rules.<tool>.enabled`, aus): nur wenn installiert, offline, auf lokalen Dateien.
 - **Workflow-Linter: eigene Tabelle veralteter Actions** (`lint.actions_table.enabled`, aus; `config/lint_actions.json`).

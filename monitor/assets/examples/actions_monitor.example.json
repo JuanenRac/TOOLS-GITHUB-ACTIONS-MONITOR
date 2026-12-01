@@ -691,6 +691,9 @@
     "team_hours_per_week": 0
   },
   "lint": {
+    "strict_config": {
+      "enabled": false
+    },
     "actions_table": {
       "enabled": false
     },

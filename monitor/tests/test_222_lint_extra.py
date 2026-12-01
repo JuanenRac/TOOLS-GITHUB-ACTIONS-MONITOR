@@ -238,6 +238,13 @@ class Startup(unittest.TestCase):
         found = lw.lint_text("on: [push]\njobs:\n  t:\n    needs: gone\n    runs-on: x\n    steps:\n      - uses: a/b@v1\n", "ci.yml", rules)
         self.assertEqual([f["rule"] for f in found], ["unknown_needs"])
 
+class StrictConfig(unittest.TestCase):
+    def test_names_what_is_not_applied(self):
+        config = {"lint": {"ignore": ["a:b:c", "typo"], "own_owners": ["ok", "not ok"]}, "ai_alerts": {"transient_patterns": ["timeout", "(a+)+$", "("]}}
+        self.assertEqual(lw.strict_problems(config), [])
+        config["lint"]["strict_config"] = {"enabled": True}
+        self.assertEqual([(k.split(".")[-1], w) for k, _e, w in lw.strict_problems(config)], [("ignore", "invalid"), ("own_owners", "invalid"), ("transient_patterns", "runaway"), ("transient_patterns", "invalid")])
+
 
 if __name__ == "__main__":
     unittest.main()

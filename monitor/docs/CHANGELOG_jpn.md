@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローのリンター: 厳格な設定**（`lint.strict_config.enabled`、オフ）: 誤記された安全設定や無効・暴走するパターンを黙って捨てず指摘します。
 - **ワークフローのリンター: 実行が始まらない理由**（`--startup`）: その呼び出しだけ有効にした妥当性ルールが、GitHub が拒否する原因を示します。
 - **ワークフローのリンター: actionlint・zizmor・shellcheck の任意アダプター**（`lint.rules.<tool>.enabled`、オフ）: インストール済みの場合のみ、オフラインでローカルファイルに使います。
 - **ワークフローのリンター: 古いアクションの独自表**（`lint.actions_table.enabled`、オフ。`config/lint_actions.json`）。

@@ -101,6 +101,7 @@
 - `zizmor` (`lint.rules.zizmor.enabled`)：zizmor 的结果（本机已安装）。按 zizmor 代码的说明处理
 - `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck 的结果（本机已安装）。按 shellcheck 代码的说明处理
 - `--startup` 用于排查未启动的运行（STARTUP_FAILURE）：只运行全部有效性规则。
+- `lint.strict_config.enabled`: 写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

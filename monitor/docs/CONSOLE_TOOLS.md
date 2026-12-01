@@ -101,6 +101,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `zizmor` (`lint.rules.zizmor.enabled`): finding of zizmor (installed on this computer). Follow the explanation of the zizmor code.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): finding of shellcheck (installed on this computer). Follow the explanation of the shellcheck code.
 - `--startup` helps with a run that did not start (STARTUP_FAILURE): only the validity rules run, all on.
+- `lint.strict_config.enabled`: misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 
