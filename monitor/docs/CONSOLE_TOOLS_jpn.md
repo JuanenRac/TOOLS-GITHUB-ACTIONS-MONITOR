@@ -78,7 +78,7 @@
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
-- `forbidden_action` (`lint.rules.forbidden_action.enabled`): リストで許可されていないアクション. 許可されたアクションを使うか、確認のうえ lint.actions.allowed に追加してください。
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): リストで許可されていないアクション. 許可されたアクションを使うか、確認のうえ lint.actions.allowed に追加してください。 (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): 特権または公開を行う実行がキャッシュに書き込みます. そこではキャッシュを読み取り専用にする (cache-mode: read または lookup-only: true) か、使わないでください。
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): 名前のないワークフローまたはジョブ. 何をするかが分かる名前を付けてください。
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): 変数名が実行時に組み立てられています. vars を添字で引かず、読む変数を名前で指定してください。

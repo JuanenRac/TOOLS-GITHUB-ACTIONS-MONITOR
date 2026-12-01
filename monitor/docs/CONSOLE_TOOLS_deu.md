@@ -78,7 +78,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): ein Zeitplan, den GitHub so nicht einhalten kann. Verwenden Sie fünf gültige Felder und lassen Sie mindestens fünf Minuten zwischen den Läufen.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): eine verbreitete Aktion in einer Version mit ausgemustertem Node. Wechseln Sie auf eine aktuelle Hauptversion der Aktion.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): der Besitzer der Aktion unterscheidet sich um einen Buchstaben von einem bekannten. Prüfen Sie den Besitzer Buchstabe für Buchstabe, bevor Sie ihm vertrauen.
-- `forbidden_action` (`lint.rules.forbidden_action.enabled`): eine Action, die deine Listen nicht erlauben. Nutze eine erlaubte Action oder trage sie nach Prüfung in lint.actions.allowed ein.
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): eine Action, die deine Listen nicht erlauben. Nutze eine erlaubte Action oder trage sie nach Prüfung in lint.actions.allowed ein. (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): ein privilegierter oder veröffentlichender Lauf schreibt in den Cache. Dort den Cache nur lesen (cache-mode: read oder lookup-only: true) oder nicht nutzen.
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): ein Workflow oder Job ohne Namen. Gib ihm einen Namen, der sagt, was er tut.
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): der Name einer Variable entsteht erst zur Laufzeit. Nenne jede gelesene Variable beim Namen, statt vars zu indizieren.

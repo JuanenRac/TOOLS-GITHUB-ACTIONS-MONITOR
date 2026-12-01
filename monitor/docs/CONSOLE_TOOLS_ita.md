@@ -78,7 +78,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): una pianificazione che GitHub non può rispettare così com'è scritta. Usa cinque campi validi e lascia almeno cinque minuti tra le esecuzioni.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): un'azione diffusa in una versione che usa un Node ritirato. Passa a una versione principale attuale dell'azione.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): il proprietario dell'azione differisce di una lettera da uno noto. Controlla il proprietario lettera per lettera prima di fidarti.
-- `forbidden_action` (`lint.rules.forbidden_action.enabled`): un'azione che le tue liste non consentono. Usa un'azione consentita o aggiungila a lint.actions.allowed dopo averla verificata.
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): un'azione che le tue liste non consentono. Usa un'azione consentita o aggiungila a lint.actions.allowed dopo averla verificata. (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): un'esecuzione privilegiata o di pubblicazione scrive nella cache. Lì leggi soltanto la cache (cache-mode: read o lookup-only: true), oppure non usarla.
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): un workflow o un job senza nome. Dagli un nome che dica che cosa fa.
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): il nome di una variabile viene costruito a runtime. Indica per nome ogni variabile letta invece di indicizzare vars.
