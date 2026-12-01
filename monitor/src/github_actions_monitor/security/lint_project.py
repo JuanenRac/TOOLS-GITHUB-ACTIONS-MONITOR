@@ -7,7 +7,7 @@ import re
 
 from github_actions_monitor.security import lint_attack, lint_calls, lint_model, lint_tree
 
-RULES = ("no_actions_updates", "action_metadata", "reusable_call", "undeclared_reference")
+RULES = ("no_actions_updates", "action_metadata", "reusable_call", "undeclared_reference", "unknown_with")
 RUNTIMES = ("node20", "node24", "composite", "docker")
 MAX_ACTIONS = 20
 DEPENDABOT = (".github/dependabot.yml", ".github/dependabot.yaml")
@@ -94,7 +94,21 @@ def action_problems(text):
     return out
 
 
-def scan(texts, read, rules):
+def _inputs_of(read, remote):
+    """The inputs of an action from its `uses:` text: a local one from the repository, another one only through `remote(spec) -> text` (the command line, when asked)."""
+    def inputs(spec):
+        if spec.startswith("./"):
+            folder = spec[2:].split("@", 1)[0].strip("/")
+            if ".." in folder.split("/") or folder.endswith((".yml", ".yaml")):
+                return None
+            text = next((t for t in (read((folder + "/" if folder else "") + n) for n in ("action.yml", "action.yaml")) if t is not None), None)
+        else:
+            text = remote(spec) if remote is not None and "@" in spec and not spec.startswith("docker:") else None
+        return None if text is None else lint_calls.action_inputs(text)
+    return inputs
+
+
+def scan(texts, read, rules, remote=None):
     """The findings of the repository rules that are switched on. `texts` = {workflow file name: text}."""
     out = []
     if _on(rules, "no_actions_updates"):
@@ -107,4 +121,8 @@ def scan(texts, read, rules):
     if _on(rules, "undeclared_reference"):
         for name in sorted(texts):
             out += [_finding(rules, "undeclared_reference", ".github/workflows/" + name, line, what, kind=kind) for line, what, kind in lint_calls.undeclared(texts[name])]
+    if _on(rules, "unknown_with"):
+        inputs = _inputs_of(read, remote)
+        for name in sorted(texts):
+            out += [_finding(rules, "unknown_with", ".github/workflows/" + name, line, what, kind=kind) for line, what, kind in lint_calls.with_problems(texts[name], inputs)]
     return lint_model.seal(out)

@@ -93,6 +93,7 @@
 - `--questions` 逐个作业显示谁能启动它、引入谁的内容以及是否运行，并标注已证实、推定或未知。
 - `reusable_call` (`lint.rules.reusable_call.enabled`)：对可复用工作流的调用与其声明不符。只传递已声明的输入和机密，传齐必填项，并调用带 workflow_call 的文件
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：工作流读取了未声明的输入或机密。在 workflow_call 或 workflow_dispatch 中声明，或更正名称
+- `unknown_with` (`lint.rules.unknown_with.enabled`)：with: 传递了 action 未声明的输入。使用该 action 的 action.yml 中列出的输入
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

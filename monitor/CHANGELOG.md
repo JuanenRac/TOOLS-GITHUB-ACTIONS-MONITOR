@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: inputs of actions** (`lint.rules.unknown_with.enabled`, off): `with:` is checked against the action.yml of your local actions; with `--check-with` the command also reads the one of third-party actions (at most 20 calls).
 - **Workflow linter: reusable workflows** (`lint.rules.<rule>.enabled`, off): the caller against what the called file declares, and inputs or secrets read without being declared.
 - **Workflow linter: three questions per job** (`--questions`): who can start it, whose content it takes and whether it runs, each proven, assumed or unknown.
 - **Workflow linter: gates** (`lint.simulate.enabled`, off): the `if:` of each job is worked out for an outsider and findings behind a proven gate only inform.

@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：action 输入**（`lint.rules.unknown_with.enabled`，关闭）：按本地 action 的 action.yml 校验 `with:`；使用 `--check-with` 时命令还会读取第三方 action 的定义（最多 20 次调用）。
 - **工作流检查器：可复用工作流**（`lint.rules.<rule>.enabled`，关闭）：调用方与被调用文件声明的比对，以及未声明即读取的输入或机密。
 - **工作流检查器：每个作业的三个问题**（`--questions`）：谁能启动、引入谁的内容、是否运行，分别标注已证实、推定或未知。
 - **工作流检查器：门槛**（`lint.simulate.enabled`，关闭）：按外部人员计算每个作业的 `if:`，位于已证实门槛之后的告警仅作提示。

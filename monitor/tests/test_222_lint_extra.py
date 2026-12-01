@@ -1,6 +1,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The wider checks of the workflow linter: every one is off until it is switched on, finds its case and leaves a correct file alone."""
+import base64
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
+from github_actions_monitor.integrations import action_inputs  # noqa: E402
 from github_actions_monitor.security import lint_expr, lint_reach  # noqa: E402
 
 SHA = "a" * 40
@@ -172,6 +174,26 @@ class Calls(unittest.TestCase):
         self.assertEqual(sorted((f["rule"], f["detail"], f["kind"]) for f in found), [
             ("reusable_call", "none.yml", "no_file"), ("reusable_call", "wh", "unknown_input"), ("reusable_call", "who", "missing_input"),
             ("undeclared_reference", "OTHER", "secret"), ("undeclared_reference", "whom", "input")])
+
+class WithInputs(unittest.TestCase):
+    ACTION = "name: a\ndescription: d\ninputs:\n  who:\n    default: x\nruns:\n  using: composite\n  steps: []\n"
+
+    def test_local_and_remote(self):
+        text = job("      - uses: ./a\n        with:\n          who: 1\n          wha: 2\n      - uses: o/r@" + SHA + "\n        with:\n          nope: 1\n")
+        with repo({".github/workflows/ci.yml": text, "a/action.yml": self.ACTION}) as folder:
+            self.assertEqual([f["detail"] for f in lw.lint_path(folder, rules_with("unknown_with"))], ["wha"])
+        asked = []
+
+        def read(endpoint):
+            asked.append(endpoint)
+            return {"content": base64.b64encode(self.ACTION.encode()).decode()}
+
+        with tempfile.TemporaryDirectory() as folder:
+            reader = action_inputs.Reader(read, Path(folder))
+            self.assertEqual(reader.text("o/r@" + SHA), self.ACTION)
+            self.assertEqual(action_inputs.Reader(read, Path(folder)).text("o/r@" + SHA), self.ACTION)
+            self.assertIsNone(reader.text("o/../r@v1"))
+        self.assertEqual(len(asked), 1)
 
 
 if __name__ == "__main__":

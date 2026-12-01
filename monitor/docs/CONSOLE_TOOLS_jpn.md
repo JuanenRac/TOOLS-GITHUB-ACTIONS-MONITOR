@@ -93,6 +93,7 @@
 - `--questions` はジョブごとに、誰が起動できるか、誰の内容を取り込むか、実行されるかを、証明済み・推定・不明の別で表示します。
 - `reusable_call` (`lint.rules.reusable_call.enabled`)：再利用ワークフローの呼び出しが宣言と一致しません。宣言された入力とシークレットだけを渡し、必須のものを指定し、workflow_call を持つファイルを呼び出してください
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：宣言していない入力やシークレットをワークフローが参照しています。workflow_call か workflow_dispatch で宣言するか、名前を直してください
+- `unknown_with` (`lint.rules.unknown_with.enabled`)：with: がアクションの宣言していない入力を渡しています。そのアクションの action.yml にある入力を使ってください
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

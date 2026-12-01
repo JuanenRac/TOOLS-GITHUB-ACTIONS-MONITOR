@@ -93,6 +93,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `--questions` prints, for each job, who can start it, whose content it takes and whether it runs, each marked proven, assumed or unknown.
 - `reusable_call` (`lint.rules.reusable_call.enabled`): a call of a reusable workflow does not match what it declares. Pass only declared inputs and secrets, pass the required ones and call a file that has workflow_call.
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): a workflow reads an input or a secret that it does not declare. Declare it under workflow_call or workflow_dispatch, or correct the name.
+- `unknown_with` (`lint.rules.unknown_with.enabled`): with: passes an input that the action does not declare. Use an input listed in the action.yml of that action.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

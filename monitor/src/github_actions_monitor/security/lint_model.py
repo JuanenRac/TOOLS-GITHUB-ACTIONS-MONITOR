@@ -140,6 +140,7 @@ def expectation(rule, detail=""):
         "attack_path": (detail, '<break one link: entry, way or reach>'),
         "reusable_call": (detail, '<what the called workflow declares>'),
         "undeclared_reference": (detail, '<declare it under on:>'),
+        "unknown_with": (detail, '<an input of the action>'),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

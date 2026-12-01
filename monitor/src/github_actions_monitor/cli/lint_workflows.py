@@ -430,7 +430,7 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
     base = repo_root(path, root)
     if base is not None and workflow_files(path):
         texts = {file.name: _read_inside(base, ".github/workflows/" + file.name) or "" for file in workflow_files(path)}
-        out += lint_project.scan(texts, lambda name: _read_inside(base, name), rules or settings(None)["rules"])
+        out += lint_project.scan(texts, lambda name: _read_inside(base, name), rules or settings(None)["rules"], (rules or {}).get("_with_reader"))
     if base is not None and (rules or {}).get("_scripts"):
         under = sorted(p.relative_to(base).as_posix() for p in (base / ".github").rglob("*") if p.suffix in lint_scripts.SUFFIXES and p.is_file())[:lint_scripts.MAX_FILES]
         out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules), under)
@@ -613,6 +613,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
     ap.add_argument("paths", nargs="*", help=i18n.t("lint.help_paths"))
     ap.add_argument("--questions", action="store_true", help=i18n.t("lint.help_questions"))
+    ap.add_argument("--check-with", action="store_true", help=i18n.t("lint.help_check_with"))
     ap.add_argument("--json", action="store_true", help=i18n.t("lint.help_json"))
     ap.add_argument("--details", action="store_true", help=i18n.t("lint.help_details"))
     ap.add_argument("--fail-on", choices=SEVERITIES, default="bad", help=i18n.t("lint.help_fail_on"))
@@ -634,6 +635,11 @@ def main(argv=None):
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
+    if args.check_with:      # asked on purpose: the action.yml of third-party actions is read through `gh`, capped, and kept when it is at a commit
+        from github_actions_monitor.integrations import action_inputs
+        rules = rules or settings(None)["rules"]
+        rules["unknown_with"]["enabled"] = True
+        rules["_with_reader"] = action_inputs.Reader(_gh_json).text
     for path in args.paths or ([] if args.remote else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += found

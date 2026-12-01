@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Linter de workflows: entradas das actions** (`lint.rules.unknown_with.enabled`, desligado): `with:` é verificado contra o action.yml das actions locais; com `--check-with` o comando lê também o de terceiros (no máximo 20 chamadas).
 - **Linter de workflows: workflows reutilizáveis** (`lint.rules.<rule>.enabled`, desligado): o chamador face ao que o chamado declara, e entradas ou segredos lidos sem declaração.
 - **Linter de workflows: três perguntas por job** (`--questions`): quem o pode iniciar, de quem recebe conteúdo e se corre, cada uma provada, suposta ou desconhecida.
 - **Linter de workflows: barreiras** (`lint.simulate.enabled`, desligado): o `if:` de cada job é calculado para alguém de fora e os avisos atrás de uma barreira provada são só informação.

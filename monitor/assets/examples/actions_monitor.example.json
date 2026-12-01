@@ -988,6 +988,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "unknown_with": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

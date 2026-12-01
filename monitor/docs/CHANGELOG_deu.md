@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Eingaben von Actions** (`lint.rules.unknown_with.enabled`, aus): `with:` wird gegen die action.yml lokaler Actions geprüft; mit `--check-with` liest der Befehl auch die fremder Actions (höchstens 20 Aufrufe).
 - **Workflow-Linter: wiederverwendbare Workflows** (`lint.rules.<rule>.enabled`, aus): Aufrufer gegen die Deklaration der aufgerufenen Datei sowie nicht deklarierte Eingaben oder Secrets.
 - **Workflow-Linter: drei Fragen je Job** (`--questions`): wer ihn starten kann, wessen Inhalt er nimmt und ob er läuft, jeweils belegt, angenommen oder unbekannt.
 - **Workflow-Linter: Schranken** (`lint.simulate.enabled`, aus): das `if:` jedes Jobs wird für Außenstehende berechnet; Befunde hinter einer belegten Schranke informieren nur.
