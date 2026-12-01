@@ -60,7 +60,7 @@ def unique_tmp(path):
     return path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.{next(_TMP_COUNTER)}.tmp")
 
 
-_LEFTOVER = re.compile(r"^.+\.\d+(\.\d+){0,2}\.tmp$")      # <name>.<pid>[.<thread>[.<n>]].tmp, the shape of every temporary file written here
+_LEFTOVER = re.compile(r"^.+\.\d+(\.\d+){0,2}.tmpZ")      # <name>.<pid>[.<thread>[.<n>]].tmp, the shape of every temporary file written here
 
 
 def sweep_leftovers(folder, older_than_s=86400, now=None):
