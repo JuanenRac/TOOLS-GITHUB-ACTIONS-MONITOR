@@ -66,8 +66,11 @@ class Page(Fixture):
     def test_the_page_needs_the_token_in_the_address(self):
         self.assertEqual(self.call("GET", "/", token=False)[0], 403)
         self.assertEqual(self.call("GET", "/?t=wrong", token=False)[0], 403)
-        status, headers, raw = self.call("GET", "/?t=" + self.app.token, token=False)
+        self.assertEqual(self.call("GET", "/?t=" + self.app.token, token=False)[0], 403)      # the token of the page never opens it from the address
+        address = "/?t=" + self.app.ticket
+        status, headers, raw = self.call("GET", address, token=False)
         self.assertEqual(status, 200)
+        self.assertEqual(self.call("GET", address, token=False)[0], 403)      # the ticket is spent
         self.assertIn("default-src 'none'", headers["Content-Security-Policy"])
         self.assertEqual(headers["Referrer-Policy"], "no-referrer")
         self.assertEqual(headers["Cache-Control"], "no-store")

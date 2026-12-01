@@ -2409,11 +2409,20 @@ class WebApp:
         self.make_updater = make_updater
         self.updater = make_updater(None)
         self.token = token or secrets.token_urlsafe(24)
+        self.ticket = secrets.token_urlsafe(24)      # what the address carries: it is spent by the first load of the page
         self.lang = lang
         self.port = 0
         self.job = {"running": False, "events": [], "text": "", "report": None}
         self.lock = threading.Lock()
         self.stop = threading.Event()
+
+    def redeem(self, supplied):
+        """True once, for the ticket of the address."""
+        with self.lock:
+            if not self.ticket or not supplied or not hmac.compare_digest(str(supplied).encode(), self.ticket.encode()):
+                return False
+            self.ticket = ""
+            return True
 
     def catalog(self, lang):
         merged = dict(_CAT["en"])
@@ -2550,7 +2559,7 @@ def make_handler(app):
             if not self._host_ok():
                 return self._json(403, {"error": "host"})
             if url.path == "/":
-                if not self._token_ok((query.get("t") or [""])[0]):
+                if not app.redeem((query.get("t") or [""])[0]):
                     return self._json(403, {"error": "token"})
                 nonce = secrets.token_urlsafe(12)
                 page = PAGE.replace("@@NONCE@@", nonce).replace("@@TOKEN@@", app.token)
@@ -2595,7 +2604,7 @@ def serve_web(make_updater, port=0, open_browser=True, lang="en", out=None, read
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
     server.daemon_threads = True
     app.port = server.server_address[1]
-    url = f"http://127.0.0.1:{app.port}/?t={app.token}"
+    url = f"http://127.0.0.1:{app.port}/?t={app.ticket}"      # the address (seen in the command line of the browser and in its history) opens the page once; the token of the page is another
     print(tr("web.listening", url=url), file=out)
     print(tr("web.stop"), file=out)
     if ready:
