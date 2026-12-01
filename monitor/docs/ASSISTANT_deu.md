@@ -37,7 +37,7 @@ Er schreibt nichts und erreicht nichts auf GitHub. Was ein Repository geschriebe
 
 ## Vorschläge, die Menschen genehmigen
 
-Jeder von einer KI vorgeschlagene Befehl (`ai.actions.enabled`) ist als KI-Vorschlag markiert, trägt den Fingerabdruck (SHA-256) dessen, was liefe, und bleibt bis zum Ablauf erhalten, auch nach einem Neustart. Er läuft nie von selbst. Genehmigen ist eine Entscheidung von Menschen: bei zwei oder mehr Benutzern braucht es zwei Personen (wer die KI gefragt hat, zählt als eine und kann nicht selbst genehmigen); allein tippen Sie die ersten acht Zeichen des Fingerabdrucks. Ablehnen kann eine Person. Mit `ai.assistant.can_propose` (aus) kann auch eine Chat-Antwort zum Vorschlag werden. Sie stehen im Reiter Meldungen.
+Jeder von einer KI vorgeschlagene Befehl (`ai.actions.enabled`) ist als KI-Vorschlag markiert, trägt den Fingerabdruck (SHA-256) dessen, was liefe, und bleibt bis zum Ablauf erhalten, auch nach einem Neustart. Er läuft nie von selbst. Genehmigen ist eine Entscheidung von Menschen: wer die zweite Person ist, legt `ai.actions.second_person` fest: `other_user` (Vorgabe) verlangt einen anderen Benutzer als den fragenden (ohne dessen Namen zwei verschiedene Benutzer), mit nur einem Benutzer kann also nicht genehmigt werden; bei `same_user_again` bestätigt dieselbe Person nach `ai.actions.second_wait_seconds` ein zweites Mal (allein tippen Sie beide Male die ersten acht Zeichen des Fingerabdrucks). Genehmigen dürfen nur Administratoren. Ablehnen kann eine Person. Mit `ai.assistant.can_propose` (aus) kann auch eine Chat-Antwort zum Vorschlag werden. Sie stehen im Reiter Meldungen.
 
 ## Freier Chat
 

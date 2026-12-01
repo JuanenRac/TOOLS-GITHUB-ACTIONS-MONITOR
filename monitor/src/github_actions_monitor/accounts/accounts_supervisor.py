@@ -72,6 +72,14 @@ def webhook_names(account_id=None, others=False):
     return sorted({name for name in found.values() if name != own}) if others else [own]
 
 
+def arm_union(base=None):
+    """The supervisor holds the union of security.* of every account that is on: restrictions only add up, and what one account forbids is not done by the process that serves them all. True when something is restricted."""
+    from github_actions_monitor.security import compliance_guard
+    for account_id in accounts.enabled_accounts(base):
+        compliance_guard.arm_from_file(accounts.config_path(account_id, base))
+    return compliance_guard.restricted()
+
+
 def free_port(start=CHILD_PORT_START, taken=()):
     """A free TCP port on 127.0.0.1, from `start` upwards, never one of `taken`: a child that was given its port but has not started yet has not bound it, so the system alone cannot tell it is spoken for."""
     import socket

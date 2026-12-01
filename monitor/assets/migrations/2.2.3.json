@@ -4,10 +4,26 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "ca685ee56bff941ecebf426d0c4ea7ffa9fe77a55da63c323d9947dcacc5dc4f",
+ "digest": "398a7c86bbfa443c2a5507125ea0fc8b050942585e8beab7effe6424d5d64de5",
  "data_schema": 2,
  "settings": {
   "added": [
+   {
+    "key": "ai.actions.second_person",
+    "kind": "enum",
+    "bounds": [
+     "other_user",
+     "same_user_again"
+    ]
+   },
+   {
+    "key": "ai.actions.second_wait_seconds",
+    "kind": "int",
+    "bounds": [
+     5,
+     1800
+    ]
+   },
    {
     "key": "lint.policy.enabled",
     "kind": "bool"

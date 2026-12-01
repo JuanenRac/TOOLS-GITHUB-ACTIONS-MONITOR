@@ -37,7 +37,7 @@ Il n'écrit rien et ne touche à rien sur GitHub. Ce qu'un dépôt a écrit (un 
 
 ## Propositions approuvées par des personnes
 
-Chaque commande proposée par une IA (`ai.actions.enabled`) est marquée comme venant d'une IA, porte l'empreinte (SHA-256) de ce qui s'exécuterait et est conservée jusqu'à expiration, même après un redémarrage. Elle ne s'exécute jamais seule. L'approuver est une décision de personnes : à deux utilisateurs ou plus il faut deux personnes (celle qui a interrogé l'IA en compte pour une et ne peut approuver la sienne) ; seul, vous saisissez les huit premiers caractères de l'empreinte. Une personne suffit pour rejeter. Avec `ai.assistant.can_propose` (désactivé), une réponse de la discussion peut aussi devenir une proposition. L'onglet Alertes les montre.
+Chaque commande proposée par une IA (`ai.actions.enabled`) est marquée comme venant d'une IA, porte l'empreinte (SHA-256) de ce qui s'exécuterait et est conservée jusqu'à expiration, même après un redémarrage. Elle ne s'exécute jamais seule. L'approuver est une décision de personnes : la seconde personne est définie par `ai.actions.second_person` : `other_user` (par défaut) exige un autre utilisateur que celui qui a demandé (sans nom du demandeur, deux utilisateurs différents), donc avec un seul utilisateur on ne peut pas approuver ; `same_user_again` laisse la même personne confirmer une seconde fois après `ai.actions.second_wait_seconds` (seul, vous saisissez les deux fois les huit premiers caractères de l'empreinte). Seuls les administrateurs approuvent. Une personne suffit pour rejeter. Avec `ai.assistant.can_propose` (désactivé), une réponse de la discussion peut aussi devenir une proposition. L'onglet Alertes les montre.
 
 ## Discussion libre
 

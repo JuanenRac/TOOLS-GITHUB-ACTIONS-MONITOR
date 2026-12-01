@@ -5259,13 +5259,13 @@ _register_cloud_hook()
 
 
 def ai_people(config):
-    """How many people can decide on a proposal of the AI: the active users who are not mere viewers in the team mode, else one."""
+    """How many people can decide on a proposal of the AI: the active administrators in the team mode (the only role that may approve), else one."""
     from github_actions_monitor.security import auth, auth_http
     try:
         if not os.environ.get(auth_http.CHILD_ENV) and not auth.settings(config)["enabled"]:      # the process of an account: the team mode is in the configuration of the supervisor, so the global users are counted
             return 1
         users = auth.list_users(auth.get_storage(config))
-        return max(1, sum(1 for u in users if u["active"] and u["role"] != "viewer"))
+        return max(1, sum(1 for u in users if u["active"] and u["role"] == "admin"))
     except Exception as error:   # noqa: BLE001 - when it cannot be known, the stricter rule
         degraded.note("ai.people", error)
         return 2
@@ -5283,7 +5283,8 @@ def handle_action_post(path, request, who=""):
     if path == "/api/ai/actions/review":     # approve or reject a proposal; the person with a session counts, never the name the request claims
         from github_actions_monitor.integrations import ai_actions
         people = ai_people(config)      # with several users the name is the one of the session, never the one the request claims
-        return ai_actions.ACTIONS.review(request.get("id"), request.get("decision"), who or ("" if people >= 2 else str(request.get("by") or "")[:60]), confirm=request.get("confirm"), people=people)
+        claimed = "" if people >= 2 or ai_actions.settings(config)["second_person"] == "other_user" else str(request.get("by") or "")[:60]      # a claimed name never makes "another user"
+        return ai_actions.ACTIONS.review(request.get("id"), request.get("decision"), who or claimed, confirm=request.get("confirm"), people=people, config=config)
     if path == "/api/ai/actions/unlock":
         from github_actions_monitor.integrations import ai_actions
         ai_actions.ACTIONS.unlock()
@@ -5693,6 +5694,7 @@ def supervisor_main(argv):
     from github_actions_monitor.accounts import accounts_supervisor
     port = ports.from_argv(argv, "complete")
     config = toolconfig.raw_config()
+    accounts_supervisor.arm_union()
     from github_actions_monitor.security import webhook as _webhook
     envguard.hold(_webhook.secret_env_name(config), *accounts_supervisor.webhook_names())      # the secrets of the webhook of the installation (the main one and the one of each account): held here, given to each account process explicitly, one to each
     from github_actions_monitor.chatops import inbound as _chat

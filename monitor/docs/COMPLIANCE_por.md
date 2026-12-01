@@ -27,7 +27,7 @@ Eventos, análises e pontuações mantêm as suas definições (`retention.event
 
 ## Pontos de controlo assinados do registo de ações
 
-`audit_checkpoints.enabled` (desligado) assina a cadeia (HMAC-SHA256) com uma chave da instalação: `config/audit_checkpoint.key`, ou o ficheiro indicado em `MONITOR_AUDIT_KEY_FILE` para a manter à parte. Um ponto de controlo na primeira linha e depois pelo menos de hora a hora e a cada 1000 linhas; a âncora também é assinada, e um corte do fim seguido de uma linha nova fica escrito na cadeia. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint` e `audit purge --older-than-days N` (`--dry-run`), que remove ficheiros rodados inteiros e assina por onde a cadeia continua. Quem puder ler a chave pode assinar: mantenha-a longe de quem pode escrever o registo.
+`audit_checkpoints.enabled` (desligado) assina a cadeia (HMAC-SHA256) com uma chave da instalação: `config/audit_checkpoint.key`, ou o ficheiro indicado em `MONITOR_AUDIT_KEY_FILE` para a manter à parte. Um ponto de controlo na primeira linha e depois pelo menos de hora a hora e a cada 1000 linhas; a âncora também é assinada, e um corte do fim seguido de uma linha nova fica escrito na cadeia. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint` e `audit purge --older-than-days N` (`--dry-run`), que remove ficheiros rodados inteiros e assina por onde a cadeia continua. Quem puder ler a chave pode assinar: mantenha-a longe de quem pode escrever o registo. O último ponto de controlo é também recordado junto à chave, para que retirar pontos se note; se apagar ou repuser o registo de propósito, apague o ficheiro correspondente terminado em `.last-` e um código.
 
 ## Exportação do registo de ações
 

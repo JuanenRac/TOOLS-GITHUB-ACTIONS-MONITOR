@@ -27,7 +27,7 @@ Events, analytics and scores keep their settings (`retention.events_days`, `rete
 
 ## Signed checkpoints of the log of actions
 
-`audit_checkpoints.enabled` (off) signs the chain (HMAC-SHA256) with a key of the installation: `config/audit_checkpoint.key`, or the file named in `MONITOR_AUDIT_KEY_FILE` to keep it apart. One checkpoint at the first line and then at least every hour and every 1000 lines; the anchor is signed too, and a cut of the end followed by a new line is written into the chain. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint`, and `audit purge --older-than-days N` (`--dry-run`), which removes whole rotated files and signs where the chain goes on. Whoever can read the key can sign: keep it away from whoever can write the log.
+`audit_checkpoints.enabled` (off) signs the chain (HMAC-SHA256) with a key of the installation: `config/audit_checkpoint.key`, or the file named in `MONITOR_AUDIT_KEY_FILE` to keep it apart. One checkpoint at the first line and then at least every hour and every 1000 lines; the anchor is signed too, and a cut of the end followed by a new line is written into the chain. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint`, and `audit purge --older-than-days N` (`--dry-run`), which removes whole rotated files and signs where the chain goes on. Whoever can read the key can sign: keep it away from whoever can write the log. The last checkpoint is also remembered next to the key, so that taking checkpoints away is seen; if you remove or restore the log on purpose, delete the file ending in `.last-` and a code that goes with it.
 
 ## Export of the log of actions
 

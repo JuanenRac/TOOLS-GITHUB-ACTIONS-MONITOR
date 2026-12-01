@@ -20,6 +20,56 @@ def isolate_network():
         return False
 
 
+# Linux system call numbers by machine: (audit architecture, socket, setsid, setpgid, io_uring_setup). Only 64-bit interpreters.
+SYSCALLS = {"x86_64": (0xC000003E, 41, 112, 109, 425), "aarch64": (0xC00000B7, 198, 157, 154, 425)}
+ALLOW, REFUSE = 0x7FFF0000, 0x00050000 | 1      # SECCOMP_RET_ALLOW, SECCOMP_RET_ERRNO | EPERM
+
+
+def filter_program(machine, close_unix):
+    """The seccomp program [(code, jt, jf, k)] of `machine`, or None when its calls are not known. It refuses setsid() and setpgid(), so everything the plugin starts stays in the process group the
+    monitor kills; with `close_unix` also AF_UNIX sockets (those that are files are not part of a network namespace) and io_uring, which could open them by another way."""
+    if machine not in SYSCALLS:
+        return None
+    arch, socket_call, setsid_call, setpgid_call, uring_call = SYSCALLS[machine]
+    load, equal, at_least, give = 0x20, 0x15, 0x35, 0x06
+    program = [(load, 0, 0, 4), (equal, 1, 0, arch), (give, 0, 0, REFUSE), (load, 0, 0, 0)]
+    if machine == "x86_64":
+        program += [(at_least, 0, 1, 0x40000000), (give, 0, 0, REFUSE)]      # the x32 numbers of the same calls
+    for call in (setsid_call, setpgid_call) + ((uring_call,) if close_unix else ()):
+        program += [(equal, 0, 1, call), (give, 0, 0, REFUSE)]
+    if close_unix:
+        program += [(equal, 0, 3, socket_call), (load, 0, 0, 16), (equal, 0, 1, 1), (give, 0, 0, REFUSE)]      # args[0] is the family: 1 = AF_UNIX
+    program.append((give, 0, 0, ALLOW))
+    return program
+
+
+def confine(close_unix):
+    """True when the filter of filter_program() holds this process and whatever it starts. Linux only; it cannot be undone."""
+    if not sys.platform.startswith("linux") or sys.maxsize <= 2 ** 32:
+        return False
+    try:
+        import ctypes
+        program = filter_program(os.uname().machine, close_unix)
+        if program is None:
+            return False
+
+        class Instruction(ctypes.Structure):
+            _fields_ = [("code", ctypes.c_ushort), ("jt", ctypes.c_ubyte), ("jf", ctypes.c_ubyte), ("k", ctypes.c_uint32)]
+
+        class Program(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ushort), ("filter", ctypes.POINTER(Instruction))]
+
+        instructions = (Instruction * len(program))(*[Instruction(*row) for row in program])
+        packed = Program(len(program), instructions)
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong]
+        if libc.prctl(38, 1, None, 0, 0) != 0:      # PR_SET_NO_NEW_PRIVS
+            return False
+        return libc.prctl(22, 2, ctypes.addressof(packed), 0, 0) == 0      # PR_SET_SECCOMP, SECCOMP_MODE_FILTER
+    except (OSError, AttributeError, ValueError):
+        return False
+
+
 def limit_resources(memory_mb, seconds):
     try:
         import resource
@@ -70,9 +120,13 @@ def main():
 
     start = receive()
     limit_resources(start.get("memory_mb", 256), start.get("timeout_s", 20))
+    required = bool(start.get("require_network_isolation"))
     isolated = isolate_network()
+    confined = confine(required)
+    if required:
+        isolated = isolated and confined      # a new network namespace alone leaves the sockets that are files reachable
     send({"ready": True, "network_isolated": isolated})
-    if start.get("require_network_isolation") and not isolated:
+    if required and not isolated:
         return      # a restriction of the monitor is in force and the network is still there: the code of the plugin is never loaded
 
     def ask(method, args):

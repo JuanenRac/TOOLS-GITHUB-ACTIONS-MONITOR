@@ -27,7 +27,7 @@
 
 ## 操作日志的签名检查点
 
-`audit_checkpoints.enabled` (关) 用本安装的密钥对链签名 (HMAC-SHA256): `config/audit_checkpoint.key`, 或用 `MONITOR_AUDIT_KEY_FILE` 指定的文件单独存放。第一行建一个检查点, 之后至少每小时、每 1000 行一个; 锚点同样签名; 末尾被截断后又写入新行时, 链中会留下记录。`python bin/monitor_cli.py audit verify` (`--audit-from N`)、`audit checkpoint` 以及 `audit purge --older-than-days N` (`--dry-run`), 后者删除整个轮转文件并为链的延续处签名。能读密钥的人就能签名: 请让它远离能写日志的人。
+`audit_checkpoints.enabled` (关) 用本安装的密钥对链签名 (HMAC-SHA256): `config/audit_checkpoint.key`, 或用 `MONITOR_AUDIT_KEY_FILE` 指定的文件单独存放。第一行建一个检查点, 之后至少每小时、每 1000 行一个; 锚点同样签名; 末尾被截断后又写入新行时, 链中会留下记录。`python bin/monitor_cli.py audit verify` (`--audit-from N`)、`audit checkpoint` 以及 `audit purge --older-than-days N` (`--dry-run`), 后者删除整个轮转文件并为链的延续处签名。能读密钥的人就能签名: 请让它远离能写日志的人。最后一个检查点还会记录在密钥旁边，因此删除检查点会被发现；如果您有意删除或还原日志，请删除对应的以 `.last-` 加一段代码结尾的文件。
 
 ## 操作日志导出
 
