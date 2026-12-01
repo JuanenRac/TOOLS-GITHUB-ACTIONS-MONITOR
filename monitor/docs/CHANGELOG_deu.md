@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: statische Auswertung** (`lint.evaluate.enabled`, aus): in der Datei geschriebene Bedingungen und Matrixwerte entfernen unmögliche Injektionsbefunde.
 - **Workflow-Linter: Kontexte und Funktionen je Schlüssel** (`lint.rules.<rule>.enabled`, aus). Die Tabellen sind datiert: ein Jahr später informieren diese Befunde nur noch.
 - **Workflow-Linter: die eigene action.yml** (`lint.rules.action_metadata.enabled`, aus): fehlender name oder description, ausgemusterte Laufzeit, Composite-run-Schritt ohne shell.
 - **Workflow-Linter: Aufbau der Datei** (`lint.rules.<rule>.enabled`, aus): unbekannte Schlüssel, nicht auflösbare Matrizen und Branch- oder Pfadfilter, die nicht greifen können.

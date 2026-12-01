@@ -5335,6 +5335,8 @@
  "cfg.h.lint.maintenance.refresh_seconds": "Secondes pendant lesquelles une réponse de GitHub sur une action est conservée (604800 par défaut, une semaine). L'état archivé change rarement, une longue durée ménage donc le quota ; une action dont la lecture a échoué est interrogée de nouveau après dix minutes.",
  "cfg.f.lint.maintenance.max_calls_per_tick": "Lectures d'actions par analyse",
  "cfg.f.lint.scripts.enabled": "Lire aussi les scripts",
+ "cfg.f.lint.evaluate.enabled": "Évaluer expressions et matrices",
+ "cfg.h.lint.evaluate.enabled": "Désactivé par défaut. Activé, le linter calcule les conditions et les valeurs de matrice écrites dans le fichier et retire les signalements d'injection impossibles (une étape qui ne s'exécute jamais, une valeur de matrice fixée dans le fichier). Ce qu'il ne peut pas savoir reste tel quel.",
  "cfg.h.lint.scripts.enabled": "Désactivé par défaut. Activé avec la règle hidden_unicode, le linter cherche aussi les caractères invisibles ou bidirectionnels dans les scripts que les workflows exécutent et dans ceux de .github (au plus 20 fichiers de 256 Kio). Il ne lit que des fichiers du dépôt, jamais le réseau.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Plafond des appels à GitHub (un par action encore inconnue) qu'une analyse du linter peut dépenser pour cette règle (10 par défaut, de 1 à 100). Il reste aussi dans le budget horaire et la porte de quota du Sentinelle : une action pas encore lue n'est pas jugée et est lue lors d'une analyse suivante. Sans réseau, rien n'est signalé et l'analyse le dit.",
  "ui.a13_maint": "Actions archivées : {n} vérifiées, {archived} archivées, {inactive} sans activité.",

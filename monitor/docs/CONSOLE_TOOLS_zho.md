@@ -86,6 +86,7 @@
 - `action_metadata` (`lint.rules.action_metadata.enabled`)：自有 action 的 action.yml 不完整或已过时。提供 name、description 和受支持的 runs.using；复合 action 的每个 run 步骤都需要 shell
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`)：GitHub 在此键中不提供的上下文。把值移到支持该上下文的键中，或通过 env、outputs 传递
 - `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub 没有、或不能在此键使用的函数。检查名称；状态函数用于 if:，hashFiles 用于步骤
+- `lint.evaluate.enabled`: （`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

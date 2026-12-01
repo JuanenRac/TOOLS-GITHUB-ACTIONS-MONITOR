@@ -86,6 +86,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `action_metadata` (`lint.rules.action_metadata.enabled`): le action.yml de votre propre action est incomplet ou périmé. Donnez-lui name, description et un runs.using pris en charge ; chaque étape run d'une action composite a besoin d'un shell.
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`): un contexte que GitHub n'offre pas dans cette clé. Déplacez la valeur vers une clé où le contexte existe, ou passez-la par env ou outputs.
 - `unknown_function` (`lint.rules.unknown_function.enabled`): une fonction que GitHub n'a pas, ou pas dans cette clé. Vérifiez le nom ; les fonctions d'état vont dans if: et hashFiles dans les étapes.
+- `lint.evaluate.enabled`: conditions et valeurs de matrice écrites dans le fichier retirent les injections impossibles.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

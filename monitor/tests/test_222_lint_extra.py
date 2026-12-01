@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
+from github_actions_monitor.security import lint_expr  # noqa: E402
 
 SHA = "a" * 40
 HIDDEN = chr(0x202E)
@@ -104,6 +105,22 @@ class Contexts(unittest.TestCase):
         self.assertEqual(sorted(f["detail"] for f in lw.lint_text(bad, "ci.yml", on)), ["always", "env", "lower", "secrets"])
         self.assertEqual(lw.lint_text(good, "ci.yml", on), [])
         self.assertEqual(lw.lint_text(bad, "ci.yml", rules_with()), [])
+
+class Evaluator(unittest.TestCase):
+    def test_values(self):
+        for text, value in (("true && !false", True), ("'A' == 'a'", True), ("github.ref == 'x' && false", False), ("github.ref == 'x' || 1 == 1", True), ("contains('abc', 'B')", True),
+                            ("github.ref == 'x'", lint_expr.UNKNOWN), ("failure()", lint_expr.UNKNOWN), ("(", lint_expr.UNKNOWN), ("always()", True)):
+            self.assertEqual(lint_expr.evaluate(text), value, text)
+
+    def test_only_when_on_and_only_what_cannot_happen(self):
+        head = "on: [issues]\njobs:\n  t:\n    runs-on: x\n    strategy:\n      matrix:\n        v: [a, b]\n    steps:\n"
+        dead = head + "      - if: false\n        run: echo ${{ github.event.issue.title }}\n"
+        live = head + "      - run: echo ${{ github.event.issue.title }}\n"
+        on = rules_with("injection", _evaluate=True)
+        self.assertTrue(lw.lint_text(dead, "ci.yml", rules_with("injection")))
+        self.assertEqual(lw.lint_text(dead, "ci.yml", on), [])
+        self.assertTrue(lw.lint_text(live, "ci.yml", on))
+        self.assertTrue(lw.settings({"lint": {"evaluate": {"enabled": True}}})["rules"]["_evaluate"])
 
 
 if __name__ == "__main__":

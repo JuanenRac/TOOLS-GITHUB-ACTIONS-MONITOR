@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローのリンター: 静的評価**（`lint.evaluate.enabled`、オフ）: ファイルに書かれた条件と matrix の値により、起こり得ないインジェクション指摘を除きます。
 - **ワークフローのリンター: キーごとのコンテキストと関数**（`lint.rules.<rule>.enabled`、オフ）。表には日付があり、1 年後はこれらの指摘は情報のみになります。
 - **ワークフローのリンター: 自分の action.yml**（`lint.rules.action_metadata.enabled`、オフ）: name や description の欠落、廃止されたランタイム、shell のない複合 run ステップ。
 - **ワークフローのリンター: ファイル構造**（`lint.rules.<rule>.enabled`、オフ）: 未知のキー、展開できない matrix、一致しないブランチ・パスのフィルター。

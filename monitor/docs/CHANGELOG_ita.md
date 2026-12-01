@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: valutatore statico** (`lint.evaluate.enabled`, spento): condizioni e valori di matrice scritti nel file eliminano le iniezioni impossibili.
 - **Linter dei workflow: contesti e funzioni per chiave** (`lint.rules.<rule>.enabled`, spento). Le tabelle sono datate: un anno dopo queste segnalazioni sono solo informative.
 - **Linter dei workflow: il proprio action.yml** (`lint.rules.action_metadata.enabled`, spento): name o description mancanti, runtime ritirato, passo run composito senza shell.
 - **Linter dei workflow: struttura del file** (`lint.rules.<rule>.enabled`, spento): chiavi sconosciute, matrici non espandibili e filtri di ramo o percorso che non possono corrispondere.

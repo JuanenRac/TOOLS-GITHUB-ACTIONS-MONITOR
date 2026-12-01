@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Linter de workflows: avaliador estático** (`lint.evaluate.enabled`, desligado): condições e valores de matriz escritos no ficheiro retiram avisos de injeção impossíveis.
 - **Linter de workflows: contextos e funções por chave** (`lint.rules.<rule>.enabled`, desligado). As tabelas têm data: um ano depois estes avisos são apenas informação.
 - **Linter de workflows: o seu próprio action.yml** (`lint.rules.action_metadata.enabled`, desligado): falta name ou description, um runtime retirado ou um passo run composto sem shell.
 - **Linter de workflows: forma do ficheiro** (`lint.rules.<rule>.enabled`, desligado): chaves desconhecidas, matrizes que o GitHub não expande e filtros de ramo ou caminho que não podem corresponder.

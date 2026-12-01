@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：静态求值**（`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
 - **工作流检查器：按键区分的上下文和函数**（`lint.rules.<rule>.enabled`，关闭）。表格带有日期：一年后这些结果仅作提示。
 - **工作流检查器：自有 action.yml**（`lint.rules.action_metadata.enabled`，关闭）：缺少 name 或 description、已停用的运行时、复合 run 步骤缺少 shell。
 - **工作流检查器：文件结构**（`lint.rules.<rule>.enabled`，关闭）：未知的键、无法展开的矩阵，以及无法匹配的分支或路径过滤器。

@@ -5335,6 +5335,8 @@
  "cfg.h.lint.maintenance.refresh_seconds": "Sekunden, die eine Antwort von GitHub zu einer Action aufbewahrt wird (Standard 604800, eine Woche). Der Zustand „archiviert“ ändert sich selten, eine lange Zeit schont also das Kontingent; eine Action, deren Abfrage fehlschlug, wird nach zehn Minuten erneut abgefragt.",
  "cfg.f.lint.maintenance.max_calls_per_tick": "Action-Abfragen pro Durchlauf",
  "cfg.f.lint.scripts.enabled": "Auch die Skripte lesen",
+ "cfg.f.lint.evaluate.enabled": "Ausdrücke und Matrizen auswerten",
+ "cfg.h.lint.evaluate.enabled": "Standardmäßig aus. Eingeschaltet berechnet der Linter die in der Datei geschriebenen Bedingungen und Matrixwerte und entfernt Injektionsbefunde, die nicht eintreten können (ein Schritt, der nie läuft, ein fest vorgegebener Matrixwert). Was er nicht wissen kann, bleibt wie es war.",
  "cfg.h.lint.scripts.enabled": "Standardmäßig aus. Eingeschaltet und mit aktiver Regel hidden_unicode sucht der Linter unsichtbare oder bidirektionale Zeichen auch in den Skripten, die die Workflows ausführen, und in denen unter .github (höchstens 20 Dateien zu 256 KiB). Er liest nur Dateien des Repositorys, nie das Netz.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Obergrenze der Aufrufe an GitHub (einer pro noch unbekannter Action), die ein Linter-Durchlauf für diese Regel ausgeben darf (Standard 10, von 1 bis 100). Außerdem bleibt es im Stundenbudget und am Kontingent-Tor des Wächters: Eine noch nicht gelesene Action wird nicht beurteilt und in einem späteren Durchlauf gelesen. Ohne Netz wird nichts gemeldet, und der Durchlauf sagt es.",
  "ui.a13_maint": "Archivierte Actions: {n} geprüft, {archived} archiviert, {inactive} ohne Aktivität.",

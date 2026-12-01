@@ -5335,6 +5335,8 @@
  "cfg.h.lint.maintenance.refresh_seconds": "Segundos durante os quais se conserva uma resposta do GitHub sobre uma ação (predefinição 604800, uma semana). O estado de arquivada muda raramente, por isso um prazo longo poupa quota; uma ação cuja leitura falhou volta a ser consultada ao fim de dez minutos.",
  "cfg.f.lint.maintenance.max_calls_per_tick": "Leituras de ações por análise",
  "cfg.f.lint.scripts.enabled": "Ler também os scripts",
+ "cfg.f.lint.evaluate.enabled": "Avaliar expressões e matrizes",
+ "cfg.h.lint.evaluate.enabled": "Desligado por predefinição. Ligado, o linter calcula as condições e os valores de matriz escritos no ficheiro e retira os avisos de injeção que não podem acontecer (um passo que nunca corre, um valor de matriz fixado no ficheiro). O que não pode saber fica como estava.",
  "cfg.h.lint.scripts.enabled": "Desligado por predefinição. Ligado e com a regra hidden_unicode ativa, o linter procura também caracteres invisíveis ou bidirecionais nos scripts que os workflows executam e nos de .github (no máximo 20 ficheiros de 256 KiB). Só lê ficheiros do repositório, nunca a rede.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Limite de chamadas ao GitHub (uma por ação ainda desconhecida) que uma análise do linter pode gastar nesta regra (predefinição 10, de 1 a 100). Mantém-se também dentro do orçamento por hora e da porta de quota do Sentinela: uma ação ainda não lida não é avaliada e é lida numa análise posterior. Sem rede não se avisa de nada e a análise di-lo.",
  "ui.a13_maint": "Ações arquivadas: {n} verificadas, {archived} arquivadas, {inactive} sem atividade.",
