@@ -112,7 +112,21 @@
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 运行找不到某个动作:日志说明了原因(引用不存在、仓库已迁移或已消失). 请填写当前的所有者和仓库(日志或 GitHub 会说明它迁到了哪里)以及存在的引用;如果已消失,请替换该动作。
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 运行无法与云交换其 OIDC 令牌:日志说明了提供商和失败类型. 请一并检查三件事:作业中的 id-token: write、受众,以及信任策略的主体(日志会显示实际发送的主体)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): 作业通过 OIDC 获取云凭据,但主体只是分支或拉取请求,而不是环境. 为作业设置带必需审查者的环境,并让信任策略只接受 repo:OWNER/REPO:environment:NAME。
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): 某个动作会把运行数据发送到其作者的服务. 确保该去向是你的选择:阅读它发送的内容,并把接受的动作写入 lint.phone_home_allowed。
   类型(`kind`):`no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`;提供商(aws、azure、gcp、octo-sts)和运行发送的主体在详情中。
+
+
+## 会发送数据的动作(`phone_home_action` 的内置表)
+
+| 动作 | 主机 | 发送的内容 | 许可证 | 来源 |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | 运行在网络和文件上的行为,供服务的 Insights 页面使用 | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | 覆盖率报告和提交数据 | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | 测试套件的覆盖率数据 | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | 发布版本,以及(如有要求)源码映射 | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | 分析结果,仅在 `publish_results: true` 时 | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+许可证是 GitHub 为该动作仓库显示的许可证;来源是其页面。该表只是已知情况的清单,不是扫描:不在表中的动作并不代表没有问题。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

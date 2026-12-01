@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "bef54a2684047baea93e3a8c1f867d5092c9c6101fdda36e6419f0f4212f2869",
+ "digest": "e2daf37abdfba165b0573d548cef8ba7672f5f526d97cac068879268f4af6916",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -137,6 +137,14 @@
      1,
      500
     ]
+   },
+   {
+    "key": "lint.phone_home_actions",
+    "kind": "names"
+   },
+   {
+    "key": "lint.phone_home_allowed",
+    "kind": "names"
    },
    {
     "key": "lint.policy.enabled",
@@ -720,6 +728,19 @@
    },
    {
     "key": "lint.rules.package_registry.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.phone_home_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.phone_home_action.severity",
     "kind": "enum",
     "bounds": [
      "info",

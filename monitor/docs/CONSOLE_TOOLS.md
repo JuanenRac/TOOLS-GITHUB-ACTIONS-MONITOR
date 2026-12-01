@@ -112,7 +112,21 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): a run could not find an action: the log says why (a reference that does not exist, a repository that moved or is gone). Name the current owner and repository (the log or GitHub says where it went) and a reference that exists; if it is gone, replace the action.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): a run could not exchange its OIDC token with the cloud: the log says which provider and what kind of failure. Check three things together: id-token: write in the job, the audience, and the subject of the trust policy (the log shows the one that was sent).
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): a job takes cloud credentials by OIDC with a subject that is only a branch or a pull request, not an environment. Give the job an environment with required reviewers and make the trust policy accept only repo:OWNER/REPO:environment:NAME.
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): an action sends data about the run to a service of its maker. Make sure that destination is a choice: read what it sends, and list the actions you accept in lint.phone_home_allowed.
   Classes (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; the provider (aws, azure, gcp, octo-sts) and the subject that the run sent come in the detail.
+
+
+## Actions that call home (built-in table of `phone_home_action`)
+
+| Action | Host | What is sent | Licence | Source |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | what the run does on the network and in its files, for the Insights page of the service | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | the coverage reports and the data of the commit | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | the coverage data of the test suite | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | the release and, if asked, the source maps | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | the analysis results, only with `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+The licence is the one that GitHub reports for the repository of the action; the source is its page. The table is a list of known cases, not a scan: an action that is not in it is not said to be clean.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

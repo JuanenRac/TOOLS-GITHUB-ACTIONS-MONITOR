@@ -715,6 +715,8 @@
     "online": {"max_calls": 40, "cooldown_days": 14},
     "compromised_actions": [],
     "ledger_file": "",
+    "phone_home_allowed": [],
+    "phone_home_actions": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -1045,6 +1047,10 @@
       "oidc_identity": {
         "enabled": false,
         "severity": "warn"
+      },
+      "phone_home_action": {
+        "enabled": false,
+        "severity": "info"
       },
       "archived_action": {
         "enabled": false

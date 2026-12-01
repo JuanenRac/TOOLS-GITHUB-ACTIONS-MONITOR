@@ -26,7 +26,7 @@ MAX_SNIPPET = 200
 SECRET_REF = "${{ secrets.NAME }}"
 PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
-USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action", "executed_sha", "mutable_ref_moved", "unresolved_action")      # about the action, whatever its ref says today
+USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action", "executed_sha", "mutable_ref_moved", "unresolved_action", "phone_home_action")      # about the action, whatever its ref says today
 DETAIL_ANCHORED = ("oidc_exchange", "secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
 COMMENT_RE = re.compile(r"(^|\s)#.*$")
 
@@ -155,6 +155,7 @@ def expectation(rule, detail=""):
         "unresolved_action": (detail, "<the current owner, repository and a reference that exists>"),
         "oidc_exchange": (detail, "id-token: write + the audience and the subject of the trust policy"),
         "oidc_identity": (detail, "environment: <name> + a trust policy on repo:OWNER/REPO:environment:<name>"),
+        "phone_home_action": (detail, "<an action whose destination you accept, or lint.phone_home_allowed>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器:会发送数据的动作**(`lint.rules.phone_home_action.enabled`,关闭):内置一张已知动作表,这些动作会把运行数据发送到其作者的服务(主机、发送内容、许可证和来源见指南);用 `lint.phone_home_allowed` 列出你接受的,用 `lint.phone_home_actions` 添加你自己的。不联网。
 - **工作流检查器:通过 OIDC 从云获取的身份**(`lint.rules.oidc_identity.enabled`,关闭):对于拥有 `id-token: write` 且没有 `environment:` 就登录 AWS、Azure、Google Cloud、Vault 或 octo-sts 的作业会给出提示,因为其令牌的主体只是分支或拉取请求;`lint-workflows --oidc-inventory 路径` 会列出这些作业以及信任策略必须接受的主体。不联网。
 - **工作流检查器:OIDC 交换失败的原因**(`lint.rules.oidc_exchange.enabled`,关闭):`lint-workflows --use-settings --log 文件` 对运行日志中与 AWS、Azure、Google Cloud 或 octo-sts 交换令牌时的失败进行分类(无 `id-token` 权限、信任被拒、受众、提供商缺失、权限被拒、令牌过期),并显示运行发送的主体;只读文件,不联网。
 - **工作流检查器:运行找不到动作的原因**(`lint.rules.unresolved_action.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取失败的日志,找出无法解析或下载的动作并说明原因(引用不存在、找不到仓库、没有动作文件、下载被拒);在 `lint.online.max_calls` 的调用上限内,还会询问 GitHub 仓库是否已迁移或消失。

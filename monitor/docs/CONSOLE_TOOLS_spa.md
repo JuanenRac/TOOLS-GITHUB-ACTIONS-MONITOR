@@ -112,7 +112,21 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): una ejecución no encontró una acción: el registro dice por qué (una referencia que no existe, un repositorio que se movió o desapareció). Pon el propietario y repositorio actuales (el registro o GitHub dicen adónde fue) y una referencia que exista; si desapareció, sustituye la acción.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): una ejecución no pudo canjear su token OIDC con la nube: el registro dice qué proveedor y qué tipo de fallo. Revisa tres cosas a la vez: id-token: write en el trabajo, la audiencia y el sujeto de la política de confianza (el registro muestra el que se envió).
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): un trabajo toma credenciales de la nube por OIDC con un sujeto que es solo una rama o una pull request, no un entorno. Dale al trabajo un entorno con revisores obligatorios y haz que la política de confianza acepte solo repo:PROPIETARIO/REPO:environment:NOMBRE.
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): una acción envía datos de la ejecución a un servicio de su autor. Asegúrate de que ese destino sea una decisión tuya: lee qué envía y anota las acciones que aceptas en lint.phone_home_allowed.
   Clases (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; el proveedor (aws, azure, gcp, octo-sts) y el sujeto que envió la ejecución van en el detalle.
+
+
+## Acciones que envían datos (tabla incluida de `phone_home_action`)
+
+| Acción | Host | Qué se envía | Licencia | Fuente |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | lo que la ejecución hace en la red y en sus ficheros, para la página Insights del servicio | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | los informes de cobertura y los datos del commit | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | los datos de cobertura de las pruebas | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | la versión y, si se pide, los mapas de código fuente | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | los resultados del análisis, solo con `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+La licencia es la que GitHub indica para el repositorio de la acción; la fuente es su página. La tabla es una lista de casos conocidos, no un análisis: de una acción que no está no se dice que sea limpia.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

@@ -49,6 +49,8 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
 Identity rules, optional too (`security/lint_identity.py`): oidc_identity; `--oidc-inventory` lists the jobs that take cloud credentials by OIDC and the subject that the trust policy has to accept.
 
+Actions that send data about the run to a service of their maker, optional too (`security/lint_phone.py`, a table of known cases): phone_home_action
+
 Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
@@ -78,7 +80,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_model, lint_online, lint_phone, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -128,7 +130,7 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
-LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions")      # lists of `lint` that some rules read
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions")      # lists of `lint` that some rules read
 
 
 ASK_RULES = ("unresolved_action",)      # rules of the logs that may also ask GitHub, with the same limit of calls
@@ -310,6 +312,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_hygiene.scan(lines, add, {rule for rule in lint_hygiene.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
     lint_identity.scan(lines, add, {rule for rule in lint_identity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_phone.scan(lines, add, {rule for rule in lint_phone.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
     lint_online.scan(lines, add, {rule for rule in lint_online.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_online"))
     return lint_model.seal(found)
 

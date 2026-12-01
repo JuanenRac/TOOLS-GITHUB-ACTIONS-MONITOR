@@ -417,6 +417,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.online.cooldown_days` | `-` | lint | Days a new action version should wait |
 | `lint.online.max_calls` | `-` | lint | Calls per run of the rules that ask GitHub |
 | `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
+| `lint.phone_home_actions` | `-` | lint | Actions of your own that call home |
+| `lint.phone_home_allowed` | `-` | lint | Actions whose destination you accept |
 | `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
 | `lint.refresh_seconds` | `-` | lint | Scan every |
 | `lint.rules.adhoc_install.enabled` | `-` | lint | lint.rules.adhoc_install.enabled |
@@ -522,6 +524,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.permissions.severity` | `-` | lint | lint.rules.permissions.severity |
 | `lint.rules.permissions_top.enabled` | `-` | lint | lint.rules.permissions_top.enabled |
 | `lint.rules.permissions_top.severity` | `-` | lint | lint.rules.permissions_top.severity |
+| `lint.rules.phone_home_action.enabled` | `-` | lint | lint.rules.phone_home_action.enabled |
+| `lint.rules.phone_home_action.severity` | `-` | lint | lint.rules.phone_home_action.severity |
 | `lint.rules.pipe_to_shell.enabled` | `-` | lint | lint.rules.pipe_to_shell.enabled |
 | `lint.rules.pipe_to_shell.severity` | `-` | lint | lint.rules.pipe_to_shell.severity |
 | `lint.rules.pr_target.enabled` | `-` | lint | lint.rules.pr_target.enabled |

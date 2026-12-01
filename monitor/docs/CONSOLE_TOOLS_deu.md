@@ -112,7 +112,21 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): ein Lauf fand eine Action nicht: das Log nennt den Grund (eine Referenz, die es nicht gibt, ein umgezogenes oder verschwundenes Repository). Nennen Sie Besitzer und Repository von heute (Log oder GitHub sagen, wohin es ging) und eine Referenz, die existiert; ist es verschwunden, ersetzen Sie die Action.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): ein Lauf konnte sein OIDC-Token nicht bei der Cloud eintauschen: das Log nennt Anbieter und Art des Fehlers. Prüfen Sie drei Dinge zusammen: id-token: write im Job, die Audience und das Subject der Vertrauensrichtlinie (das Log zeigt das gesendete).
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): ein Job holt Cloud-Zugangsdaten per OIDC mit einem Subject, das nur ein Branch oder ein Pull Request ist, keine Umgebung. Geben Sie dem Job eine Umgebung mit Pflicht-Reviewern und lassen Sie die Vertrauensrichtlinie nur repo:OWNER/REPO:environment:NAME akzeptieren.
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): eine Action sendet Daten über den Lauf an einen Dienst ihres Herstellers. Stellen Sie sicher, dass dieses Ziel Ihre Entscheidung ist: lesen Sie, was gesendet wird, und tragen Sie akzeptierte Actions in lint.phone_home_allowed ein.
   Klassen (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; Anbieter (aws, azure, gcp, octo-sts) und das vom Lauf gesendete Subject stehen im Detail.
+
+
+## Actions, die Daten senden (eingebaute Tabelle von `phone_home_action`)
+
+| Action | Host | Was gesendet wird | Lizenz | Quelle |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | was der Lauf im Netzwerk und in seinen Dateien tut, für die Insights-Seite des Dienstes | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | die Abdeckungsberichte und die Daten des Commits | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | die Abdeckungsdaten der Testsuite | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | das Release und, auf Wunsch, die Source Maps | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | die Analyseergebnisse, nur mit `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+Die Lizenz ist die, die GitHub für das Repository der Action angibt; die Quelle ist seine Seite. Die Tabelle listet bekannte Fälle, sie ist keine Prüfung: eine Action, die fehlt, gilt nicht als unbedenklich.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

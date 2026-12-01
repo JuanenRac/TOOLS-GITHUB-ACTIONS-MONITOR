@@ -112,7 +112,21 @@
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 実行がアクションを見つけられませんでした。ログに理由があります(存在しない参照、移動または消えたリポジトリ). 現在の所有者とリポジトリ(移動先はログか GitHub で分かります)と、存在する参照を指定してください。なくなった場合はアクションを置き換えてください。
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 実行が OIDC トークンをクラウドと交換できませんでした。ログにプロバイダーと失敗の種類があります. 次の3点を合わせて確認してください。ジョブの id-token: write、audience、信頼ポリシーのサブジェクト(送信されたものはログに出ます)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): ジョブが OIDC でクラウドの認証情報を取得しますが、サブジェクトが環境ではなくブランチまたはプルリクエストだけです. ジョブに必須レビュアー付きの環境を設定し、信頼ポリシーが repo:OWNER/REPO:environment:NAME だけを受け入れるようにしてください。
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): アクションが実行に関するデータを作成元のサービスへ送信します. その送信先が自分の選択であることを確認してください。送信内容を読み、受け入れるアクションを lint.phone_home_allowed に書いてください。
   種類(`kind`): `no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`。プロバイダー(aws、azure、gcp、octo-sts)と実行が送ったサブジェクトは詳細に入ります。
+
+
+## データを送信するアクション(`phone_home_action` の内蔵表)
+
+| アクション | ホスト | 送信されるもの | ライセンス | 出典 |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | 実行がネットワークとファイルで行うこと(サービスの Insights ページ用) | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | カバレッジレポートとコミットのデータ | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | テストスイートのカバレッジデータ | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | リリースと、指定時はソースマップ | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | 分析結果(`publish_results: true` の場合のみ) | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+ライセンスは GitHub がアクションのリポジトリについて示すもの、出典はそのページです。この表は既知の例の一覧であり、検査ではありません。載っていないアクションが安全だという意味ではありません。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
