@@ -89,6 +89,7 @@
 - `lint.evaluate.enabled`: （`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`)：工作流的任何事件都无法启动的作业。修正其 if: 或所依赖的作业，或删除它
 - `attack_path` (`lint.rules.attack_path.enabled`)：外部人员存在从触发器到机密、可写令牌或你的运行器的路径。切断其中一环：为作业设置门槛、不引入其内容，或不留下可触及的目标
+- `lint.simulate.enabled`：外部人员无法通过的门槛之后的告警仅作提示。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

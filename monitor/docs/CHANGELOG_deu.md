@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Schranken** (`lint.simulate.enabled`, aus): das `if:` jedes Jobs wird für Außenstehende berechnet; Befunde hinter einer belegten Schranke informieren nur.
 - **Workflow-Linter: Angriffspfade** (`lint.rules.attack_path.enabled`, aus): Einstieg, Weg und Reichweite im selben Job, bewertet und als belegt, angenommen oder unbekannt markiert.
 - **Workflow-Linter: unerreichbare Jobs** (`lint.rules.unreachable_job.enabled`, aus): eine für jedes Ereignis falsche Bedingung oder das Warten auf einen Job, der nie läuft.
 - **Workflow-Linter: statische Auswertung** (`lint.evaluate.enabled`, aus): in der Datei geschriebene Bedingungen und Matrixwerte entfernen unmögliche Injektionsbefunde.

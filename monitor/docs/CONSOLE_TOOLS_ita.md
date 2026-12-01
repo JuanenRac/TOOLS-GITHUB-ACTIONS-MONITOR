@@ -89,6 +89,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `lint.evaluate.enabled`: condizioni e valori di matrice scritti nel file eliminano le iniezioni impossibili.
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): un job che nessun evento del workflow può avviare. Correggi il suo if: o il job che attende, oppure rimuovilo.
 - `attack_path` (`lint.rules.attack_path.enabled`): un estraneo ha un percorso da un trigger a segreti, un token con scrittura o il tuo runner. Spezza un anello: metti un controllo al job, non prendere i suoi contenuti o non lasciare nulla da raggiungere.
+- `lint.simulate.enabled`: le segnalazioni dietro uno sbarramento invalicabile per un estraneo sono solo informative.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

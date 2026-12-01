@@ -5340,6 +5340,8 @@
  "cfg.f.lint.maintenance.max_calls_per_tick": "Reads of actions per scan",
  "cfg.f.lint.scripts.enabled": "Also read the scripts",
  "cfg.f.lint.evaluate.enabled": "Evaluate expressions and matrices",
+ "cfg.f.lint.simulate.enabled": "Simulate the if: of outsiders",
+ "cfg.h.lint.simulate.enabled": "Off by default. With it on, the linter works out each job's if: for a run started by somebody without rights on the repository; findings about triggers and injection in a job that such a run can never start are only information. An environment or an unknown condition changes nothing.",
  "cfg.h.lint.evaluate.enabled": "Off by default. With it on, the linter works out the conditions and matrix values written in the file and drops injection findings that cannot happen (a step that never runs, a matrix value fixed in the file). What it cannot know stays as it was.",
  "cfg.h.lint.scripts.enabled": "Off by default. With it on and the rule hidden_unicode switched on, the linter also looks for invisible or bidirectional characters in the scripts the workflows run and in the ones under .github (at most 20 files of 256 KiB). It reads only files of the repository, never the network.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Upper limit of the calls to GitHub (one per action not yet known) that one scan of the linter may spend on this rule (default 10, from 1 to 100). It also stays inside the hourly budget and the gate of the allowance of the Sentinel: an action not read yet is not judged and is read in a later scan. Without a network nothing is reported and the scan says so.",

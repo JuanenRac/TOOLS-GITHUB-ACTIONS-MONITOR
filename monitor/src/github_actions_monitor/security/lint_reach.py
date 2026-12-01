@@ -130,6 +130,20 @@ def paths(root):
     return out
 
 
+def behind_gates(findings, lines):
+    """The same findings, those about triggers and injection of a job that no outsider can start lowered to information. Only a proven gate: an `if:` that is false for every outside event."""
+    root, sure = lint_tree.parse(lines)
+    if not sure:
+        return findings
+    events = lint_tree.events(root)
+    spans = []
+    for _name, job in lint_tree.jobs(root):
+        answer, certainty, _passing = gate(job, events)
+        if answer == "closed" and certainty == PROVEN:
+            spans.append((job.line, lint_expr._last(job)))
+    return [{**f, "severity": "info"} if f["category"] in ("triggers", "injection") and f["rule"] != "hidden_unicode" and any(a <= f["line"] <= b for a, b in spans) else f for f in findings]
+
+
 def scan(lines, add, on):
     if not on:
         return

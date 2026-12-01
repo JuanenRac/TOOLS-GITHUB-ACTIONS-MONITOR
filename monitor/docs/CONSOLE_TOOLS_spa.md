@@ -89,6 +89,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `lint.evaluate.enabled`: las condiciones y valores de matrix escritos en el fichero quitan avisos de inyección imposibles.
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): un job que ningún evento del workflow puede arrancar. Corrige su if: o el job del que depende, o bórralo.
 - `attack_path` (`lint.rules.attack_path.enabled`): alguien de fuera tiene un camino desde un disparador hasta secretos, un token con escritura o tu runner. Rompe un eslabón: pon una puerta al job, no tomes su contenido o no dejes nada que alcanzar.
+- `lint.simulate.enabled`: los avisos tras una puerta que alguien de fuera no puede pasar solo informan.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

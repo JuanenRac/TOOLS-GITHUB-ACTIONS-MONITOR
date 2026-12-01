@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: puertas** (`lint.simulate.enabled`, apagado): se calcula el `if:` de cada job para alguien de fuera y los avisos tras una puerta probada solo informan.
 - **Linter de workflows: rutas de ataque** (`lint.rules.attack_path.enabled`, apagado): entrada, recorrido y alcance en el mismo job, puntuados y marcados como probado, supuesto o desconocido.
 - **Linter de workflows: jobs inalcanzables** (`lint.rules.unreachable_job.enabled`, apagado): una condición falsa para todos los eventos, o un job que espera a otro que nunca corre.
 - **Linter de workflows: evaluador estático** (`lint.evaluate.enabled`, apagado): las condiciones y valores de matrix escritos en el fichero quitan avisos de inyección imposibles.

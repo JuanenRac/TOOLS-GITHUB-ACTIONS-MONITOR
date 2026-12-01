@@ -89,6 +89,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `lint.evaluate.enabled`: conditions et valeurs de matrice écrites dans le fichier retirent les injections impossibles.
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): un job qu'aucun événement du workflow ne peut lancer. Corrigez son if: ou le job qu'il attend, ou supprimez-le.
 - `attack_path` (`lint.rules.attack_path.enabled`): un tiers dispose d'un chemin d'un déclencheur vers les secrets, un jeton d'écriture ou votre runner. Coupez un maillon : protégez le job, ne prenez pas son contenu ou ne laissez rien à atteindre.
+- `lint.simulate.enabled` : les signalements derrière une barrière infranchissable pour un tiers sont informatifs.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

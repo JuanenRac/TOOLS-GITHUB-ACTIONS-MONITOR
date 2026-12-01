@@ -5340,6 +5340,8 @@
  "cfg.f.lint.maintenance.max_calls_per_tick": "Letture di action per scansione",
  "cfg.f.lint.scripts.enabled": "Leggere anche gli script",
  "cfg.f.lint.evaluate.enabled": "Valutare espressioni e matrici",
+ "cfg.f.lint.simulate.enabled": "Simulare l'if: di un estraneo",
+ "cfg.h.lint.simulate.enabled": "Disattivato per impostazione predefinita. Attivato, il linter calcola l'if: di ogni job per un'esecuzione avviata da chi non ha diritti sul repository; le segnalazioni su trigger e iniezione di un job che non può mai avviare sono solo informative. Un ambiente o una condizione ignota non cambia nulla.",
  "cfg.h.lint.evaluate.enabled": "Disattivato per impostazione predefinita. Attivato, il linter calcola le condizioni e i valori di matrice scritti nel file ed elimina le segnalazioni di iniezione impossibili (un passo che non gira mai, un valore di matrice fissato nel file). Ciò che non può sapere resta com'era.",
  "cfg.h.lint.scripts.enabled": "Disattivato per impostazione predefinita. Attivato insieme alla regola hidden_unicode, il linter cerca caratteri invisibili o bidirezionali anche negli script eseguiti dai workflow e in quelli sotto .github (al massimo 20 file di 256 KiB). Legge solo file del repository, mai la rete.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Limite delle chiamate a GitHub (una per action ancora sconosciuta) che una scansione del linter può spendere per questa regola (predefinito 10, da 1 a 100). Resta anche entro il budget orario e la porta della quota della Sentinella: un'action non ancora letta non viene valutata e viene letta in una scansione successiva. Senza rete non si segnala nulla e la scansione lo dice.",

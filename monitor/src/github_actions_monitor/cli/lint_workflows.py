@@ -146,6 +146,8 @@ def settings(config):
     out["maintenance"] = action_health.settings(user.get("maintenance"))
     if _on(user, "evaluate"):
         out["rules"]["_evaluate"] = True
+    if _on(user, "simulate"):
+        out["rules"]["_simulate"] = True
     if _on(user, "scripts"):
         out["rules"]["_scripts"] = True
     if isinstance(user.get("own_owners"), list):
@@ -292,6 +294,8 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     if rules.get("_evaluate"):
         found = lint_expr.prune(found, lines)
     lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    if rules.get("_simulate"):
+        found = lint_reach.behind_gates(found, lines)
     return lint_model.seal(found)
 
 

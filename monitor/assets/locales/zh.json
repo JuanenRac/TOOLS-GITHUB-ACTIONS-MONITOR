@@ -5340,6 +5340,8 @@
  "cfg.f.lint.maintenance.max_calls_per_tick": "每次扫描读取的 Action 数",
  "cfg.f.lint.scripts.enabled": "同时读取脚本",
  "cfg.f.lint.evaluate.enabled": "计算表达式和矩阵",
+ "cfg.f.lint.simulate.enabled": "模拟外部人员的 if:",
+ "cfg.h.lint.simulate.enabled": "默认关闭。打开后，检查器按“对仓库没有任何权限的人触发的运行”计算每个作业的 if:；此类运行永远无法启动的作业，其触发器和注入告警仅作提示。存在环境或条件未知时不做改变。",
  "cfg.h.lint.evaluate.enabled": "默认关闭。打开后，检查器会计算文件中写明的条件和矩阵值，并去掉不可能发生的注入告警（永远不运行的步骤、文件中写死的矩阵值）。无法得知的内容保持原样。",
  "cfg.h.lint.scripts.enabled": "默认关闭。打开并启用 hidden_unicode 规则后，检查器还会在工作流运行的脚本以及 .github 下的脚本中查找不可见字符和双向控制字符（最多 20 个文件，每个 256 KiB）。只读取仓库中的文件，从不访问网络。",
  "cfg.h.lint.maintenance.max_calls_per_tick": "检查器每次扫描可为此规则消耗的 GitHub 调用上限(每个尚未知道的 Action 一次,默认 10,范围 1 到 100)。它还保持在哨兵的每小时预算和配额关卡之内:尚未读取的 Action 不会被判断,而是在之后的扫描中读取。没有网络时不报告任何内容,扫描会说明这一点。",

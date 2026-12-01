@@ -5340,6 +5340,8 @@
  "cfg.f.lint.maintenance.max_calls_per_tick": "Lecturas de acciones por análisis",
  "cfg.f.lint.scripts.enabled": "Leer también los scripts",
  "cfg.f.lint.evaluate.enabled": "Evaluar expresiones y matrices",
+ "cfg.f.lint.simulate.enabled": "Simular el if: de alguien de fuera",
+ "cfg.h.lint.simulate.enabled": "Apagado por defecto. Encendido, el linter calcula el if: de cada job para una ejecución arrancada por alguien sin permisos en el repositorio; los avisos de disparadores e inyección de un job que esa ejecución nunca puede arrancar quedan como información. Un entorno o una condición desconocida no cambian nada.",
  "cfg.h.lint.evaluate.enabled": "Apagado por defecto. Encendido, el linter calcula las condiciones y los valores de matrix escritos en el fichero y quita los avisos de inyección que no pueden ocurrir (un paso que nunca corre, un valor de matriz fijado en el fichero). Lo que no puede saber queda igual.",
  "cfg.h.lint.scripts.enabled": "Apagado por defecto. Encendido y con la regla hidden_unicode activa, el linter busca además caracteres invisibles o bidireccionales en los scripts que ejecutan los workflows y en los de .github (como mucho 20 ficheros de 256 KiB). Solo lee ficheros del repositorio, nunca la red.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Tope de llamadas a GitHub (una por acción aún desconocida) que un análisis del linter puede gastar en esta regla (por defecto 10, de 1 a 100). Además se mantiene dentro del presupuesto por hora y de la puerta de cuota del Centinela: una acción aún no leída no se juzga y se lee en un análisis posterior. Sin red no se avisa de nada y el análisis lo dice.",

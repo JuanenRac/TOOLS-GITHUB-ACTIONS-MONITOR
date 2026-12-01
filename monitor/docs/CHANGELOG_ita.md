@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: sbarramenti** (`lint.simulate.enabled`, spento): l'`if:` di ogni job è calcolato per un estraneo e le segnalazioni dietro uno sbarramento provato sono solo informative.
 - **Linter dei workflow: percorsi di attacco** (`lint.rules.attack_path.enabled`, spento): ingresso, percorso e portata nello stesso job, con punteggio e marcati come provato, presunto o ignoto.
 - **Linter dei workflow: job irraggiungibili** (`lint.rules.unreachable_job.enabled`, spento): una condizione falsa per ogni evento, o un job che attende uno mai eseguito.
 - **Linter dei workflow: valutatore statico** (`lint.evaluate.enabled`, spento): condizioni e valori di matrice scritti nel file eliminano le iniezioni impossibili.

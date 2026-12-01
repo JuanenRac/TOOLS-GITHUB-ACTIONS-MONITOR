@@ -144,6 +144,15 @@ class AttackPath(unittest.TestCase):
         self.assertEqual(lw.lint_text(gated, "ci.yml", on), [])
         self.assertEqual(lw.lint_text(self.TEXT.replace("pull_request_target]", "push]"), "ci.yml", on), [])
 
+class Gates(unittest.TestCase):
+    def test_only_behind_a_proven_gate(self):
+        text = "on: [issue_comment]\njobs:\n  t:\n    if: github.event.comment.author_association == 'OWNER'\n    runs-on: x\n    steps:\n      - run: echo ${{ github.event.comment.body }}\n"
+        on = rules_with("injection", _simulate=True)
+        self.assertEqual([f["severity"] for f in lw.lint_text(text, "ci.yml", rules_with("injection"))], ["warn"])
+        self.assertEqual([f["severity"] for f in lw.lint_text(text, "ci.yml", on)], ["info"])
+        self.assertEqual([f["severity"] for f in lw.lint_text(text.replace("    if: github.event.comment.author_association == 'OWNER'\n", ""), "ci.yml", on)], ["warn"])
+        self.assertTrue(lw.settings({"lint": {"simulate": {"enabled": True}}})["rules"]["_simulate"])
+
 
 if __name__ == "__main__":
     unittest.main()

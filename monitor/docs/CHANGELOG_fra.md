@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : barrières** (`lint.simulate.enabled`, désactivé) : le `if:` de chaque job est calculé pour un tiers et les signalements derrière une barrière prouvée sont informatifs.
 - **Linter de workflows : chemins d'attaque** (`lint.rules.attack_path.enabled`, désactivé) : entrée, parcours et portée dans le même job, notés et marqués prouvé, supposé ou inconnu.
 - **Linter de workflows : jobs inatteignables** (`lint.rules.unreachable_job.enabled`, désactivé) : une condition fausse pour tout événement, ou un job qui attend un job jamais exécuté.
 - **Linter de workflows : évaluateur statique** (`lint.evaluate.enabled`, désactivé) : conditions et valeurs de matrice écrites dans le fichier retirent les injections impossibles.
