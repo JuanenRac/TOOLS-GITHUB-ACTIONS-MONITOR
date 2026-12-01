@@ -91,6 +91,7 @@
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): パッケージのインストール時にコードを実行するファイルがリポジトリにあります. 実行内容を確認し、可能な場合はスクリプトを無効にしてインストールしてください。
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): パッケージマネージャーが公開直後のバージョンをそのまま取り込みます. 設定でリリースの最小経過日数を指定してください。
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ロックファイルがないか、その中のパッケージにチェックサムがありません. すべてのパッケージにチェックサムがあるロックファイルを https で取得して保持してください。
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): コンパイル済みバイナリがリポジトリに保存されています. CI でビルドするか、sha256 を付けて lint.allowed_binaries に登録してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

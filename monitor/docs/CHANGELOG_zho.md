@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查:仓库中的二进制文件** (`lint.rules.versioned_binary.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:锁定文件的完整性** (`lint.rules.lockfile_integrity.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:仓库的包管理器** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:移动标签、一律按摘要固定、无法固定的动作** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`,默认关闭):可自定义移动标签 (`lint.moving_tags`) 与必须用标签引用的动作 (`lint.tag_required`)。

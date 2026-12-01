@@ -91,6 +91,7 @@
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): 仓库中有文件会在安装软件包时执行代码. 检查它执行什么,并尽可能关闭脚本安装。
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): 包管理器在版本一发布就立即采用. 在其配置中设置版本最小发布天数。
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): 缺少锁定文件,或其中某个软件包没有校验和. 保留为每个软件包记录校验和、并经 https 获取的锁定文件。
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): 仓库中保存了已编译的二进制文件. 在 CI 中构建,或连同 sha256 列入 lint.allowed_binaries。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

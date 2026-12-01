@@ -3,11 +3,15 @@
 # GPL-3.0-or-later - see LICENSE
 """The rules of the workflow linter about files of a repository that are not workflows. They run only when a local folder is linted (`lint_path_status`), never in the cycle of the monitor, and a file
 is read only when a rule that needs it is on. Every rule is optional (off until `lint.rules.<rule>.enabled`). No network, no YAML parser; what cannot be read with certainty gives nothing."""
+import fnmatch
+import hashlib
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
@@ -136,6 +140,63 @@ def _lockfiles(root, add):
                 add("lockfile_integrity", "Cargo.lock", _line_of(cargo, found.group(0)) if found else 1, found.group(1) if found else "", "no_sum")
 
 
+BINARY_SUFFIXES = (".exe", ".dll", ".so", ".dylib", ".jar", ".class", ".pyc", ".node", ".o", ".a", ".lib", ".msi", ".apk", ".aab", ".whl", ".deb", ".rpm", ".elf", ".dex", ".com", ".scr")
+MAX_TRACKED = 50000
+MAX_BINARIES = 100
+
+
+def _git(root, *args):
+    """The output of one read-only git command in the folder, or None when the folder is not a repository or git cannot say."""
+    if not (Path(root) / ".git").exists():
+        return None
+    try:
+        done = subprocess.run(["git", "-C", str(root), "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *args], capture_output=True, timeout=60,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else None
+
+
+def _tracked(root):
+    listed = _git(root, "ls-files", "-z")
+    if listed is not None:
+        return [name for name in listed.split("\0") if name][:MAX_TRACKED]
+    found = []
+    for folder, folders, files in os.walk(root):
+        folders[:] = [name for name in folders if name not in (".git", "node_modules", "target", ".venv", "venv", "build", "dist")]
+        found += [os.path.relpath(os.path.join(folder, name), root).replace("\\", "/") for name in files]
+        if len(found) >= MAX_TRACKED:
+            break
+    return found[:MAX_TRACKED]
+
+
+def _digest(path):
+    sha = hashlib.sha256()
+    try:
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(1048576), b""):
+                sha.update(chunk)
+    except OSError:
+        return ""
+    return sha.hexdigest()
+
+
+def _binaries(root, add, lists):
+    """Exceptions are "pattern" or "pattern#sha256"; one with a sum only holds while the file still has it."""
+    allowed = [(item.partition("#")[0].strip(), item.partition("#")[2].strip().lower()) for item in (lists or {}).get("allowed_binaries", ())]
+    told = 0
+    for name in _tracked(root):
+        if not name.lower().endswith(BINARY_SUFFIXES):
+            continue
+        matching = [digest for pattern, digest in allowed if fnmatch.fnmatchcase(name, pattern)]
+        if matching and any(not digest or digest == _digest(Path(root) / name) for digest in matching):
+            continue
+        add("versioned_binary", name, 1, name[-200:], "changed" if matching else "unlisted")
+        told += 1
+        if told >= MAX_BINARIES:
+            return
+
+
 def scan(root, add, on, lists=None):
     """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
@@ -150,3 +211,5 @@ def scan(root, add, on, lists=None):
         _package_cooldown(root, add)
     if "lockfile_integrity" in on:
         _lockfiles(root, add)
+    if "versioned_binary" in on:
+        _binaries(root, add, lists)

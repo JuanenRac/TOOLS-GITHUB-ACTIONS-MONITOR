@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Binärdateien im Repository** (`lint.rules.versioned_binary.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: Integrität der Lockfiles** (`lint.rules.lockfile_integrity.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: die Paketmanager des Repositorys** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: bewegliche Tags, alles per Digest und nicht fixierbare Actions** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, aus): eigene Liste beweglicher Tags (`lint.moving_tags`) und von Actions, die ein Tag verlangen (`lint.tag_required`).

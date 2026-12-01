@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Controllo dei workflow: binari conservati nel repository** (`lint.rules.versioned_binary.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: integrità dei lockfile** (`lint.rules.lockfile_integrity.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: i gestori di pacchetti del repository** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: tag mobili, tutto per digest e azioni non fissabili** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, spente): il tuo elenco di tag mobili (`lint.moving_tags`) e di azioni che richiedono un tag (`lint.tag_required`).

@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: binaries stored in the repository** (`lint.rules.versioned_binary.enabled`, off; read when a local folder is linted).
 - **Workflow linter: integrity of the lockfiles** (`lint.rules.lockfile_integrity.enabled`, off; read when a local folder is linted).
 - **Workflow linter: the package managers of the repository** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, off; read when a local folder is linted).
 - **Workflow linter: moving tags, everything by digest and actions that cannot be pinned** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, both off): your own list of moving tags (`lint.moving_tags`) and of actions that must be named by tag (`lint.tag_required`).

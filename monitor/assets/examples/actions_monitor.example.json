@@ -711,6 +711,7 @@
     "allowed_registries": [],
     "moving_tags": [],
     "tag_required": [],
+    "allowed_binaries": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -979,6 +980,10 @@
         "severity": "info"
       },
       "lockfile_integrity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "versioned_binary": {
         "enabled": false,
         "severity": "warn"
       },

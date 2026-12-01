@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: リポジトリ内のバイナリ** (`lint.rules.versioned_binary.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: ロックファイルの完全性** (`lint.rules.lockfile_integrity.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: リポジトリのパッケージマネージャー** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: 移動タグ、ダイジェスト固定、固定できないアクション** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`、初期値オフ): 移動タグの独自リスト (`lint.moving_tags`) とタグ指定が必要なアクション (`lint.tag_required`) に対応します。

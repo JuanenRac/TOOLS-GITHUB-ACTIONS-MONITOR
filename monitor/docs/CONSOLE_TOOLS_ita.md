@@ -91,6 +91,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): un file del repository esegue codice quando si installano i pacchetti. Controlla cosa esegue e installa senza script dove puoi.
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): il gestore di pacchetti prende una versione appena pubblicata. Imposta un'età minima di pubblicazione nella sua configurazione.
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): manca un lockfile o un suo pacchetto non ha la somma di controllo. Tieni un lockfile con una somma per ogni pacchetto, scaricato via https.
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): un binario compilato è conservato nel repository. Compilalo in CI, o elencalo in lint.allowed_binaries con il suo sha256.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

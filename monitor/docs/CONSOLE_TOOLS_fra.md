@@ -91,6 +91,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): un fichier du dépôt exécute du code à l'installation des paquets. Vérifiez ce qu'il exécute et installez sans scripts quand c'est possible.
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): le gestionnaire de paquets prend une version dès sa publication. Définissez un âge minimal de publication dans sa configuration.
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): un fichier de verrouillage manque ou un de ses paquets n'a pas de somme de contrôle. Gardez un lockfile avec une somme pour chaque paquet, récupéré en https.
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): un binaire compilé est stocké dans le dépôt. Construisez-le en CI, ou notez-le dans lint.allowed_binaries avec son sha256.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

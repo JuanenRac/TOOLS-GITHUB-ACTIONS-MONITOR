@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Revisor de workflows: binarios guardados en el repositorio** (`lint.rules.versioned_binary.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: integridad de los lockfiles** (`lint.rules.lockfile_integrity.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: los gestores de paquetes del repositorio** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: etiquetas móviles, todo por digest y acciones no fijables** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, apagadas): tu lista de etiquetas móviles (`lint.moving_tags`) y de acciones que exigen etiqueta (`lint.tag_required`).

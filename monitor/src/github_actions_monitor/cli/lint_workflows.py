@@ -51,7 +51,7 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin
 
-About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners lockfile_integrity package_registry package_lifecycle package_cooldown
+About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
 
 `unpinned_uses` tells an action of your own account (`lint.own_owners`, plus `github_owner`) from one of a third party in the `kind` of the finding; `lint.unpinned_own` can lower the own ones to
 information (`info`) or leave them out (`ignore`); the default (`same`) treats them like the rest.
@@ -122,7 +122,7 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
-LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required")      # lists of `lint` that some rules read
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries")      # lists of `lint` that some rules read
 
 
 def settings(config):
