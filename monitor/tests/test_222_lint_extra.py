@@ -132,5 +132,18 @@ class Unreachable(unittest.TestCase):
         self.assertEqual(lw.lint_text(text, "ci.yml", rules_with()), [])
 
 
+class AttackPath(unittest.TestCase):
+    TEXT = ("on: [pull_request_target]\npermissions: write-all\njobs:\n  t:\n    runs-on: x\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n"
+            "      - run: make\n        env:\n          K: ${{ secrets.KEY }}\n")
+
+    def test_a_path_and_a_gate(self):
+        on = rules_with("attack_path")
+        found = lw.lint_text(self.TEXT, "ci.yml", on)
+        self.assertEqual([(f["detail"], f["severity"], f["kind"]) for f in found], [("pull_request_target > checkout > secrets,write", "bad", "proven")])
+        gated = self.TEXT.replace("    runs-on: x\n", "    runs-on: x\n    if: github.event.pull_request.head.repo.fork == false\n")
+        self.assertEqual(lw.lint_text(gated, "ci.yml", on), [])
+        self.assertEqual(lw.lint_text(self.TEXT.replace("pull_request_target]", "push]"), "ci.yml", on), [])
+
+
 if __name__ == "__main__":
     unittest.main()

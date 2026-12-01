@@ -973,6 +973,10 @@
         "enabled": false,
         "severity": "info"
       },
+      "attack_path": {
+        "enabled": false,
+        "severity": "bad"
+      },
       "archived_action": {
         "enabled": false
       }

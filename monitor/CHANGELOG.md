@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: attack paths** (`lint.rules.attack_path.enabled`, off): entry, way in and reach in the same job, scored, and marked proven, assumed or unknown.
 - **Workflow linter: unreachable jobs** (`lint.rules.unreachable_job.enabled`, off): a condition that is false for every event, or a job that waits for one that never runs.
 - **Workflow linter: static evaluator** (`lint.evaluate.enabled`, off): conditions and matrix values written in the file remove injection findings that cannot happen.
 - **Workflow linter: contexts and functions per key** (`lint.rules.<rule>.enabled`, off). The tables carry their date: a year later these findings are only information.

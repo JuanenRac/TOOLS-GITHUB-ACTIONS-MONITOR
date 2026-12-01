@@ -88,6 +88,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `unknown_function` (`lint.rules.unknown_function.enabled`): una función que GitHub no tiene, o no en esa clave. Revisa el nombre; las funciones de estado van en if: y hashFiles en los pasos.
 - `lint.evaluate.enabled`: las condiciones y valores de matrix escritos en el fichero quitan avisos de inyección imposibles.
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): un job que ningún evento del workflow puede arrancar. Corrige su if: o el job del que depende, o bórralo.
+- `attack_path` (`lint.rules.attack_path.enabled`): alguien de fuera tiene un camino desde un disparador hasta secretos, un token con escritura o tu runner. Rompe un eslabón: pon una puerta al job, no tomes su contenido o no dejes nada que alcanzar.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

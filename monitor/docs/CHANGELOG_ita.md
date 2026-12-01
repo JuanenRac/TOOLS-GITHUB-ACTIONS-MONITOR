@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: percorsi di attacco** (`lint.rules.attack_path.enabled`, spento): ingresso, percorso e portata nello stesso job, con punteggio e marcati come provato, presunto o ignoto.
 - **Linter dei workflow: job irraggiungibili** (`lint.rules.unreachable_job.enabled`, spento): una condizione falsa per ogni evento, o un job che attende uno mai eseguito.
 - **Linter dei workflow: valutatore statico** (`lint.evaluate.enabled`, spento): condizioni e valori di matrice scritti nel file eliminano le iniezioni impossibili.
 - **Linter dei workflow: contesti e funzioni per chiave** (`lint.rules.<rule>.enabled`, spento). Le tabelle sono datate: un anno dopo queste segnalazioni sono solo informative.

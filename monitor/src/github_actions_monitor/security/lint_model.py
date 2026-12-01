@@ -137,6 +137,7 @@ def expectation(rule, detail=""):
         "context_unavailable": (detail, '<a context offered in this key>'),
         "unknown_function": (detail, '<a function of GitHub expressions>'),
         "unreachable_job": (detail, '<a condition that can be true>'),
+        "attack_path": (detail, '<break one link: entry, way or reach>'),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

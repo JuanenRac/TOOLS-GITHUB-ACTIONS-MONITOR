@@ -88,6 +88,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `unknown_function` (`lint.rules.unknown_function.enabled`): eine Funktion, die GitHub nicht oder nicht in diesem Schlüssel kennt. Prüfe den Namen; Statusfunktionen gehören in if: und hashFiles in Schritte.
 - `lint.evaluate.enabled`: in der Datei geschriebene Bedingungen und Matrixwerte entfernen unmögliche Injektionsbefunde.
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): ein Job, den kein Ereignis des Workflows je starten kann. Korrigiere sein if: oder den Job, auf den er wartet, oder entferne ihn.
+- `attack_path` (`lint.rules.attack_path.enabled`): ein Außenstehender hat einen Weg von einem Auslöser zu Secrets, einem schreibenden Token oder deinem Runner. Unterbrich ein Glied: sichere den Job ab, übernimm keine fremden Inhalte oder lass nichts Erreichbares.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

@@ -88,6 +88,7 @@
 - `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub に存在しないか、このキーでは使えない関数です。名前を確認してください。状態関数は if:、hashFiles はステップで使います
 - `lint.evaluate.enabled`: ファイルに書かれた条件と matrix の値により、起こり得ないインジェクション指摘を除きます。
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`)：ワークフローのどのイベントでも開始できないジョブです。if: か依存先のジョブを直すか、削除してください
+- `attack_path` (`lint.rules.attack_path.enabled`)：部外者がトリガーからシークレット、書き込みトークン、ランナーまで到達する経路があります。どこかを断ち切ってください。ジョブに関門を置く、相手の内容を取り込まない、到達先をなくす
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

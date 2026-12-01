@@ -88,6 +88,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `unknown_function` (`lint.rules.unknown_function.enabled`): a function that GitHub does not have, or not in this key. Check the name; status functions go in if: and hashFiles in steps.
 - `lint.evaluate.enabled`: conditions and matrix values written in the file remove injection findings that cannot happen.
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): a job that no event of the workflow can ever start. Fix its if: or the job it waits for, or remove it.
+- `attack_path` (`lint.rules.attack_path.enabled`): an outsider has a path from a trigger to secrets, a writing token or your runner. Break one link: gate the job, do not take their content, or leave nothing to reach.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 
