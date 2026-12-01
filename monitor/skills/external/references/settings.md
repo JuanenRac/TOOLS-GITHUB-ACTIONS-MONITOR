@@ -408,6 +408,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.enabled` | `-` | lint | Linter on |
 | `lint.ignore` | `-` | lint | Ignored findings |
 | `lint.in_report` | `-` | lint | Warn in the report |
+| `lint.ledger_file` | `-` | lint | File that remembers the commits of tags and branches |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |
 | `lint.maintenance.inactive_years` | `-` | lint | Years without activity |
 | `lint.maintenance.max_calls_per_tick` | `-` | lint | Reads of actions per scan |
@@ -493,6 +494,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.moving_pr_ref.severity` | `-` | lint | lint.rules.moving_pr_ref.severity |
 | `lint.rules.moving_tag.enabled` | `-` | lint | lint.rules.moving_tag.enabled |
 | `lint.rules.moving_tag.severity` | `-` | lint | lint.rules.moving_tag.severity |
+| `lint.rules.mutable_ref_moved.enabled` | `-` | lint | lint.rules.mutable_ref_moved.enabled |
+| `lint.rules.mutable_ref_moved.severity` | `-` | lint | lint.rules.mutable_ref_moved.severity |
 | `lint.rules.mutable_remote_code.enabled` | `-` | lint | lint.rules.mutable_remote_code.enabled |
 | `lint.rules.mutable_remote_code.severity` | `-` | lint | lint.rules.mutable_remote_code.severity |
 | `lint.rules.no_concurrency.enabled` | `-` | lint | lint.rules.no_concurrency.enabled |

@@ -36,6 +36,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 
 `--log FILE`: lit le journal d'une exécution (un fichier, ou - pour l'entrée standard) avec les règles qui lisent les journaux ; demande --use-settings et la règle activée ; à répéter pour plusieurs journaux
 
+`--ledger FILE`: fichier où sont mémorisés les commits des étiquettes et branches vues dans les journaux (la règle mutable_ref_moved en a besoin) ; remplace lint.ledger_file
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caractères invisibles ou bidirectionnels dans le fichier. Supprimez-les : le fichier doit se lire pareil pour une personne et pour l'exécuteur.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un exécuteur auto-hébergé lance les pull requests de forks. Utilisez un exécuteur hébergé par GitHub pour les pull requests, ou exigez une approbation et des exécuteurs jetables.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): une clé de cache reprend un texte contrôlé par un fork. Composez la clé avec les fichiers de verrouillage et le système, jamais avec la branche ou le titre d'une pull request.
@@ -104,6 +106,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `fresh_action` (`lint.rules.fresh_action.enabled`): une version d'action publiée il y a quelques jours seulement. Attendez la fin du délai avant de la prendre et fixez-la par commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): la référence ne contient aucune action, ou le dépôt de l'action a déménagé. Indiquez le propriétaire et le dépôt actuels et une référence contenant action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): une exécution a téléchargé une action par étiquette ou branche : le journal dit quel commit a vraiment tourné. Fixez l'action sur le commit indiqué, avec la version en commentaire, et vérifiez ce commit une fois.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): une étiquette ou une branche s'est résolue vers un autre commit que lors de la dernière exécution lue. Traitez-le comme une attaque possible : comparez les deux commits, fixez celui que vous avez vérifié et renouvelez les secrets que ces exécutions pouvaient lire.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

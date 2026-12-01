@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Revisor de workflows: uma etiqueta ou ramo que se moveu** (`lint.rules.mutable_ref_moved.enabled`, desativada): `lint-workflows --use-settings --log FICHEIRO --ledger FICHEIRO` (ou `lint.ledger_file`) guarda o commit de cada etiqueta ou ramo e avisa quando um registo posterior mostra outro, com o commit anterior.
 - **Revisor de workflows: o commit que uma execução correu de facto** (`lint.rules.executed_sha.enabled`, desativada): `lint-workflows --use-settings --log FICHEIRO` lê as linhas "Download action repository" do registo de uma execução (passo "Set up job") e diz a que commit cada etiqueta ou ramo foi resolvido; lê um ficheiro, sem rede.
 - **Verificador de workflows: ações comprometidas e de risco** (`lint.rules.<rule>.enabled`, todas desligadas): lista incluída e própria de ações comprometidas (`lint.compromised_actions`); com `--use-settings`, só na linha de comandos, avisos publicados, versões acabadas de sair, referências sem ação ou repositório movido e ações não fixadas dentro das compostas, com limite de chamadas (`lint.online.max_calls`).
 - **Verificador de workflows: alterações escondidas em fusões** (`lint.rules.evil_merge.enabled`, desligada; lida ao verificar uma pasta local).

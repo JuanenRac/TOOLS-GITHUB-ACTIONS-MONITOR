@@ -36,6 +36,8 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 
 `--log FILE`: lee el registro de una ejecución (un fichero, o - para la entrada estándar) con las reglas que leen registros; necesita --use-settings y la regla activada; repítela para varios registros
 
+`--ledger FILE`: fichero donde se recuerdan los commits de las etiquetas y ramas vistas en los registros (la regla mutable_ref_moved lo necesita); sustituye a lint.ledger_file
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisibles o bidireccionales en el fichero. Bórralos: el fichero debe leerse igual para una persona que para el corredor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un corredor autoalojado ejecuta pull requests de forks. Usa un corredor de GitHub para las pull requests, o exige aprobación y usa corredores desechables.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una clave de caché usa texto que controla un fork. Forma la clave con los ficheros de bloqueo y el sistema, nunca con la rama o el título de una pull request.
@@ -104,6 +106,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `fresh_action` (`lint.rules.fresh_action.enabled`): una versión de una acción publicada hace pocos días. Espera a que pase el periodo de enfriamiento y fíjala por commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): la referencia no contiene ninguna acción, o el repositorio de la acción se movió. Pon el propietario y repositorio actuales y una referencia que tenga action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): una ejecución descargó una acción por etiqueta o rama: el registro dice qué commit ejecutó de verdad. Fija la acción al commit indicado, con la versión como comentario, y revisa ese commit una vez.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): una etiqueta o rama se resolvió a otro commit distinto del de la última vez que se leyó una ejecución. Trátalo como un posible ataque: compara los dos commits, fija el que revisaste y rota los secretos que esas ejecuciones pudieron leer.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

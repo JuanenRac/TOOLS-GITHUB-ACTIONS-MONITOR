@@ -36,6 +36,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 
 `--log FILE`: legge il log di un'esecuzione (un file, o - per lo standard input) con le regole che leggono i log; richiede --use-settings e la regola attiva; ripetilo per più log
 
+`--ledger FILE`: file in cui si ricordano i commit di tag e rami visti nei log (la regola mutable_ref_moved ne ha bisogno); sostituisce lint.ledger_file
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caratteri invisibili o bidirezionali nel file. Cancellali: il file deve leggersi allo stesso modo per una persona e per il runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un runner autogestito esegue le pull request dei fork. Usa un runner di GitHub per le pull request, o richiedi l'approvazione e runner usa e getta.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una chiave di cache usa testo controllato da un fork. Componi la chiave con i lockfile e il sistema, mai con il ramo o il titolo di una pull request.
@@ -104,6 +106,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `fresh_action` (`lint.rules.fresh_action.enabled`): una versione di un'azione pubblicata da pochi giorni. Attendi il periodo di attesa prima di usarla e fissala per commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): il riferimento non contiene un'azione, oppure il repository dell'azione si è spostato. Indica proprietario e repository attuali e un riferimento con action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): un'esecuzione ha scaricato un'azione tramite tag o ramo: il log dice quale commit è stato davvero eseguito. Fissa l'azione al commit indicato, con la versione come commento, e controlla quel commit una volta.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): un tag o un ramo è stato risolto in un commit diverso da quello dell'ultima esecuzione letta. Trattalo come un possibile attacco: confronta i due commit, fissa quello che hai controllato e ruota i segreti che quelle esecuzioni potevano leggere.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

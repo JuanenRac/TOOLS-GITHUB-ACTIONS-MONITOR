@@ -51,7 +51,7 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
 
-Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha
+Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`)
 
 Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
 
@@ -159,6 +159,8 @@ def settings(config):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
         out["rules"]["_own"]["unpinned"] = user["unpinned_own"]
+    if isinstance(user.get("ledger_file"), str) and 0 < len(user["ledger_file"].strip()) <= 260:
+        out["rules"].setdefault("_options", {})["ledger_file"] = user["ledger_file"].strip()
     for key in LIST_KEYS:
         if isinstance(user.get(key), list):
             out["rules"].setdefault("_lists", {})[key] = [x.strip() for x in user[key][:200] if isinstance(x, str) and 0 < len(x.strip()) <= 300]
@@ -541,7 +543,7 @@ def anonymous_allowed(config):
     return block.get("anonymous_public") is True
 
 
-def lint_log_file(name, rules):
+def lint_log_file(name, rules, ledger=None):
     """`(findings, reason)` for one run log (a file, or `-` for the standard input). `reason` is None when it was read, otherwise why not; what is not read is never a clean log."""
     try:
         if name == "-":
@@ -551,7 +553,7 @@ def lint_log_file(name, rules):
                 text = handle.read(lint_runlog.MAX_CHARS)
     except OSError as error:
         return [], "not_found" if isinstance(error, FileNotFoundError) else "error"
-    return lint_runlog.lint_log(text, "stdin" if name == "-" else Path(name).name, rules), None
+    return lint_runlog.lint_log(text, "stdin" if name == "-" else Path(name).name, rules, ledger), None
 
 
 def lint_remote_name(name, read=None):
@@ -604,6 +606,7 @@ def main(argv=None):
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
     ap.add_argument("--use-settings", action="store_true", help=i18n.t("lint.help_use_settings"))
     ap.add_argument("--log", action="append", metavar="FILE", help=i18n.t("lint.help_log"))
+    ap.add_argument("--ledger", metavar="FILE", help=i18n.t("lint.help_ledger"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -633,16 +636,27 @@ def main(argv=None):
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
             unread += 1
+    ledger = None
+    if (rules or {}).get("mutable_ref_moved", {}).get("enabled") and args.log:      # the ledger of the commits that mutable references had: the rule says nothing without it
+        where = args.ledger or (rules.get("_options") or {}).get("ledger_file")
+        ledger = lint_runlog.Ledger(where) if where else None
+        if ledger is None or ledger.error:
+            print(i18n.t("lint.ledger_missing" if ledger is None else "lint.ledger_unread", name=where or ""), file=sys.stderr)
+            unread += 1
+            ledger = None
     for name in args.log or []:      # the log of a run, read with the rules that read logs: none switched on says so, it is never a clean log
         if not any((rules or {}).get(rule, {}).get("enabled") for rule in lint_runlog.RULES):
             print(i18n.t("lint.log_no_rule", rules=" ".join(lint_runlog.RULES), name=name), file=sys.stderr)
             unread += 1
             continue
-        found, reason = lint_log_file(name, rules)
+        found, reason = lint_log_file(name, rules, ledger)
         findings += found
         if reason:
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
             unread += 1
+    if ledger is not None and not ledger.save():
+        print(i18n.t("lint.ledger_unsaved", name=str(ledger.path)), file=sys.stderr)
+        unread += 1
     config = None
     if args.anon:
         from github_actions_monitor.app import toolconfig

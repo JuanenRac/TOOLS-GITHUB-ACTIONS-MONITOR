@@ -36,6 +36,8 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 
 `--log FILE`: lê o registo de uma execução (um ficheiro, ou - para a entrada padrão) com as regras que leem registos; precisa de --use-settings e da regra ativada; repita para vários registos
 
+`--ledger FILE`: ficheiro onde se guardam os commits das etiquetas e ramos vistos nos registos (a regra mutable_ref_moved precisa dele); substitui lint.ledger_file
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisíveis ou bidirecionais no ficheiro. Apague-os: o ficheiro tem de se ler da mesma forma para uma pessoa e para o executor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): um executor auto-alojado executa pull requests de forks. Use um executor do GitHub para os pull requests, ou exija aprovação e use executores descartáveis.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): uma chave de cache usa texto controlado por um fork. Forme a chave com os ficheiros de bloqueio e o sistema, nunca com o ramo ou o título de um pull request.
@@ -104,6 +106,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `fresh_action` (`lint.rules.fresh_action.enabled`): uma versão de uma ação publicada há poucos dias. Aguarde o período de espera antes de a adotar e fixe-a por commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): a referência não contém nenhuma ação, ou o repositório da ação mudou. Indique o proprietário e o repositório atuais e uma referência com action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): uma execução descarregou uma ação por etiqueta ou ramo: o registo diz que commit correu de facto. Fixe a ação ao commit indicado, com a versão como comentário, e verifique esse commit uma vez.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): uma etiqueta ou ramo foi resolvido para outro commit diferente do da última execução lida. Trate-o como um possível ataque: compare os dois commits, fixe o que reviu e renove os segredos que essas execuções puderam ler.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

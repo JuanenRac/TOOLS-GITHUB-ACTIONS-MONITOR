@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "fdc75cae36a56fb2305e998dc5d94c25a36f3c59bee9e16f5945ce4ea34c50ac",
+ "digest": "0334885077f7b027299cadcc8599fc78c198ec6f2977d3e62d96d85a67d8b52e",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -113,6 +113,10 @@
    {
     "key": "lint.compromised_actions",
     "kind": "names"
+   },
+   {
+    "key": "lint.ledger_file",
+    "kind": "path"
    },
    {
     "key": "lint.moving_tags",
@@ -586,6 +590,19 @@
    },
    {
     "key": "lint.rules.moving_tag.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.mutable_ref_moved.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.mutable_ref_moved.severity",
     "kind": "enum",
     "bounds": [
      "info",

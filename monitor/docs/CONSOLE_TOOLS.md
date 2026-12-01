@@ -36,6 +36,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 
 `--log FILE`: read the log of a run (a file, or - for the standard input) with the rules that read logs; needs --use-settings and the rule switched on; repeat it for several logs
 
+`--ledger FILE`: file where the commits of the tags and branches seen in the logs are remembered (the rule mutable_ref_moved needs it); it overrides lint.ledger_file
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): invisible or bidirectional characters in the file. Delete them: the file must read the same to a person and to the runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): a self-hosted runner runs on pull requests of forks. Use a GitHub-hosted runner for pull requests, or require approval and use throwaway runners.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): a cache key takes text a fork controls. Build the key from the lock files and the system, never from the branch or title of a pull request.
@@ -104,6 +106,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `fresh_action` (`lint.rules.fresh_action.enabled`): an action version published only a few days ago. Wait out the cooldown before taking it, and pin it by commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): the reference has no action in it, or the repository of the action moved. Name the current owner and repository, and a reference that holds action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): a run downloaded an action by a tag or a branch: the log says which commit it really ran. Pin the action to the commit shown, with the version as a comment, and check that commit once.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): a tag or a branch resolved to another commit than the last time a run was read. Treat it as a possible attack: compare the two commits, pin the one you reviewed and rotate the secrets that those runs could read.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

@@ -2,7 +2,9 @@
 # GPL-3.0-or-later - see LICENSE
 """The rules of the workflow linter that read the log of a run: a file the person gives, no network, off by default, bounded, and "nothing found" is never "all is well"."""
 import contextlib
+import datetime
 import io
+import json
 import sys
 import tempfile
 import time
@@ -58,6 +60,72 @@ class ExecutedSha(unittest.TestCase):
         found = lint_runlog.lint_log(text, "run.txt", rules_on("executed_sha"))
         self.assertLess(time.perf_counter() - start, _timing.limit(10))
         self.assertLessEqual(len(found), 2)
+
+
+def log_of(spec, sha):
+    return STAMP + "Download action repository '" + spec + "' (SHA:" + sha + ")\n"
+
+
+class Ledger(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.path = Path(self.folder.name) / "ledger.json"
+
+    def read(self, text, today="2026-01-05"):
+        ledger = lint_runlog.Ledger(self.path, datetime.date.fromisoformat(today))
+        found = lint_runlog.lint_log(text, "run.txt", rules_on("mutable_ref_moved"), ledger)
+        return found, ledger
+
+    def test_the_first_sight_is_remembered_and_a_move_is_reported_with_the_old_commit(self):
+        found, ledger = self.read(log_of("a/b@v1", "1" * 40))
+        self.assertEqual(found, [])
+        self.assertTrue(ledger.save())
+        found, ledger = self.read(log_of("a/b@v1", "1" * 40), "2026-01-06")
+        self.assertEqual(found, [])
+        self.assertTrue(ledger.save())
+        found, ledger = self.read(log_of("a/b@v1", "2" * 40), "2026-01-07")
+        self.assertEqual([(f["rule"], f["kind"], f["detail"]) for f in found], [("mutable_ref_moved", "moved", "a/b@v1 " + "1" * 40 + " " + "2" * 40)])
+        self.assertEqual(found[0]["severity"], "bad")
+        self.assertTrue(ledger.save())
+        saved = json.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["refs"]["a/b@v1"], {"sha": "2" * 40, "seen": "2026-01-07", "before": ["1" * 40]})
+
+    def test_a_commit_pinned_action_is_not_remembered_and_the_history_is_bounded(self):
+        found, ledger = self.read(log_of("a/b@" + "3" * 40, "3" * 40))
+        self.assertEqual((found, ledger.refs), ([], {}))
+        for number in range(2, 12):
+            self.read(log_of("a/b@main", str(number % 10) * 40))[1].save()
+        saved = json.loads(self.path.read_text(encoding="utf-8"))["refs"]["a/b@main"]
+        self.assertLessEqual(len(saved["before"]), lint_runlog.MAX_HISTORY)
+
+    def test_a_file_that_cannot_be_understood_is_not_replaced(self):
+        for text in ("not json", '{"format": 9, "refs": {}}', "[]"):
+            self.path.write_text(text, encoding="utf-8")
+            found, ledger = self.read(log_of("a/b@v1", "1" * 40))
+            self.assertEqual(ledger.error, "error", text)
+            self.assertEqual(found, [])
+            self.assertFalse(ledger.save())
+            self.assertEqual(self.path.read_text(encoding="utf-8"), text)
+
+    def test_the_command_needs_a_ledger_and_says_so(self):
+        log = Path(self.folder.name) / "run.txt"
+        log.write_text(log_of("a/b@v1", "1" * 40), encoding="utf-8")
+        rules = rules_on("mutable_ref_moved")
+        err = io.StringIO()
+        original = lw.settings
+        lw.settings = lambda config: {"rules": rules, "ignore": []}
+        try:
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                code = lw.main(["--use-settings", "--log", str(log)])
+                said = err.getvalue()
+                code_with = lw.main(["--use-settings", "--log", str(log), "--ledger", str(self.path)])
+        finally:
+            lw.settings = original
+        self.assertEqual(code, lw.EXIT_NOT_READ)
+        self.assertIn("ledger", said.lower())
+        self.assertEqual(code_with, 0)
+        self.assertTrue(self.path.is_file())
 
 
 class Command(unittest.TestCase):

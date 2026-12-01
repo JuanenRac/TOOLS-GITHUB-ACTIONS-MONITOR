@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: 動いたタグまたはブランチ**(`lint.rules.mutable_ref_moved.enabled`、オフ): `lint-workflows --use-settings --log FILE --ledger FILE`(または `lint.ledger_file`)が各タグやブランチのコミットを記憶し、後のログで別のコミットが見えたら、以前のコミットとともに知らせます。
 - **ワークフロー検査: 実行が実際に動かしたコミット**(`lint.rules.executed_sha.enabled`、オフ): `lint-workflows --use-settings --log FILE` が実行ログ(ステップ "Set up job")の "Download action repository" の行を読み、各タグまたはブランチがどのコミットに解決されたかを示します。ファイルを読むだけで、ネットワークは使いません。
 - **ワークフロー検査: 侵害されたアクションとリスクのあるアクション** (`lint.rules.<rule>.enabled`、初期値オフ): 組み込みと独自の侵害アクション一覧 (`lint.compromised_actions`)。`--use-settings` を付けたコマンドラインでのみ、公開勧告、公開直後のバージョン、アクションのない参照や移動したリポジトリ、複合アクション内の未固定アクションを調べ、呼び出し回数を制限します (`lint.online.max_calls`)。
 - **ワークフロー検査: マージに隠れた変更** (`lint.rules.evil_merge.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
