@@ -142,7 +142,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 |---|---|
 | **Reifegrad** | functional |
 | **Tests** | 6460 Testmethoden (`python -m unittest discover -s monitor/tests`) |
-| **Einstellungen** | 1163 Einstellungen, alle mit Hilfe |
+| **Einstellungen** | 1168 Einstellungen, alle mit Hilfe |
 | **Sprachen** | 8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch) |
 | **Im CI getestet auf** | ubuntu, windows, Python 3.11, 3.13 |
 

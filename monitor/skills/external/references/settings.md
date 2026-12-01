@@ -398,11 +398,16 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
 | `limits.warn_percent` | `80` | polling | Warn at this share of a limit |
+| `lint.actions.allowed` | `-` | lint | Allowed actions |
+| `lint.actions.forbidden` | `-` | lint | Forbidden actions |
 | `lint.anonymous_public` (secure) | `-` | lint | Read public repositories without any credential |
 | `lint.api.max_calls_per_tick` | `-` | lint | API calls per cycle for workflow files |
 | `lint.api.max_files_per_repo` | `-` | lint | Workflow files read per repository |
 | `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
+| `lint.branches.enabled` | `-` | lint | Also read the other branches |
+| `lint.branches.max` | `-` | lint | Branches to read |
 | `lint.enabled` | `-` | lint | Linter on |
+| `lint.exposure.enabled` | `-` | lint | Say who can start each workflow |
 | `lint.ignore` | `-` | lint | Ignored findings |
 | `lint.in_report` | `-` | lint | Warn in the report |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |

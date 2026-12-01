@@ -142,7 +142,7 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 |---|---|
 | **Maturité** | functional |
 | **Tests** | 6460 méthodes de test (`python -m unittest discover -s monitor/tests`) |
-| **Réglages** | 1163 réglages, tous avec aide |
+| **Réglages** | 1168 réglages, tous avec aide |
 | **Langues** | 8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais) |
 | **Testé dans le CI sur** | ubuntu, windows, Python 3.11, 3.13 |
 

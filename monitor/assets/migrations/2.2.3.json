@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "59c0458f287802f0de89c759e0f722a18d0a7ae8e339b7f0af95ab412ef5e557",
+ "digest": "afce121fd1d3b63f37f90258c90c3ddd5b467f32bc627e37296a5db5eabdb102",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -101,6 +101,30 @@
     "key": "follow.wake_on_webhook",
     "kind": "bool",
     "default": false
+   },
+   {
+    "key": "lint.actions.allowed",
+    "kind": "names"
+   },
+   {
+    "key": "lint.actions.forbidden",
+    "kind": "names"
+   },
+   {
+    "key": "lint.branches.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.branches.max",
+    "kind": "int",
+    "bounds": [
+     1,
+     20
+    ]
+   },
+   {
+    "key": "lint.exposure.enabled",
+    "kind": "bool"
    },
    {
     "key": "lint.policy.enabled",

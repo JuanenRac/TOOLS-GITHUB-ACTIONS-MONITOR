@@ -142,7 +142,7 @@ Método, supuestos y cómo medirlo en tu propio uso: [`monitor/docs/PRODUCTIVITY
 |---|---|
 | **Madurez** | functional |
 | **Tests** | 6460 métodos de test (`python -m unittest discover -s monitor/tests`) |
-| **Ajustes** | 1163 ajustes, todos con ayuda |
+| **Ajustes** | 1168 ajustes, todos con ayuda |
 | **Idiomas** | 8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués) |
 | **Probado en el CI en** | ubuntu, windows, Python 3.11, 3.13 |
 
