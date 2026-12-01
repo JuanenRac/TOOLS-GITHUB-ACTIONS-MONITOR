@@ -463,6 +463,32 @@ class TagAgainstManifest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
 
+    def test_a_failed_read_of_the_branch_manifest_does_not_judge_and_is_tried_again(self):
+        from github_actions_monitor.app import surface
+        calls, now = [], [1_000_000.0]
+
+        def gh(*args, **kw):
+            calls.append(args)
+            raise RuntimeError("HTTP 502")
+
+        collector = surface.Collector(gh, tempfile.gettempdir(), surface.settings({}), clock=lambda: now[0])
+        collector.scans = {"R": {"manifest": {"file": "r.project.json", "version": "0.2.1"}}}
+        collector.raw = {"R": {"release": {"tagName": "v0.2.2"}}}
+        self.assertEqual(collector.confirm_manifests(["R"], {}, 10), 1)
+        self.assertEqual(collector.confirm_manifests(["R"], {}, 10), 0, "not again at once")
+        now[0] += surface.MANIFEST_RETRY_S
+        self.assertEqual(collector.confirm_manifests(["R"], {}, 10), 1)
+        self.assertEqual(collector.raw["R"]["remote_manifest"]["version"], "")
+
+        from test_surface import SurfaceInTheSnapshot
+        data = SurfaceInTheSnapshot().inp()
+        data["repo_info"]["R"]["release"]["tagName"] = "v0.2.2"
+        data["scans"]["R"]["manifest"].update(version="0.2.1", file="r.project.json")
+        data["scans"]["R"]["changelog_top"] = "0.2.1"
+        data["repo_info"]["R"]["remote_manifest"] = collector.raw["R"]["remote_manifest"]
+        self.assertEqual({s["key"]: s["rows"] for s in surface.build(data)["sections"]}["tag_vs_version"], [])
+
+
 class NextStepOfACandidate(unittest.TestCase):
     BASE = {"unreleased": {"ARMOR-NODE-X": 6}, "min_entries": 5, "releases": {"ARMOR-NODE-X": {"tagName": "v0.1.0"}}, "local_versions": {"ARMOR-NODE-X": "0.1.1"},
             "runs": {"ARMOR-NODE-X": [{"repo": "ARMOR-NODE-X", "id": 1, "name": "CI", "path": "ci.yml", "branch": "main", "status": "completed", "conclusion": "success",
