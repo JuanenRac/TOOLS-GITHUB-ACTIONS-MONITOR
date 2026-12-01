@@ -85,6 +85,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `image_registry` (`lint.rules.image_registry.enabled`): a publishing workflow sends or signs in to an image registry that is not allowed. Use an allowed registry, or add this one to lint.allowed_registries.
 - `workflow_owners` (`lint.rules.workflow_owners.enabled`): no code owner reviews the changes to the workflows. Give .github/ an owner in CODEOWNERS and require their review.
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): a workflow merges the pull requests of a bot without waiting for the checks or limiting the update. Use auto-merge with required checks, never --admin, and limit it by the kind of update.
+- `moving_tag` (`lint.rules.moving_tag.enabled`): an action is named by a tag or branch that moves by design. Pin it to a commit, or at least to a released version.
+- `tag_pin` (`lint.rules.tag_pin.enabled`): everything by digest: an action is not pinned to a commit. Pin it to a commit; list in lint.tag_required the actions that must be named by tag.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

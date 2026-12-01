@@ -3,11 +3,17 @@
 # GPL-3.0-or-later - see LICENSE
 """The rules of the workflow linter about the hygiene of a file: a green that can lie and how a release workflow keeps house. Pure text, no I/O, no YAML parser; every rule is optional (off until `lint.rules.<rule>.enabled`). `scan` has
 the same contract as `lint_attack.scan`; `lists` are the lists of the configuration some rules read. Each pass over the file is linear."""
+import fnmatch
 import re
 
 from github_actions_monitor.security.lint_attack import PUBLISH_ACTIONS, PUBLISH_RE, USES_RE, code, commands, jobs, parents, step_of
 
-RULES = ("false_green", "artifact_retention", "image_registry", "bot_automerge")
+RULES = ("false_green", "artifact_retention", "image_registry", "bot_automerge", "moving_tag", "tag_pin")
+
+MOVING_TAGS = ("latest", "main", "master", "stable", "edge", "nightly", "develop", "dev", "head", "trunk", "beta", "canary", "release", "lts", "v*-latest")
+# GitHub refuses to be pinned by a commit here: the generator of SLSA reads the tag it was called with
+NEEDS_TAG = ("slsa-framework/slsa-github-generator",)
+SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 
 BOT_RE = re.compile(r"dependabot|renovate|dependabot/fetch-metadata")
 MERGE_RE = re.compile(r"(?:^|[\s;&(])gh\s+pr\s+merge(?=\s|\Z)([^;&|]{0,300})")
@@ -30,6 +36,8 @@ def scan(lines, add, on, lists=None):
     if not on:
         return
     program = commands(lines)
+    if "moving_tag" in on or "tag_pin" in on:
+        _pins(lines, add, lists)
     if "bot_automerge" in on:
         _automerge(lines, add, program)
     if "artifact_retention" in on or "image_registry" in on:
@@ -56,6 +64,31 @@ def scan(lines, add, on, lists=None):
             add("false_green", number, flag.group(1), kind="tool_flag")
     for start, end, name in jobs(lines):
         _gate(lines, add, start, end, name)
+
+
+def _pins(lines, add, lists):
+    lists = lists or {}
+    moving = MOVING_TAGS + tuple(str(item).lower() for item in lists.get("moving_tags", ()))
+    needs_tag = NEEDS_TAG + tuple(str(item).lower().strip("/") for item in lists.get("tag_required", ()))
+    for index, raw in enumerate(lines):
+        uses = USES_RE.match(raw)
+        if not uses:
+            continue
+        spec = uses.group(1)
+        name, at, ref = spec.partition("@")
+        if spec.startswith((".", "docker://")):
+            continue      # local, or an image: `unpinned_image` judges those
+        by_tag = any(name.lower() == item or name.lower().startswith(item + "/") for item in needs_tag)
+        if not at or by_tag:      # nothing to pin, or an action that must be named by its tag
+            continue
+        if fnmatchcase_any(ref.lower(), moving):
+            add("moving_tag", index + 1, spec[:200], span=uses.span(1))
+        elif not SHA_RE.match(ref):
+            add("tag_pin", index + 1, spec[:200], span=uses.span(1))
+
+
+def fnmatchcase_any(text, patterns):
+    return any(fnmatch.fnmatchcase(text, pattern) for pattern in patterns)
 
 
 def _automerge(lines, add, program):

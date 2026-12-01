@@ -49,7 +49,7 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
 Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
-  false_green artifact_retention image_registry bot_automerge
+  false_green artifact_retention image_registry bot_automerge moving_tag tag_pin
 
 About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners
 
@@ -122,7 +122,7 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
-LIST_KEYS = ("allowed_registries",)      # lists of `lint` that some rules read
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required")      # lists of `lint` that some rules read
 
 
 def settings(config):

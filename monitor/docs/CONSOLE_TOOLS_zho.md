@@ -85,6 +85,8 @@
 - `image_registry` (`lint.rules.image_registry.enabled`): 发布工作流使用了未被允许的镜像仓库. 改用允许的仓库,或将其加入 lint.allowed_registries。
 - `workflow_owners` (`lint.rules.workflow_owners.enabled`): 没有代码所有者审查工作流的改动. 在 CODEOWNERS 中为 .github/ 指定所有者,并要求其审查。
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): 工作流在不等待检查、也不限制更新类型的情况下合并机器人的拉取请求. 使用带必需检查的自动合并,绝不使用 --admin,并按更新类型加以限制。
+- `moving_tag` (`lint.rules.moving_tag.enabled`): 某个动作使用按设计会移动的标签或分支引用. 固定到提交,至少固定到已发布的版本。
+- `tag_pin` (`lint.rules.tag_pin.enabled`): 一律按摘要固定:某个动作未固定到提交. 固定到提交;必须用标签引用的动作请列入 lint.tag_required。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

@@ -85,6 +85,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `image_registry` (`lint.rules.image_registry.enabled`): un workflow qui publie utilise un registre d'images non autorisé. Utilisez un registre autorisé ou ajoutez celui-ci à lint.allowed_registries.
 - `workflow_owners` (`lint.rules.workflow_owners.enabled`): aucun propriétaire de code ne relit les changements des workflows. Donnez un propriétaire à .github/ dans CODEOWNERS et exigez sa relecture.
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): un workflow fusionne les PR d'un robot sans attendre les vérifications ni limiter la mise à jour. Utilisez la fusion automatique avec des vérifications obligatoires, jamais --admin, et limitez-la selon le type de mise à jour.
+- `moving_tag` (`lint.rules.moving_tag.enabled`): une action est désignée par une étiquette ou une branche qui bouge par conception. Fixez-la sur un commit, ou au moins sur une version publiée.
+- `tag_pin` (`lint.rules.tag_pin.enabled`): tout par empreinte : une action n'est pas fixée sur un commit. Fixez-la sur un commit ; notez dans lint.tag_required les actions qui exigent une étiquette.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

@@ -85,6 +85,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `image_registry` (`lint.rules.image_registry.enabled`): ein veröffentlichender Workflow nutzt eine nicht erlaubte Image-Registry. Nutzen Sie eine erlaubte Registry oder tragen Sie diese in lint.allowed_registries ein.
 - `workflow_owners` (`lint.rules.workflow_owners.enabled`): kein Code-Owner prüft Änderungen an den Workflows. Geben Sie .github/ in CODEOWNERS einen Owner und verlangen Sie sein Review.
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): ein Workflow führt die Pull Requests eines Bots zusammen, ohne auf Prüfungen zu warten oder das Update zu begrenzen. Nutzen Sie Auto-Merge mit Pflichtprüfungen, nie --admin, und begrenzen Sie es nach Update-Art.
+- `moving_tag` (`lint.rules.moving_tag.enabled`): eine Action wird über ein Tag oder einen Branch benannt, der sich planmäßig bewegt. Fixieren Sie sie auf einen Commit oder zumindest auf eine veröffentlichte Version.
+- `tag_pin` (`lint.rules.tag_pin.enabled`): alles per Digest: eine Action ist nicht auf einen Commit fixiert. Fixieren Sie sie auf einen Commit; Actions, die ein Tag verlangen, gehören in lint.tag_required.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

@@ -72,6 +72,24 @@ CASES["bot_automerge"] = (
     (merge("gh pr merge --auto $URL", "if: steps.m.outputs.update-type == 'version-update:semver-patch' && github.actor == 'dependabot[bot]'"), merge("gh pr merge --squash 1", "if: true"), merge("gh pr view 1")))
 
 
+def uses(spec):
+    return job("      - uses: " + spec + "\n")
+
+
+CASES["moving_tag"] = (
+    (uses("a/b@main"), uses("a/b@latest"), uses("a/b@v2-latest")),
+    (uses("a/b@v3"), uses("a/b@" + SHA), uses("./local"), uses("docker://alpine:latest"), uses("slsa-framework/slsa-github-generator/.github/workflows/x.yml@main")))
+CASES["tag_pin"] = (
+    (uses("a/b@v3"), uses("a/b@v3.1.2"), uses("a/b@abc1234")),
+    (uses("a/b@" + SHA), uses("a/b@main"), uses("./local"), uses("slsa-framework/slsa-github-generator/.github/workflows/x.yml@v2.0.0")))
+
+
+class Lists(unittest.TestCase):
+    def test_the_lists_of_the_person(self):
+        self.assertEqual(len(lw.lint_text(uses("a/b@rolling"), rules=only("moving_tag", {"moving_tags": ["roll*"]}))), 1)
+        self.assertEqual(lw.lint_text(uses("a/b/c@v1"), rules=only("tag_pin", {"tag_required": ["A/B"]})), [])
+
+
 class Repository(unittest.TestCase):
     def found(self, rule, files):
         with tempfile.TemporaryDirectory() as folder:

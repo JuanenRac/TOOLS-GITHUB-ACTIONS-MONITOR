@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Revisor de workflows: etiquetas móviles, todo por digest y acciones no fijables** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, apagadas): tu lista de etiquetas móviles (`lint.moving_tags`) y de acciones que exigen etiqueta (`lint.tag_required`).
 - **Revisor de workflows: valen los comentarios de versión de otras herramientas** (`lint.rules.sha_without_version.enabled`): `# ratchet:owner/action@v3`, `# pin@v3`, `# tag=v3` y `# frizbee: main` junto a un SHA se aceptan como su nota de versión.
 - **Revisor de workflows: propietarios y fusiones automáticas** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, apagadas): ningún propietario de código sobre `.github/` (al revisar una carpeta local) y workflows que fusionan las PR de un bot sin comprobaciones.
 - **Revisor de workflows: higiene del workflow de publicación** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, apagadas): artefactos guardados el tiempo por defecto y registros de imágenes fuera de la lista permitida (`lint.allowed_registries`).

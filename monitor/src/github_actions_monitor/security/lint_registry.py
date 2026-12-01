@@ -83,6 +83,8 @@ RULES = {      # the order is the one of the settings screen
     "image_registry": _rule("supply_chain", "warn", "medium", HARDENING, optional=True),
     "workflow_owners": _rule("permissions", "info", "high", "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners", optional=True, kinds={}),
     "bot_automerge": _rule("permissions", "warn", "medium", HARDENING, optional=True, kinds={"admin": "high"}),
+    "moving_tag": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "tag_pin": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

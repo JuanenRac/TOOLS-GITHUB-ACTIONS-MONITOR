@@ -85,6 +85,8 @@
 - `image_registry` (`lint.rules.image_registry.enabled`): 公開を行うワークフローが許可されていないイメージレジストリを使っています. 許可されたレジストリを使うか、lint.allowed_registries に追加してください。
 - `workflow_owners` (`lint.rules.workflow_owners.enabled`): ワークフローの変更を確認するコードオーナーがいません. CODEOWNERS で .github/ にオーナーを割り当て、レビューを必須にしてください。
 - `bot_automerge` (`lint.rules.bot_automerge.enabled`): ワークフローが、チェックを待たず更新の種類も限定せずにボットのプルリクエストをマージします. 必須チェック付きの自動マージを使い、--admin は使わず、更新の種類で限定してください。
+- `moving_tag` (`lint.rules.moving_tag.enabled`): アクションが、設計上移動するタグやブランチで指定されています. コミット、少なくとも公開済みのバージョンに固定してください。
+- `tag_pin` (`lint.rules.tag_pin.enabled`): すべてダイジェスト固定: アクションがコミットに固定されていません. コミットに固定してください。タグ指定が必要なアクションは lint.tag_required に登録します。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Controllo dei workflow: tag mobili, tutto per digest e azioni non fissabili** (`lint.rules.moving_tag.enabled`, `lint.rules.tag_pin.enabled`, spente): il tuo elenco di tag mobili (`lint.moving_tags`) e di azioni che richiedono un tag (`lint.tag_required`).
 - **Controllo dei workflow: valgono i commenti di versione di altri strumenti** (`lint.rules.sha_without_version.enabled`): `# ratchet:owner/action@v3`, `# pin@v3`, `# tag=v3` e `# frizbee: main` accanto a uno SHA valgono come nota di versione.
 - **Controllo dei workflow: proprietari e unioni automatiche** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, spente): nessun proprietario del codice su `.github/` (controllando una cartella locale) e workflow che uniscono le PR di un bot senza controlli.
 - **Controllo dei workflow: igiene del workflow di rilascio** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, spente): artefatti conservati per il tempo predefinito e registri di immagini fuori dall'elenco consentito (`lint.allowed_registries`).

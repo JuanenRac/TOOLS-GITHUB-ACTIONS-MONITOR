@@ -134,6 +134,8 @@ def expectation(rule, detail=""):
         "image_registry": (detail, "<registry of lint.allowed_registries>"),
         "workflow_owners": ("", "/.github/ @owner"),
         "bot_automerge": (detail, "gh pr merge --auto + required checks"),
+        "moving_tag": (detail, "uses: owner/action@<SHA> # v1.2.3"),
+        "tag_pin": (detail, "uses: owner/action@<SHA> # v1.2.3"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

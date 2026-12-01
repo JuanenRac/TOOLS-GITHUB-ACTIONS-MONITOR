@@ -709,6 +709,8 @@
       "max_repos_per_tick": 2
     },
     "allowed_registries": [],
+    "moving_tags": [],
+    "tag_required": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -955,6 +957,14 @@
       "bot_automerge": {
         "enabled": false,
         "severity": "warn"
+      },
+      "moving_tag": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "tag_pin": {
+        "enabled": false,
+        "severity": "info"
       },
       "archived_action": {
         "enabled": false
