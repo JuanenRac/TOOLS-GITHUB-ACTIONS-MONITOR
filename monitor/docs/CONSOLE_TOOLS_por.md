@@ -107,6 +107,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `missing_action` (`lint.rules.missing_action.enabled`): a referência não contém nenhuma ação, ou o repositório da ação mudou. Indique o proprietário e o repositório atuais e uma referência com action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): uma execução descarregou uma ação por etiqueta ou ramo: o registo diz que commit correu de facto. Fixe a ação ao commit indicado, com a versão como comentário, e verifique esse commit uma vez.
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): uma etiqueta ou ramo foi resolvido para outro commit diferente do da última execução lida. Trate-o como um possível ataque: compare os dois commits, fixe o que reviu e renove os segredos que essas execuções puderam ler.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): uma execução não encontrou uma ação: o registo diz porquê (uma referência que não existe, um repositório que mudou ou desapareceu). Indique o proprietário e o repositório atuais (o registo ou o GitHub dizem para onde foi) e uma referência que exista; se desapareceu, substitua a ação.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

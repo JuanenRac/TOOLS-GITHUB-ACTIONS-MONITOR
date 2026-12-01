@@ -107,6 +107,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `missing_action` (`lint.rules.missing_action.enabled`): il riferimento non contiene un'azione, oppure il repository dell'azione si è spostato. Indica proprietario e repository attuali e un riferimento con action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): un'esecuzione ha scaricato un'azione tramite tag o ramo: il log dice quale commit è stato davvero eseguito. Fissa l'azione al commit indicato, con la versione come commento, e controlla quel commit una volta.
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): un tag o un ramo è stato risolto in un commit diverso da quello dell'ultima esecuzione letta. Trattalo come un possibile attacco: confronta i due commit, fissa quello che hai controllato e ruota i segreti che quelle esecuzioni potevano leggere.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): un'esecuzione non ha trovato un'azione: il log dice perché (un riferimento inesistente, un repository spostato o scomparso). Indica proprietario e repository attuali (il log o GitHub dicono dove è andato) e un riferimento che esista; se è scomparso, sostituisci l'azione.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

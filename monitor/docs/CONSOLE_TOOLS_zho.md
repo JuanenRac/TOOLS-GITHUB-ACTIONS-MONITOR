@@ -107,6 +107,7 @@
 - `missing_action` (`lint.rules.missing_action.enabled`): 该引用中没有动作,或动作仓库已迁移. 使用当前的所有者和仓库,以及包含 action.yml 的引用。
 - `executed_sha` (`lint.rules.executed_sha.enabled`): 运行通过标签或分支下载了动作:日志记录了实际执行的提交. 将动作固定到所示提交,版本写在注释里,并检查该提交一次。
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): 标签或分支解析到的提交与上次读取运行时不同. 按可能的攻击处理:比较两个提交,固定你审查过的那个,并轮换这些运行可能读取的密钥。
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): 运行找不到某个动作:日志说明了原因(引用不存在、仓库已迁移或已消失). 请填写当前的所有者和仓库(日志或 GitHub 会说明它迁到了哪里)以及存在的引用;如果已消失,请替换该动作。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

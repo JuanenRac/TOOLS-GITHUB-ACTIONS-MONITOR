@@ -107,6 +107,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `missing_action` (`lint.rules.missing_action.enabled`): the reference has no action in it, or the repository of the action moved. Name the current owner and repository, and a reference that holds action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): a run downloaded an action by a tag or a branch: the log says which commit it really ran. Pin the action to the commit shown, with the version as a comment, and check that commit once.
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): a tag or a branch resolved to another commit than the last time a run was read. Treat it as a possible attack: compare the two commits, pin the one you reviewed and rotate the secrets that those runs could read.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): a run could not find an action: the log says why (a reference that does not exist, a repository that moved or is gone). Name the current owner and repository (the log or GitHub says where it went) and a reference that exists; if it is gone, replace the action.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

@@ -566,6 +566,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.unpinned_image.severity` | `-` | lint | lint.rules.unpinned_image.severity |
 | `lint.rules.unpinned_uses.enabled` | `-` | lint | lint.rules.unpinned_uses.enabled |
 | `lint.rules.unpinned_uses.severity` | `-` | lint | lint.rules.unpinned_uses.severity |
+| `lint.rules.unresolved_action.enabled` | `-` | lint | lint.rules.unresolved_action.enabled |
+| `lint.rules.unresolved_action.severity` | `-` | lint | lint.rules.unresolved_action.severity |
 | `lint.rules.unsafe_pr_checkout.enabled` | `-` | lint | lint.rules.unsafe_pr_checkout.enabled |
 | `lint.rules.unsafe_pr_checkout.severity` | `-` | lint | lint.rules.unsafe_pr_checkout.severity |
 | `lint.rules.unsigned_release.enabled` | `-` | lint | lint.rules.unsigned_release.enabled |

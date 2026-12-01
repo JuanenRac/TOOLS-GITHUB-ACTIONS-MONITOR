@@ -101,6 +101,7 @@ RULES = {      # the order is the one of the settings screen
     "missing_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True),
     "executed_sha": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
     "mutable_ref_moved": _rule("supply_chain", "bad", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "unresolved_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True, kinds={"ref_not_found": "high", "moved": "high", "no_action_file": "high"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

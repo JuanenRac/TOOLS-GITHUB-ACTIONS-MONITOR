@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "0334885077f7b027299cadcc8599fc78c198ec6f2977d3e62d96d85a67d8b52e",
+ "digest": "10cceed846e9c37cdc238c34063627e134b3db6e3d1e75221f353dcd48ff8fa4",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -954,6 +954,19 @@
    },
    {
     "key": "lint.rules.unpinned_image.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unresolved_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unresolved_action.severity",
     "kind": "enum",
     "bounds": [
      "info",

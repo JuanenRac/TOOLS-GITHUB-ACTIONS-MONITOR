@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: why a run could not find an action** (`lint.rules.unresolved_action.enabled`, off): `lint-workflows --use-settings --log FILE` reads a red log, finds the actions that could not be resolved or downloaded and says why (the reference does not exist, repository not found, no action file, download refused); with the limit of calls of `lint.online.max_calls` it also asks GitHub whether the repository moved or is gone.
 - **Workflow linter: a tag or branch that moved** (`lint.rules.mutable_ref_moved.enabled`, off): `lint-workflows --use-settings --log FILE --ledger FILE` (or `lint.ledger_file`) remembers the commit that each tag or branch resolved to and reports when a later log shows another one, with the commit it had before.
 - **Workflow linter: the commit a run really executed** (`lint.rules.executed_sha.enabled`, off): `lint-workflows --use-settings --log FILE` reads the lines "Download action repository" of a run log (step "Set up job") and says which commit each tag or branch resolved to; it reads a file, no network.
 - **Workflow linter: known compromised and risky actions** (`lint.rules.<rule>.enabled`, all off): a built-in and a personal list of compromised actions (`lint.compromised_actions`); with `--use-settings`, from the command line only, published advisories, versions just released, references with no action or a moved repository and unpinned actions inside composite ones, with a limit of calls (`lint.online.max_calls`).

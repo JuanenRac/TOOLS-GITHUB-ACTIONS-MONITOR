@@ -107,6 +107,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `missing_action` (`lint.rules.missing_action.enabled`): la référence ne contient aucune action, ou le dépôt de l'action a déménagé. Indiquez le propriétaire et le dépôt actuels et une référence contenant action.yml.
 - `executed_sha` (`lint.rules.executed_sha.enabled`): une exécution a téléchargé une action par étiquette ou branche : le journal dit quel commit a vraiment tourné. Fixez l'action sur le commit indiqué, avec la version en commentaire, et vérifiez ce commit une fois.
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): une étiquette ou une branche s'est résolue vers un autre commit que lors de la dernière exécution lue. Traitez-le comme une attaque possible : comparez les deux commits, fixez celui que vous avez vérifié et renouvelez les secrets que ces exécutions pouvaient lire.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): une exécution n'a pas trouvé une action : le journal dit pourquoi (une référence inexistante, un dépôt déplacé ou disparu). Indiquez le propriétaire et le dépôt actuels (le journal ou GitHub disent où il est allé) et une référence qui existe ; s'il a disparu, remplacez l'action.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

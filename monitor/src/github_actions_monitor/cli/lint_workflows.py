@@ -51,7 +51,7 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
 
-Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`)
+Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`) unresolved_action (asks GitHub only when it may, with the same limit of calls)
 
 Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
 
@@ -128,6 +128,8 @@ UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|commen
 
 LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions")      # lists of `lint` that some rules read
 
+
+ASK_RULES = ("unresolved_action",)      # rules of the logs that may also ask GitHub, with the same limit of calls
 
 ONLINE_RANGES = {"max_calls": (1, 500), "cooldown_days": (1, 365)}      # `lint.online`
 
@@ -624,7 +626,7 @@ def main(argv=None):
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
     online = None
-    if rules and any((rules.get(rule) or {}).get("enabled") for rule in lint_online.RULES):      # switched on in the settings and asked with --use-settings
+    if rules and any((rules.get(rule) or {}).get("enabled") for rule in lint_online.RULES + ASK_RULES):      # switched on in the settings and asked with --use-settings
         from github_actions_monitor.app import toolconfig, updatecheck
         if not updatecheck.settings(toolconfig.raw_config())["airgapped"]:
             limits = rules.get("_limits") or {}

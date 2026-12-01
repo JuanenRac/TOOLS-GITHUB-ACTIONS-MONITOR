@@ -1034,6 +1034,10 @@
         "enabled": false,
         "severity": "bad"
       },
+      "unresolved_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }
