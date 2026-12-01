@@ -344,6 +344,15 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `fleet.security_api` (secure) | `false` | fleetapi | API of secret and code scanning alerts |
 | `fleet.show_all_active` | `true` | general | Every run that is going |
 | `fleet.sort` | `"risk"` | general | Order inside a group |
+| `follow.annotations` (secure) | `false` | follow | Show the annotations of finished jobs |
+| `follow.dependencies` | `true` | follow | Show what each job waits for |
+| `follow.enabled` (secure) | `false` | follow | Follow the runs in progress |
+| `follow.interval_s` | `8` | follow | Seconds between readings |
+| `follow.max_calls_per_hour` | `600` | follow | Charged requests per hour, at most |
+| `follow.max_runs` | `5` | follow | Runs followed at once |
+| `follow.quota_floor` | `1000` | follow | Stop when this many requests are left |
+| `follow.step_logs` (secure) | `false` | follow | Offer the log of each step of a finished job |
+| `follow.wake_on_webhook` | `false` | follow | Read at once on a webhook event |
 | `github_actions.allowed` (secure) | `["rerun_failed", "cancel"]` | advanced | Actions that can be planned |
 | `github_actions.comment_on_target` (secure) | `false` | advanced | Comment on the issue or pull request |
 | `github_actions.enabled` (secure) | `false` | advanced | Allow actions on GitHub |

@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Runs in progress, followed live** (`follow.enabled`, off; Complete). A tree of run, jobs and steps at the end of the Right now tab, with clocks that move in the page, what each job waits for, queue and runner, and annotations (`follow.annotations`, off). It reads only the unfinished runs, with ETags, while somebody looks, stops at a floor of the allowance and at a cap per hour, and offers the log of each step once its job has ended (`follow.step_logs`, off). `follow.wake_on_webhook` (off) reads at once on a webhook event.
 - **How often the file of the conditional reads is written** is a setting (`cache.etag.save_every_s`, 120 seconds by default; it was after every cycle).
 - **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
 - **Workflow linter: complete rule metadata.** One registry holds each rule's category, default severity, confidence, whether it is optional, the page of GitHub's documentation about it and, in the eight languages, how to fix it.

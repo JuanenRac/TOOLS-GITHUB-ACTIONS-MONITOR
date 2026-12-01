@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "203a00953d8e08cb92e7fc23599f7b10a4de65eb456cbe0cc8a710562da4ae8e",
+ "digest": "145d56b0c36703d80f110ca38e5c3753a4d2041f5c615a770107d03227054fed",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -32,6 +32,67 @@
      3600
     ],
     "default": 120
+   },
+   {
+    "key": "follow.annotations",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "follow.dependencies",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "follow.enabled",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "follow.interval_s",
+    "kind": "int",
+    "bounds": [
+     5,
+     60
+    ],
+    "default": 8
+   },
+   {
+    "key": "follow.max_calls_per_hour",
+    "kind": "int",
+    "bounds": [
+     60,
+     3000
+    ],
+    "default": 600
+   },
+   {
+    "key": "follow.max_runs",
+    "kind": "int",
+    "bounds": [
+     1,
+     15
+    ],
+    "default": 5
+   },
+   {
+    "key": "follow.quota_floor",
+    "kind": "int",
+    "bounds": [
+     0,
+     5000
+    ],
+    "default": 1000
+   },
+   {
+    "key": "follow.step_logs",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "follow.wake_on_webhook",
+    "kind": "bool",
+    "default": false
    },
    {
     "key": "lint.policy.enabled",
