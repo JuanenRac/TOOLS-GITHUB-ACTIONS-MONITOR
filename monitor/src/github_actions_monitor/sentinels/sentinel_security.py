@@ -246,6 +246,8 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         super().__init__(ctx, config)
         self.cfg = settings(config)
         self.lock = threading.RLock()
+        self.round_lock = threading.Lock()      # one reading of repositories at a time: the round of the sentinel and the "check now" of the panel
+        self.checked_now = 0.0
         self.state = load_state(STATE_FILE)
         self.calls, self.errors, self.paused = [], {}, False
         self.last_link, self.last_message = "", ""
@@ -343,13 +345,71 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         first = sorted(due, key=lambda r: ((records.get(r) or {}).get("scanned", 0), r))[:self.cfg["max_repos_per_tick"] // 2]      # up to half of a round: an alert that was closed leaves soon
         return first + [r for r in ordered if r not in first]
 
+    def _paused_now(self):
+        rate = ((self.ctx.get("data_fn") or (lambda: None))() or {}).get("rate")
+        return bool(rate and rate.get("remaining", 10 ** 9) < self.cfg["min_rate_remaining"])
+
+    def _scan_or_note(self, repo, now):
+        """Reads one repository; a failure is noted with its retry time and answers False."""
+        try:
+            self.scan(repo, now)
+            self.errors.pop(repo, None)
+            return True
+        except Exception as error:      # one repository that fails never stops the round
+            self.errors[repo] = {"message": str(error)[:80], "at": stamp(now), "kind": error_kind(error)}
+            with self.lock:
+                record = self.state["per_repo"].setdefault(repo, {})
+                record["fails"] = int(record.get("fails", 0)) + 1
+                record["tried"] = now
+                record["retry"] = now + RETRY_AFTER[min(record["fails"], len(RETRY_AFTER)) - 1]
+            return False
+
+    def alerts_read_at(self):
+        """The time of the oldest reading among the repositories with an open alert (None when there is none): how old what the panel shows is."""
+        with self.lock:
+            times = [(self.state["per_repo"].get(a["repo"]) or {}).get("scanned") or 0 for a in self.state["alerts"].values()]
+        times = [t for t in times if t]
+        return stamp(min(times)) if times else None
+
+    def check_open(self, now=None):
+        """Reads again, now, the repositories that have an open alert (the longest unread first, at most `max_repos_per_tick` and within `deadline_s`). GET only. Returns {"ok", "status",
+        "repos", "failed", "left", "at"}; status is ok, off, quota (under `min_rate_remaining`), busy (a reading is going on) or wait (asked less than 30 seconds ago)."""
+        now = time.time() if now is None else now
+        answer = {"ok": False, "repos": 0, "failed": 0, "left": 0, "at": self.alerts_read_at() if self.enabled else None}
+        if not self.enabled:
+            return {**answer, "status": "off"}
+        if self._paused_now():
+            return {**answer, "status": "quota"}
+        if not self.round_lock.acquire(blocking=False):
+            return {**answer, "status": "busy"}
+        try:
+            if 0 <= now - self.checked_now < 30:
+                return {**answer, "status": "wait"}
+            self.checked_now = now
+            with self.lock:
+                open_in = {a["repo"] for a in self.state["alerts"].values()}
+                wanted = sorted((r for r in self.scope() if r in open_in), key=lambda r: ((self.state["per_repo"].get(r) or {}).get("scanned", 0), r))
+            deadline, done, failed = sentinel_base.round_deadline(self.cfg["deadline_s"]), 0, 0
+            for repo in wanted[:self.cfg["max_repos_per_tick"]]:
+                if sentinel_base.expired(deadline):
+                    break
+                done += 1
+                failed += 0 if self._scan_or_note(repo, now) else 1
+            self.persist()
+            return {"ok": True, "status": "ok", "repos": done, "failed": failed, "left": len(wanted) - done, "at": self.alerts_read_at()}
+        finally:
+            self.round_lock.release()
+
     # -- one round
     def tick(self, now=None):
+        with self.round_lock:
+            return self._round(now)
+
+    def _round(self, now=None):
         if not self.enabled:
             return False
         now = time.time() if now is None else now
-        rate = ((self.ctx.get("data_fn") or (lambda: None))() or {}).get("rate")
-        self.paused = bool(rate and rate.get("remaining", 10 ** 9) < self.cfg["min_rate_remaining"])
+        self.paused = self._paused_now()
         if self.paused:
             return False
         repos = self.scope()
@@ -358,16 +418,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
             if sentinel_base.expired(deadline):      # the round ran out of time: the rest waits for the next one and is named as not checked
                 self.round_cut = True
                 break
-            try:
-                self.scan(repo, now)
-                self.errors.pop(repo, None)
-            except Exception as error:      # one repository that fails never stops the round
-                self.errors[repo] = {"message": str(error)[:80], "at": stamp(now), "kind": error_kind(error)}
-                with self.lock:
-                    record = self.state["per_repo"].setdefault(repo, {})
-                    record["fails"] = int(record.get("fails", 0)) + 1
-                    record["tried"] = now
-                    record["retry"] = now + RETRY_AFTER[min(record["fails"], len(RETRY_AFTER)) - 1]
+            self._scan_or_note(repo, now)
         with self.lock:
             for gone in [r for r in self.state["per_repo"] if r not in repos]:
                 self.state["per_repo"].pop(gone, None)
@@ -618,7 +669,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         if level == "ok" and ((total and readable / total < self.min_source_coverage()) or (na_plan and not total)):
             level = "unknown"      # nothing open because most of what weighs could not be read (or the plan has none of it): not a clean bill of health
         return {"sources_readable": readable, "sources_total": total, "sources_na_plan": na_plan, "unavailable_why": self.unavailable_why(), "enabled": True, "level": level, "loading": "" if checked or not repos else "starting", "errors": [{"section": r, "at": e["at"], "message": e.get("message", ""), "kind": e.get("kind") or error_kind(e.get("message"))} for r, e in sorted(self.errors.items())], "error_kinds": error_counts(self.errors),
-                "refresh_seconds": self.refresh_seconds, "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused, "unavailable": self.unavailable(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
+                "refresh_seconds": self.refresh_seconds, "alerts_read_at": self.alerts_read_at(), "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused, "unavailable": self.unavailable(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
 
     def get_metrics(self):
         if not self.enabled:

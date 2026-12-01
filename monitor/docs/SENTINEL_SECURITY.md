@@ -37,6 +37,10 @@ A source that the plan of the account does not have (branch protection or code s
 
 Every sentinel now tells its **lifecycle**: `healthy`, `degraded` (some reads fail, a source cannot be read, or it has not finished its first look), `paused` (waiting for the GitHub allowance), `error` (it fails and has read nothing yet) or `off`. "No alerts" only means something when the lifecycle is `healthy`.
 
+## Check now
+
+The Security panel has a **Check now** button: it reads again the repositories that have an open alert (the longest unread first, at most `max_repos_per_tick` of them and within `deadline_s`) and shows when the oldest of those readings was made. It only reads, it is refused under `min_rate_remaining`, while a round is going on or twice within 30 seconds, and only an administrator on the computer of the monitor can ask for it (`POST /api/sentinel/security/check`).
+
 ## Cost
 
 A round reads at most `sentinels.security.max_repos_per_tick` repositories (5 by default), the ones looked at longest ago first and the ones with an open alert a little sooner, a cycle every `sentinels.security.refresh_seconds` (30 minutes by default). Each repository costs at most seven reads, almost all of them conditional, so a repository that did not change costs no allowance; the CODEOWNERS file, when asked for, is looked for at most once a day. The sentinel pauses while the allowance left is below `sentinels.security.min_rate_remaining`. Its state (`security_state.json`) keeps the open alerts, so a restart announces nothing again, and the first look at a repository writes no event. A round also stops starting new repositories after `sentinels.security.deadline_s` seconds (30 by default; 0 = no ceiling): the ones not reached wait for the next round and the status lists them by name as `unchecked` (with `round_cut`) instead of counting them as zero alerts.

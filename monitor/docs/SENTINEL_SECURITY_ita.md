@@ -37,6 +37,10 @@ Una fonte che il piano dell'account non ha (protezione dei branch o code scannin
 
 Ora ogni sentinella dichiara il suo **ciclo di vita**: `healthy` (sano), `degraded` (degradato: alcune letture falliscono, una fonte non è leggibile o non ha finito il primo giro), `paused` (in pausa, in attesa della quota di GitHub), `error` (fallisce e non ha ancora letto nulla) oppure `off` (spenta). «Nessun avviso» significa qualcosa solo quando il ciclo di vita è `healthy`.
 
+## Controlla ora
+
+Il pannello Sicurezza ha il pulsante **Controlla ora**: rilegge i repository con un avviso aperto (prima quelli non letti da più tempo, al massimo `max_repos_per_tick` ed entro `deadline_s`) e mostra quando è stata fatta la più vecchia di quelle letture. Legge soltanto, viene rifiutato sotto `min_rate_remaining`, durante un giro o due volte in 30 secondi, e può chiederlo solo un amministratore sul computer del monitor (`POST /api/sentinel/security/check`).
+
 ## Costo
 
 Un giro legge al massimo `sentinels.security.max_repos_per_tick` repository (5 per impostazione predefinita), prima quelli guardati meno di recente e un po' prima quelli con un avviso aperto, con un ciclo ogni `sentinels.security.refresh_seconds` (30 minuti per impostazione predefinita). Ogni repository costa al massimo sette letture, quasi tutte condizionali: un repository che non è cambiato non consuma quota; il file CODEOWNERS, quando richiesto, si cerca al massimo una volta al giorno. La sentinella si mette in pausa finché la quota rimasta è inferiore a `sentinels.security.min_rate_remaining`. Il suo stato (`security_state.json`) conserva gli avvisi aperti, quindi un riavvio non annuncia di nuovo nulla, e il primo sguardo a un repository non scrive eventi. Un giro smette anche di iniziare nuovi repository dopo `sentinels.security.deadline_s` secondi (30 per impostazione predefinita; 0 = nessun limite): quelli non raggiunti aspettano il giro successivo e lo stato li elenca per nome come `unchecked` (con `round_cut`) invece di contarli come zero avvisi.
