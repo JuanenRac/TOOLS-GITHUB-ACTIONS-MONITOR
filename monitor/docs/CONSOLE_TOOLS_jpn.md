@@ -92,6 +92,7 @@
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): パッケージマネージャーが公開直後のバージョンをそのまま取り込みます. 設定でリリースの最小経過日数を指定してください。
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ロックファイルがないか、その中のパッケージにチェックサムがありません. すべてのパッケージにチェックサムがあるロックファイルを https で取得して保持してください。
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): コンパイル済みバイナリがリポジトリに保存されています. CI でビルドするか、sha256 を付けて lint.allowed_binaries に登録してください。
+- `sts_policy` (`lint.rules.sts_policy.enabled`): octo-sts の信頼ポリシーが広すぎる、書き込みを許可している、または利用するワークフロー用が存在しません. subject を正確に指定し、必要な権限だけを与え、使う ID ごとにポリシーを用意してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

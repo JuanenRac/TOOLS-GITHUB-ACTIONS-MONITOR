@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
@@ -197,6 +197,63 @@ def _binaries(root, add, lists):
             return
 
 
+STS_FOLDER = ".github/chainguard"
+MAX_POLICIES = 50
+IDENTITY_RE = re.compile(r"^\s*identity\s*:\s*['\"]?([A-Za-z0-9._-]{1,100})['\"]?\s*\Z")
+SCOPE_RE = re.compile(r"^\s*scope\s*:\s*['\"]?([A-Za-z0-9._/-]{1,200})['\"]?\s*\Z")
+WRITE_RE = re.compile(r"^\s+([a-z_]+)\s*:\s*['\"]?write\b")
+
+
+def _policies(root, add):
+    folder = Path(root) / STS_FOLDER
+    names = sorted(p.name for p in folder.glob("*.sts.yaml"))[:MAX_POLICIES] if folder.is_dir() else []
+    for name in names:
+        path = STS_FOLDER + "/" + name
+        lines = [line.split(" #", 1)[0].rstrip() for line in (read(root, path) or "").splitlines()]
+        keys = {line.split(":", 1)[0]: (number, line.split(":", 1)[1].strip().strip("'\"")) for number, line in enumerate(lines, 1) if line[:1].isalpha() and ":" in line}
+        for key in ("subject_pattern", "issuer_pattern"):
+            number, value = keys.get(key, (0, ""))
+            if number and (value in (".*", ".+", "^.*$", "^.+$") or value.rstrip("$").endswith(":.*")):
+                add("sts_policy", path, number, key, "broad")
+        if "subject" not in keys and "subject_pattern" not in keys:
+            add("sts_policy", path, 1, "subject", "no_subject")
+        for number, line in enumerate(lines, 1):
+            found = WRITE_RE.match(line)
+            if found and found.group(1) in ("contents", "actions", "administration", "workflows", "packages", "members"):
+                add("sts_policy", path, number, found.group(1) + ": write", "write")
+    _exchanges(root, add, {name[:-len(".sts.yaml")] for name in names})
+
+
+def _exchanges(root, add, known):
+    """A workflow that asks for an identity of THIS repository that no policy file defines."""
+    here = _origin(root)
+    folder = Path(root) / ".github" / "workflows"
+    for path in sorted(folder.glob("*.y*ml")) if here and folder.is_dir() else ():
+        name = ".github/workflows/" + path.name
+        lines = (read(root, name) or "").splitlines()
+        for index, line in enumerate(lines):
+            if "octo-sts/action@" not in line:
+                continue
+            scope = identity = None
+            for follow in lines[index + 1:index + 8]:
+                scope = scope or SCOPE_RE.match(follow)
+                identity = identity or IDENTITY_RE.match(follow)
+            if identity and scope and scope.group(1).lower() == here and identity.group(1) not in known:
+                add("sts_policy", name, index + 1, identity.group(1), "missing")
+
+
+def _origin(root):
+    """"owner/repo" in lower case of the remote `origin` the folder says, or ""."""
+    section = False
+    for line in (read(root, ".git/config") or "").splitlines():
+        if line.startswith("["):
+            section = line.strip() == '[remote "origin"]'
+        elif section and line.strip().startswith("url"):
+            found = re.search(r"github\.com[:/]([A-Za-z0-9-]{1,60})/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?\s*\Z", line)
+            return (found.group(1) + "/" + found.group(2)).lower() if found else ""
+    return ""
+
+
 def scan(root, add, on, lists=None):
     """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
@@ -213,3 +270,5 @@ def scan(root, add, on, lists=None):
         _lockfiles(root, add)
     if "versioned_binary" in on:
         _binaries(root, add, lists)
+    if "sts_policy" in on:
+        _policies(root, add)

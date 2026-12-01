@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Controllo dei workflow: politiche octo-sts** (`lint.rules.sts_policy.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: binari conservati nel repository** (`lint.rules.versioned_binary.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: integrità dei lockfile** (`lint.rules.lockfile_integrity.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: i gestori di pacchetti del repository** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, spenta; letta controllando una cartella locale).

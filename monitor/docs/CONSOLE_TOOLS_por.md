@@ -92,6 +92,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): o gestor de pacotes adota uma versão assim que é publicada. Defina uma idade mínima de publicação na sua configuração.
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): falta um ficheiro de bloqueio ou um pacote dele não tem soma de verificação. Mantenha um lockfile com uma soma para cada pacote, obtido por https.
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): há um binário compilado guardado no repositório. Compile-o na CI ou indique-o em lint.allowed_binaries com o seu sha256.
+- `sts_policy` (`lint.rules.sts_policy.enabled`): uma política octo-sts é demasiado ampla, concede escrita ou falta para um workflow que a pede. Indique um subject exato, conceda só o necessário e mantenha uma política por identidade usada.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查:octo-sts 信任策略** (`lint.rules.sts_policy.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:仓库中的二进制文件** (`lint.rules.versioned_binary.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:锁定文件的完整性** (`lint.rules.lockfile_integrity.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:仓库的包管理器** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。

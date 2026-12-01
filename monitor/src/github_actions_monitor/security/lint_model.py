@@ -141,6 +141,7 @@ def expectation(rule, detail=""):
         "package_cooldown": (detail, "<wait some days before a new version>"),
         "lockfile_integrity": (detail, "<lockfile with a sum for every package>"),
         "versioned_binary": (detail, "<built in CI, or listed in lint.allowed_binaries>"),
+        "sts_policy": (detail, "<exact subject and only the permissions needed>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

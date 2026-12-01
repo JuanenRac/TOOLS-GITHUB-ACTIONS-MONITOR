@@ -92,6 +92,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): the package manager takes a version as soon as it is published. Set a minimum release age in its configuration.
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): a lockfile is missing or a package in it has no checksum. Keep a lockfile with a checksum for every package, fetched over https.
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): a compiled binary is stored in the repository. Build it in CI, or list it in lint.allowed_binaries with its sha256.
+- `sts_policy` (`lint.rules.sts_policy.enabled`): an octo-sts trust policy is too wide, grants write access or is missing for a workflow that asks for it. Name an exact subject, grant only what is needed and keep a policy for every identity used.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Vérificateur de workflows : politiques octo-sts** (`lint.rules.sts_policy.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : binaires stockés dans le dépôt** (`lint.rules.versioned_binary.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : intégrité des lockfiles** (`lint.rules.lockfile_integrity.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : les gestionnaires de paquets du dépôt** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, désactivée ; lu lors de la vérification d'un dossier local).

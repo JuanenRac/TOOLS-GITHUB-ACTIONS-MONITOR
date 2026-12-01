@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Verificador de workflows: políticas octo-sts** (`lint.rules.sts_policy.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: binários guardados no repositório** (`lint.rules.versioned_binary.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: integridade dos lockfiles** (`lint.rules.lockfile_integrity.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: os gestores de pacotes do repositório** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, desligada; lida ao verificar uma pasta local).

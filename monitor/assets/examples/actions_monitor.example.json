@@ -987,6 +987,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "sts_policy": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

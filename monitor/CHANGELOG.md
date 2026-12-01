@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: octo-sts trust policies** (`lint.rules.sts_policy.enabled`, off; read when a local folder is linted).
 - **Workflow linter: binaries stored in the repository** (`lint.rules.versioned_binary.enabled`, off; read when a local folder is linted).
 - **Workflow linter: integrity of the lockfiles** (`lint.rules.lockfile_integrity.enabled`, off; read when a local folder is linted).
 - **Workflow linter: the package managers of the repository** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`, off; read when a local folder is linted).
