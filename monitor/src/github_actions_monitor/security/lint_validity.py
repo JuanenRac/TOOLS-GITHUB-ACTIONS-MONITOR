@@ -240,11 +240,13 @@ def _actions(lines, add):
             continue
         action = parts[0] + "/" + parts[1]
         if action not in POPULAR:
-            # only the owner can be somebody else's: a wrong name under the real owner is a run that fails, not a trap
+            # the owner one letter away (the usual trap), the name one letter away under the real owner (a run that fails today, and a name anybody could take elsewhere) or both
             for known in POPULAR:
                 owner, name = known.split("/")
-                if name == parts[1] and one_edit(parts[0], owner):
-                    add("typosquat_action", index + 1, spec[:200], kind=known, span=match.span(1))
+                near_owner, near_name = parts[0] != owner and one_edit(parts[0], owner), parts[1] != name and len(name) >= 6 and one_edit(parts[1], name)
+                kind = known if near_owner and parts[1] == name else ("name:" + known if near_name and parts[0] == owner else ("both:" + known if near_owner and near_name else ""))
+                if kind:
+                    add("typosquat_action", index + 1, spec[:200], kind=kind, span=match.span(1))
                     break
         oldest = OLDEST_MAJOR.get(action)
         if oldest is None:

@@ -77,7 +77,7 @@
 - `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): 同一作业的两个步骤使用相同的 id. 为每个步骤设置各自的 id。
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): 按当前写法 GitHub 无法执行的计划. 使用五个有效字段，两次运行至少间隔五分钟。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): 常用操作的版本仍在使用已停用的 Node. 升级到该操作的当前主版本。
-- `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者或名称与知名操作只差一个字母. 在信任之前逐个字母核对所有者和名称。
 - `forbidden_action` (`lint.rules.forbidden_action.enabled`): 清单不允许使用的 action. 改用允许的 action，或在审查后将其加入 lint.actions.allowed。 (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): 特权或发布运行会写入缓存. 在这些运行中只读缓存（cache-mode: read 或 lookup-only: true），或不使用缓存。
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): 没有名称的工作流或作业. 给它起一个说明用途的名称。

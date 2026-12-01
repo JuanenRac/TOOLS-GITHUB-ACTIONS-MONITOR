@@ -128,7 +128,7 @@ def expectation(rule, detail=""):
         "duplicate_step_id": ("id: " + detail, "id: <unique>"),
         "invalid_cron": (detail, "cron: '*/15 * * * *'"),
         "outdated_action": (detail, "<current major version>"),
-        "typosquat_action": (detail, "<owner checked letter by letter>"),
+        "typosquat_action": (detail, "<owner and name of the action checked letter by letter>"),
         "forbidden_action": (detail, "<an action of lint.actions.allowed>"),
         "cache_write_privileged": (detail, "cache-mode: read / lookup-only: true"),
         "unnamed_definition": (detail, "name: <what it does>"),
