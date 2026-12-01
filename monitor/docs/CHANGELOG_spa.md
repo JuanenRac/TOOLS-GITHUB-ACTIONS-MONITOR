@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: actions compuestas locales** (`lint.local_actions.enabled`, apagado): se leen con las mismas reglas, y los ficheros se distinguen por sus claves.
 - **Linter de workflows: registro de cada action usada** (`--uses`): forma, ref, cómo está fijada y nota de versión, con las limitaciones escritas.
 - **Linter de workflows: entradas de actions** (`lint.rules.unknown_with.enabled`, apagado): `with:` se comprueba contra el action.yml de tus actions locales; con `--check-with` la orden lee además el de actions de terceros (como mucho 20 llamadas).
 - **Linter de workflows: workflows reutilizables** (`lint.rules.<rule>.enabled`, apagado): el llamante contra lo que declara el llamado, y entradas o secretos leídos sin declarar.

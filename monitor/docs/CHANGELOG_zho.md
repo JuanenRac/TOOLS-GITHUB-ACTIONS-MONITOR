@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：本地复合 action**（`lint.local_actions.enabled`，关闭）用同一套规则读取，并按顶层键区分文件类型。
 - **工作流检查器：每个 action 引用的记录**（`--uses`）：形式、ref、固定方式和版本注释，并写明局限。
 - **工作流检查器：action 输入**（`lint.rules.unknown_with.enabled`，关闭）：按本地 action 的 action.yml 校验 `with:`；使用 `--check-with` 时命令还会读取第三方 action 的定义（最多 20 次调用）。
 - **工作流检查器：可复用工作流**（`lint.rules.<rule>.enabled`，关闭）：调用方与被调用文件声明的比对，以及未声明即读取的输入或机密。

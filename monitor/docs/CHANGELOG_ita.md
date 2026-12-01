@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: action composite locali** (`lint.local_actions.enabled`, spento) lette con le stesse regole; i file si distinguono dalle chiavi.
 - **Linter dei workflow: record di ogni action usata** (`--uses`): forma, ref, come è fissata e nota di versione, con i limiti dichiarati.
 - **Linter dei workflow: input delle action** (`lint.rules.unknown_with.enabled`, spento): `with:` è confrontato con l'action.yml delle action locali; con `--check-with` il comando legge anche quello di terzi (al massimo 20 chiamate).
 - **Linter dei workflow: workflow riutilizzabili** (`lint.rules.<rule>.enabled`, spento): il chiamante rispetto a quanto dichiara il chiamato, e input o segreti letti senza dichiarazione.

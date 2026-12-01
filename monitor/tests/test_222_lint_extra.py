@@ -204,6 +204,15 @@ class UsesRecords(unittest.TestCase):
         with repo({".github/workflows/ci.yml": text}) as folder:
             self.assertEqual(lw.main(["--uses", folder]), 0)
 
+class Composite(unittest.TestCase):
+    def test_only_when_on(self):
+        files = {".github/workflows/ci.yml": job("      - uses: ./a\n"), "a/action.yml": "name: a\nruns:\n  using: composite\n  steps:\n    - uses: x/y@v1\n"}
+        with repo(files) as folder:
+            self.assertEqual(lw.lint_path(folder, rules_with("unpinned_uses")), [])
+            found = lw.lint_path(folder, rules_with("unpinned_uses", _local_actions=True))
+        self.assertEqual([(f["file"], f["rule"]) for f in found], [("a/action.yml", "unpinned_uses")])
+        self.assertTrue(lw.settings({"lint": {"local_actions": {"enabled": True}}})["rules"]["_local_actions"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : actions composites locales** (`lint.local_actions.enabled`, désactivé) lues avec les mêmes règles ; les fichiers sont distingués par leurs clés.
 - **Linter de workflows : un enregistrement par action utilisée** (`--uses`) : forme, ref, fixation et note de version, avec les limites décrites.
 - **Linter de workflows : entrées des actions** (`lint.rules.unknown_with.enabled`, désactivé) : `with:` est vérifié contre le action.yml des actions locales ; avec `--check-with`, la commande lit aussi celui des actions tierces (20 appels au plus).
 - **Linter de workflows : workflows réutilisables** (`lint.rules.<rule>.enabled`, désactivé) : l'appelant face aux déclarations de l'appelé, et entrées ou secrets lus sans déclaration.

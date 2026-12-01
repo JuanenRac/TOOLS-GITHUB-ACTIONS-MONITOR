@@ -95,6 +95,7 @@
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：宣言していない入力やシークレットをワークフローが参照しています。workflow_call か workflow_dispatch で宣言するか、名前を直してください
 - `unknown_with` (`lint.rules.unknown_with.enabled`)：with: がアクションの宣言していない入力を渡しています。そのアクションの action.yml にある入力を使ってください
 - `--uses` は `uses:` ごとに記録（形式、ref、固定方法、バージョン注記）を表示します。行単位で読むため、アンカーやフロー形式で作られた `uses:` は見えません。
+- `lint.local_actions.enabled`: ワークフローが使う複合アクションも有効なルールで読みます。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

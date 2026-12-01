@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: local composite actions** (`lint.local_actions.enabled`, off) are read with the same rules, and files are told apart by their keys.
 - **Workflow linter: record of every action used** (`--uses`): form, ref, how it is pinned and the version note, with the limits written down.
 - **Workflow linter: inputs of actions** (`lint.rules.unknown_with.enabled`, off): `with:` is checked against the action.yml of your local actions; with `--check-with` the command also reads the one of third-party actions (at most 20 calls).
 - **Workflow linter: reusable workflows** (`lint.rules.<rule>.enabled`, off): the caller against what the called file declares, and inputs or secrets read without being declared.

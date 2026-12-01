@@ -5351,6 +5351,8 @@
  "cfg.f.lint.scripts.enabled": "スクリプトも読む",
  "cfg.f.lint.evaluate.enabled": "式と matrix を評価する",
  "cfg.f.lint.simulate.enabled": "部外者の場合の if: を模擬する",
+ "cfg.f.lint.local_actions.enabled": "複合アクションも検査する",
+ "cfg.h.lint.local_actions.enabled": "既定はオフです。オンにすると、有効なルールがワークフローで使うリポジトリ内の複合アクションも読みます（action.yml は最大 20 件）。",
  "cfg.h.lint.simulate.enabled": "既定はオフです。オンにすると、リポジトリに権限のない人が起動した実行を想定して各ジョブの if: を計算し、その実行では決して始まらないジョブのトリガーやインジェクションの指摘は情報扱いにします。環境や不明な条件がある場合は変えません。",
  "cfg.h.lint.evaluate.enabled": "既定はオフです。オンにするとファイルに書かれた条件と matrix の値を計算し、起こり得ないインジェクションの指摘（実行されないステップ、ファイルで固定された値）を除きます。分からないものはそのまま残します。",
  "cfg.h.lint.scripts.enabled": "既定はオフです。オンにして hidden_unicode ルールを有効にすると、ワークフローが実行するスクリプトと .github 配下のスクリプトでも不可視文字と双方向制御文字を探します（最大 20 ファイル、各 256 KiB）。読むのはリポジトリのファイルだけで、ネットワークは使いません。",

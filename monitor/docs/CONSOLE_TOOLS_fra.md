@@ -95,6 +95,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): un workflow lit une entrée ou un secret qu'il ne déclare pas. Déclarez-le sous workflow_call ou workflow_dispatch, ou corrigez le nom.
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: passe une entrée que l'action ne déclare pas. Utilisez une entrée listée dans le action.yml de cette action.
 - `--uses` affiche un enregistrement par `uses:` (forme, ref, fixation, note de version). La lecture se fait par lignes : un `uses:` construit avec des ancres ou en flux n'est pas vu.
+- `lint.local_actions.enabled` : les actions composites utilisées sont lues avec les règles actives.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

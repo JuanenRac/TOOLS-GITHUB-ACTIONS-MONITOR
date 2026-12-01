@@ -5351,6 +5351,8 @@
  "cfg.f.lint.scripts.enabled": "Auch die Skripte lesen",
  "cfg.f.lint.evaluate.enabled": "Ausdrücke und Matrizen auswerten",
  "cfg.f.lint.simulate.enabled": "if: für Außenstehende simulieren",
+ "cfg.f.lint.local_actions.enabled": "Auch eigene Composite-Actions prüfen",
+ "cfg.h.lint.local_actions.enabled": "Standardmäßig aus. Eingeschaltet lesen die aktiven Regeln auch die Composite-Actions des Repositorys, die seine Workflows nutzen (höchstens 20 action.yml).",
  "cfg.h.lint.simulate.enabled": "Standardmäßig aus. Eingeschaltet berechnet der Linter das if: jedes Jobs für einen Lauf von jemandem ohne Rechte am Repository; Befunde zu Auslösern und Injektion in einem Job, den ein solcher Lauf nie starten kann, informieren nur. Eine Umgebung oder unbekannte Bedingung ändert nichts.",
  "cfg.h.lint.evaluate.enabled": "Standardmäßig aus. Eingeschaltet berechnet der Linter die in der Datei geschriebenen Bedingungen und Matrixwerte und entfernt Injektionsbefunde, die nicht eintreten können (ein Schritt, der nie läuft, ein fest vorgegebener Matrixwert). Was er nicht wissen kann, bleibt wie es war.",
  "cfg.h.lint.scripts.enabled": "Standardmäßig aus. Eingeschaltet und mit aktiver Regel hidden_unicode sucht der Linter unsichtbare oder bidirektionale Zeichen auch in den Skripten, die die Workflows ausführen, und in denen unter .github (höchstens 20 Dateien zu 256 KiB). Er liest nur Dateien des Repositorys, nie das Netz.",

@@ -5351,6 +5351,8 @@
  "cfg.f.lint.scripts.enabled": "Leer también los scripts",
  "cfg.f.lint.evaluate.enabled": "Evaluar expresiones y matrices",
  "cfg.f.lint.simulate.enabled": "Simular el if: de alguien de fuera",
+ "cfg.f.lint.local_actions.enabled": "Revisar también tus actions compuestas",
+ "cfg.h.lint.local_actions.enabled": "Apagado por defecto. Encendido, las reglas activas del linter leen también las actions compuestas del repositorio que usan sus workflows (como mucho 20 ficheros action.yml).",
  "cfg.h.lint.simulate.enabled": "Apagado por defecto. Encendido, el linter calcula el if: de cada job para una ejecución arrancada por alguien sin permisos en el repositorio; los avisos de disparadores e inyección de un job que esa ejecución nunca puede arrancar quedan como información. Un entorno o una condición desconocida no cambian nada.",
  "cfg.h.lint.evaluate.enabled": "Apagado por defecto. Encendido, el linter calcula las condiciones y los valores de matrix escritos en el fichero y quita los avisos de inyección que no pueden ocurrir (un paso que nunca corre, un valor de matriz fijado en el fichero). Lo que no puede saber queda igual.",
  "cfg.h.lint.scripts.enabled": "Apagado por defecto. Encendido y con la regla hidden_unicode activa, el linter busca además caracteres invisibles o bidireccionales en los scripts que ejecutan los workflows y en los de .github (como mucho 20 ficheros de 256 KiB). Solo lee ficheros del repositorio, nunca la red.",

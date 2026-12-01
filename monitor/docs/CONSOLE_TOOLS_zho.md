@@ -95,6 +95,7 @@
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：工作流读取了未声明的输入或机密。在 workflow_call 或 workflow_dispatch 中声明，或更正名称
 - `unknown_with` (`lint.rules.unknown_with.enabled`)：with: 传递了 action 未声明的输入。使用该 action 的 action.yml 中列出的输入
 - `--uses` 为每个 `uses:` 输出一条记录（形式、ref、固定方式、版本注释）。按行读取：用锚点或流式映射构造的 `uses:` 无法识别。
+- `lint.local_actions.enabled`：工作流使用的复合 action 也按已启用规则读取。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

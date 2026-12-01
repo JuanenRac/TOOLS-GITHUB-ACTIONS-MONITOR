@@ -5351,6 +5351,8 @@
  "cfg.f.lint.scripts.enabled": "同时读取脚本",
  "cfg.f.lint.evaluate.enabled": "计算表达式和矩阵",
  "cfg.f.lint.simulate.enabled": "模拟外部人员的 if:",
+ "cfg.f.lint.local_actions.enabled": "同时检查自有复合 action",
+ "cfg.h.lint.local_actions.enabled": "默认关闭。打开后，已启用的规则也会读取工作流所用的仓库内复合 action（最多 20 个 action.yml）。",
  "cfg.h.lint.simulate.enabled": "默认关闭。打开后，检查器按“对仓库没有任何权限的人触发的运行”计算每个作业的 if:；此类运行永远无法启动的作业，其触发器和注入告警仅作提示。存在环境或条件未知时不做改变。",
  "cfg.h.lint.evaluate.enabled": "默认关闭。打开后，检查器会计算文件中写明的条件和矩阵值，并去掉不可能发生的注入告警（永远不运行的步骤、文件中写死的矩阵值）。无法得知的内容保持原样。",
  "cfg.h.lint.scripts.enabled": "默认关闭。打开并启用 hidden_unicode 规则后，检查器还会在工作流运行的脚本以及 .github 下的脚本中查找不可见字符和双向控制字符（最多 20 个文件，每个 256 KiB）。只读取仓库中的文件，从不访问网络。",

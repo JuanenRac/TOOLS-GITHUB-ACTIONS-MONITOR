@@ -5,7 +5,7 @@
 Every one is optional (off until `lint.rules.<rule>.enabled`)."""
 import re
 
-from github_actions_monitor.security import lint_attack, lint_calls, lint_model, lint_tree
+from github_actions_monitor.security import lint_attack, lint_calls, lint_model, lint_tree, lint_uses
 
 RULES = ("no_actions_updates", "action_metadata", "reusable_call", "undeclared_reference", "unknown_with")
 RUNTIMES = ("node20", "node24", "composite", "docker")
@@ -106,6 +106,15 @@ def _inputs_of(read, remote):
             text = remote(spec) if remote is not None and "@" in spec and not spec.startswith("docker:") else None
         return None if text is None else lint_calls.action_inputs(text)
     return inputs
+
+
+def composite_findings(texts, read, lint):
+    """The findings of the composite actions that the workflows use, with the engine `lint(text, name)`."""
+    out = []
+    for path, text in action_texts(texts, read):
+        if lint_uses.classify(text) == "action" and "composite" in text:
+            out += lint(text, path)
+    return out
 
 
 def scan(texts, read, rules, remote=None):

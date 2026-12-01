@@ -95,6 +95,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): un workflow lee una entrada o un secreto que no declara. Decláralo en workflow_call o workflow_dispatch, o corrige el nombre.
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: pasa una entrada que la action no declara. Usa una entrada de las que declara el action.yml de esa action.
 - `--uses` muestra un registro por cada `uses:` (forma, ref, cómo está fijado, nota de versión). Lee el fichero por líneas: no ve un `uses:` hecho con anclas o mapas en una línea.
+- `lint.local_actions.enabled`: las actions compuestas que usan los workflows se leen con las reglas activas.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 
