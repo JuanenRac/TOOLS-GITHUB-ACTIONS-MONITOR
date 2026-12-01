@@ -5,8 +5,8 @@ API of a run. The text is data from a repository: nothing in it is run, and what
 import re
 
 MAX_JOBS = 200
-ID_RE = re.compile(r"""^(["']?)([A-Za-z_][A-Za-z0-9_-]{0,99})\1\s*:\s*(?:#.*)?$""")
-KEY_RE = re.compile(r"^([A-Za-z_-]+)\s*:(?:\s+(.*))?$")
+ID_RE = re.compile(r"""^(["']?)([A-Za-z_][A-Za-z0-9_-]{0,99})\1\s*:\s*(?:#.*)?\Z""")
+KEY_RE = re.compile(r"^([A-Za-z_-]+)\s*:(?:\s+(.*))?\Z")
 EXPRESSION_RE = re.compile(r"\$\{\{.*?\}\}")
 
 
@@ -32,7 +32,7 @@ def job_graph(text):
             continue
         indent = len(line) - len(line.lstrip(" "))
         if not inside:
-            inside = indent == 0 and re.match(r"""^["']?jobs["']?\s*:\s*(?:#.*)?$""", line) is not None
+            inside = indent == 0 and re.match(r"""^["']?jobs["']?\s*:\s*(?:#.*)?\Z""", line) is not None
             continue
         if flow is not None:      # needs: [a,
             flow += " " + stripped.split(" #", 1)[0]

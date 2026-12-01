@@ -39,7 +39,7 @@ ACTIVE = ("in_progress", "queued", "waiting", "requested", "pending")
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}\Z")
 PATH_RE = re.compile(r"^\.github/workflows/[A-Za-z0-9._ -]{1,150}\.ya?ml\Z")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}\Z")
-STAMP_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?Z ?(.*)$", re.S)
+STAMP_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?Z ?(.*)\Z", re.S)
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]{0,20}[A-Za-z]")
 
 
