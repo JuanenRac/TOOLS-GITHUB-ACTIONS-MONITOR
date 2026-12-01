@@ -84,6 +84,9 @@
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): 变量名称在运行时拼接. 逐个写出要读取的变量名，不要对 vars 做动态索引。
 - `escalation_pair` (`lint.rules.escalation_pair.enabled`): 外部人员可触发的事件同时拥有写权限和已保存的机密. 拆分：对外部分不给机密和写权限，特权部分放在审批之后。
 - `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot 可以执行其所更新软件包的代码. 将 insecure-external-code-execution 设为 deny。
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): action 的所有者已不存在或仓库已改名. 确认现在该名称由谁持有，并将真正的仓库固定到某个提交。
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定的提交与注释所写版本不一致. 固定该标签对应的提交，或更正注释。
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定的提交不在任何标签、分支顶端或默认分支上. 它可能只存在于某个 fork：请固定已发布标签的提交。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

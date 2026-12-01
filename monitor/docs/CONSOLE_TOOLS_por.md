@@ -84,6 +84,9 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): o nome de uma variável é construído em execução. Indique cada variável lida pelo nome em vez de indexar vars.
 - `escalation_pair` (`lint.rules.escalation_pair.enabled`): um evento que estranhos iniciam, com acesso de escrita e um segredo guardado ao mesmo tempo. Separe: a parte aberta sem segredos nem escrita, a privilegiada atrás de uma aprovação.
 - `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): o Dependabot pode executar código dos pacotes que atualiza. Defina insecure-external-code-execution como deny.
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): o proprietário da ação já não existe ou o repositório mudou de nome. Verifique quem responde hoje por esse nome e fixe o repositório verdadeiro num commit.
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): o commit fixado não é a versão indicada no comentário. Fixe o commit dessa etiqueta ou corrija o comentário.
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): o commit fixado não está numa etiqueta, ponta de ramo ou no ramo principal. Pode existir apenas num fork: fixe o commit de uma etiqueta publicada.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

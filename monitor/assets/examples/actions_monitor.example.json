@@ -703,6 +703,13 @@
       "allowed": [],
       "forbidden": []
     },
+    "exposure": {
+      "enabled": false
+    },
+    "branches": {
+      "enabled": false,
+      "max": 5
+    },
     "api": {
       "refresh_seconds": 21600,
       "max_calls_per_tick": 20,
@@ -962,6 +969,18 @@
       "dependabot_exec": {
         "enabled": false,
         "severity": "warn"
+      },
+      "repo_jacking": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "ref_version_mismatch": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "impostor_commit": {
+        "enabled": false,
+        "severity": "bad"
       },
       "archived_action": {
         "enabled": false

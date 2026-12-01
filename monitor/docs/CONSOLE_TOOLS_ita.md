@@ -84,6 +84,9 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): il nome di una variabile viene costruito a runtime. Indica per nome ogni variabile letta invece di indicizzare vars.
 - `escalation_pair` (`lint.rules.escalation_pair.enabled`): un evento avviabile da estranei, con accesso in scrittura e un segreto insieme. Separa: la parte aperta senza segreti né scrittura, quella privilegiata dietro approvazione.
 - `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot può eseguire codice dei pacchetti che aggiorna. Imposta insecure-external-code-execution su deny.
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): il proprietario dell'azione non esiste più o il repository è stato rinominato. Controlla chi risponde oggi con quel nome e fissa il repository reale a un commit.
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): il commit fissato non è la versione indicata nel commento. Fissa il commit di quel tag o correggi il commento.
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): il commit fissato non è su un tag, una punta di ramo o il ramo principale. Potrebbe esistere solo in un fork: fissa il commit di un tag pubblicato.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

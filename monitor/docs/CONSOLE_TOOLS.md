@@ -84,6 +84,9 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): the name of a variable is built at run time. Name each variable you read instead of indexing vars.
 - `escalation_pair` (`lint.rules.escalation_pair.enabled`): an event that outsiders start, with write access and a stored secret together. Split it: the outsider part without secrets or write access, the privileged part behind an approval.
 - `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot may run code of the packages it updates. Set insecure-external-code-execution to deny.
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): the owner of the action is gone or the repository was renamed. Check who answers under that name now and pin the real repository to a commit.
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): the pinned commit is not the version its comment names. Pin the commit of that tag, or correct the comment.
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): the pinned commit is not on a tag, a branch tip or the default branch. It may exist only in a fork: pin a commit of a published tag.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

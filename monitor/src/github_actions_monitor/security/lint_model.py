@@ -135,6 +135,9 @@ def expectation(rule, detail=""):
         "dynamic_vars": (detail, "vars.NAME"),
         "escalation_pair": (detail, "<no write access and secrets in a run that outsiders start>"),
         "dependabot_exec": ("insecure-external-code-execution: allow", "insecure-external-code-execution: deny"),
+        "repo_jacking": (detail, "<an action whose owner exists under that name>"),
+        "ref_version_mismatch": (detail, "<the commit of the tag the comment names>"),
+        "impostor_commit": (detail, "<a commit of a tag or of the default branch>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "0eac62a307bd9bec4e88e8b17374d668521e1b32cd517987ff3b42948bb3479e",
+ "digest": "59c0458f287802f0de89c759e0f722a18d0a7ae8e339b7f0af95ab412ef5e557",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -393,6 +393,19 @@
     ]
    },
    {
+    "key": "lint.rules.impostor_commit.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.impostor_commit.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.input_injection.enabled",
     "kind": "bool"
    },
@@ -528,6 +541,32 @@
    },
    {
     "key": "lint.rules.publish_job.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.ref_version_mismatch.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.ref_version_mismatch.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.repo_jacking.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.repo_jacking.severity",
     "kind": "enum",
     "bounds": [
      "info",

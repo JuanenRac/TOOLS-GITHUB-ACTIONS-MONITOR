@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
 - **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
 - **工作流检查：新增 6 条可选规则，针对无法按其所写执行的文件**（`lint.rules.<rule>.enabled`，全部关闭）：依赖或读取不存在作业的作业、读取缺失步骤的表达式、两个 id 相同的步骤、GitHub 无法执行的计划、仍使用已停用 Node 的常用操作，以及与知名所有者只差一个字母的操作所有者。
 - **工作流检查器：再增加 19 条可选规则** (`lint.rules.<rule>.enabled`，全部关闭)：没有步骤使用的写权限、用保存的凭据发布、读出后失去屏蔽的机密、混淆代码、可执行输入中的外部文本、对主机的过度访问、发送到其他主机的机密、与机密同处或带权限构建的拉取请求代码、可移动的拉取请求引用、携带外部文本的输出、没有并发控制或签名的发布、旧的运行器语法、松散安装、可变的远程代码、拉取请求运行中可取得的应用密钥、没有版本注释的固定以及过宽的触发器。隐藏失败规则现在还能识别 || echo 和 set +e。

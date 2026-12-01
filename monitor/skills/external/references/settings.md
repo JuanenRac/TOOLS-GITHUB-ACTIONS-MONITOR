@@ -459,6 +459,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.github_app_scope.severity` | `-` | lint | lint.rules.github_app_scope.severity |
 | `lint.rules.hidden_unicode.enabled` | `-` | lint | lint.rules.hidden_unicode.enabled |
 | `lint.rules.hidden_unicode.severity` | `-` | lint | lint.rules.hidden_unicode.severity |
+| `lint.rules.impostor_commit.enabled` | `-` | lint | lint.rules.impostor_commit.enabled |
+| `lint.rules.impostor_commit.severity` | `-` | lint | lint.rules.impostor_commit.severity |
 | `lint.rules.injection.enabled` | `-` | lint | lint.rules.injection.enabled |
 | `lint.rules.injection.severity` | `-` | lint | lint.rules.injection.severity |
 | `lint.rules.input_injection.enabled` | `-` | lint | lint.rules.input_injection.enabled |
@@ -493,6 +495,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.privilege_escalation.severity` | `-` | lint | lint.rules.privilege_escalation.severity |
 | `lint.rules.publish_job.enabled` | `-` | lint | lint.rules.publish_job.enabled |
 | `lint.rules.publish_job.severity` | `-` | lint | lint.rules.publish_job.severity |
+| `lint.rules.ref_version_mismatch.enabled` | `-` | lint | lint.rules.ref_version_mismatch.enabled |
+| `lint.rules.ref_version_mismatch.severity` | `-` | lint | lint.rules.ref_version_mismatch.severity |
+| `lint.rules.repo_jacking.enabled` | `-` | lint | lint.rules.repo_jacking.enabled |
+| `lint.rules.repo_jacking.severity` | `-` | lint | lint.rules.repo_jacking.severity |
 | `lint.rules.secret_build_arg.enabled` | `-` | lint | lint.rules.secret_build_arg.enabled |
 | `lint.rules.secret_build_arg.severity` | `-` | lint | lint.rules.secret_build_arg.severity |
 | `lint.rules.secret_egress.enabled` | `-` | lint | lint.rules.secret_egress.enabled |

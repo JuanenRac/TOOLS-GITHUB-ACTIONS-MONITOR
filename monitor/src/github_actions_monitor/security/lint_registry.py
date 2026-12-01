@@ -84,6 +84,9 @@ RULES = {      # the order is the one of the settings screen
     "dynamic_vars": _rule("injection", "warn", "medium", HARDENING, optional=True),
     "escalation_pair": _rule("permissions", "bad", "medium", HARDENING, optional=True),
     "dependabot_exec": _rule("supply_chain", "warn", "high", HARDENING, optional=True),
+    "repo_jacking": _rule("supply_chain", "bad", "medium", HARDENING, optional=True, kinds={"owner_gone": "high"}),
+    "ref_version_mismatch": _rule("supply_chain", "warn", "high", HARDENING, optional=True),
+    "impostor_commit": _rule("supply_chain", "bad", "low", HARDENING, optional=True, kinds={"unknown_commit": "medium"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

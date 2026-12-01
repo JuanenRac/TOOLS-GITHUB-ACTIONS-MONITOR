@@ -65,7 +65,7 @@ import sys
 from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
-from github_actions_monitor.integrations import action_health  # noqa: E402
+from github_actions_monitor.integrations import action_health, action_refs  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_supply, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
@@ -131,6 +131,11 @@ def settings(config):
     if not isinstance(user, dict):
         return out
     out["rules"]["_actions"] = lint_supply.lists(user.get("actions"))      # not a rule: the lists of forbidden_action
+    out["rules"]["_exposure"] = isinstance(user.get("exposure"), dict) and user["exposure"].get("enabled") is True
+    branches = user.get("branches") if isinstance(user.get("branches"), dict) else {}
+    most = branches.get("max")
+    most = most if isinstance(most, int) and not isinstance(most, bool) and 1 <= most <= 20 else 5
+    out["rules"]["_branches"] = most if branches.get("enabled") is True else 0
     if user.get("source") in SOURCES:
         out["source"] = user["source"]
     for block, defaults, ranges in (("api", API_DEFAULTS, API_RANGES), ("sparse", SPARSE_DEFAULTS, SPARSE_RANGES)):
@@ -232,6 +237,9 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                 verdict = maintenance.verdict(spec)
                 if verdict:
                     add("archived_action", number, verdict[1], kind=verdict[0], span=uses.span(1))
+            if maintenance is not None and not spec.startswith(("./", "docker://")):
+                for rule, what, why in maintenance.refs.findings(spec, line, [r for r in action_refs.RULES if (rules.get(r) or {}).get("enabled", False)]):
+                    add(rule, number, what, kind=why, span=uses.span(1))
             if spec.startswith("actions/checkout"):
                 window = "\n".join(lines[number:number + 6])
                 if re.search(r"ref:\s*\$\{\{\s*github\.event\.pull_request\.head\.(?:sha|ref)", window) or re.search(r"ref:\s*\$\{\{\s*github\.head_ref", window):
@@ -280,7 +288,30 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_supply.scan(lines, add, {rule for rule in lint_supply.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
+    if rules.get("_exposure"):
+        by_exposure(found, lint_attack.triggers(lines))
     return lint_model.seal(found)
+
+
+ANYONE_EVENTS = ("pull_request_target", "issues", "issue_comment", "discussion", "discussion_comment", "fork", "watch", "workflow_run")
+LIMITED_EVENTS = ("pull_request", "pull_request_review", "pull_request_review_comment")
+EXPOSED_CATEGORIES = ("injection", "triggers")
+
+
+def exposure(events):
+    """Who can start the workflow: "anyone", "pull_request" (a fork, without secrets) or "team" (only who can already write)."""
+    if events.intersection(ANYONE_EVENTS):
+        return "anyone"
+    return "pull_request" if events.intersection(LIMITED_EVENTS) else "team"
+
+
+def by_exposure(found, events):
+    """`lint.exposure.enabled`: says who can reach each finding and, when only the team can, lowers by one step the severity of the rules about triggers and injection (it never raises one)."""
+    who = exposure(events)
+    for item in found:
+        item["exposure"] = who
+        if who == "team" and item["category"] in EXPOSED_CATEGORIES and ORDER[item["severity"]] > 0:
+            item["severity"] = SEVERITIES[ORDER[item["severity"]] - 1]
 
 
 def block_end(lines, start):
@@ -469,6 +500,10 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
         if ((lint_policy.rules_for(rules, repo) or {}).get("dependabot_exec") or {}).get("enabled", False):
             more = lint_dependabot(mainsource.read_file(clone, ".github/dependabot.yml")[0], rules)
             found += [f for f in more if not ignored(repo, f, ignore) and not lint_policy.exempted(rules, repo, f)]
+        if (rules or {}).get("_branches"):
+            for branch, other in mainsource.branch_workflow_texts(clone, rules["_branches"], texts):
+                more = _lint_repo(repo, other, rules, ignore, maintenance)
+                found += [{**f, "branch": branch, "file": f"{branch}:{f['file']}"} for f in more]
         if found:
             result[repo] = found
     return result

@@ -84,6 +84,9 @@
 - `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): 変数名が実行時に組み立てられています. vars を添字で引かず、読む変数を名前で指定してください。
 - `escalation_pair` (`lint.rules.escalation_pair.enabled`): 外部者が起動できるイベントに、書き込み権限と保存済みシークレットが同時にあります. 分割してください。外部向けはシークレットも書き込み権限もなし、特権部分は承認の後にします。
 - `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot が更新対象パッケージのコードを実行できます. insecure-external-code-execution を deny にしてください。
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): アクションの所有者が存在しないか、リポジトリ名が変わっています. 現在その名前を持つのが誰かを確認し、本来のリポジトリをコミットで固定してください。
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定したコミットがコメントのバージョンと一致しません. そのタグのコミットを固定するか、コメントを直してください。
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定したコミットがタグ・ブランチ先端・既定ブランチのいずれにもありません. フォークにしか存在しない可能性があります。公開されたタグのコミットを固定してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
