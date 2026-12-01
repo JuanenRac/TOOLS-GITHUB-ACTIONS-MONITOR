@@ -64,6 +64,7 @@
 - **报告**可随时生成,也可定时生成(默认关闭)([指南](monitor/docs/REPORT_SCHEDULE_zho.md))。标签页可存为 TXT、PDF 或 JSON。
 - **失败与经验**(默认开启,本地):失败记录簿和推送前简报([LESSONS](monitor/docs/LESSONS_zho.md))。
 - **下载量与流量**(默认关闭):本地历史和 CSV;访问和克隆数据需要推送权限([TRAFFIC](monitor/docs/TRAFFIC_zho.md))。
+- **实时跟踪进行中的运行**（默认关闭）：运行、作业、步骤的树形视图，含计时、依赖和排队；作业结束后可看日志（[FOLLOW](monitor/docs/FOLLOW_zho.md)）。
 - **按角色和分组查看机群**;CCTray 和安全只读 API(默认关闭)([指南](monitor/docs/FLEET_APIS_zho.md))。
 
 <a name="writes"></a>
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_zho.md`](monitor/docs/POSTURE_zho.md): 仓库与组织的安全态势(只读)
 - [`monitor/docs/COMPLIANCE_zho.md`](monitor/docs/COMPLIANCE_zho.md): 合规: 严格只读、网络策略、报告、保留与法律保留、签名并导出的操作日志
 - [`monitor/docs/TRAFFIC_zho.md`](monitor/docs/TRAFFIC_zho.md): 下载与流量
+- [`monitor/docs/FOLLOW_zho.md`](monitor/docs/FOLLOW_zho.md): 实时跟踪进行中的运行
 - [`monitor/docs/ECOSYSTEM_TOOLS_zho.md`](monitor/docs/ECOSYSTEM_TOOLS_zho.md): 监控器周边工具及其支持程度
 - [`monitor/docs/EDITIONS_zho.md`](monitor/docs/EDITIONS_zho.md): 完整版与 Lite: 各版型包含什么
 - [`monitor/docs/COLLABORATION_zho.md`](monitor/docs/COLLABORATION_zho.md): 协作视图与可选的 GitHub 操作

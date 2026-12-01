@@ -64,6 +64,7 @@ Comment lire : tout est **réservé à Complete** sauf mention *les deux éditio
 - **Rapports** à la demande, ou planifiés (désactivé) ([guide](monitor/docs/REPORT_SCHEDULE_fra.md)). TXT, PDF ou JSON d'un onglet.
 - **Échecs et leçons** (activé, local) : un livre des échecs et un résumé avant de pousser ([LESSONS](monitor/docs/LESSONS_fra.md)).
 - **Téléchargements et trafic** (désactivé) : un historique local avec CSV ; visites et clones exigent le droit de pousser ([TRAFFIC](monitor/docs/TRAFFIC_fra.md)).
+- **Exécutions en cours en direct** (désactivé) : arbre exécution, tâches et étapes avec chronomètres, dépendances et file d'attente ; journaux à la fin d'une tâche ([FOLLOW](monitor/docs/FOLLOW_fra.md)).
 - **Flotte par rôle et par groupe** ; API de lecture CCTray et sécurité (désactivées) ([guide](monitor/docs/FLEET_APIS_fra.md)).
 
 <a name="writes"></a>
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_fra.md`](monitor/docs/POSTURE_fra.md): Posture des dépôts et de l'organisation, lecture seule
 - [`monitor/docs/COMPLIANCE_fra.md`](monitor/docs/COMPLIANCE_fra.md): Conformité : lecture seule stricte, politique réseau, rapport, conservation et conservation légale, journal des actions signé et exporté
 - [`monitor/docs/TRAFFIC_fra.md`](monitor/docs/TRAFFIC_fra.md): Téléchargements et trafic
+- [`monitor/docs/FOLLOW_fra.md`](monitor/docs/FOLLOW_fra.md): Exécutions en cours, suivies en direct
 - [`monitor/docs/ECOSYSTEM_TOOLS_fra.md`](monitor/docs/ECOSYSTEM_TOOLS_fra.md): Les outils autour du moniteur et leur niveau de prise en charge
 - [`monitor/docs/EDITIONS_fra.md`](monitor/docs/EDITIONS_fra.md): Complète et Lite : le contenu de chaque édition
 - [`monitor/docs/COLLABORATION_fra.md`](monitor/docs/COLLABORATION_fra.md): Vues de collaboration et actions GitHub facultatives
