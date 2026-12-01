@@ -3940,7 +3940,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     return
                 self.json_reply({"ok": True, "hot_only": set_hot_only(request["on"], LIVE_CONFIG or DEFAULTS)})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.hot", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path == "/api/webhook":   # off unless configured; no Host check (a tunnel changes it), but every request must carry a valid HMAC
             from github_actions_monitor.security import webhook
@@ -4031,7 +4032,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 request = request if isinstance(request, dict) else {}
                 self.json_reply(handle_action_post(path, request, auth_http.acting_user(self)), 200)
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.action", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path in THIS_COMPUTER_ADVANCED:
             if not self.guard() or not self.this_computer():
@@ -4093,7 +4095,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 done = SENTINEL["obj"].refresh_repos(names) if SENTINEL["obj"] is not None else []
                 self.json_reply({"ok": True, "repos": done})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.refresh", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path != "/api/sentinel/ai" or not self.guard():
             if path != "/api/sentinel/ai":
@@ -4116,7 +4119,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 return
             self.json_reply(sentinel.ai_explain(request) if sentinel else {"ok": False, "error": i18n.t("mon.sentinel_unavailable")})
         except Exception as error:
-            self.json_reply({"ok": False, "error": str(error)[:200]})
+            degraded.note("api.explain", error)      # the detail stays here: it may name folders of this computer
+            self.json_reply({"ok": False, "error": "failed"})
 
     def do_GET(self):
         self.reply_status = 0
@@ -4629,7 +4633,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 panels = panel_list(lang)
                 self.json_reply({"data": {"panels": panels, "act": sum(1 for p in panels if p["level"] == "bad"), "watch": sum(1 for p in panels if p["level"] == "warn")}, "error": None})
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": str(error)[:200]})
+                degraded.note("api.panels", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": "failed"})
         elif path == "/api/runners/model":      # the model of the runners (kinds, queue and cost by kind, runaway workflows, self-hosted queues), read only; {"enabled": false} while it is off
             if not self.guard():
                 return

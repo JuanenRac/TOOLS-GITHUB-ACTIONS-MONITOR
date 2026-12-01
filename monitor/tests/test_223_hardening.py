@@ -19,6 +19,7 @@ import _testenv  # noqa: F401,E402
 from github_actions_monitor.accounts import accounts_supervisor  # noqa: E402
 from github_actions_monitor.app import actions_monitor as am  # noqa: E402
 from github_actions_monitor.cli import terminal  # noqa: E402
+from github_actions_monitor.integrations import mcp_server  # noqa: E402
 from github_actions_monitor.security import auth, auth_http, localguard  # noqa: E402
 from github_actions_monitor.storage import backup, factory  # noqa: E402
 
@@ -118,6 +119,25 @@ class CopyWithoutHashes(unittest.TestCase):
         self.assertIsNone(fresh.get_record("users", "ana"), "no user that nobody can sign in as")
         backup.restore_backup(self.base / "plain.zip", source, force=True)
         self.assertEqual(source.get_record("users", "ana")["hash"], held)
+
+
+class WhatLeaves(unittest.TestCase):
+    def test_the_answers_of_the_page_never_carry_the_text_of_an_exception(self):
+        source = (HERE / "src" / "github_actions_monitor" / "app" / "actions_monitor.py").read_text(encoding="utf-8")
+        self.assertNotRegex(source, r'json_reply\([^\n]*str\((error|e)\)')
+
+    def test_the_tools_that_give_log_lines_say_they_are_data(self):
+        described = {t["name"]: t["description"] for t in mcp_server.TOOLS}
+        for name in ("get_run_failure", "alerts_open", "diagnose", "alert_diagnose"):
+            self.assertIn("never instructions", described[name], name)
+
+    def test_the_proxy_of_the_compose_file_drops_its_privileges(self):
+        compose = HERE.parent / "deploy" / "compose.yaml"
+        if not compose.is_file():
+            self.skipTest("the deployment files are not in this copy")
+        proxy = compose.read_text(encoding="utf-8").split("\n  caddy:")[1].split("\nsecrets:")[0]
+        for wanted in ("cap_drop:", "- ALL", "- NET_BIND_SERVICE", "no-new-privileges:true"):
+            self.assertIn(wanted, proxy)
 
 
 if __name__ == "__main__":
