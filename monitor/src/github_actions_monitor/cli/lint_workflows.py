@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -479,7 +479,7 @@ def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
     return result
 
 
-def lint_remote_status(name, read=None, anon=False, config=None, maintenance=None):
+def lint_remote_status(name, read=None, anon=False, config=None, maintenance=None, rules=None):
     """`(findings, failure)` for `OWNER/REPO` read through the API of GitHub (no clone). `failure` is None when the repository was read, otherwise the reason why it was not (the name is not OWNER/REPO, the
     repository does not exist or the token cannot see it, SSO not authorised, no network...). Each failure is printed on the standard error. "Not read" is never the same as "read and clean"."""
     from github_actions_monitor.integrations import remote_workflows
@@ -507,7 +507,7 @@ def lint_remote_status(name, read=None, anon=False, config=None, maintenance=Non
     if reason:
         print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
         return [], reason
-    return lint_remote(reader, [repo], maintenance=maintenance).get(repo, []), None
+    return lint_remote(reader, [repo], rules, maintenance=maintenance).get(repo, []), None
 
 
 def anonymous_allowed(config):
@@ -593,6 +593,10 @@ def main(argv=None):
     ap.add_argument("--group", action="append", choices=lint_groups.GROUPS, default=[], help=i18n.t("lint.help_group"))
     ap.add_argument("--skip-group", action="append", choices=lint_groups.GROUPS, default=[], help=i18n.t("lint.help_skip_group"))
     ap.add_argument("--breakdown", action="store_true", help=i18n.t("lint.help_breakdown"))
+    ap.add_argument("--list-rules", action="store_true", help=i18n.t("lint.help_list_rules"))
+    ap.add_argument("--select", action="append", metavar="RULE", choices=RULES, default=[], help=i18n.t("lint.help_select"))
+    ap.add_argument("--repos-file", metavar="FILE", help=i18n.t("lint.help_repos_file"))
+    ap.add_argument("--init", metavar="FILE", help=i18n.t("lint.help_init"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -602,6 +606,20 @@ def main(argv=None):
     if wrong:      # a filter that is not understood never runs half
         print(i18n.t("lint.bad_filter", text=wrong[0][:80]), file=sys.stderr)
         return EXIT_NOT_READ
+    if args.list_rules:
+        entries = lint_catalog.listing(i18n.t)
+        if args.json:
+            print(json.dumps(entries, ensure_ascii=False, indent=1))
+        else:
+            for e in entries:
+                print(f"{e['rule']:<26} {e['category']:<13} {e['severity']:<5} {'-' if e['optional'] else '+'}  {e['title']}")
+        return 0
+    if args.repos_file:
+        try:
+            args.remote = (args.remote or []) + lint_catalog.repos_of(args.repos_file)
+        except ValueError as error:
+            print(i18n.t("lint.bad_repos_file", name=args.repos_file, reason=str(error)), file=sys.stderr)
+            return EXIT_NOT_READ
     known = set()
     if args.baseline:
         try:
@@ -617,7 +635,11 @@ def main(argv=None):
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
-    for path in args.paths or ([] if args.remote else ["."]):
+    if args.select or args.init:      # exactly the chosen rules; for a first policy, every rule
+        rules = rules or settings(None)["rules"]
+        for name in RULES:
+            rules[name]["enabled"] = name in args.select if args.select else True
+    for path in args.paths or ([] if args.remote or args.repos_file else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += found
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
@@ -633,11 +655,20 @@ def main(argv=None):
             if topic:
                 print(i18n.t("lint.topic_exempt", name=name, topic=topic), file=sys.stderr)
                 continue
-        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health)
+        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules)
         findings += [dict(f, repo=name) for f in found]
         unread += 1 if failure else 0
     if health is not None:
         _say_maintenance(health.summary())
+    if args.init:
+        try:
+            with open(args.init, "x", encoding="utf-8", newline="\n") as handle:      # never over an existing file
+                handle.write(lint_catalog.first_policy(findings))
+        except OSError as error:
+            print(i18n.t("lint.bad_repos_file", name=args.init, reason=type(error).__name__), file=sys.stderr)
+            return EXIT_NOT_READ
+        print(i18n.t("lint.init_written", name=args.init, n=len(findings)))
+        return 0
     findings = lint_ignore.keep(findings, specs, args.exclude_path, args.exclude_message, lambda rule: i18n.t("lint.rule." + rule), args.never_suppress)
     if args.preview_ignore:      # says what an exemption would hide; hides nothing
         hidden, kept = lint_exempt.preview(findings, args.preview_ignore, never=args.never_suppress)

@@ -5561,5 +5561,11 @@
  "lint.help_group": "montrer seulement ce groupe de règles",
  "lint.help_skip_group": "écarter ce groupe de règles",
  "lint.help_breakdown": "constats et note de chaque groupe de règles",
- "lint.group_row": "{group} : {score}/100 (graves {bad}, alertes {warn}, informations {info})"
+ "lint.group_row": "{group} : {score}/100 (graves {bad}, alertes {warn}, informations {info})",
+ "lint.help_list_rules": "lister toutes les règles et quitter (+ active par défaut, - facultative)",
+ "lint.help_select": "exécuter exactement ces règles",
+ "lint.help_repos_file": "lire les dépôts listés dans ce fichier (OWNER/REPO par ligne, 50 au plus)",
+ "lint.help_init": "écrire une première politique à partir des constats (n'écrase jamais)",
+ "lint.bad_repos_file": "{name} : inutilisable ({reason}).",
+ "lint.init_written": "Politique écrite dans {name} ({n} constat(s) vus)."
 }

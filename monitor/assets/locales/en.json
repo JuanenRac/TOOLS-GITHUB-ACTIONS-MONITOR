@@ -5561,5 +5561,11 @@
  "lint.help_group": "show only this group of rules",
  "lint.help_skip_group": "leave out this group of rules",
  "lint.help_breakdown": "findings and score of each group of rules",
- "lint.group_row": "{group}: {score}/100 (bad {bad}, warn {warn}, info {info})"
+ "lint.group_row": "{group}: {score}/100 (bad {bad}, warn {warn}, info {info})",
+ "lint.help_list_rules": "list every rule and exit (+ on by default, - optional)",
+ "lint.help_select": "run exactly these rules",
+ "lint.help_repos_file": "read the repositories listed in this file (OWNER/REPO per line, at most 50)",
+ "lint.help_init": "write a first policy file from what is found (never overwrites)",
+ "lint.bad_repos_file": "{name}: not usable ({reason}).",
+ "lint.init_written": "Policy written to {name} ({n} finding(s) seen)."
 }

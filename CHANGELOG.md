@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Workflow linter: start-up helpers.** `--list-rules`, `--select RULE`, `--repos-file FILE` (up to 50 repositories) and `--init FILE`, which writes a first policy from what is found.
 - **Workflow linter: groups of rules.** `--group`, `--skip-group` and `disabled_groups` of the policy choose rules by category; `--breakdown` gives findings and a score for each.
 - **Workflow linter: safe exemptions.** `never_suppress` in the policy file (and `--never-suppress`) names rules nothing can silence; `--preview-ignore` shows what an exemption would hide; `--exempt-topic` skips remote repositories by topic (one read each, at most 20).
 - **Workflow linter: baseline.** `--write-baseline FILE` records what is there today and `--baseline FILE` shows only what is new. A baseline with a mistake hides nothing.

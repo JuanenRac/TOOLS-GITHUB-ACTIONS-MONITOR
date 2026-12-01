@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Linter de workflows: ajudas para começar.** `--list-rules`, `--select REGRA`, `--repos-file FICHEIRO` (até 50 repositórios) e `--init FICHEIRO`, que escreve uma primeira política com o que encontra.
 - **Linter de workflows: grupos de regras.** `--group`, `--skip-group` e `disabled_groups` da política escolhem por categoria; `--breakdown` dá resultados e nota de cada uma.
 - **Linter de workflows: isenções seguras.** `never_suppress` na política (e `--never-suppress`) indica regras que nada pode silenciar; `--preview-ignore` mostra o que uma isenção ocultaria; `--exempt-topic` ignora repositórios remotos por tópico (uma leitura cada, no máximo 20).
 - **Linter de workflows: linha de base.** `--write-baseline FICHEIRO` regista o que existe hoje e `--baseline FICHEIRO` mostra só o novo. Uma linha de base com um erro não oculta nada.

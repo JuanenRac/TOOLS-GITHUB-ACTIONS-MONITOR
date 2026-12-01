@@ -5561,5 +5561,11 @@
  "lint.help_group": "この規則グループだけを表示",
  "lint.help_skip_group": "この規則グループを除外",
  "lint.help_breakdown": "規則グループごとの指摘数と点数",
- "lint.group_row": "{group}: {score}/100（重大 {bad}、警告 {warn}、情報 {info}）"
+ "lint.group_row": "{group}: {score}/100（重大 {bad}、警告 {warn}、情報 {info}）",
+ "lint.help_list_rules": "すべての規則を一覧表示して終了（+ 既定で有効、- 任意）",
+ "lint.help_select": "指定した規則だけを実行",
+ "lint.help_repos_file": "このファイルに列挙したリポジトリを読む（1 行に OWNER/REPO、最大 50）",
+ "lint.help_init": "検出結果から最初のポリシーを書き出す（上書きしない）",
+ "lint.bad_repos_file": "{name}: 使用できません（{reason}）。",
+ "lint.init_written": "ポリシーを {name} に書き出しました（指摘 {n} 件）。"
 }

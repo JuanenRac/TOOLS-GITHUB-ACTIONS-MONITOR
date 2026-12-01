@@ -106,3 +106,7 @@
 ## 規則グループ
 
 グループは `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance` です。例: `--group secrets --breakdown`。
+
+## はじめに
+
+`--list-rules` は全規則を表示し、`--select injection --select pr_target` はそれだけを実行します。`--repos-file repos.txt` は複数リポジトリを読み、`--init lint_policy.json` は最初のポリシーを書き出します。

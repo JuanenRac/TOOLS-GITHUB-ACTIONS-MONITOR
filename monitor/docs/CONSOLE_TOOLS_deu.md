@@ -106,3 +106,7 @@ In der Richtliniendatei hält `"never_suppress": ["secrets_in_clear"]` eine Rege
 ## Regelgruppen
 
 Die Gruppen sind `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` und `maintenance`. Beispiel: `--group secrets --breakdown`.
+
+## Erste Schritte
+
+`--list-rules` zeigt alle Regeln; `--select injection --select pr_target` führt nur diese aus; `--repos-file repos.txt` liest mehrere Repositorys; `--init lint_policy.json` schreibt eine erste Richtlinie.

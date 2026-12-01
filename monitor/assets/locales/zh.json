@@ -5561,5 +5561,11 @@
  "lint.help_group": "仅显示此规则组",
  "lint.help_skip_group": "略去此规则组",
  "lint.help_breakdown": "各规则组的结果与得分",
- "lint.group_row": "{group}：{score}/100（严重 {bad}，警告 {warn}，信息 {info}）"
+ "lint.group_row": "{group}：{score}/100（严重 {bad}，警告 {warn}，信息 {info}）",
+ "lint.help_list_rules": "列出所有规则后退出（+ 默认启用，- 可选）",
+ "lint.help_select": "仅运行这些规则",
+ "lint.help_repos_file": "读取此文件列出的仓库（每行一个 OWNER/REPO，最多 50 个）",
+ "lint.help_init": "根据发现结果写出初始策略文件（从不覆盖）",
+ "lint.bad_repos_file": "{name}：不可用（{reason}）。",
+ "lint.init_written": "策略已写入 {name}（发现 {n} 条结果）。"
 }

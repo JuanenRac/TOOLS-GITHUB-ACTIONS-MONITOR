@@ -5561,5 +5561,11 @@
  "lint.help_group": "nur diese Regelgruppe zeigen",
  "lint.help_skip_group": "diese Regelgruppe weglassen",
  "lint.help_breakdown": "Befunde und Note je Regelgruppe",
- "lint.group_row": "{group}: {score}/100 (schwer {bad}, Warnung {warn}, Hinweis {info})"
+ "lint.group_row": "{group}: {score}/100 (schwer {bad}, Warnung {warn}, Hinweis {info})",
+ "lint.help_list_rules": "alle Regeln auflisten und beenden (+ standardmäßig an, - optional)",
+ "lint.help_select": "genau diese Regeln ausführen",
+ "lint.help_repos_file": "die in dieser Datei genannten Repositorys lesen (OWNER/REPO je Zeile, höchstens 50)",
+ "lint.help_init": "eine erste Richtliniendatei aus den Befunden schreiben (überschreibt nie)",
+ "lint.bad_repos_file": "{name}: nicht nutzbar ({reason}).",
+ "lint.init_written": "Richtlinie nach {name} geschrieben ({n} Befund(e) gesehen)."
 }

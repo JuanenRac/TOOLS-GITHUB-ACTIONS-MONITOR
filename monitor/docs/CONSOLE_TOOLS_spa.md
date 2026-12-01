@@ -106,3 +106,7 @@ En el fichero de política, `"never_suppress": ["secrets_in_clear"]` mantiene vi
 ## Grupos de reglas
 
 Los grupos son `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` y `maintenance`. Ejemplo: `--group secrets --breakdown`.
+
+## Primeros pasos
+
+`--list-rules` muestra todas las reglas; `--select injection --select pr_target` ejecuta solo esas; `--repos-file repos.txt` lee varios repositorios; `--init lint_policy.json` escribe una primera política.

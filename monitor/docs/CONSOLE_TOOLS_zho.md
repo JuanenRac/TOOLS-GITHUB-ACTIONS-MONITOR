@@ -106,3 +106,7 @@
 ## 规则分组
 
 分组包括 `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance`。示例：`--group secrets --breakdown`。
+
+## 入门
+
+`--list-rules` 显示全部规则；`--select injection --select pr_target` 只运行这些规则；`--repos-file repos.txt` 读取多个仓库；`--init lint_policy.json` 写出初始策略。
