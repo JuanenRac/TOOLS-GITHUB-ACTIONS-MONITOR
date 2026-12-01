@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: three questions per job** (`--questions`): who can start it, whose content it takes and whether it runs, each proven, assumed or unknown.
 - **Workflow linter: gates** (`lint.simulate.enabled`, off): the `if:` of each job is worked out for an outsider and findings behind a proven gate only inform.
 - **Workflow linter: attack paths** (`lint.rules.attack_path.enabled`, off): entry, way in and reach in the same job, scored, and marked proven, assumed or unknown.
 - **Workflow linter: unreachable jobs** (`lint.rules.unreachable_job.enabled`, off): a condition that is false for every event, or a job that waits for one that never runs.

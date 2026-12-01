@@ -12,7 +12,7 @@ sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
-from github_actions_monitor.security import lint_expr  # noqa: E402
+from github_actions_monitor.security import lint_expr, lint_reach  # noqa: E402
 
 SHA = "a" * 40
 HIDDEN = chr(0x202E)
@@ -152,6 +152,14 @@ class Gates(unittest.TestCase):
         self.assertEqual([f["severity"] for f in lw.lint_text(text, "ci.yml", on)], ["info"])
         self.assertEqual([f["severity"] for f in lw.lint_text(text.replace("    if: github.event.comment.author_association == 'OWNER'\n", ""), "ci.yml", on)], ["warn"])
         self.assertTrue(lw.settings({"lint": {"simulate": {"enabled": True}}})["rules"]["_simulate"])
+
+class Questions(unittest.TestCase):
+    def test_three_answers_per_job(self):
+        text = "on: [pull_request_target]\njobs:\n  open:\n    runs-on: x\n    steps:\n      - run: a\n  shut:\n    if: false\n    runs-on: x\n"
+        rows = lint_reach.questions(text)
+        self.assertEqual([(r["job"], r["gate"]["answer"], r["runs"]["answer"]) for r in rows], [("open", "open", "yes"), ("shut", "closed", "no")])
+        with repo({".github/workflows/ci.yml": text}) as folder:
+            self.assertEqual(lw.main(["--questions", folder]), 0)
 
 
 if __name__ == "__main__":

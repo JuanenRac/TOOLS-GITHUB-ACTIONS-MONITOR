@@ -589,10 +589,30 @@ def _say_maintenance(summary):
     print(i18n.t("lint.maintenance_summary", n=summary["checked"], archived=summary["archived"], inactive=summary["inactive"]), file=sys.stderr)
 
 
+def show_questions(paths, as_json=False):
+    """Prints who can start each job, whose content it takes and whether it runs (`security/lint_reach.questions`)."""
+    rows = []
+    for path in paths:
+        for file in workflow_files(path):
+            try:
+                with open(file, "r", encoding="utf-8", errors="replace") as handle:
+                    rows += [{"file": file.name, **row} for row in lint_reach.questions(handle.read(MAX_TEXT))]
+            except OSError as error:
+                print(i18n.t("lint.path_unread", name=str(file), reason=type(error).__name__), file=sys.stderr)
+    if as_json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+    else:
+        for row in rows:
+            said = {key: "%s (%s)" % (row[key]["answer"], row[key]["certainty"]) for key in ("gate", "content", "runs")}
+            print(row["file"] + ": " + i18n.t("lint.question_row", job=row["job"], line=row["line"], **said))
+    return 0 if rows else EXIT_NOT_READ
+
+
 def main(argv=None):
     i18n.cli_language()
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
     ap.add_argument("paths", nargs="*", help=i18n.t("lint.help_paths"))
+    ap.add_argument("--questions", action="store_true", help=i18n.t("lint.help_questions"))
     ap.add_argument("--json", action="store_true", help=i18n.t("lint.help_json"))
     ap.add_argument("--details", action="store_true", help=i18n.t("lint.help_details"))
     ap.add_argument("--fail-on", choices=SEVERITIES, default="bad", help=i18n.t("lint.help_fail_on"))
@@ -604,6 +624,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
+    if args.questions:      # read-only and local: the three questions of every job, nothing is judged
+        return show_questions(args.paths or ["."], args.json)
     findings = []
     unread = 0
     health, rules = None, None

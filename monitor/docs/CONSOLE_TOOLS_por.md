@@ -90,6 +90,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`): um job que nenhum evento do workflow consegue iniciar. Corrija o if: ou o job de que depende, ou remova-o.
 - `attack_path` (`lint.rules.attack_path.enabled`): alguém de fora tem um caminho de um gatilho até segredos, um token com escrita ou o seu runner. Quebre um elo: proteja o job, não use o conteúdo dele ou não deixe nada para alcançar.
 - `lint.simulate.enabled`: os avisos atrás de uma barreira que alguém de fora não passa são só informação.
+- `--questions` mostra para cada job quem o pode iniciar, de quem recebe conteúdo e se corre, marcando provado, suposto ou desconhecido.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

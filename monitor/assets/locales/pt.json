@@ -5326,6 +5326,8 @@
  "lint.rule.unknown_function": "uma função que o GitHub não tem, ou não nessa chave",
  "lint.rule.unreachable_job": "um job que nenhum evento do workflow consegue iniciar",
  "lint.rule.attack_path": "alguém de fora tem um caminho de um gatilho até segredos, um token com escrita ou o seu runner",
+ "lint.help_questions": "mostra, para cada job, quem o pode iniciar, de quem recebe conteúdo e se corre, marcando provado, suposto ou desconhecido",
+ "lint.question_row": "{job} (linha {line}): barreira {gate}; conteúdo {content}; corre {runs}",
  "lint.help_check_actions": "consulta também com gh se as ações usadas pelos ficheiros estão arquivadas (apenas informa; di-lo se não for possível chegar ao GitHub)",
  "lint.help_inactive_years": "como --check-actions e avisa também de uma ação sem alterações há N anos (de 1 a 10)",
  "lint.maintenance_offline": "Não foi possível ler {n} ação(ões) no GitHub (sem rede ou sem acesso): não foram avaliadas, por isso não se avisa sobre elas.",

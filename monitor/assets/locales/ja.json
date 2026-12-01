@@ -5326,6 +5326,8 @@
  "lint.rule.unknown_function": "GitHub に存在しないか、このキーでは使えない関数です",
  "lint.rule.unreachable_job": "ワークフローのどのイベントでも開始できないジョブです",
  "lint.rule.attack_path": "部外者がトリガーからシークレット、書き込みトークン、ランナーまで到達する経路があります",
+ "lint.help_questions": "ジョブごとに、誰が起動できるか、誰の内容を取り込むか、実行されるかを、証明済み・推定・不明の別で表示する",
+ "lint.question_row": "{job}（{line} 行）: 関門 {gate}、内容 {content}、実行 {runs}",
  "lint.help_check_actions": "ファイルが使うアクションがアーカイブ済みかどうかを gh でも調べます(情報のみ。GitHub に接続できないときはそう表示します)",
  "lint.help_inactive_years": "--check-actions と同じで、さらに N 年間プッシュのないアクションも報告します(1~10)",
  "lint.maintenance_offline": "GitHub から {n} 件のアクションを読み取れませんでした(ネットワークなし、またはアクセス権なし)。判定していないため、それらについての通知は出しません。",
