@@ -13,6 +13,8 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: a line of thousands of spaces no longer takes seconds.** The search for `uses:` (and for `cron:` in the surface checks) backtracked quadratically; found by the new fuzzing and now linear.
+- **Fuzzing of the workflow reader.** `tools/fuzz_lint.py` feeds the reader odd bytes, deep nesting, huge lines and anchors that point at each other, with a fixed seed (the same numbers, the same inputs) and a time limit, and checks that every finding keeps its shape. It includes the entry point for a coverage-guided fuzzer (`fuzz_one`) and the ClusterFuzzLite files; the workflow that runs it on pull requests is not added yet.
 - **The answer of the AI before its reasoning** (`ai.answer_first`, off). A model that writes its reasoning shows the answer first and the reasoning after it, cut; the verdict of a CodeQL alert is read from the first line only. Every answer carries a `finding_id` made from the question and the cleaned data, never from what the model wrote.
 - **Workflow linter: verdict in four states and advisory mode.** `--decision` says clear, review, block or unknown (never clear when something could not be read) and `--advisory` always exits with 0.
 - **Workflow linter: your own rules** (`lint.rules.custom.enabled`, off; also needs `lint.policy.enabled`). `custom` in `config/lint_policy.json` holds up to 20 rules with a pattern, a severity and a message; the pattern is checked before use and nothing of it is interpreted by an AI or run as code.

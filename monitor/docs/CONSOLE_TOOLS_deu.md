@@ -134,3 +134,9 @@ Klassen: `outsider`, `privileged`, `scheduled`, `manual`, `code`. `--trigger-cla
 ## Urteil und Beratungsmodus
 
 `--decision` gibt `clear` (nichts erreicht Warnung), `review` (Warnungen), `block` (schwerer Befund) oder `unknown` (etwas nicht gelesen, daher keine Aussage) aus. `--advisory` gibt es aus und endet immer mit 0: nützlich bei der Einführung.
+
+## Fuzzing des Workflow-Lesers
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` spielt immer dieselben seltsamen Eingaben ab und stoppt mit Seed und Runde des ersten Fehlers. Ein abdeckungsgesteuerter Fuzzer nutzt `fuzz_one(data)`; seine Dateien liegen in `.clusterfuzzlite/`.
+
+Eine Zeile mit tausenden Leerzeichen wird in linearer Zeit gelesen: das Fuzzing zeigte, dass die Suche nach `uses:` dafür Sekunden brauchte.

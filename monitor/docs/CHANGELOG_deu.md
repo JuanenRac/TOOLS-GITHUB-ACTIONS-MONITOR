@@ -11,6 +11,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: eine Zeile mit tausenden Leerzeichen braucht keine Sekunden mehr.** Die Suche nach `uses:` (und `cron:` in den Oberflächenprüfungen) lief quadratisch zurück; vom neuen Fuzzing gefunden, jetzt linear.
+- **Fuzzing des Workflow-Lesers.** `tools/fuzz_lint.py` füttert den Leser mit seltsamen Bytes, tiefer Verschachtelung, riesigen Zeilen und sich gegenseitig verweisenden Ankern, mit festem Seed (gleiche Zahlen, gleiche Eingaben) und Zeitlimit, und prüft, dass jeder Befund seine Form behält. Enthalten sind der Einstiegspunkt für einen abdeckungsgesteuerten Fuzzer (`fuzz_one`) und die ClusterFuzzLite-Dateien; der Workflow für Pull Requests folgt noch.
 - **Die Antwort der KI vor ihrer Begründung** (`ai.answer_first`, aus). Ein Modell, das seine Begründung schreibt, zeigt zuerst die Antwort und danach die gekürzte Begründung; das Urteil einer CodeQL-Meldung wird nur aus der ersten Zeile gelesen. Jede Antwort trägt eine `finding_id` aus Frage und bereinigten Daten, nie aus dem Text des Modells.
 - **Workflow-Linter: Urteil in vier Zuständen und Beratungsmodus.** `--decision` nennt clear, review, block oder unknown (nie clear, wenn etwas nicht gelesen werden konnte); `--advisory` endet immer mit 0.
 - **Workflow-Linter: eigene Regeln** (`lint.rules.custom.enabled`, aus; braucht auch `lint.policy.enabled`). `custom` in `config/lint_policy.json` enthält bis zu 20 Regeln mit Muster, Schwere und Meldung; das Muster wird vor der Nutzung geprüft und weder von einer KI gedeutet noch als Code ausgeführt.

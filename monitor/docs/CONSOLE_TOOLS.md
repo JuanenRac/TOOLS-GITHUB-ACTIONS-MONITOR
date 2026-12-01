@@ -134,3 +134,9 @@ Switch on `lint.policy.enabled` and `lint.rules.custom.enabled`, then in `config
 ## Verdict and advisory mode
 
 `--decision` prints one of `clear` (nothing reaches warn), `review` (warnings), `block` (a serious finding) or `unknown` (something was not read, so nothing is claimed). `--advisory` prints it and always exits with 0: use it while you adopt the linter.
+
+## Fuzzing the workflow reader
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` replays the same odd inputs every time and stops with the seed and round of the first failure. A coverage-guided fuzzer uses `fuzz_one(data)`; its files are in `.clusterfuzzlite/`.
+
+A line of thousands of spaces is read in linear time: the fuzzing found that the search for `uses:` took seconds on it.

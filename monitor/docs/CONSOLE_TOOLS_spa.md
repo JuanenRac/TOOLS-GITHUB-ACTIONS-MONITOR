@@ -134,3 +134,9 @@ Activa `lint.policy.enabled` y `lint.rules.custom.enabled`, y en `config/lint_po
 ## Veredicto y modo solo asesor
 
 `--decision` imprime `clear` (nada llega a aviso), `review` (avisos), `block` (un hallazgo grave) o `unknown` (algo no se leyó, así que no se afirma nada). `--advisory` lo imprime y termina siempre con 0: úsalo mientras adoptas el linter.
+
+## Fuzzing del lector de workflows
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` repite siempre las mismas entradas raras y se detiene con la semilla y la ronda del primer fallo. Un fuzzer guiado por cobertura usa `fuzz_one(data)`; sus ficheros están en `.clusterfuzzlite/`.
+
+Una línea de miles de espacios se lee en tiempo lineal: el fuzzing descubrió que la búsqueda de `uses:` tardaba segundos con ella.

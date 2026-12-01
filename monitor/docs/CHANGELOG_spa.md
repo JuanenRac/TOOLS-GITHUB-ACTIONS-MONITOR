@@ -11,6 +11,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: una línea de miles de espacios ya no tarda segundos.** La búsqueda de `uses:` (y de `cron:` en las comprobaciones de superficie) retrocedía de forma cuadrática; la encontró el nuevo fuzzing y ahora es lineal.
+- **Fuzzing del lector de workflows.** `tools/fuzz_lint.py` da al lector bytes raros, anidación profunda, líneas enormes y anclas que se apuntan entre sí, con semilla fija (los mismos números, las mismas entradas) y un límite de tiempo, y comprueba que cada hallazgo conserva su forma. Incluye el punto de entrada para un fuzzer guiado por cobertura (`fuzz_one`) y los ficheros de ClusterFuzzLite; el workflow que lo ejecuta en los pull requests aún no se añade.
 - **La respuesta de la IA antes de su razonamiento** (`ai.answer_first`, apagado). Un modelo que escribe su razonamiento muestra primero la respuesta y después el razonamiento, recortado; el veredicto de una alerta de CodeQL se lee solo de la primera línea. Cada respuesta lleva un `finding_id` hecho con la pregunta y los datos limpios, nunca con lo que escribió el modelo.
 - **Linter de workflows: veredicto de cuatro estados y modo solo asesor.** `--decision` dice clear, review, block o unknown (nunca clear si algo no se pudo leer) y `--advisory` termina siempre con 0.
 - **Linter de workflows: tus propias reglas** (`lint.rules.custom.enabled`, apagado; necesita también `lint.policy.enabled`). `custom` en `config/lint_policy.json` guarda hasta 20 reglas con patrón, severidad y mensaje; el patrón se comprueba antes de usarlo y nada de él lo interpreta una IA ni se ejecuta como código.
