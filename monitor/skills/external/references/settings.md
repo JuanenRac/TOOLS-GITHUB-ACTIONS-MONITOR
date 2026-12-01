@@ -437,6 +437,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.debug_access.severity` | `-` | lint | lint.rules.debug_access.severity |
 | `lint.rules.deprecated_runner_syntax.enabled` | `-` | lint | lint.rules.deprecated_runner_syntax.enabled |
 | `lint.rules.deprecated_runner_syntax.severity` | `-` | lint | lint.rules.deprecated_runner_syntax.severity |
+| `lint.rules.duplicate_step_id.enabled` | `-` | lint | lint.rules.duplicate_step_id.enabled |
+| `lint.rules.duplicate_step_id.severity` | `-` | lint | lint.rules.duplicate_step_id.severity |
 | `lint.rules.env_file_write.enabled` | `-` | lint | lint.rules.env_file_write.enabled |
 | `lint.rules.env_file_write.severity` | `-` | lint | lint.rules.env_file_write.severity |
 | `lint.rules.fork_artifact.enabled` | `-` | lint | lint.rules.fork_artifact.enabled |
@@ -451,6 +453,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.injection.severity` | `-` | lint | lint.rules.injection.severity |
 | `lint.rules.input_injection.enabled` | `-` | lint | lint.rules.input_injection.enabled |
 | `lint.rules.input_injection.severity` | `-` | lint | lint.rules.input_injection.severity |
+| `lint.rules.invalid_cron.enabled` | `-` | lint | lint.rules.invalid_cron.enabled |
+| `lint.rules.invalid_cron.severity` | `-` | lint | lint.rules.invalid_cron.severity |
 | `lint.rules.masked_failure.enabled` | `-` | lint | lint.rules.masked_failure.enabled |
 | `lint.rules.masked_failure.severity` | `-` | lint | lint.rules.masked_failure.severity |
 | `lint.rules.moving_pr_ref.enabled` | `-` | lint | lint.rules.moving_pr_ref.enabled |
@@ -463,6 +467,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.no_timeout.severity` | `-` | lint | lint.rules.no_timeout.severity |
 | `lint.rules.obfuscated_code.enabled` | `-` | lint | lint.rules.obfuscated_code.enabled |
 | `lint.rules.obfuscated_code.severity` | `-` | lint | lint.rules.obfuscated_code.severity |
+| `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
+| `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |
 | `lint.rules.own_action_main.severity` | `-` | lint | lint.rules.own_action_main.severity |
 | `lint.rules.permissions.enabled` | `-` | lint | lint.rules.permissions.enabled |
@@ -497,6 +503,12 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.static_publish_credential.severity` | `-` | lint | lint.rules.static_publish_credential.severity |
 | `lint.rules.tainted_output.enabled` | `-` | lint | lint.rules.tainted_output.enabled |
 | `lint.rules.tainted_output.severity` | `-` | lint | lint.rules.tainted_output.severity |
+| `lint.rules.typosquat_action.enabled` | `-` | lint | lint.rules.typosquat_action.enabled |
+| `lint.rules.typosquat_action.severity` | `-` | lint | lint.rules.typosquat_action.severity |
+| `lint.rules.unknown_needs.enabled` | `-` | lint | lint.rules.unknown_needs.enabled |
+| `lint.rules.unknown_needs.severity` | `-` | lint | lint.rules.unknown_needs.severity |
+| `lint.rules.unknown_step_ref.enabled` | `-` | lint | lint.rules.unknown_step_ref.enabled |
+| `lint.rules.unknown_step_ref.severity` | `-` | lint | lint.rules.unknown_step_ref.severity |
 | `lint.rules.unlocked_install.enabled` | `-` | lint | lint.rules.unlocked_install.enabled |
 | `lint.rules.unlocked_install.severity` | `-` | lint | lint.rules.unlocked_install.severity |
 | `lint.rules.unmasked_secret.enabled` | `-` | lint | lint.rules.unmasked_secret.enabled |

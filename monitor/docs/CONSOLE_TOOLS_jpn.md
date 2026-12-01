@@ -72,6 +72,12 @@
 - `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): GitHub App の秘密鍵がプルリクエスト実行から届きます. プルリクエストが届かない保護された環境に鍵を置いてください。
 - `sha_without_version` (`lint.rules.sha_without_version.enabled`): バージョン注記なしでアクションがコミットに固定されています. コミット SHA の後ろにバージョンをコメントで書いてください。
 - `broad_trigger` (`lint.rules.broad_trigger.enabled`): トリガーが必要以上のイベントで起動します. branches か types で絞ってください。
+- `unknown_needs` (`lint.rules.unknown_needs.enabled`): ジョブが存在しないジョブを待つか参照しています. needs には実在するジョブを書き、参照するジョブはすべて needs に追加してください。
+- `unknown_step_ref` (`lint.rules.unknown_step_ref.enabled`): 式がジョブにないステップを参照しています. そのステップに id を付けるか、式の名前を直してください。
+- `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): ジョブ内の 2 つのステップが同じ id を持っています. ステップごとに別の id を付けてください。
+- `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
+- `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
