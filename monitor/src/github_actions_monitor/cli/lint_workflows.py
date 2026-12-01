@@ -165,6 +165,8 @@ def settings(config):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
         out["rules"]["_own"]["unpinned"] = user["unpinned_own"]
+    if isinstance(user.get("immutable_release_ok"), bool):
+        out["rules"].setdefault("_options", {})["immutable_release_ok"] = user["immutable_release_ok"]
     if isinstance(user.get("ledger_file"), str) and 0 < len(user["ledger_file"].strip()) <= 260:
         out["rules"].setdefault("_options", {})["ledger_file"] = user["ledger_file"].strip()
     for key in LIST_KEYS:
@@ -656,7 +658,8 @@ def main(argv=None):
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
     online = None
-    if rules and any((rules.get(rule) or {}).get("enabled") for rule in lint_online.RULES + ASK_RULES):      # switched on in the settings and asked with --use-settings
+    accept = bool(((rules or {}).get("_options") or {}).get("immutable_release_ok"))
+    if rules and (accept or any((rules.get(rule) or {}).get("enabled") for rule in lint_online.RULES + ASK_RULES)):      # switched on in the settings and asked with --use-settings
         from github_actions_monitor.app import toolconfig, updatecheck
         if not updatecheck.settings(toolconfig.raw_config())["airgapped"]:
             limits = rules.get("_limits") or {}
@@ -697,6 +700,9 @@ def main(argv=None):
         found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules)
         findings += found
         unread += 1 if failure else 0
+    if online is not None and accept:      # a tag of an immutable release is as good as a commit
+        findings, accepted = lint_online.accept_immutable(findings, online)
+        print(i18n.t("lint.immutable_accepted", n=accepted), file=sys.stderr)
     if online is not None:      # what was not asked is said: never read as clean
         print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
     if health is not None:

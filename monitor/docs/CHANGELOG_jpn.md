@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: イミュータブルなリリースのタグは固定済みとみなす**(`lint.immutable_release_ok`、オフ): コマンドラインで `--use-settings` を付けると、GitHub のリリースがイミュータブルなタグへの参照を `unpinned_uses` が報告しなくなります。`lint.online.max_calls` の呼び出し上限内で GitHub に尋ね、読めないタグは報告されたままです。
 - **ワークフロー検査: データを送信するアクション**(`lint.rules.phone_home_action.enabled`、オフ): 実行に関するデータを作成元のサービスへ送る既知のアクションの内蔵表(ホスト、送信内容、ライセンス、出典はガイドに記載)。受け入れるものは `lint.phone_home_allowed`、独自のものは `lint.phone_home_actions` に書きます。ネットワークは使いません。
 - **ワークフロー検査: OIDC でクラウドから取得する ID**(`lint.rules.oidc_identity.enabled`、オフ): `id-token: write` を持ち、`environment:` なしで AWS・Azure・Google Cloud・Vault・octo-sts にサインインするジョブを報告します。トークンのサブジェクトがブランチまたはプルリクエストだけだからです。`lint-workflows --oidc-inventory PATH` はそれらのジョブと、信頼ポリシーが受け入れるべきサブジェクトを一覧表示します。ネットワークは使いません。
 - **ワークフロー検査: OIDC 交換が失敗した理由**(`lint.rules.oidc_exchange.enabled`、オフ): `lint-workflows --use-settings --log FILE` が、AWS・Azure・Google Cloud・octo-sts とのトークン交換の失敗(`id-token` 権限なし、信頼拒否、audience、プロバイダーなし、権限拒否、トークン期限切れ)を分類し、送信されたサブジェクトを示します。ファイルを読むだけで、ネットワークは使いません。

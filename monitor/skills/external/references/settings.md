@@ -407,6 +407,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.compromised_actions` | `-` | lint | Compromised actions of your own list |
 | `lint.enabled` | `-` | lint | Linter on |
 | `lint.ignore` | `-` | lint | Ignored findings |
+| `lint.immutable_release_ok` | `-` | lint | A tag of an immutable release counts as pinned |
 | `lint.in_report` | `-` | lint | Warn in the report |
 | `lint.ledger_file` | `-` | lint | File that remembers the commits of tags and branches |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |

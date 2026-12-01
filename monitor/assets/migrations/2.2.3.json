@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "e2daf37abdfba165b0573d548cef8ba7672f5f526d97cac068879268f4af6916",
+ "digest": "d27e2b6d35f377073392da81a752de456f044ef6ecbdc851a69d2754a045302d",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -113,6 +113,10 @@
    {
     "key": "lint.compromised_actions",
     "kind": "names"
+   },
+   {
+    "key": "lint.immutable_release_ok",
+    "kind": "bool"
    },
    {
     "key": "lint.ledger_file",
