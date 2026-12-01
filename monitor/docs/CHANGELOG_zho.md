@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **按出站被拦截归类失败** (`lessons.blocked_egress`，默认关闭)：日志显示运行器的出站策略（例如 harden-runner）拒绝了某个目标的红色失败，会归入专属类型 `blocked_egress` 及其教训，而不是网络或运行器类型，避免有人以为是偶发问题而重新运行。
 - **工作流检查器：镜像摘要** (`image_index_digest` 和 `image_stale_digest`，均默认关闭)：读取 `container:`、`services:` 和 `docker://` 中按摘要固定的镜像所在的镜像仓库（Docker Hub、GHCR、Quay 和 MCR，匿名），并在固定值只是单个平台而不是标签的索引、标签现在指向另一个镜像、或镜像仓库不再有该摘要时报告。读取共用上限 `lint.maintenance.max_calls_per_tick`，结果保留 `lint.maintenance.refresh_seconds`，没有剩余调用时不作任何判断。
 - **工作流检查器：相似的操作名称** (`typosquat_action`，默认关闭)：除所有者外，还会报告与知名操作只差一个字母的仓库名称（在真实所有者下单独出现，或与相似的所有者一同出现）。
 - **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
