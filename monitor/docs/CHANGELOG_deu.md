@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: kompromittierte und riskante Actions** (`lint.rules.<rule>.enabled`, alle aus): eingebaute und eigene Liste kompromittierter Actions (`lint.compromised_actions`); mit `--use-settings`, nur auf der Kommandozeile, Sicherheitsmeldungen, frische Versionen, Referenzen ohne Action oder umgezogene Repositorys und nicht fixierte Actions in Composite-Actions, mit Aufruflimit (`lint.online.max_calls`).
 - **Workflow-Linter: in Merges versteckte Änderungen** (`lint.rules.evil_merge.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: Cooldown für Dependabot** (`lint.rules.dependabot_cooldown.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: Aufrufe des eigenen Repositorys** (`lint.rules.self_repository.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).

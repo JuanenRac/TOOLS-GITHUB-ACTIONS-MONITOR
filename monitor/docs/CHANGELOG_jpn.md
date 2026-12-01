@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: 侵害されたアクションとリスクのあるアクション** (`lint.rules.<rule>.enabled`、初期値オフ): 組み込みと独自の侵害アクション一覧 (`lint.compromised_actions`)。`--use-settings` を付けたコマンドラインでのみ、公開勧告、公開直後のバージョン、アクションのない参照や移動したリポジトリ、複合アクション内の未固定アクションを調べ、呼び出し回数を制限します (`lint.online.max_calls`)。
 - **ワークフロー検査: マージに隠れた変更** (`lint.rules.evil_merge.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: Dependabot の待機期間** (`lint.rules.dependabot_cooldown.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: 自リポジトリの呼び出し** (`lint.rules.self_repository.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。

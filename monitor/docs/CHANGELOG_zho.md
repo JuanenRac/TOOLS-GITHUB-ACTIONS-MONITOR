@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查:已被入侵及有风险的动作** (`lint.rules.<rule>.enabled`,默认关闭):内置和自定义的被入侵动作列表 (`lint.compromised_actions`);仅在命令行加 `--use-settings` 时,检查已发布公告、刚发布的版本、没有动作的引用或已迁移的仓库、复合动作内部未固定的动作,并限制调用次数 (`lint.online.max_calls`)。
 - **工作流检查:藏在合并提交里的改动** (`lint.rules.evil_merge.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:Dependabot 的冷却期** (`lint.rules.dependabot_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:对自身仓库的调用** (`lint.rules.self_repository.enabled`,默认关闭;检查本地文件夹时读取)。

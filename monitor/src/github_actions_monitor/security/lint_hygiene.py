@@ -8,7 +8,10 @@ import re
 
 from github_actions_monitor.security.lint_attack import PUBLISH_ACTIONS, PUBLISH_RE, USES_RE, code, commands, jobs, parents, step_of
 
-RULES = ("false_green", "artifact_retention", "image_registry", "bot_automerge", "moving_tag", "tag_pin")
+RULES = ("false_green", "artifact_retention", "image_registry", "bot_automerge", "moving_tag", "tag_pin", "compromised_action")
+
+# tags of these actions were moved to code that steals secrets; the sources are public advisories. The person adds their own in `lint.compromised_actions`
+COMPROMISED = {"tj-actions/changed-files": "GHSA-mrrh-fwg8-r2c3", "reviewdog/action-setup": "GHSA-qmg3-hpqr-gqvc"}
 
 MOVING_TAGS = ("latest", "main", "master", "stable", "edge", "nightly", "develop", "dev", "head", "trunk", "beta", "canary", "release", "lts", "v*-latest")
 # GitHub refuses to be pinned by a commit here: the generator of SLSA reads the tag it was called with
@@ -36,6 +39,8 @@ def scan(lines, add, on, lists=None):
     if not on:
         return
     program = commands(lines)
+    if "compromised_action" in on:
+        _compromised(lines, add, lists)
     if "moving_tag" in on or "tag_pin" in on:
         _pins(lines, add, lists)
     if "bot_automerge" in on:
@@ -64,6 +69,21 @@ def scan(lines, add, on, lists=None):
             add("false_green", number, flag.group(1), kind="tool_flag")
     for start, end, name in jobs(lines):
         _gate(lines, add, start, end, name)
+
+
+def _compromised(lines, add, lists):
+    """An action of the built-in list is a finding when it is named by anything but a commit; one of the person's own list always, unless the entry names a reference."""
+    own = [str(item).strip().lower() for item in (lists or {}).get("compromised_actions", ())]
+    for index, raw in enumerate(lines):
+        uses = USES_RE.match(raw)
+        if not uses:
+            continue
+        spec = uses.group(1)
+        name, _at, ref = spec.lower().partition("@")
+        if name in own or spec.lower() in own:
+            add("compromised_action", index + 1, spec[:200], kind="listed", span=uses.span(1))
+        elif name in COMPROMISED and not SHA_RE.match(ref):
+            add("compromised_action", index + 1, spec[:200], kind=COMPROMISED[name], span=uses.span(1))
 
 
 def _pins(lines, add, lists):

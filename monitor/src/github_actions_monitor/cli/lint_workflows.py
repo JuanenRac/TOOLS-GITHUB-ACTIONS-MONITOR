@@ -49,7 +49,9 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
 Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
-  false_green artifact_retention image_registry bot_automerge moving_tag tag_pin
+  false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
+
+Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
 
 About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners evil_merge dependabot_cooldown self_repository sts_policy versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
 
@@ -72,7 +74,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_policy, lint_registry, lint_repo, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -122,7 +124,10 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
-LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries")      # lists of `lint` that some rules read
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions")      # lists of `lint` that some rules read
+
+
+ONLINE_RANGES = {"max_calls": (1, 500), "cooldown_days": (1, 365)}      # `lint.online`
 
 
 def settings(config):
@@ -155,6 +160,11 @@ def settings(config):
     for key in LIST_KEYS:
         if isinstance(user.get(key), list):
             out["rules"].setdefault("_lists", {})[key] = [x.strip() for x in user[key][:200] if isinstance(x, str) and 0 < len(x.strip()) <= 300]
+    given = user.get("online")
+    for key, (low, high) in ONLINE_RANGES.items():
+        value = given.get(key) if isinstance(given, dict) else None
+        if isinstance(value, int) and not isinstance(value, bool) and low <= value <= high:
+            out["rules"].setdefault("_limits", {})[key] = value
     if isinstance(user.get("ignore"), list):
         out["ignore"] = [x for x in user["ignore"] if isinstance(x, str) and IGNORE_PATTERN_RE.match(x)]
     if isinstance(user.get("enabled"), bool):
@@ -291,6 +301,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_hygiene.scan(lines, add, {rule for rule in lint_hygiene.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
+    lint_online.scan(lines, add, {rule for rule in lint_online.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_online"))
     return lint_model.seal(found)
 
 
@@ -491,7 +502,7 @@ def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
     return result
 
 
-def lint_remote_status(name, read=None, anon=False, config=None, maintenance=None):
+def lint_remote_status(name, read=None, anon=False, config=None, maintenance=None, rules=None):
     """`(findings, failure)` for `OWNER/REPO` read through the API of GitHub (no clone). `failure` is None when the repository was read, otherwise the reason why it was not (the name is not OWNER/REPO, the
     repository does not exist or the token cannot see it, SSO not authorised, no network...). Each failure is printed on the standard error. "Not read" is never the same as "read and clean"."""
     from github_actions_monitor.integrations import remote_workflows
@@ -519,7 +530,7 @@ def lint_remote_status(name, read=None, anon=False, config=None, maintenance=Non
     if reason:
         print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
         return [], reason
-    return lint_remote(reader, [repo], maintenance=maintenance).get(repo, []), None
+    return lint_remote(reader, [repo], rules, maintenance=maintenance).get(repo, []), None
 
 
 def anonymous_allowed(config):
@@ -593,6 +604,13 @@ def main(argv=None):
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
+    online = None
+    if rules and any((rules.get(rule) or {}).get("enabled") for rule in lint_online.RULES):      # switched on in the settings and asked with --use-settings
+        from github_actions_monitor.app import toolconfig, updatecheck
+        if not updatecheck.settings(toolconfig.raw_config())["airgapped"]:
+            limits = rules.get("_limits") or {}
+            online = lint_online.Online(_gh_json, limits.get("max_calls", lint_online.MAX_CALLS), limits.get("cooldown_days", lint_online.COOLDOWN_DAYS))
+            rules = dict(rules, _online=online)
     for path in args.paths or ([] if args.remote else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
@@ -604,9 +622,11 @@ def main(argv=None):
         from github_actions_monitor.app import toolconfig
         config = toolconfig.raw_config()
     for name in args.remote or []:
-        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health)
+        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules)
         findings += found
         unread += 1 if failure else 0
+    if online is not None:      # what was not asked is said: never read as clean
+        print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
     if health is not None:
         _say_maintenance(health.summary())
     if args.json:

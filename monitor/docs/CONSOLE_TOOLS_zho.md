@@ -96,6 +96,11 @@
 - `self_repository` (`lint.rules.self_repository.enabled`): 工作流用完整名称和引用调用自己的仓库. 使用本地写法 ./路径,以运行同一个提交。
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot 在版本刚发布时就提议升级. 为 dependabot.yml 的每个生态添加 cooldown。
 - `evil_merge` (`lint.rules.evil_merge.enabled`): 合并提交修改了没有冲突的文件. 查看合并新增了什么,把真正的改动放到经过审查的提交中。
+- `compromised_action` (`lint.rules.compromised_action.enabled`): 某个已知曾被入侵的动作. 固定到你检查过的提交或替换它,并轮换其运行可读取的机密。
+- `advisory_action` (`lint.rules.advisory_action.enabled`): 某动作的该版本有已发布的安全公告. 升级到公告指明的修复版本,如公告要求则轮换机密。
+- `composite_action` (`lint.rules.composite_action.enabled`): 复合动作在内部使用了未固定的动作. 选择固定其依赖的动作,或请作者这样做。
+- `fresh_action` (`lint.rules.fresh_action.enabled`): 某动作版本仅发布了几天. 过了冷却期再采用,并按提交固定。
+- `missing_action` (`lint.rules.missing_action.enabled`): 该引用中没有动作,或动作仓库已迁移. 使用当前的所有者和仓库,以及包含 action.yml 的引用。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

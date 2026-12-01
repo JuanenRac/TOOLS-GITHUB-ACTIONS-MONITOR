@@ -145,6 +145,11 @@ def expectation(rule, detail=""):
         "self_repository": (detail, "uses: ./path"),
         "dependabot_cooldown": ("", "cooldown: { default-days: 7 }"),
         "evil_merge": (detail, "<change in a commit of its own, reviewed>"),
+        "compromised_action": (detail, "uses: owner/action@<SHA> + new secrets"),
+        "advisory_action": (detail, "<fixed version>"),
+        "composite_action": (detail, "<every uses inside pinned to a commit>"),
+        "fresh_action": (detail, "<a version older than the cooldown>"),
+        "missing_action": (detail, "<the current owner, repository and reference>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

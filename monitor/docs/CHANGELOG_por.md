@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Verificador de workflows: ações comprometidas e de risco** (`lint.rules.<rule>.enabled`, todas desligadas): lista incluída e própria de ações comprometidas (`lint.compromised_actions`); com `--use-settings`, só na linha de comandos, avisos publicados, versões acabadas de sair, referências sem ação ou repositório movido e ações não fixadas dentro das compostas, com limite de chamadas (`lint.online.max_calls`).
 - **Verificador de workflows: alterações escondidas em fusões** (`lint.rules.evil_merge.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: espera (cooldown) no Dependabot** (`lint.rules.dependabot_cooldown.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: chamadas ao próprio repositório** (`lint.rules.self_repository.enabled`, desligada; lida ao verificar uma pasta local).

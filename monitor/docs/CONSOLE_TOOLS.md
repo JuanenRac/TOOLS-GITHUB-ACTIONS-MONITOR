@@ -96,6 +96,11 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `self_repository` (`lint.rules.self_repository.enabled`): a workflow calls its own repository by full name and reference. Use the local form ./path so the same commit is run.
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot proposes versions as soon as they are published. Add a cooldown to each ecosystem of dependabot.yml.
 - `evil_merge` (`lint.rules.evil_merge.enabled`): a merge commit changes a file where there was no conflict. Look at what the merge added and move real changes to a reviewed commit.
+- `compromised_action` (`lint.rules.compromised_action.enabled`): an action known to have been compromised. Pin it to a commit checked by you or replace it, and rotate the secrets its runs could read.
+- `advisory_action` (`lint.rules.advisory_action.enabled`): the version of an action has a published security advisory. Move to the fixed version named by the advisory and rotate the secrets if it says so.
+- `composite_action` (`lint.rules.composite_action.enabled`): a composite action uses, further down, an action that is not pinned. Choose an action that pins what it uses, or ask its author to.
+- `fresh_action` (`lint.rules.fresh_action.enabled`): an action version published only a few days ago. Wait out the cooldown before taking it, and pin it by commit.
+- `missing_action` (`lint.rules.missing_action.enabled`): the reference has no action in it, or the repository of the action moved. Name the current owner and repository, and a reference that holds action.yml.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

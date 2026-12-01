@@ -96,6 +96,11 @@
 - `self_repository` (`lint.rules.self_repository.enabled`): ワークフローが自分のリポジトリを完全名と参照で呼び出しています. 同じコミットが実行されるように ./パス の形式を使ってください。
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot が公開直後のバージョンを提案します. dependabot.yml の各エコシステムに cooldown を追加してください。
 - `evil_merge` (`lint.rules.evil_merge.enabled`): マージコミットが競合のないファイルを変更しています. マージが追加した内容を確認し、実際の変更はレビュー済みのコミットに移してください。
+- `compromised_action` (`lint.rules.compromised_action.enabled`): 侵害されたことが知られているアクションです. 自分で確認したコミットに固定するか置き換え、実行で読めたシークレットを更新してください。
+- `advisory_action` (`lint.rules.advisory_action.enabled`): アクションのこのバージョンにはセキュリティ勧告が公開されています. 勧告が示す修正版に移行し、指示があればシークレットを更新してください。
+- `composite_action` (`lint.rules.composite_action.enabled`): 複合アクションが内部で固定されていないアクションを使っています. 内部の参照を固定しているアクションを選ぶか、作者に依頼してください。
+- `fresh_action` (`lint.rules.fresh_action.enabled`): 数日前に公開されたばかりのアクションのバージョンです. 待機期間を過ぎてから採用し、コミットで固定してください。
+- `missing_action` (`lint.rules.missing_action.enabled`): 参照先にアクションがないか、アクションのリポジトリが移動しています. 現在の所有者とリポジトリ、action.yml を含む参照を指定してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

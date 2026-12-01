@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Revisor de workflows: acciones comprometidas y de riesgo** (`lint.rules.<rule>.enabled`, todas apagadas): lista incluida y propia de acciones comprometidas (`lint.compromised_actions`); con `--use-settings`, solo desde la línea de órdenes, avisos publicados, versiones recién salidas, referencias sin acción o repositorio movido y acciones sin fijar dentro de las compuestas, con tope de llamadas (`lint.online.max_calls`).
 - **Revisor de workflows: cambios escondidos en fusiones** (`lint.rules.evil_merge.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: espera (cooldown) en Dependabot** (`lint.rules.dependabot_cooldown.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: llamadas al propio repositorio** (`lint.rules.self_repository.enabled`, apagada; se lee al revisar una carpeta local).

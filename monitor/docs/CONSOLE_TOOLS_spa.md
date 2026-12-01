@@ -96,6 +96,11 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `self_repository` (`lint.rules.self_repository.enabled`): un workflow llama a su propio repositorio por nombre completo y referencia. Usa la forma local ./ruta para ejecutar el mismo commit.
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot propone versiones nada más publicarse. Añade un cooldown a cada ecosistema de dependabot.yml.
 - `evil_merge` (`lint.rules.evil_merge.enabled`): un commit de fusión cambia un fichero en el que no había conflicto. Mira qué añadió la fusión y lleva los cambios reales a un commit revisado.
+- `compromised_action` (`lint.rules.compromised_action.enabled`): una acción que se sabe que fue comprometida. Fíjala a un commit revisado por ti o sustitúyela, y rota los secretos que sus ejecuciones pudieron leer.
+- `advisory_action` (`lint.rules.advisory_action.enabled`): la versión de una acción tiene un aviso de seguridad publicado. Pasa a la versión corregida que indica el aviso y rota los secretos si lo pide.
+- `composite_action` (`lint.rules.composite_action.enabled`): una acción compuesta usa, por dentro, una acción sin fijar. Elige una acción que fije lo que usa o pídeselo a su autor.
+- `fresh_action` (`lint.rules.fresh_action.enabled`): una versión de una acción publicada hace pocos días. Espera a que pase el periodo de enfriamiento y fíjala por commit.
+- `missing_action` (`lint.rules.missing_action.enabled`): la referencia no contiene ninguna acción, o el repositorio de la acción se movió. Pon el propietario y repositorio actuales y una referencia que tenga action.yml.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

@@ -96,6 +96,11 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `self_repository` (`lint.rules.self_repository.enabled`): ein Workflow ruft das eigene Repository mit vollem Namen und Referenz auf. Nutzen Sie die lokale Form ./pfad, damit derselbe Commit läuft.
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot schlägt Versionen sofort nach Veröffentlichung vor. Ergänzen Sie in dependabot.yml je Ökosystem einen cooldown.
 - `evil_merge` (`lint.rules.evil_merge.enabled`): ein Merge-Commit ändert eine Datei ohne Konflikt. Sehen Sie nach, was der Merge hinzufügte, und verschieben Sie echte Änderungen in einen geprüften Commit.
+- `compromised_action` (`lint.rules.compromised_action.enabled`): eine Action, die nachweislich kompromittiert wurde. Fixieren Sie einen selbst geprüften Commit oder ersetzen Sie sie, und rotieren Sie die lesbaren Secrets.
+- `advisory_action` (`lint.rules.advisory_action.enabled`): für die Version einer Action gibt es eine Sicherheitsmeldung. Wechseln Sie auf die korrigierte Version der Meldung und rotieren Sie Secrets, falls verlangt.
+- `composite_action` (`lint.rules.composite_action.enabled`): eine Composite-Action nutzt weiter unten eine nicht fixierte Action. Wählen Sie eine Action, die fixiert, was sie nutzt, oder bitten Sie den Autor darum.
+- `fresh_action` (`lint.rules.fresh_action.enabled`): eine erst vor wenigen Tagen veröffentlichte Action-Version. Warten Sie die Karenzzeit ab und fixieren Sie sie per Commit.
+- `missing_action` (`lint.rules.missing_action.enabled`): die Referenz enthält keine Action, oder das Repository der Action ist umgezogen. Nennen Sie Besitzer und Repository von heute und eine Referenz mit action.yml.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Controllo dei workflow: azioni compromesse e a rischio** (`lint.rules.<rule>.enabled`, tutte spente): elenco incluso e personale di azioni compromesse (`lint.compromised_actions`); con `--use-settings`, solo da riga di comando, avvisi pubblicati, versioni appena uscite, riferimenti senza azione o repository spostato e azioni non fissate dentro quelle composite, con un limite di chiamate (`lint.online.max_calls`).
 - **Controllo dei workflow: modifiche nascoste nelle unioni** (`lint.rules.evil_merge.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: attesa (cooldown) per Dependabot** (`lint.rules.dependabot_cooldown.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: richiami al proprio repository** (`lint.rules.self_repository.enabled`, spenta; letta controllando una cartella locale).

@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: known compromised and risky actions** (`lint.rules.<rule>.enabled`, all off): a built-in and a personal list of compromised actions (`lint.compromised_actions`); with `--use-settings`, from the command line only, published advisories, versions just released, references with no action or a moved repository and unpinned actions inside composite ones, with a limit of calls (`lint.online.max_calls`).
 - **Workflow linter: changes hidden in merge commits** (`lint.rules.evil_merge.enabled`, off; read when a local folder is linted).
 - **Workflow linter: a cooldown for Dependabot** (`lint.rules.dependabot_cooldown.enabled`, off; read when a local folder is linted).
 - **Workflow linter: calls to your own repository** (`lint.rules.self_repository.enabled`, off; read when a local folder is linted).

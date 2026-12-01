@@ -712,6 +712,8 @@
     "moving_tags": [],
     "tag_required": [],
     "allowed_binaries": [],
+    "online": {"max_calls": 40, "cooldown_days": 14},
+    "compromised_actions": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -1000,6 +1002,26 @@
         "severity": "info"
       },
       "evil_merge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "compromised_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "advisory_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "composite_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fresh_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "missing_action": {
         "enabled": false,
         "severity": "warn"
       },

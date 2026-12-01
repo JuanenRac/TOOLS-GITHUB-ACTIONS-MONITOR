@@ -94,6 +94,11 @@ RULES = {      # the order is the one of the settings screen
     "self_repository": _rule("supply_chain", "info", "high", SYNTAX + "#jobsjob_idstepsuses", optional=True),
     "dependabot_cooldown": _rule("maintenance", "info", "high", HARDENING, optional=True),
     "evil_merge": _rule("supply_chain", "warn", "medium", HARDENING, optional=True),
+    "compromised_action": _rule("supply_chain", "bad", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "advisory_action": _rule("supply_chain", "bad", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "composite_action": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "fresh_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "missing_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

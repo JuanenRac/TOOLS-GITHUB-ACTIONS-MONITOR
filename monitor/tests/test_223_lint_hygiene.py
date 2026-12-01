@@ -84,6 +84,11 @@ CASES["tag_pin"] = (
     (uses("a/b@" + SHA), uses("a/b@main"), uses("./local"), uses("slsa-framework/slsa-github-generator/.github/workflows/x.yml@v2.0.0")))
 
 
+CASES["compromised_action"] = (
+    (uses("tj-actions/changed-files@v45"), uses("reviewdog/action-setup@v1")),
+    (uses("tj-actions/changed-files@" + SHA), uses("a/b@v1")))
+
+
 class Lists(unittest.TestCase):
     def test_the_lists_of_the_person(self):
         self.assertEqual(len(lw.lint_text(uses("a/b@rolling"), rules=only("moving_tag", {"moving_tags": ["roll*"]}))), 1)
