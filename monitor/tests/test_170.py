@@ -517,7 +517,8 @@ class TokenOfTheRightAccount(unittest.TestCase):
         script = ("const calls=[];globalThis.window={fetch:async(u,o)=>{calls.push(String(u));return {json:async()=>({token:'T'})}}};\n" + snippet +
                   "\n(async()=>{await window.fetch('/api/settings?account=beta&lang=en',{method:'POST',headers:{}});await window.fetch('/api/settings',{method:'POST',headers:{}});"
                   "await window.fetch('/api/mode?account=org-acme',{method:'POST'});console.log(JSON.stringify(calls))})();")
-        done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+        # The limit only stops a hang: the first start of node on a busy Windows runner can take longer than half a minute.
+        done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=180)
         self.assertEqual(done.returncode, 0, done.stderr)
         calls = json.loads(done.stdout.strip().splitlines()[-1])
         self.assertIn("/api/session-token?account=beta", calls)

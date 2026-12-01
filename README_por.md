@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6388_passing-brightgreen.svg" alt="6388 tests">
+  <img src="https://img.shields.io/badge/Tests-6409_passing-brightgreen.svg" alt="6409 tests">
 </p>
 
 > Vigia os workflows de todos os seus repositórios e diz-lhe, numa página local, o que está a vermelho, o que está encravado e o que o espera.
@@ -64,6 +64,7 @@ Como ler: tudo é **só da Complete**, salvo onde diz *ambas as edições*. **De
 - **Relatórios** a pedido, ou agendados (desligado) ([guia](monitor/docs/REPORT_SCHEDULE_por.md)). TXT, PDF ou JSON de um separador.
 - **Falhas e lições** (ligado, local): um livro de falhas e um resumo antes do push ([LESSONS](monitor/docs/LESSONS_por.md)).
 - **Transferências e tráfego** (desligado): histórico local com CSV; visitas e clones exigem permissão de push ([TRAFFIC](monitor/docs/TRAFFIC_por.md)).
+- **Execuções em curso em direto** (desligado): árvore de execução, tarefas e passos com cronómetros, dependências e fila; registos quando uma tarefa termina ([FOLLOW](monitor/docs/FOLLOW_por.md)).
 - **Frota por função e grupo**; APIs de leitura CCTray e de segurança (desligadas) ([guia](monitor/docs/FLEET_APIS_por.md)).
 
 <a name="writes"></a>
@@ -140,8 +141,8 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 | | |
 |---|---|
 | **Maturidade** | functional |
-| **Testes** | 6388 métodos de teste (`python -m unittest discover -s monitor/tests`) |
-| **Definições** | 1044 definições, todas com ajuda |
+| **Testes** | 6409 métodos de teste (`python -m unittest discover -s monitor/tests`) |
+| **Definições** | 1053 definições, todas com ajuda |
 | **Idiomas** | 8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português) |
 | **Testado no CI em** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_por.md`](monitor/docs/POSTURE_por.md): Postura dos repositórios e da organização, só de leitura
 - [`monitor/docs/COMPLIANCE_por.md`](monitor/docs/COMPLIANCE_por.md): Conformidade: só leitura estrita, política de rede, relatório, retenção e retenção legal, registo de ações assinado e exportado
 - [`monitor/docs/TRAFFIC_por.md`](monitor/docs/TRAFFIC_por.md): Transferências e tráfego
+- [`monitor/docs/FOLLOW_por.md`](monitor/docs/FOLLOW_por.md): Execuções em curso, acompanhadas em direto
 - [`monitor/docs/ECOSYSTEM_TOOLS_por.md`](monitor/docs/ECOSYSTEM_TOOLS_por.md): As ferramentas à volta do monitor e até onde cada uma é suportada
 - [`monitor/docs/EDITIONS_por.md`](monitor/docs/EDITIONS_por.md): Completa e Lite: o que há em cada edição
 - [`monitor/docs/COLLABORATION_por.md`](monitor/docs/COLLABORATION_por.md): Vistas de colaboração e ações opcionais no GitHub

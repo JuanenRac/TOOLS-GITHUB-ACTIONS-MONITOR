@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6388_passing-brightgreen.svg" alt="6388 tests">
+  <img src="https://img.shields.io/badge/Tests-6409_passing-brightgreen.svg" alt="6409 tests">
 </p>
 
 > Watches the workflows of every repository you own and tells you, on one local page, what is red, what is stuck and what is waiting for you.
@@ -64,6 +64,7 @@ How to read it: everything is **Complete only** unless it says *both editions*. 
 - **Reports** on demand, or on a schedule (off) ([guide](monitor/docs/REPORT_SCHEDULE.md)). TXT, PDF or JSON of a tab.
 - **Failures and lessons** (on, local): a book of failures and a brief before a push ([LESSONS](monitor/docs/LESSONS.md)).
 - **Downloads and traffic** (off): a local history with CSV; visits and clones need push access ([TRAFFIC](monitor/docs/TRAFFIC.md)).
+- **Runs in progress, followed live** (off): run, jobs and steps as a tree with moving clocks, dependencies and queue; logs when a job ends ([FOLLOW](monitor/docs/FOLLOW.md)).
 - **Fleet by role and group**; CCTray and security read APIs (off) ([guide](monitor/docs/FLEET_APIS.md)).
 
 <a name="writes"></a>
@@ -140,8 +141,8 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 | | |
 |---|---|
 | **Maturity** | functional |
-| **Tests** | 6388 test methods (`python -m unittest discover -s monitor/tests`) |
-| **Settings** | 1044 settings, all with help |
+| **Tests** | 6409 test methods (`python -m unittest discover -s monitor/tests`) |
+| **Settings** | 1053 settings, all with help |
 | **Languages** | 8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese) |
 | **Tested in the CI on** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -409,6 +410,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE.md`](monitor/docs/POSTURE.md): Posture of repositories and organization, read only
 - [`monitor/docs/COMPLIANCE.md`](monitor/docs/COMPLIANCE.md): Compliance: strict read-only mode, network policy, report, retention and legal hold, signed and exported log of actions
 - [`monitor/docs/TRAFFIC.md`](monitor/docs/TRAFFIC.md): Downloads and traffic
+- [`monitor/docs/FOLLOW.md`](monitor/docs/FOLLOW.md): Runs in progress, followed live
 - [`monitor/docs/ECOSYSTEM_TOOLS.md`](monitor/docs/ECOSYSTEM_TOOLS.md): The tools around the monitor and how far each is supported
 - [`monitor/docs/EDITIONS.md`](monitor/docs/EDITIONS.md): Complete and Lite: what is in each edition
 - [`monitor/docs/COLLABORATION.md`](monitor/docs/COLLABORATION.md): Collaboration views and optional actions on GitHub

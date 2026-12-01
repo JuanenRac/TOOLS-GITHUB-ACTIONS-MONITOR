@@ -40,7 +40,7 @@ PICTURE = {"main_tabs": "document.querySelector('main>.tab.on').scrollIntoView()
            "settings_list": "showTab('cfg');cfgShowTab('interface');document.getElementById('cfg-panels').scrollIntoView({block:'center'});1"}
 PAGE_STEPS = tuple(PICTURE)
 STEPS = ("extensions", "extensions_install", "proposals", "chat", "repo_report", "collaboration", "environment", "environment_confirm", "roles_groups", "posture", "compliance",
-         "external_ci", "external_ci_test", "external_ci_about", "update_notice", "traffic", "about_use",
+         "external_ci", "external_ci_test", "external_ci_about", "update_notice", "traffic", "follow", "about_use",
          "main_tabs", "header_fold", "settings_list")
 
 #: before any script of the page: it records the errors and answers, with invented data, what would write or needs a model or another server
@@ -168,6 +168,8 @@ LIB = r"""
       window.supplyNotice.show({version:"9.9.9",current:"2.2.0",notes:window.__notes||"",changelog:"https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/blob/main/monitor/CHANGELOG.md"});return until(dialog)},
     async traffic(){await tab("repos");const box=await until(()=>$id("traffic-box")&&$id("traffic-box").querySelector("details")&&$id("traffic-box"),20000);if(!box)return null;
       open(box);return box},
+    async follow(){await tab("now");const box=await until(()=>$id("follow-box")&&$id("follow-box").querySelector("ol")&&$id("follow-box"),20000);if(!box)return null;
+      open(box);box.scrollIntoView();return box},
     async about_use(){await tab("now");openAbout();const note=await until(()=>$id("about-i-use-it-note"));return note&&note.closest(".dlg-box")},
     async group(){return until(()=>document.querySelector("#list li")&&document.body)}
   };

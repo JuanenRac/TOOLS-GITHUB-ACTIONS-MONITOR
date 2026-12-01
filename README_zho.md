@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6388_passing-brightgreen.svg" alt="6388 tests">
+  <img src="https://img.shields.io/badge/Tests-6409_passing-brightgreen.svg" alt="6409 tests">
 </p>
 
 > 监视你所有仓库的工作流，并在一个本地页面上告诉你：哪些是红的、哪些卡住了、哪些在等你处理。
@@ -64,6 +64,7 @@
 - **报告**可随时生成,也可定时生成(默认关闭)([指南](monitor/docs/REPORT_SCHEDULE_zho.md))。标签页可存为 TXT、PDF 或 JSON。
 - **失败与经验**(默认开启,本地):失败记录簿和推送前简报([LESSONS](monitor/docs/LESSONS_zho.md))。
 - **下载量与流量**(默认关闭):本地历史和 CSV;访问和克隆数据需要推送权限([TRAFFIC](monitor/docs/TRAFFIC_zho.md))。
+- **实时跟踪进行中的运行**（默认关闭）：运行、作业、步骤的树形视图，含计时、依赖和排队；作业结束后可看日志（[FOLLOW](monitor/docs/FOLLOW_zho.md)）。
 - **按角色和分组查看机群**;CCTray 和安全只读 API(默认关闭)([指南](monitor/docs/FLEET_APIS_zho.md))。
 
 <a name="writes"></a>
@@ -140,8 +141,8 @@
 | | |
 |---|---|
 | **成熟度** | functional |
-| **测试** | 6388 个测试方法(`python -m unittest discover -s monitor/tests`) |
-| **设置** | 1044 个设置,均有帮助 |
+| **测试** | 6409 个测试方法(`python -m unittest discover -s monitor/tests`) |
+| **设置** | 1053 个设置,均有帮助 |
 | **语言** | 8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语) |
 | **CI 测试平台** | ubuntu, windows,Python 3.11, 3.13 |
 
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_zho.md`](monitor/docs/POSTURE_zho.md): 仓库与组织的安全态势(只读)
 - [`monitor/docs/COMPLIANCE_zho.md`](monitor/docs/COMPLIANCE_zho.md): 合规: 严格只读、网络策略、报告、保留与法律保留、签名并导出的操作日志
 - [`monitor/docs/TRAFFIC_zho.md`](monitor/docs/TRAFFIC_zho.md): 下载与流量
+- [`monitor/docs/FOLLOW_zho.md`](monitor/docs/FOLLOW_zho.md): 实时跟踪进行中的运行
 - [`monitor/docs/ECOSYSTEM_TOOLS_zho.md`](monitor/docs/ECOSYSTEM_TOOLS_zho.md): 监控器周边工具及其支持程度
 - [`monitor/docs/EDITIONS_zho.md`](monitor/docs/EDITIONS_zho.md): 完整版与 Lite: 各版型包含什么
 - [`monitor/docs/COLLABORATION_zho.md`](monitor/docs/COLLABORATION_zho.md): 协作视图与可选的 GitHub 操作

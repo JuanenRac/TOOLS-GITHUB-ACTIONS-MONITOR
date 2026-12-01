@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6388_passing-brightgreen.svg" alt="6388 tests">
+  <img src="https://img.shields.io/badge/Tests-6409_passing-brightgreen.svg" alt="6409 tests">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -64,6 +64,7 @@
 - **レポート**は随時、または定期実行(オフ)([ガイド](monitor/docs/REPORT_SCHEDULE_jpn.md))。タブは TXT、PDF、JSON で保存できます。
 - **失敗と教訓**(オン、ローカル):失敗の記録帳とプッシュ前の要約([LESSONS](monitor/docs/LESSONS_jpn.md))。
 - **ダウンロード数とトラフィック**(オフ):ローカル履歴と CSV。訪問とクローンにはプッシュ権限が必要です([TRAFFIC](monitor/docs/TRAFFIC_jpn.md))。
+- **実行中の実行をライブ表示**（オフ）：実行、ジョブ、ステップのツリーと時計、依存関係、待ち行列。ジョブ終了後にログ（[FOLLOW](monitor/docs/FOLLOW_jpn.md)）。
 - **役割・グループ別のフリート**。CCTray とセキュリティの読み取り API(オフ)([ガイド](monitor/docs/FLEET_APIS_jpn.md))。
 
 <a name="writes"></a>
@@ -140,8 +141,8 @@
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テストメソッド 6388 件(`python -m unittest discover -s monitor/tests`) |
-| **設定** | 設定 1044 件、すべてヘルプ付き |
+| **テスト** | テストメソッド 6409 件(`python -m unittest discover -s monitor/tests`) |
+| **設定** | 設定 1053 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
 
@@ -405,6 +406,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_jpn.md`](monitor/docs/POSTURE_jpn.md): リポジトリと組織のセキュリティ体制(読み取り専用)
 - [`monitor/docs/COMPLIANCE_jpn.md`](monitor/docs/COMPLIANCE_jpn.md): コンプライアンス: 厳格な読み取り専用、ネットワークポリシー、レポート、保持と訴訟ホールド、署名とエクスポートされる操作ログ
 - [`monitor/docs/TRAFFIC_jpn.md`](monitor/docs/TRAFFIC_jpn.md): ダウンロードとトラフィック
+- [`monitor/docs/FOLLOW_jpn.md`](monitor/docs/FOLLOW_jpn.md): 実行中の実行をライブで追跡
 - [`monitor/docs/ECOSYSTEM_TOOLS_jpn.md`](monitor/docs/ECOSYSTEM_TOOLS_jpn.md): モニター周辺のツールとサポート水準
 - [`monitor/docs/EDITIONS_jpn.md`](monitor/docs/EDITIONS_jpn.md): 完全版と Lite: 各エディションの内容
 - [`monitor/docs/COLLABORATION_jpn.md`](monitor/docs/COLLABORATION_jpn.md): 共同作業の表示と任意の GitHub 操作
