@@ -87,6 +87,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): le propriétaire de l'action n'existe plus ou le dépôt a été renommé. Vérifiez qui répond aujourd'hui sous ce nom et figez le vrai dépôt sur un commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): le commit figé n'est pas la version indiquée en commentaire. Figez le commit de cette étiquette ou corrigez le commentaire.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): le commit figé n'est sur aucune étiquette, tête de branche ni branche principale. Il n'existe peut-être que dans un fork : figez le commit d'une étiquette publiée.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): le digest de l'image est celui d'une plateforme, pas celui de l'index de son étiquette. Épinglez le digest de l'index (celui de l'étiquette) pour que chaque architecture trouve son image.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): l'étiquette de l'image pointe maintenant vers une autre image, ou le registre n'a plus ce digest. Relisez le digest de l'étiquette et mettez l'épinglage à jour, ou choisissez une image qui existe encore.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

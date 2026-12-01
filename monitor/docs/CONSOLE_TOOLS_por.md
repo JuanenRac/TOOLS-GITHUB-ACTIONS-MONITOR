@@ -87,6 +87,8 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): o proprietário da ação já não existe ou o repositório mudou de nome. Verifique quem responde hoje por esse nome e fixe o repositório verdadeiro num commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): o commit fixado não é a versão indicada no comentário. Fixe o commit dessa etiqueta ou corrija o comentário.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): o commit fixado não está numa etiqueta, ponta de ramo ou no ramo principal. Pode existir apenas num fork: fixe o commit de uma etiqueta publicada.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): o digest da imagem é o de uma plataforma, não o do índice da sua etiqueta. Fixe o digest do índice (o da etiqueta) para que cada arquitetura encontre a sua imagem.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): a etiqueta da imagem aponta agora para outra imagem, ou o registo já não tem esse digest. Leia de novo o digest da etiqueta e atualize a fixação, ou escolha uma imagem que ainda exista.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

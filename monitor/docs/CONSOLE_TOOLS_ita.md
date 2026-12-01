@@ -87,6 +87,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): il proprietario dell'azione non esiste più o il repository è stato rinominato. Controlla chi risponde oggi con quel nome e fissa il repository reale a un commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): il commit fissato non è la versione indicata nel commento. Fissa il commit di quel tag o correggi il commento.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): il commit fissato non è su un tag, una punta di ramo o il ramo principale. Potrebbe esistere solo in un fork: fissa il commit di un tag pubblicato.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): il digest dell'immagine è quello di una piattaforma, non quello dell'indice della sua etichetta. Fissa il digest dell'indice (quello dell'etichetta) così ogni architettura trova la sua immagine.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): l'etichetta dell'immagine punta ora a un'altra immagine, oppure il registro non ha più quel digest. Rileggi il digest dell'etichetta e aggiorna il pin, oppure scegli un'immagine che esiste ancora.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

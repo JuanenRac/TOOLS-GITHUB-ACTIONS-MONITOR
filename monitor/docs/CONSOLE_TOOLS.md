@@ -87,6 +87,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): the owner of the action is gone or the repository was renamed. Check who answers under that name now and pin the real repository to a commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): the pinned commit is not the version its comment names. Pin the commit of that tag, or correct the comment.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): the pinned commit is not on a tag, a branch tip or the default branch. It may exist only in a fork: pin a commit of a published tag.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): the digest of an image is that of one platform, not of the index of its tag. Pin the digest of the index (the one of the tag) so that every architecture finds its image.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): the tag of the image points to another image now, or the registry no longer has that digest. Read the digest of the tag again and update the pin, or choose an image that still exists.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

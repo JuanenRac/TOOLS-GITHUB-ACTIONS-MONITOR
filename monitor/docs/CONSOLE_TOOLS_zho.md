@@ -87,6 +87,8 @@
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): action 的所有者已不存在或仓库已改名. 确认现在该名称由谁持有，并将真正的仓库固定到某个提交。
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定的提交与注释所写版本不一致. 固定该标签对应的提交，或更正注释。
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定的提交不在任何标签、分支顶端或默认分支上. 它可能只存在于某个 fork：请固定已发布标签的提交。
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): 镜像的摘要属于单个平台，而不是其标签的索引. 固定索引（即标签）的摘要，使每种架构都能找到自己的镜像。
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): 镜像的标签现在指向另一个镜像，或者镜像仓库已不再有该摘要. 重新读取标签的摘要并更新固定值，或选择仍然存在的镜像。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

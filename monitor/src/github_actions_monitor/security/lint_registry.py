@@ -87,6 +87,8 @@ RULES = {      # the order is the one of the settings screen
     "repo_jacking": _rule("supply_chain", "bad", "medium", HARDENING, optional=True, kinds={"owner_gone": "high"}),
     "ref_version_mismatch": _rule("supply_chain", "warn", "high", HARDENING, optional=True),
     "impostor_commit": _rule("supply_chain", "bad", "low", HARDENING, optional=True, kinds={"unknown_commit": "medium"}),
+    "image_index_digest": _rule("reliability", "info", "high", HARDENING, optional=True),
+    "image_stale_digest": _rule("maintenance", "warn", "medium", HARDENING, optional=True, kinds={"gone": "high"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

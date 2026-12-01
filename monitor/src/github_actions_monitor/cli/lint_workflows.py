@@ -65,8 +65,8 @@ import sys
 from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
-from github_actions_monitor.integrations import action_health, action_refs  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_supply, lint_validity  # noqa: E402
+from github_actions_monitor.integrations import action_health, action_refs, image_digests  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_images, lint_model, lint_policy, lint_registry, lint_supply, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -288,6 +288,11 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_supply.scan(lines, add, {rule for rule in lint_supply.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
+    if maintenance is not None and any((rules.get(r) or {}).get("enabled", False) for r in image_digests.RULES):
+        asked = [r for r in image_digests.RULES if (rules.get(r) or {}).get("enabled", False)]
+        for number, image, span in lint_images.refs(lines):
+            for rule, what, why in maintenance.images.findings(image, asked):
+                add(rule, number, what, kind=why, span=span)
     if rules.get("_exposure"):
         by_exposure(found, lint_attack.triggers(lines))
     return lint_model.seal(found)

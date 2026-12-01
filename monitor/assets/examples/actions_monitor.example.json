@@ -982,6 +982,14 @@
         "enabled": false,
         "severity": "bad"
       },
+      "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

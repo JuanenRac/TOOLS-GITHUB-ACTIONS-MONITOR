@@ -87,6 +87,8 @@
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): アクションの所有者が存在しないか、リポジトリ名が変わっています. 現在その名前を持つのが誰かを確認し、本来のリポジトリをコミットで固定してください。
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定したコミットがコメントのバージョンと一致しません. そのタグのコミットを固定するか、コメントを直してください。
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定したコミットがタグ・ブランチ先端・既定ブランチのいずれにもありません. フォークにしか存在しない可能性があります。公開されたタグのコミットを固定してください。
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): イメージのダイジェストがタグのインデックスではなく 1 つのプラットフォームのものです. 各アーキテクチャが自分のイメージを見つけられるよう、(タグの) インデックスのダイジェストを固定してください。
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): イメージのタグが別のイメージを指しているか、レジストリにそのダイジェストがもうありません. タグのダイジェストを読み直して固定を更新するか、まだ存在するイメージを選んでください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

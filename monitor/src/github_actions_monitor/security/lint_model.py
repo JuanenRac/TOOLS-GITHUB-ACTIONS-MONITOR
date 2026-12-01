@@ -138,6 +138,8 @@ def expectation(rule, detail=""):
         "repo_jacking": (detail, "<an action whose owner exists under that name>"),
         "ref_version_mismatch": (detail, "<the commit of the tag the comment names>"),
         "impostor_commit": (detail, "<a commit of a tag or of the default branch>"),
+        "image_index_digest": (detail, "<the digest of the index of the tag, not of one platform>"),
+        "image_stale_digest": (detail, "<the digest the tag points to now>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

@@ -87,6 +87,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): der Besitzer der Action ist weg oder das Repository wurde umbenannt. Prüfe, wer heute unter dem Namen antwortet, und fixiere das echte Repository auf einen Commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): der fixierte Commit ist nicht die Version aus dem Kommentar. Fixiere den Commit dieses Tags oder korrigiere den Kommentar.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): der fixierte Commit liegt auf keinem Tag, Branch-Ende oder Hauptzweig. Er könnte nur in einem Fork existieren: fixiere den Commit eines veröffentlichten Tags.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): der Digest des Images gehört zu einer Plattform, nicht zum Index seines Tags. Fixieren Sie den Digest des Index (den des Tags), damit jede Architektur ihr Image findet.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): das Tag des Images zeigt jetzt auf ein anderes Image, oder die Registry hat diesen Digest nicht mehr. Lesen Sie den Digest des Tags neu und aktualisieren Sie die Fixierung, oder wählen Sie ein Image, das noch existiert.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 
