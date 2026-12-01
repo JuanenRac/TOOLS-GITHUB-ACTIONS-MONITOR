@@ -114,3 +114,7 @@ Los grupos son `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`
 ## Formatos de salida
 
 `--format github` dentro de un workflow anota las líneas. `--template '{file}:{line} {rule}'` compone tu propia línea. `--policy-schema > lint_policy.schema.json` ayuda al editor.
+
+## Resumen y pull requests
+
+`--summary` explica la pasada. En la comprobación de un PR: `--changed-from origin/main`. Si git no puede comparar, el código de salida es 2, nunca un resultado limpio.

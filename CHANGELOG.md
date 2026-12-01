@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Workflow linter: run summary and pull request mode.** `--summary` says what was read, skipped (and why) and read through GitHub; `--changed-from REF` shows only the workflow files the change touches.
 - **Workflow linter: more outputs.** `--format github` (annotations on the line), `--template TEXT` with a fixed set of fields and `--policy-schema`, the JSON Schema of the policy file.
 - **Workflow linter: start-up helpers.** `--list-rules`, `--select RULE`, `--repos-file FILE` (up to 50 repositories) and `--init FILE`, which writes a first policy from what is found.
 - **Workflow linter: groups of rules.** `--group`, `--skip-group` and `disabled_groups` of the policy choose rules by category; `--breakdown` gives findings and a score for each.

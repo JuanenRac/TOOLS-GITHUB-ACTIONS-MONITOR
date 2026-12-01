@@ -5570,5 +5570,10 @@
  "lint.init_written": "ポリシーを {name} に書き出しました（指摘 {n} 件）。",
  "lint.help_format": "出力形式: text、json、github（アノテーション）",
  "lint.help_template": "{file}、{line}、{rule}、{severity} などを含むこのテキストで指摘ごとに 1 行",
- "lint.help_policy_schema": "ポリシーファイルの JSON Schema を出力して終了"
+ "lint.help_policy_schema": "ポリシーファイルの JSON Schema を出力して終了",
+ "lint.help_summary": "読んだもの、省略した理由、呼び出し回数を表示",
+ "lint.help_changed_from": "この git ref 以降に変更されたワークフローのみ（PR の対象）",
+ "lint.bad_ref": "{ref} と比較できません: {reason}",
+ "lint.run_summary": "実行: ローカル {files} ファイル、リモート {remote} リポジトリ、GitHub 経由の読み取り {calls} 回、省略 {skipped} 件。",
+ "lint.unchanged_files": "指摘のある未変更ファイル"
 }

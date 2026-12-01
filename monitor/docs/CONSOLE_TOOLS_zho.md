@@ -114,3 +114,7 @@
 ## 输出格式
 
 在工作流中使用 `--format github` 会为行添加注释。`--template '{file}:{line} {rule}'` 自定义行格式。`--policy-schema > lint_policy.schema.json` 供编辑器使用。
+
+## 摘要与拉取请求
+
+`--summary` 说明本次运行。在 PR 检查中使用 `--changed-from origin/main`。若 git 无法比较，退出码为 2，绝不视为通过。

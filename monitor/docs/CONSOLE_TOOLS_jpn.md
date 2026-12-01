@@ -114,3 +114,7 @@
 ## 出力形式
 
 ワークフロー内の `--format github` は行に注記します。`--template '{file}:{line} {rule}'` で独自の行を作れます。`--policy-schema > lint_policy.schema.json` はエディターを補助します。
+
+## 要約とプルリクエスト
+
+`--summary` は実行内容を説明します。PR の検査では `--changed-from origin/main`。git が比較できない場合は終了コード 2 で、問題なしにはなりません。

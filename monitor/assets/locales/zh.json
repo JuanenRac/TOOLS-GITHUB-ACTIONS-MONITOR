@@ -5570,5 +5570,10 @@
  "lint.init_written": "策略已写入 {name}（发现 {n} 条结果）。",
  "lint.help_format": "输出格式：text、json 或 github（注释）",
  "lint.help_template": "按此文本每条结果输出一行，可用 {file}、{line}、{rule}、{severity} 等",
- "lint.help_policy_schema": "输出策略文件的 JSON Schema 后退出"
+ "lint.help_policy_schema": "输出策略文件的 JSON Schema 后退出",
+ "lint.help_summary": "说明读取了什么、跳过了什么及原因、发出的调用",
+ "lint.help_changed_from": "仅此 git 引用之后改动的工作流（PR 涉及部分）",
+ "lint.bad_ref": "无法与 {ref} 比较：{reason}",
+ "lint.run_summary": "本次运行：本地文件 {files} 个，远程仓库 {remote} 个，经 GitHub 读取仓库 {calls} 次，跳过 {skipped} 项。",
+ "lint.unchanged_files": "有结果的未改动文件"
 }

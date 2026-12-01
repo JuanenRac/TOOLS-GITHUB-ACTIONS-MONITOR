@@ -5570,5 +5570,10 @@
  "lint.init_written": "Richtlinie nach {name} geschrieben ({n} Befund(e) gesehen).",
  "lint.help_format": "Ausgabeform: text, json oder github (Anmerkungen)",
  "lint.help_template": "eine Zeile je Befund aus diesem Text mit {file}, {line}, {rule}, {severity}...",
- "lint.help_policy_schema": "das JSON-Schema der Richtliniendatei ausgeben und beenden"
+ "lint.help_policy_schema": "das JSON-Schema der Richtliniendatei ausgeben und beenden",
+ "lint.help_summary": "sagen, was gelesen, was übersprungen wurde und warum, und die Aufrufe",
+ "lint.help_changed_from": "nur seit dieser Git-Referenz geänderte Workflows (was der PR berührt)",
+ "lint.bad_ref": "Vergleich mit {ref} nicht möglich: {reason}",
+ "lint.run_summary": "Lauf: {files} lokale Datei(en), {remote} entfernte(s) Repository(s), {calls} Repository-Abruf(e) über GitHub, {skipped} übersprungen.",
+ "lint.unchanged_files": "unveränderte Dateien mit Befunden"
 }

@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Linter de workflows: resumo da passagem e modo PR.** `--summary` diz o que foi lido, omitido (e porquê) e lido pelo GitHub; `--changed-from REF` mostra só os workflows tocados pela alteração.
 - **Linter de workflows: mais saídas.** `--format github` (anotações na linha), `--template TEXTO` com um conjunto fixo de campos e `--policy-schema`, o JSON Schema do ficheiro de política.
 - **Linter de workflows: ajudas para começar.** `--list-rules`, `--select REGRA`, `--repos-file FICHEIRO` (até 50 repositórios) e `--init FICHEIRO`, que escreve uma primeira política com o que encontra.
 - **Linter de workflows: grupos de regras.** `--group`, `--skip-group` e `disabled_groups` da política escolhem por categoria; `--breakdown` dá resultados e nota de cada uma.

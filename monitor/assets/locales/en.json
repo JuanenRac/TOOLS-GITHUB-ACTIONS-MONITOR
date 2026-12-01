@@ -5570,5 +5570,10 @@
  "lint.init_written": "Policy written to {name} ({n} finding(s) seen).",
  "lint.help_format": "shape of the output: text, json or github (annotations)",
  "lint.help_template": "one line per finding from this text with {file}, {line}, {rule}, {severity}...",
- "lint.help_policy_schema": "print the JSON Schema of the policy file and exit"
+ "lint.help_policy_schema": "print the JSON Schema of the policy file and exit",
+ "lint.help_summary": "say what was read, what was skipped and why, and the calls made",
+ "lint.help_changed_from": "only the workflow files changed since this git ref (what the pull request touches)",
+ "lint.bad_ref": "Cannot compare with {ref}: {reason}",
+ "lint.run_summary": "Run: {files} local file(s), {remote} remote repository(ies), {calls} repository read(s) through GitHub, {skipped} skipped.",
+ "lint.unchanged_files": "unchanged files with findings"
 }

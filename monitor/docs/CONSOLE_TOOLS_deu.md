@@ -114,3 +114,7 @@ Die Gruppen sind `supply_chain`, `permissions`, `secrets`, `injection`, `trigger
 ## Ausgabeformate
 
 `--format github` in einem Workflow kommentiert die Zeilen. `--template '{file}:{line} {rule}'` baut eine eigene Zeile. `--policy-schema > lint_policy.schema.json` hilft dem Editor.
+
+## Übersicht und Pull Requests
+
+`--summary` erklärt den Lauf. In einer PR-Prüfung: `--changed-from origin/main`. Kann git nicht vergleichen, ist der Exit-Code 2, nie ein sauberes Ergebnis.

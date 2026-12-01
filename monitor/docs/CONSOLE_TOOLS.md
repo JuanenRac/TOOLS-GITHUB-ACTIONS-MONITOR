@@ -114,3 +114,7 @@ The groups are `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`
 ## Output formats
 
 `--format github` inside a workflow annotates the lines. `--template '{file}:{line} {rule}'` makes your own line. `--policy-schema > lint_policy.schema.json` helps an editor.
+
+## Run summary and pull requests
+
+`--summary` explains the run. In a pull request check: `--changed-from origin/main`. If git cannot compare, the exit code is 2, never a clean result.

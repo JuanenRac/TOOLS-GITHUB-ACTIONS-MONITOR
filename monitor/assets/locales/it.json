@@ -5570,5 +5570,10 @@
  "lint.init_written": "Policy scritta in {name} ({n} risultato/i visti).",
  "lint.help_format": "formato dell'uscita: text, json o github (annotazioni)",
  "lint.help_template": "una riga per risultato da questo testo con {file}, {line}, {rule}, {severity}...",
- "lint.help_policy_schema": "stampa il JSON Schema del file di policy ed esci"
+ "lint.help_policy_schema": "stampa il JSON Schema del file di policy ed esci",
+ "lint.help_summary": "indica cosa è stato letto, saltato e perché, e le chiamate fatte",
+ "lint.help_changed_from": "solo i workflow cambiati da questo riferimento git (ciò che tocca la PR)",
+ "lint.bad_ref": "Impossibile confrontare con {ref}: {reason}",
+ "lint.run_summary": "Passaggio: {files} file locali, {remote} repository remoti, {calls} lettura/e di repository tramite GitHub, {skipped} saltati.",
+ "lint.unchanged_files": "file invariati con risultati"
 }

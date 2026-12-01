@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -600,6 +600,8 @@ def main(argv=None):
     ap.add_argument("--format", choices=("text", "json", "github"), default="text", help=i18n.t("lint.help_format"))
     ap.add_argument("--template", metavar="TEXT", help=i18n.t("lint.help_template"))
     ap.add_argument("--policy-schema", action="store_true", help=i18n.t("lint.help_policy_schema"))
+    ap.add_argument("--summary", action="store_true", help=i18n.t("lint.help_summary"))
+    ap.add_argument("--changed-from", metavar="REF", help=i18n.t("lint.help_changed_from"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -626,6 +628,13 @@ def main(argv=None):
         except ValueError as error:
             print(i18n.t("lint.bad_repos_file", name=args.repos_file, reason=str(error)), file=sys.stderr)
             return EXIT_NOT_READ
+    changed, skipped, calls = None, [], 0
+    if args.changed_from:
+        try:
+            changed = lint_run.changed_workflows((args.paths or ["."])[0], args.changed_from)
+        except ValueError as error:
+            print(i18n.t("lint.bad_ref", ref=args.changed_from[:80], reason=str(error)), file=sys.stderr)
+            return EXIT_NOT_READ
     known = set()
     if args.baseline:
         try:
@@ -648,6 +657,7 @@ def main(argv=None):
     for path in args.paths or ([] if args.remote or args.repos_file else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += found
+        skipped += problems
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
             unread += 1
@@ -660,10 +670,14 @@ def main(argv=None):
             topic = lint_exempt.exempt_topic(repo_topics(name), args.exempt_topic)
             if topic:
                 print(i18n.t("lint.topic_exempt", name=name, topic=topic), file=sys.stderr)
+                skipped.append((name, "topic:" + topic))
                 continue
         found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules)
         findings += [dict(f, repo=name) for f in found]
         unread += 1 if failure else 0
+        if failure:
+            skipped.append((name, failure))
+        calls += 0 if args.anon else 1
     if health is not None:
         _say_maintenance(health.summary())
     if args.init:
@@ -675,6 +689,14 @@ def main(argv=None):
             return EXIT_NOT_READ
         print(i18n.t("lint.init_written", name=args.init, n=len(findings)))
         return 0
+    if changed is not None:
+        skipped.append((i18n.t("lint.unchanged_files"), str(len({f["file"] for f in findings} - {f["file"] for f in lint_run.only(findings, changed)}))))
+        findings = lint_run.only(findings, changed)
+    if args.summary:      # on the standard error, so the result on the standard output keeps its shape
+        read = sum(len(workflow_files(p)) for p in args.paths or ([] if args.remote else ["."]))
+        print(i18n.t("lint.run_summary", files=read, remote=len(args.remote or []), calls=calls, skipped=len(skipped)), file=sys.stderr)
+        for name, reason in skipped:
+            print(f"  {name}: {reason}", file=sys.stderr)
     findings = lint_ignore.keep(findings, specs, args.exclude_path, args.exclude_message, lambda rule: i18n.t("lint.rule." + rule), args.never_suppress)
     if args.preview_ignore:      # says what an exemption would hide; hides nothing
         hidden, kept = lint_exempt.preview(findings, args.preview_ignore, never=args.never_suppress)
