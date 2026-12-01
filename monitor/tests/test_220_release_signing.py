@@ -190,8 +190,8 @@ class TheUpdater(base.Base):
     def install(self, version="2.0.8"):
         return base.make_install(self.tmp / "i", version, base.config_from_defaults("2.0.8"))
 
-    def of(self, root, source):
-        return mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=base.NO_MONITOR, keys=(PUBLIC,))
+    def of(self, root, source, **kw):
+        return mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=base.NO_MONITOR, keys=(PUBLIC,), **kw)
 
     def codes(self, plan):
         return {c["code"]: c["severity"] for c in plan["checks"]}
@@ -224,9 +224,15 @@ class TheUpdater(base.Base):
         plan = up.plan("2.3.0", {})
         self.assertEqual(self.codes(plan).get("sig_version"), "block")
 
-    def test_an_older_release_without_signature_only_warns_and_a_wrong_one_still_blocks(self):
+    def test_an_older_release_without_signature_needs_the_express_permission_and_a_wrong_one_still_blocks(self):
         root = self.install("2.0.4")
-        plan = self.of(root, SignedSource({"2.0.8": self.zip_of("2.0.8")}, seed=None)).plan("2.0.8", {})
+        before = base.tree_hash(root)
+        refused = self.of(root, SignedSource({"2.0.8": self.zip_of("2.0.8")}, seed=None))
+        plan = refused.plan("2.0.8", {})
+        self.assertEqual((self.codes(plan).get("sig_refused"), plan["blocked"]), ("block", True))
+        self.assertFalse(refused.apply("2.0.8", {})["ok"])
+        self.assertEqual(base.tree_hash(root), before)
+        plan = self.of(root, SignedSource({"2.0.8": self.zip_of("2.0.8")}, seed=None), allow_unsigned=True).plan("2.0.8", {})
         self.assertEqual((self.codes(plan).get("sig_unsigned"), plan["blocked"]), ("warn", False))
         plan = self.of(root, SignedSource({"2.0.8": self.zip_of("2.0.8")}, seed=OTHER_SEED)).plan("2.0.8", {})
         self.assertEqual((self.codes(plan).get("sig_bad"), plan["blocked"]), ("block", True))
@@ -244,7 +250,7 @@ class TheUpdater(base.Base):
         self.assertEqual((plan["signature"], plan["blocked"]), ("valid", False))
 
     def test_the_texts_of_the_signature_exist_in_the_eight_languages(self):
-        for key in ("c.sig_ok", "c.sig_bad", "c.sig_missing", "c.sig_unsigned", "c.sig_version"):
+        for key in ("c.sig_ok", "c.sig_bad", "c.sig_missing", "c.sig_unsigned", "c.sig_version", "c.sig_refused"):
             for lang in mu.LANGS:
                 self.assertTrue(mu._CAT[lang][key], (lang, key))
 

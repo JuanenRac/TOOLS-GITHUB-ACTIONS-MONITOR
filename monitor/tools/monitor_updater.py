@@ -173,6 +173,7 @@ _add("c.unverified", "This zip cannot be checked against a published SHA-256 (lo
 _add("c.sig_ok", "The release is signed by the project: the Ed25519 signature of SHA256SUMS is valid and names this zip.", "La release está firmada por el proyecto: la firma Ed25519 de SHA256SUMS es válida y nombra este zip.", "Das Release ist vom Projekt signiert: die Ed25519-Signatur von SHA256SUMS ist gültig und nennt dieses Zip.", "La version est signée par le projet : la signature Ed25519 de SHA256SUMS est valide et désigne ce zip.", "La release è firmata dal progetto: la firma Ed25519 di SHA256SUMS è valida e indica questo zip.", "このリリースはプロジェクトが署名しています。SHA256SUMS の Ed25519 署名は有効で、この zip を指しています。", "该发布由项目签名：SHA256SUMS 的 Ed25519 签名有效且指向此 zip。", "A versão está assinada pelo projeto: a assinatura Ed25519 de SHA256SUMS é válida e indica este zip.")
 _add("c.sig_bad", "The signature of the release is NOT valid for this zip: nothing was changed.", "La firma de la release NO es válida para este zip: no se cambió nada.", "Die Signatur des Releases ist für dieses Zip NICHT gültig: nichts wurde geändert.", "La signature de la version n'est PAS valide pour ce zip : rien n'a été modifié.", "La firma della release NON è valida per questo zip: nulla è stato modificato.", "リリースの署名はこの zip に対して無効です。何も変更していません。", "发布签名对此 zip 无效：未做任何更改。", "A assinatura da versão NÃO é válida para este zip: nada foi alterado.")
 _add("c.sig_missing", "Version {version} must be signed and no signature was found (SHA256SUMS.ed25519.sig next to SHA256SUMS): nothing was changed.", "La versión {version} debe estar firmada y no se encontró la firma (SHA256SUMS.ed25519.sig junto a SHA256SUMS): no se cambió nada.", "Version {version} muss signiert sein, aber es wurde keine Signatur gefunden (SHA256SUMS.ed25519.sig neben SHA256SUMS): nichts wurde geändert.", "La version {version} doit être signée et aucune signature n'a été trouvée (SHA256SUMS.ed25519.sig à côté de SHA256SUMS) : rien n'a été modifié.", "La versione {version} deve essere firmata e la firma non è stata trovata (SHA256SUMS.ed25519.sig accanto a SHA256SUMS): nulla è stato modificato.", "バージョン {version} には署名が必須ですが、見つかりません（SHA256SUMS と同じ場所の SHA256SUMS.ed25519.sig）。何も変更していません。", "版本 {version} 必须带签名，但未找到签名（与 SHA256SUMS 同目录的 SHA256SUMS.ed25519.sig）：未做任何更改。", "A versão {version} tem de estar assinada e não foi encontrada a assinatura (SHA256SUMS.ed25519.sig junto de SHA256SUMS): nada foi alterado.")
+_add("c.sig_refused", "Version {version} carries no signature: nothing was changed. To install it anyway, run the updater with --allow-unsigned.", "La versión {version} no lleva firma: no se ha cambiado nada. Para instalarla de todos modos, ejecute el actualizador con --allow-unsigned.", "Version {version} hat keine Signatur: nichts wurde geändert. Um sie trotzdem zu installieren, den Aktualisierer mit --allow-unsigned starten.", "La version {version} n'a pas de signature : rien n'a été modifié. Pour l'installer quand même, lancez la mise à jour avec --allow-unsigned.", "La versione {version} non ha firma: nulla è stato modificato. Per installarla comunque, avvia l'aggiornatore con --allow-unsigned.", "バージョン {version} には署名がありません。何も変更していません。それでもインストールする場合は --allow-unsigned を付けてアップデーターを実行してください。", "版本 {version} 没有签名：未做任何更改。如仍要安装，请使用 --allow-unsigned 运行更新器。", "A versão {version} não tem assinatura: nada foi alterado. Para a instalar mesmo assim, execute o atualizador com --allow-unsigned.")
 _add("c.sig_unsigned", "Version {version} was published without a signature: only the SHA-256 is checked. From that version on the updater checks no signatures: to come back to 2.2.0 or later use the monitor_updater.py published with that release.", "La versión {version} se publicó sin firma: solo se comprueba el SHA-256. Desde esa versión el actualizador no comprueba firmas: para volver a la 2.2.0 o posterior use el monitor_updater.py publicado con esa versión.", "Version {version} wurde ohne Signatur veröffentlicht: nur der SHA-256 wird geprüft. Ab dieser Version prüft der Aktualisierer keine Signaturen: für die Rückkehr zu 2.2.0 oder neuer die mit jenem Release veröffentlichte monitor_updater.py verwenden.", "La version {version} a été publiée sans signature : seul le SHA-256 est vérifié. À partir de cette version, la mise à jour ne vérifie plus de signatures : pour revenir à la 2.2.0 ou plus récente, utilisez le monitor_updater.py publié avec cette version.", "La versione {version} è stata pubblicata senza firma: viene controllato solo lo SHA-256. Da quella versione l'aggiornatore non controlla firme: per tornare alla 2.2.0 o successiva usa il monitor_updater.py pubblicato con quella versione.", "バージョン {version} は署名なしで公開されています。SHA-256 のみを確認します。 そのバージョンのアップデーターは署名を確認しません。2.2.0 以降に戻るには、そのリリースで公開された monitor_updater.py を使ってください。", "版本 {version} 发布时没有签名：仅校验 SHA-256。该版本的更新器不校验签名：要回到 2.2.0 或更高版本，请使用随该版本发布的 monitor_updater.py。", "A versão {version} foi publicada sem assinatura: só é verificado o SHA-256. A partir dessa versão o atualizador não verifica assinaturas: para voltar à 2.2.0 ou posterior use o monitor_updater.py publicado com essa versão.")
 _add("c.sig_version", "The signed zip holds version {found}, not {version}: nothing was changed.", "El zip firmado contiene la versión {found}, no la {version}: no se cambió nada.", "Das signierte Zip enthält Version {found}, nicht {version}: nichts wurde geändert.", "Le zip signé contient la version {found}, pas la {version} : rien n'a été modifié.", "Lo zip firmato contiene la versione {found}, non la {version}: nulla è stato modificato.", "署名済み zip の中身は {version} ではなくバージョン {found} です。何も変更していません。", "已签名的 zip 内是版本 {found} 而非 {version}：未做任何更改。", "O zip assinado contém a versão {found}, não a {version}: nada foi alterado.")
 _add("c.disk", "Not enough free space: {need} MB needed, {free} MB free in {where}.", "No hay espacio libre suficiente: hacen falta {need} MB y quedan {free} MB en {where}.", "Zu wenig freier Platz: {need} MB nötig, {free} MB frei in {where}.", "Espace libre insuffisant : {need} Mo nécessaires, {free} Mo libres dans {where}.", "Spazio libero insufficiente: servono {need} MB, ne restano {free} MB in {where}.", "空き容量が不足: {where} に {need} MB 必要ですが {free} MB しかありません。", "可用空间不足：{where} 需要 {need} MB，仅剩 {free} MB。", "Sem espaço livre suficiente: são precisos {need} MB e restam {free} MB em {where}.")
@@ -1442,7 +1443,8 @@ def resolve_launchers(read_old, product, registry, installed_version):
 
 
 class Updater:
-    def __init__(self, root, source=None, backups=None, env=None, emit=None, probe=None, lang=None, keys=None):
+    def __init__(self, root, source=None, backups=None, env=None, emit=None, probe=None, lang=None, keys=None, allow_unsigned=False):
+        self.allow_unsigned = allow_unsigned is True      # the express permission to install a zip with no signature (--allow-unsigned); never for a version that must be signed
         self.keys = tuple(RELEASE_KEYS if keys is None else keys)      # the keys that may sign a release; only the tests give others
         self.root = Path(root).resolve()
         self.source = source or GitHubSource()
@@ -1583,6 +1585,8 @@ class Updater:
             add("sig_bad", "block")
         elif signature == "absent" and signature_required(to):
             add("sig_missing", "block", version=to)
+        elif signature == "absent" and not self.allow_unsigned:
+            add("sig_refused", "block", version=to)
         else:
             if signature == "valid":
                 add("sig_ok", "info")
@@ -1764,6 +1768,9 @@ class Updater:
         signature = prep["signature"]      # the files were downloaded again: they are judged again
         if signature == "invalid" or (signature == "absent" and signature_required(plan["target"])):
             report.update(code=FETCH_FAILED, error=tr("c.sig_bad") if signature == "invalid" else tr("c.sig_missing", version=plan["target"]))
+            return report
+        if signature != "valid" and not self.allow_unsigned:
+            report.update(code=FETCH_FAILED, error=tr("c.sig_refused", version=plan["target"]))
             return report
         folders = self.folders()
         installed, to = plan["installed"], plan["target"]
@@ -2843,6 +2850,7 @@ def build_parser():
     parser.add_argument("--status-file", help="write the progress of apply/rollback to this JSON file (the page of the monitor reads it)")
     parser.add_argument("--edition", choices=("complete", "lite"))
     parser.add_argument("--allow-downgrade", action="store_true")
+    parser.add_argument("--allow-unsigned", action="store_true", help="install a zip that carries no signature (versions before 2.2.0 only; without this nothing unsigned is installed)")
     parser.add_argument("--allow-container", action="store_true", help="work inside a container anyway (the image is not replaced by this)")
     parser.add_argument("--no-gh", action="store_true", help="do not use the gh tool")
     parser.add_argument("--backups", help="folder of copies")
@@ -2902,7 +2910,7 @@ def main(argv=None, out=None, inp=input):
         return GitHubSource(prefer_gh=not args.no_gh)
 
     def make_updater(local=None):
-        return Updater(root, make_source(local), backups=args.backups, lang=args.lang)
+        return Updater(root, make_source(local), backups=args.backups, lang=args.lang, allow_unsigned=args.allow_unsigned)
 
     command = args.command or ("tk" if args.tk else "console" if args.console else "web")
     say = lambda text="": print(text, file=out)        # noqa: E731

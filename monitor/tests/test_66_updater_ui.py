@@ -31,7 +31,7 @@ class Fixture(unittest.TestCase):
         self.root = make_install(self.tmp / "i", "2.0.4", config_from_defaults("2.0.4"))
 
     def make_updater(self, local=None):
-        return mu.Updater(self.root, local or FakeSource({"2.0.8": self.zip, "2.0.4": build_zip(self.tmp / "z4.zip", "2.0.4")}), backups=self.tmp / "copies", env={}, probe=NO_MONITOR)
+        return mu.Updater(self.root, local or FakeSource({"2.0.8": self.zip, "2.0.4": build_zip(self.tmp / "z4.zip", "2.0.4")}), backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True)
 
 
 class Page(Fixture):
@@ -206,7 +206,7 @@ class CommandLine(Fixture):
     def run_cli(self, *argv, answers=()):
         out = io.StringIO()
         it = iter(answers)
-        code = mu.main(["--dir", str(self.root), "--backups", str(self.tmp / "copies"), "--zip", str(self.zip), *argv], out, lambda prompt="": next(it))
+        code = mu.main(["--dir", str(self.root), "--backups", str(self.tmp / "copies"), "--zip", str(self.zip), "--allow-unsigned", *argv], out, lambda prompt="": next(it))
         return code, out.getvalue()
 
     def test_status_plan_apply_history_rollback_and_their_exit_codes(self):
