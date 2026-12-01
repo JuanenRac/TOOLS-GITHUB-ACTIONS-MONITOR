@@ -938,6 +938,10 @@
         "enabled": false,
         "severity": "bad"
       },
+      "no_actions_updates": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

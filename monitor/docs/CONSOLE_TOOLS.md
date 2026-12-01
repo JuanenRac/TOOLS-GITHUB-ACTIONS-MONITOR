@@ -79,6 +79,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `outdated_action` (`lint.rules.outdated_action.enabled`): a popular action in a version that runs on a retired Node. Move to a current major version of the action.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner of the action is one letter away from a popular one. Check the owner letter by letter before trusting it.
 - `lint.scripts.enabled`: with `hidden_unicode` on, the scripts the workflows run and the ones under `.github` are read too.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nothing keeps the actions of the repository up to date. Add a github-actions entry to .github/dependabot.yml, or use Renovate.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

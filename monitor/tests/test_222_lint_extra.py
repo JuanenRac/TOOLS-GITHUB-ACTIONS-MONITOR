@@ -53,5 +53,20 @@ class Scripts(unittest.TestCase):
         self.assertTrue(lw.settings({"lint": {"scripts": {"enabled": True}}})["rules"]["_scripts"])
 
 
+class ActionUpdates(unittest.TestCase):
+    WORKFLOW = job("      - uses: actions/checkout@v4\n")
+
+    def found(self, files, *names):
+        with repo({".github/workflows/ci.yml": self.WORKFLOW, **files}) as folder:
+            return [f["rule"] for f in lw.lint_path(folder, rules_with(*names))]
+
+    def test_missing_and_present(self):
+        self.assertEqual(self.found({}), [])
+        self.assertEqual(self.found({}, "no_actions_updates"), ["no_actions_updates"])
+        self.assertEqual(self.found({".github/dependabot.yml": "updates:\n  - package-ecosystem: npm\n"}, "no_actions_updates"), ["no_actions_updates"])
+        self.assertEqual(self.found({".github/dependabot.yml": "updates:\n  - package-ecosystem: \"github-actions\"\n"}, "no_actions_updates"), [])
+        self.assertEqual(self.found({"renovate.json": "{}"}, "no_actions_updates"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

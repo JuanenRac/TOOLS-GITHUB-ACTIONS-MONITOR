@@ -79,6 +79,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `outdated_action` (`lint.rules.outdated_action.enabled`): eine verbreitete Aktion in einer Version mit ausgemustertem Node. Wechseln Sie auf eine aktuelle Hauptversion der Aktion.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): der Besitzer der Aktion unterscheidet sich um einen Buchstaben von einem bekannten. Prüfen Sie den Besitzer Buchstabe für Buchstabe, bevor Sie ihm vertrauen.
 - `lint.scripts.enabled`: mit aktivem `hidden_unicode` werden auch die ausgeführten Skripte und die unter `.github` gelesen.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nichts hält die Actions des Repositorys aktuell. Füge in .github/dependabot.yml einen Eintrag github-actions hinzu oder nutze Renovate.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

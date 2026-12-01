@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: missing action updates** (`lint.rules.no_actions_updates.enabled`, off): a repository that uses actions and has neither a Dependabot entry for github-actions nor Renovate.
 - **Workflow linter: hidden characters in scripts** (`lint.scripts.enabled`, off): the rule `hidden_unicode` also reads the scripts the workflows run.
 - **Workflow linter: 6 optional rules about files that cannot do what they say** (`lint.rules.<rule>.enabled`, all off): a job that needs or reads a job that is not there, an expression that reads a missing step, two steps with the same id, a schedule GitHub cannot follow, a popular action on a retired Node and an action owner one letter away from a popular one.
 - **Workflow linter: 19 more optional rules** (`lint.rules.<rule>.enabled`, all off): write access that no step uses, publishing with a stored credential, secrets parsed out of their mask, obfuscated code, outside text in an input that runs it, access to the host, secrets sent to other hosts, code of a pull request next to secrets or being built with privileges, moving pull request refs, outputs that carry outside text, releases without concurrency or signature, old runner syntax, loose installs, mutable remote code, app keys in pull request runs, pins without a version note and broad triggers. The hidden failures rule also sees || echo and set +e.

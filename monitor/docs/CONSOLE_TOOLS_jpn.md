@@ -79,6 +79,7 @@
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
 - `lint.scripts.enabled`: `hidden_unicode` がオンのとき、実行されるスクリプトと `.github` 配下のスクリプトも読みます。
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：リポジトリのアクションを最新に保つ仕組みがありません。.github/dependabot.yml に github-actions の項目を追加するか、Renovate を使ってください
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

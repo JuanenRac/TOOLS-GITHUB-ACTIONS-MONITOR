@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_scripts, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_project, lint_registry, lint_scripts, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -417,8 +417,10 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
         label = str(file.relative_to(root)).replace("\\", "/") if root and Path(root) in file.parents else file.name
         out += lint_text(text, label, rules, maintenance)
     base = repo_root(path, root)
-    if (rules or {}).get("_scripts") and base is not None:
+    if base is not None and workflow_files(path):
         texts = {file.name: _read_inside(base, ".github/workflows/" + file.name) or "" for file in workflow_files(path)}
+        out += lint_project.scan(texts, lambda name: _read_inside(base, name), rules or settings(None)["rules"])
+    if base is not None and (rules or {}).get("_scripts"):
         under = sorted(p.relative_to(base).as_posix() for p in (base / ".github").rglob("*") if p.suffix in lint_scripts.SUFFIXES and p.is_file())[:lint_scripts.MAX_FILES]
         out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules), under)
     cfg = (rules or {}).get("container_input_name") or {}
@@ -485,6 +487,8 @@ def _lint_repo(repo, texts, rules, ignore, maintenance, read=None):
     """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
     mine = lint_policy.rules_for(rules, repo)
     found = [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance)]
+    if read is not None and texts:
+        found += lint_project.scan(texts, read, mine or settings(None)["rules"])
     if read is not None and (mine or {}).get("_scripts"):
         found += lint_scripts.scan(texts, read, lambda text, name: lint_text(text, name, mine))
     return [f for f in found if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]

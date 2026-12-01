@@ -79,6 +79,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `outdated_action` (`lint.rules.outdated_action.enabled`): une action répandue dans une version qui utilise un Node retiré. Passez à une version majeure actuelle de l'action.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): le propriétaire de l'action diffère d'une lettre d'un propriétaire connu. Vérifiez le propriétaire lettre par lettre avant de lui faire confiance.
 - `lint.scripts.enabled`: avec `hidden_unicode` activée, les scripts exécutés et ceux de `.github` sont lus aussi.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): rien ne tient à jour les actions du dépôt. Ajoutez une entrée github-actions dans .github/dependabot.yml, ou utilisez Renovate.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

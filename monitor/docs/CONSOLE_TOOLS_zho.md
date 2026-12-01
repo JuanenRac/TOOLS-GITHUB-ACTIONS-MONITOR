@@ -79,6 +79,7 @@
 - `outdated_action` (`lint.rules.outdated_action.enabled`): 常用操作的版本仍在使用已停用的 Node. 升级到该操作的当前主版本。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
 - `lint.scripts.enabled`: 启用 `hidden_unicode` 时，也读取被运行的脚本和 `.github` 下的脚本。
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：没有任何机制让仓库的 action 保持最新。在 .github/dependabot.yml 中添加 github-actions 条目，或使用 Renovate
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
