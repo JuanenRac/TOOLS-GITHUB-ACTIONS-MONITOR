@@ -67,6 +67,15 @@ class Refs:
             return None if sha in family.values() else "other_commit"
         return "no_such_tag" if len(tags) < 100 else None      # a longer list was not read whole: say nothing
 
+    def immutable(self, owner, repo, tag):
+        """True when the tag has a release that GitHub keeps immutable (the tag cannot be moved to another commit any more); False when it has none or it is not immutable; None when it was not read."""
+        if not re.match(r"^[A-Za-z0-9._+-]{1,128}\Z", tag or ""):
+            return None
+        answer = self._get(f"repos/{owner}/{repo}/releases/tags/{tag}")
+        if answer is MISSING:
+            return False
+        return answer.get("immutable") is True if isinstance(answer, dict) else None
+
     def impostor(self, owner, repo, sha):
         base = f"repos/{owner}/{repo}"
         for what in ("tags", "branches"):

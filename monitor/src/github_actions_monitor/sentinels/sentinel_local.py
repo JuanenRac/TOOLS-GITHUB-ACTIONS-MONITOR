@@ -1337,7 +1337,7 @@ class Sentinel:
     def _action_health(self, cfg):
         """The look-up of archived and unmaintained actions for this scan of the linter (rule `archived_action`, information only), or None when the rule is off. Reading costs calls of the shared allowance:
         the reads of a scan are capped by `lint.maintenance.max_calls_per_tick`, by the hourly budget of the Sentinel and by the same gate of the allowance as A10; without budget only what is already known is used."""
-        if not any((cfg["rules"].get(r) or {}).get("enabled") for r in ("archived_action", "repo_jacking", "ref_version_mismatch", "impostor_commit", "image_index_digest", "image_stale_digest")):
+        if not cfg["rules"].get("_immutable") and not any((cfg["rules"].get(r) or {}).get("enabled") for r in ("archived_action", "repo_jacking", "ref_version_mismatch", "impostor_commit", "image_index_digest", "image_stale_digest")):
             return None
         mine = cfg["maintenance"]
         if self.action_health is None:

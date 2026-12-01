@@ -131,6 +131,7 @@ def settings(config):
     if not isinstance(user, dict):
         return out
     out["rules"]["_actions"] = lint_supply.lists(user.get("actions"))      # not a rule: the lists of forbidden_action
+    out["rules"]["_immutable"] = isinstance(user.get("immutable_tags"), dict) and user["immutable_tags"].get("enabled") is True
     out["rules"]["_exposure"] = isinstance(user.get("exposure"), dict) and user["exposure"].get("enabled") is True
     branches = user.get("branches") if isinstance(user.get("branches"), dict) else {}
     most = branches.get("max")
@@ -229,6 +230,8 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                 own = spec.split("/", 1)[0].lower() in own_owners
                 if own and own_mode == "ignore":
                     pass
+                elif rules.get("_immutable") and maintenance is not None and _immutable_tag(maintenance, spec):
+                    pass      # a tag of an immutable release cannot move: it holds the same code as a commit
                 else:
                     add("unpinned_uses", number, spec, severity="info" if (own and own_mode == "info") else None, kind="own" if own else "third_party", span=uses.span(1))
                 if own and spec.split("@", 1)[1].lower() in MOVING_REFS:
@@ -296,6 +299,13 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     if rules.get("_exposure"):
         by_exposure(found, lint_attack.triggers(lines))
     return lint_model.seal(found)
+
+
+def _immutable_tag(maintenance, spec):
+    """`lint.immutable_tags.enabled`: True when the action is pinned to a tag whose release GitHub keeps immutable (one read, inside the cap of calls)."""
+    name = action_health.owner_repo(spec)
+    ref = spec.split("@", 1)[1]
+    return bool(name) and bool(re.match(r"^v?\d", ref)) and maintenance.refs.immutable(name[0], name[1], ref) is True
 
 
 ANYONE_EVENTS = ("pull_request_target", "issues", "issue_comment", "discussion", "discussion_comment", "fork", "watch", "workflow_run")

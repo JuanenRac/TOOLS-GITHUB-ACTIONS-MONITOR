@@ -706,6 +706,9 @@
     "exposure": {
       "enabled": false
     },
+    "immutable_tags": {
+      "enabled": false
+    },
     "branches": {
       "enabled": false,
       "max": 5

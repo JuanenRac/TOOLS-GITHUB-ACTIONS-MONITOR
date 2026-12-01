@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: tags of immutable releases** (`lint.immutable_tags.enabled`, off): an action pinned to a version tag is not reported as unpinned when GitHub keeps the release of that tag immutable, since the tag can no longer move. One read per tag, inside the cap of `lint.maintenance.max_calls_per_tick`.
 - **Failures filed by refused identity exchange** (`lessons.oidc_exchange`, off): a red whose log shows that the cloud, Vault or octo-sts refused to exchange the identity token of the run is filed under its own kind, `oidc_exchange`, with a lesson that points at the trust policy.
 - **Workflow linter: property tests with a fixed seed.** Hundreds of broken and hostile files made by cutting, repeating, swapping and breaking lines of real shapes are linted with every rule on: the linter must return in time, with findings that point inside the file, the same ones every time and whatever the line endings.
 - **Alerts that explain more** (`ai_alerts.diagnose.startup_lint` and `ai_alerts.diagnose.executed_refs`, both off, they need the diagnosis): a run that GitHub did not start gets the line of its workflow file that stopped it (the validity rules of the linter, no log needed), and a tag or a branch that ran another commit than the last time is named in the alert (the commit each action really ran is read from the log of the first job and kept per repository).
