@@ -118,6 +118,15 @@ class RequestDeadline:
         finally:
             self.stop_deadline()
 
+    def parse_request(self):
+        """A request target is a path of this server: one that does not start with "/" is answered 400, so it is never glued to an address."""
+        if not super().parse_request():
+            return False
+        if not self.path.startswith("/"):
+            self.send_error(400)
+            return False
+        return True
+
     def send_response_only(self, code, message=None):
         if code >= 200:
             self.stop_deadline()

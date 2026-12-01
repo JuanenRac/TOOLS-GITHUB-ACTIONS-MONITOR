@@ -301,7 +301,8 @@ def _me(handler, config, cfg):
 
 
 def _endpoint(handler, config, cfg, method, path):
-    if not localguard.local_request_ok(handler.headers, handler.server.server_address[1]):
+    door = bool(getattr(handler, "local_door", False) is True or getattr(handler, "door", False) is True)      # the second local port is plain HTTP and has its own names
+    if not localguard.local_request_ok(handler.headers, handler.server.server_address[1], door=door):
         return fail(handler, "forbidden", 403)      # one check, before any answer: a page on another name learns nothing, not even that a monitor is here
     if path == "/login":
         if method != "GET":
@@ -364,10 +365,10 @@ def _endpoint(handler, config, cfg, method, path):
         return False
     if path == "/api/auth/password":
         token, _ = presented_token(handler.headers, cfg)
-        code = auth.change_own_password(storage, context["user"], body.get("current"), body.get("new"), cfg, keep_token=token)
+        code = auth.change_own_password(storage, context["user"], body.get("current"), body.get("new"), cfg, keep_token=token, local=at_this_computer(handler))
         auth.audit(cfg, "password", context["user"], context["role"], address, path, "ok" if not code else "denied", code)
         if code:
-            return fail(handler, code, 400 if code != "invalid_credentials" else 403)
+            return fail(handler, code, {"invalid_credentials": 403, "locked": 429}.get(code, 400))
         _send(handler, {"ok": True})
         return False
     if path.startswith("/api/auth/me/notify"):
