@@ -94,6 +94,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `reusable_call` (`lint.rules.reusable_call.enabled`): ein Aufruf eines wiederverwendbaren Workflows passt nicht zu dessen Deklaration. Übergib nur deklarierte Eingaben und Secrets, alle erforderlichen, und rufe eine Datei mit workflow_call auf.
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): ein Workflow liest eine Eingabe oder ein Secret, das er nicht deklariert. Deklariere es unter workflow_call oder workflow_dispatch oder korrigiere den Namen.
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: übergibt eine Eingabe, die die Action nicht deklariert. Verwende eine in der action.yml dieser Action aufgeführte Eingabe.
+- `--uses` gibt je `uses:` einen Datensatz aus (Form, Ref, Fixierung, Versionshinweis). Gelesen wird zeilenweise: ein `uses:` aus Ankern oder Flow-Mappings wird nicht gesehen.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

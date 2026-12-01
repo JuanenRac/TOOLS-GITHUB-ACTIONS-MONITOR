@@ -5335,6 +5335,7 @@
  "lint.help_questions": "逐个作业显示：谁能启动它、引入谁的内容、是否运行，并标注已证实、推定或未知",
  "lint.question_row": "{job}（第 {line} 行）：门槛 {gate}；内容 {content}；运行 {runs}",
  "lint.help_check_with": "按 action 的 action.yml 校验 with:；通过 gh 读取第三方定义（最多 20 次调用）",
+ "lint.help_uses": "为每个 uses: 输出一条记录（形式、ref、固定方式、版本注释）；不做评判",
  "lint.help_check_actions": "还通过 gh 查询文件所用的 Action 是否已归档(仅提供信息;无法连接 GitHub 时会说明)",
  "lint.help_inactive_years": "与 --check-actions 相同,并报告 N 年没有推送的 Action(1 到 10)",
  "lint.maintenance_offline": "无法从 GitHub 读取 {n} 个 Action(没有网络或没有权限):它们未被判断,因此不会给出相关提示。",

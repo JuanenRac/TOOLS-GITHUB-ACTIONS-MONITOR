@@ -94,6 +94,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `reusable_call` (`lint.rules.reusable_call.enabled`): a call of a reusable workflow does not match what it declares. Pass only declared inputs and secrets, pass the required ones and call a file that has workflow_call.
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): a workflow reads an input or a secret that it does not declare. Declare it under workflow_call or workflow_dispatch, or correct the name.
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: passes an input that the action does not declare. Use an input listed in the action.yml of that action.
+- `--uses` prints one record for every `uses:` (form, ref, how it is pinned, version note). It reads the file by lines: a `uses:` built with anchors or flow mappings is not seen.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

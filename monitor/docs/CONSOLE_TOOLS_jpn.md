@@ -94,6 +94,7 @@
 - `reusable_call` (`lint.rules.reusable_call.enabled`)：再利用ワークフローの呼び出しが宣言と一致しません。宣言された入力とシークレットだけを渡し、必須のものを指定し、workflow_call を持つファイルを呼び出してください
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：宣言していない入力やシークレットをワークフローが参照しています。workflow_call か workflow_dispatch で宣言するか、名前を直してください
 - `unknown_with` (`lint.rules.unknown_with.enabled`)：with: がアクションの宣言していない入力を渡しています。そのアクションの action.yml にある入力を使ってください
+- `--uses` は `uses:` ごとに記録（形式、ref、固定方法、バージョン注記）を表示します。行単位で読むため、アンカーやフロー形式で作られた `uses:` は見えません。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

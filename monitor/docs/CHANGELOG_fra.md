@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : un enregistrement par action utilisée** (`--uses`) : forme, ref, fixation et note de version, avec les limites décrites.
 - **Linter de workflows : entrées des actions** (`lint.rules.unknown_with.enabled`, désactivé) : `with:` est vérifié contre le action.yml des actions locales ; avec `--check-with`, la commande lit aussi celui des actions tierces (20 appels au plus).
 - **Linter de workflows : workflows réutilisables** (`lint.rules.<rule>.enabled`, désactivé) : l'appelant face aux déclarations de l'appelé, et entrées ou secrets lus sans déclaration.
 - **Linter de workflows : trois questions par job** (`--questions`) : qui peut le lancer, quel contenu il prend et s'il s'exécute, chacune prouvée, supposée ou inconnue.

@@ -5335,6 +5335,7 @@
  "lint.help_questions": "muestra, por cada job, quién puede arrancarlo, de quién toma contenido y si corre, marcando probado, supuesto o desconocido",
  "lint.question_row": "{job} (línea {line}): puerta {gate}; contenido {content}; corre {runs}",
  "lint.help_check_with": "comprueba with: contra el action.yml de las actions; lee por gh los de terceros (como mucho 20 llamadas)",
+ "lint.help_uses": "muestra un registro por cada uses: (forma, ref, cómo está fijado, nota de versión); no se juzga nada",
  "lint.help_check_actions": "consulta además con gh si las acciones que usan los ficheros están archivadas (solo informa; lo dice si no se puede llegar a GitHub)",
  "lint.help_inactive_years": "como --check-actions y además avisa de una acción sin cambios desde hace N años (de 1 a 10)",
  "lint.maintenance_offline": "No se pudieron leer {n} acción(es) en GitHub (sin red o sin acceso): no se han juzgado, así que no se avisa de ellas.",

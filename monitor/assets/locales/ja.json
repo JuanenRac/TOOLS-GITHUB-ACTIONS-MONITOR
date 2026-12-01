@@ -5335,6 +5335,7 @@
  "lint.help_questions": "ジョブごとに、誰が起動できるか、誰の内容を取り込むか、実行されるかを、証明済み・推定・不明の別で表示する",
  "lint.question_row": "{job}（{line} 行）: 関門 {gate}、内容 {content}、実行 {runs}",
  "lint.help_check_with": "with: をアクションの action.yml と照合する。外部アクションの分は gh で読む（最大 20 回）",
+ "lint.help_uses": "uses: ごとに 1 件の記録（形式、ref、固定方法、バージョン注記）を表示する。評価はしない",
  "lint.help_check_actions": "ファイルが使うアクションがアーカイブ済みかどうかを gh でも調べます(情報のみ。GitHub に接続できないときはそう表示します)",
  "lint.help_inactive_years": "--check-actions と同じで、さらに N 年間プッシュのないアクションも報告します(1~10)",
  "lint.maintenance_offline": "GitHub から {n} 件のアクションを読み取れませんでした(ネットワークなし、またはアクセス権なし)。判定していないため、それらについての通知は出しません。",

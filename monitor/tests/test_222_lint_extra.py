@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE / "tests"))
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
 from github_actions_monitor.integrations import action_inputs  # noqa: E402
-from github_actions_monitor.security import lint_expr, lint_reach  # noqa: E402
+from github_actions_monitor.security import lint_expr, lint_reach, lint_uses  # noqa: E402
 
 SHA = "a" * 40
 HIDDEN = chr(0x202E)
@@ -194,6 +194,15 @@ class WithInputs(unittest.TestCase):
             self.assertEqual(action_inputs.Reader(read, Path(folder)).text("o/r@" + SHA), self.ACTION)
             self.assertIsNone(reader.text("o/../r@v1"))
         self.assertEqual(len(asked), 1)
+
+class UsesRecords(unittest.TestCase):
+    def test_every_form(self):
+        text = job("".join("      - uses: %s\n" % u for u in ("a/b@" + SHA + " # v1.2.3", "a/b/c@main", "./local", "docker://alpine:3", "o/r/.github/workflows/x.yml@v1", "a/b")))
+        got = [(r["form"], r["ref_kind"], r["version_note"]) for r in lint_uses.records(text)]
+        self.assertEqual(got, [("action", "sha", "v1.2.3"), ("action", "name", ""), ("local_action", "local", ""), ("docker", "name", ""), ("reusable_workflow", "name", ""), ("action", "none", "")])
+        self.assertEqual([lint_uses.classify(t) for t in (text, "name: a\nruns:\n  using: composite\n", "version: 2\nupdates: []\n", "a: 1\n")], list(lint_uses.KINDS))
+        with repo({".github/workflows/ci.yml": text}) as folder:
+            self.assertEqual(lw.main(["--uses", folder]), 0)
 
 
 if __name__ == "__main__":

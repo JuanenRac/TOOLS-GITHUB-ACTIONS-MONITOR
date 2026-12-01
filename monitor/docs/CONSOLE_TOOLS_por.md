@@ -94,6 +94,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `reusable_call` (`lint.rules.reusable_call.enabled`): a chamada a um workflow reutilizável não corresponde ao que ele declara. Passe apenas entradas e segredos declarados, passe os obrigatórios e chame um ficheiro com workflow_call.
 - `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): um workflow lê uma entrada ou um segredo que não declara. Declare-o em workflow_call ou workflow_dispatch, ou corrija o nome.
 - `unknown_with` (`lint.rules.unknown_with.enabled`): with: passa uma entrada que a action não declara. Use uma entrada indicada no action.yml dessa action.
+- `--uses` mostra um registo por cada `uses:` (forma, ref, como está fixado, nota de versão). Lê por linhas: um `uses:` feito com âncoras ou mapas em linha não é visto.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

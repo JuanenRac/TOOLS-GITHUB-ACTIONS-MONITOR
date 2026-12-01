@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -608,12 +608,35 @@ def show_questions(paths, as_json=False):
     return 0 if rows else EXIT_NOT_READ
 
 
+def show_uses(paths, as_json=False):
+    """Prints the record of every `uses:` of the workflow files and of the composite actions of the repository."""
+    rows = []
+    for path in paths:
+        base = repo_root(path)
+        files = [(".github/workflows/" + f.name, f) for f in workflow_files(path)]
+        if base is not None:
+            files += [(f.relative_to(base).as_posix(), f) for f in sorted(base.glob(".github/actions/*/action.y*ml")) + sorted(base.glob("action.y*ml"))]
+        for label, file in files:
+            try:
+                with open(file, "r", encoding="utf-8", errors="replace") as handle:
+                    rows += lint_uses.records(handle.read(MAX_TEXT), label)
+            except OSError as error:
+                print(i18n.t("lint.path_unread", name=str(file), reason=type(error).__name__), file=sys.stderr)
+    if as_json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+    else:
+        for row in rows:
+            print("%s:%d: %s %s %s %s" % (row["file"], row["line"], row["form"], row["uses"], row["ref_kind"], row["version_note"]))
+    return 0 if rows else EXIT_NOT_READ
+
+
 def main(argv=None):
     i18n.cli_language()
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
     ap.add_argument("paths", nargs="*", help=i18n.t("lint.help_paths"))
     ap.add_argument("--questions", action="store_true", help=i18n.t("lint.help_questions"))
     ap.add_argument("--check-with", action="store_true", help=i18n.t("lint.help_check_with"))
+    ap.add_argument("--uses", action="store_true", help=i18n.t("lint.help_uses"))
     ap.add_argument("--json", action="store_true", help=i18n.t("lint.help_json"))
     ap.add_argument("--details", action="store_true", help=i18n.t("lint.help_details"))
     ap.add_argument("--fail-on", choices=SEVERITIES, default="bad", help=i18n.t("lint.help_fail_on"))
@@ -627,6 +650,8 @@ def main(argv=None):
         i18n.set_language(args.lang)
     if args.questions:      # read-only and local: the three questions of every job, nothing is judged
         return show_questions(args.paths or ["."], args.json)
+    if args.uses:
+        return show_uses(args.paths or ["."], args.json)
     findings = []
     unread = 0
     health, rules = None, None
