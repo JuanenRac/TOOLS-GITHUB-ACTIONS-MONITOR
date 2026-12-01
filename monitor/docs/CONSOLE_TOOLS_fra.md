@@ -94,6 +94,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): un binaire compilé est stocké dans le dépôt. Construisez-le en CI, ou notez-le dans lint.allowed_binaries avec son sha256.
 - `sts_policy` (`lint.rules.sts_policy.enabled`): une politique octo-sts est trop large, accorde l'écriture ou manque pour un workflow qui la demande. Indiquez un sujet exact, n'accordez que le nécessaire et gardez une politique par identité.
 - `self_repository` (`lint.rules.self_repository.enabled`): un workflow appelle son propre dépôt par nom complet et référence. Utilisez la forme locale ./chemin pour exécuter le même commit.
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot propose les versions dès leur publication. Ajoutez un cooldown à chaque écosystème de dependabot.yml.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

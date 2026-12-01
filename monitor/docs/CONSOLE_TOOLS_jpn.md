@@ -94,6 +94,7 @@
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): コンパイル済みバイナリがリポジトリに保存されています. CI でビルドするか、sha256 を付けて lint.allowed_binaries に登録してください。
 - `sts_policy` (`lint.rules.sts_policy.enabled`): octo-sts の信頼ポリシーが広すぎる、書き込みを許可している、または利用するワークフロー用が存在しません. subject を正確に指定し、必要な権限だけを与え、使う ID ごとにポリシーを用意してください。
 - `self_repository` (`lint.rules.self_repository.enabled`): ワークフローが自分のリポジトリを完全名と参照で呼び出しています. 同じコミットが実行されるように ./パス の形式を使ってください。
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot が公開直後のバージョンを提案します. dependabot.yml の各エコシステムに cooldown を追加してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

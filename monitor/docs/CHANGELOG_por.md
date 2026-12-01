@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Verificador de workflows: espera (cooldown) no Dependabot** (`lint.rules.dependabot_cooldown.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: chamadas ao próprio repositório** (`lint.rules.self_repository.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: políticas octo-sts** (`lint.rules.sts_policy.enabled`, desligada; lida ao verificar uma pasta local).
 - **Verificador de workflows: binários guardados no repositório** (`lint.rules.versioned_binary.enabled`, desligada; lida ao verificar uma pasta local).

@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查:Dependabot 的冷却期** (`lint.rules.dependabot_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:对自身仓库的调用** (`lint.rules.self_repository.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:octo-sts 信任策略** (`lint.rules.sts_policy.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:仓库中的二进制文件** (`lint.rules.versioned_binary.enabled`,默认关闭;检查本地文件夹时读取)。

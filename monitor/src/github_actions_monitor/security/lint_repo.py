@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository", "dependabot_cooldown")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
@@ -268,6 +268,20 @@ def _self(root, add):
                 add("self_repository", name, number, found.group(1), "full_name")
 
 
+def _dependabot(root, add):
+    for name in (".github/dependabot.yml", ".github/dependabot.yaml"):
+        text = read(root, name)
+        if text is None:
+            continue
+        lines = text.splitlines()
+        starts = [(i, m.group(1)) for i, line in enumerate(lines) for m in [re.match(r"\s*-\s+package-ecosystem\s*:\s*['\"]?([a-z-]{1,40})", line)] if m]
+        for position, (start, ecosystem) in enumerate(starts):
+            end = starts[position + 1][0] if position + 1 < len(starts) else len(lines)
+            if not any(re.match(r"\s+cooldown\s*:", lines[i]) for i in range(start + 1, end)):
+                add("dependabot_cooldown", name, start + 1, ecosystem, "missing")
+        return
+
+
 def scan(root, add, on, lists=None):
     """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
@@ -288,3 +302,5 @@ def scan(root, add, on, lists=None):
         _policies(root, add)
     if "self_repository" in on:
         _self(root, add)
+    if "dependabot_cooldown" in on:
+        _dependabot(root, add)

@@ -995,6 +995,10 @@
         "enabled": false,
         "severity": "info"
       },
+      "dependabot_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

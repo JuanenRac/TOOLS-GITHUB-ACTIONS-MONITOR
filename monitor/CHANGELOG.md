@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: a cooldown for Dependabot** (`lint.rules.dependabot_cooldown.enabled`, off; read when a local folder is linted).
 - **Workflow linter: calls to your own repository** (`lint.rules.self_repository.enabled`, off; read when a local folder is linted).
 - **Workflow linter: octo-sts trust policies** (`lint.rules.sts_policy.enabled`, off; read when a local folder is linted).
 - **Workflow linter: binaries stored in the repository** (`lint.rules.versioned_binary.enabled`, off; read when a local folder is linted).
