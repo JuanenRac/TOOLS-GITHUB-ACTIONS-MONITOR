@@ -32,6 +32,8 @@ Two optional command line tools. The monitor itself needs no package; the termin
 
 Optional rules about real attacks, all off until you switch them on in the Settings tab (sub-tab Workflow linter) or with `lint.rules.<rule>.enabled`. They only read the text of the workflow files: they call nothing and write nothing. Switch on the ones you care about and silence a single finding with `# monitor-lint: ignore <rule>`.
 
+`--use-settings`: apply the lint settings of actions_monitor.json (optional rules, lists, ignore); without it the command uses the defaults.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): invisible or bidirectional characters in the file. Delete them: the file must read the same to a person and to the runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): a self-hosted runner runs on pull requests of forks. Use a GitHub-hosted runner for pull requests, or require approval and use throwaway runners.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): a cache key takes text a fork controls. Build the key from the lock files and the system, never from the branch or title of a pull request.
@@ -79,6 +81,10 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `outdated_action` (`lint.rules.outdated_action.enabled`): a popular action in a version that runs on a retired Node. Move to a current major version of the action.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner of the action is one letter away from a popular one. Check the owner letter by letter before trusting it.
 - `false_green` (`lint.rules.false_green.enabled`): a green that can lie: a command, a flag or a final job that ignores the failure. Let the failure reach the result of the step, or read the result of the jobs it needs.
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): a publishing workflow keeps its artifacts for the default time. Set retention-days on every uploaded artifact.
+- `image_registry` (`lint.rules.image_registry.enabled`): a publishing workflow sends or signs in to an image registry that is not allowed. Use an allowed registry, or add this one to lint.allowed_registries.
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): no code owner reviews the changes to the workflows. Give .github/ an owner in CODEOWNERS and require their review.
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): a workflow merges the pull requests of a bot without waiting for the checks or limiting the update. Use auto-merge with required checks, never --admin, and limit it by the kind of update.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

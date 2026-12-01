@@ -32,6 +32,8 @@ Zwei optionale Kommandozeilenwerkzeuge. Der Monitor selbst braucht kein Paket; d
 
 Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellungen (Unterreiter Workflow-Linter) oder mit `lint.rules.<rule>.enabled` einschalten. Sie lesen nur den Text der Workflow-Dateien: Sie rufen nichts auf und schreiben nichts. Schalten Sie die wichtigen ein und stellen Sie einen einzelnen Fund mit `# monitor-lint: ignore <rule>` stumm.
 
+`--use-settings`: wendet die lint-Einstellungen aus actions_monitor.json an (optionale Regeln, Listen, Ausnahmen); ohne die Option gelten die Standardwerte.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): unsichtbare oder bidirektionale Zeichen in der Datei. Löschen Sie sie: Die Datei muss für Menschen und Runner gleich lauten.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): ein selbst gehosteter Runner führt Pull Requests von Forks aus. Nutzen Sie für Pull Requests einen Runner von GitHub, oder verlangen Sie eine Freigabe und Wegwerf-Runner.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): ein Cache-Schlüssel enthält Text, den ein Fork bestimmt. Bilden Sie den Schlüssel aus Lockfiles und System, nie aus Branch oder Titel eines Pull Requests.
@@ -79,6 +81,10 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `outdated_action` (`lint.rules.outdated_action.enabled`): eine verbreitete Aktion in einer Version mit ausgemustertem Node. Wechseln Sie auf eine aktuelle Hauptversion der Aktion.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): der Besitzer der Aktion unterscheidet sich um einen Buchstaben von einem bekannten. Prüfen Sie den Besitzer Buchstabe für Buchstabe, bevor Sie ihm vertrauen.
 - `false_green` (`lint.rules.false_green.enabled`): ein Grün, das lügen kann: ein Befehl, eine Option oder ein letzter Job, der den Fehler ignoriert. Lassen Sie den Fehler das Ergebnis des Schritts erreichen oder lesen Sie das Ergebnis der benötigten Jobs.
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): ein veröffentlichender Workflow behält seine Artefakte für die Standardzeit. Setzen Sie retention-days bei jedem hochgeladenen Artefakt.
+- `image_registry` (`lint.rules.image_registry.enabled`): ein veröffentlichender Workflow nutzt eine nicht erlaubte Image-Registry. Nutzen Sie eine erlaubte Registry oder tragen Sie diese in lint.allowed_registries ein.
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): kein Code-Owner prüft Änderungen an den Workflows. Geben Sie .github/ in CODEOWNERS einen Owner und verlangen Sie sein Review.
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): ein Workflow führt die Pull Requests eines Bots zusammen, ohne auf Prüfungen zu warten oder das Update zu begrenzen. Nutzen Sie Auto-Merge mit Pflichtprüfungen, nie --admin, und begrenzen Sie es nach Update-Art.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

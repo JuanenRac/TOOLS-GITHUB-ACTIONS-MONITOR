@@ -11,6 +11,9 @@
 
 ### 新增
 
+- **工作流检查:认可其他工具的版本注释** (`lint.rules.sha_without_version.enabled`):提交 SHA 旁的 `# ratchet:owner/action@v3`、`# pin@v3`、`# tag=v3`、`# frizbee: main` 视为版本说明。
+- **工作流检查:所有者与自动合并** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`,默认关闭):`.github/` 没有代码所有者(检查本地文件夹时),以及不经检查就合并机器人拉取请求的工作流。
+- **工作流检查:发布工作流的规范** (`lint.rules.artifact_retention.enabled`、`lint.rules.image_registry.enabled`,默认关闭):按默认时长保留的产物,以及允许列表 (`lint.allowed_registries`) 之外的镜像仓库。
 - **工作流检查:可能说谎的绿色结果** (`lint.rules.false_green.enabled`,默认关闭):`|| exit 0` 及类似写法、把失败变成成功的选项、容忍失败的输入,以及不读取其他作业结果却总是运行的最后作业。
 - **工作流检查：新增 6 条可选规则，针对无法按其所写执行的文件**（`lint.rules.<rule>.enabled`，全部关闭）：依赖或读取不存在作业的作业、读取缺失步骤的表达式、两个 id 相同的步骤、GitHub 无法执行的计划、仍使用已停用 Node 的常用操作，以及与知名所有者只差一个字母的操作所有者。
 - **工作流检查器：再增加 19 条可选规则** (`lint.rules.<rule>.enabled`，全部关闭)：没有步骤使用的写权限、用保存的凭据发布、读出后失去屏蔽的机密、混淆代码、可执行输入中的外部文本、对主机的过度访问、发送到其他主机的机密、与机密同处或带权限构建的拉取请求代码、可移动的拉取请求引用、携带外部文本的输出、没有并发控制或签名的发布、旧的运行器语法、松散安装、可变的远程代码、拉取请求运行中可取得的应用密钥、没有版本注释的固定以及过宽的触发器。隐藏失败规则现在还能识别 || echo 和 set +e。

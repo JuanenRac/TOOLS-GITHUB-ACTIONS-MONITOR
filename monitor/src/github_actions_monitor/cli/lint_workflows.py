@@ -3,7 +3,7 @@
 # GPL-3.0-or-later - see LICENSE
 """A small linter for the workflow files of a repository (`.github/workflows/*.yml`), to run BEFORE you push. Read-only and local: it opens files, nothing else.
 
-  py -3 bin/lint_workflows.py [PATH ...] [--remote OWNER/REPO ... [--anon]] [--check-actions] [--inactive-years N] [--details] [--json] [--fail-on info|warn|bad] [--lang CODE]
+  py -3 bin/lint_workflows.py [PATH ...] [--use-settings] [--remote OWNER/REPO ... [--anon]] [--check-actions] [--inactive-years N] [--details] [--json] [--fail-on info|warn|bad] [--lang CODE]
 
 With no PATH it looks at `.github/workflows` of the current folder. A PATH is a workflow file or a folder that holds them (or a repository root). `--remote OWNER/REPO` reads the workflow
 files of a repository from GitHub through `gh` instead (no clone; one call for the list and one for each file) and says why when it cannot (SSO not authorised, no access). With `--anon` (and
@@ -49,7 +49,9 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
 Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
-  false_green
+  false_green artifact_retention image_registry bot_automerge
+
+About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners
 
 `unpinned_uses` tells an action of your own account (`lint.own_owners`, plus `github_owner`) from one of a third party in the `kind` of the finding; `lint.unpinned_own` can lower the own ones to
 information (`info`) or leave them out (`ignore`); the default (`same`) treats them like the rest.
@@ -70,7 +72,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_policy, lint_registry, lint_repo, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -120,6 +122,9 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
+LIST_KEYS = ("allowed_registries",)      # lists of `lint` that some rules read
+
+
 def settings(config):
     """`lint` of the configuration: {"enabled", "refresh_seconds", "rules": {rule: {"enabled", "severity"}}}, merged over the defaults."""
     out = {"enabled": True, "refresh_seconds": 3600, "in_report": True, "ignore": [], "rules": {r: {"enabled": r not in OPTIONAL, "severity": DEFAULT_SEVERITY[r]} for r in RULES},
@@ -147,6 +152,9 @@ def settings(config):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
         out["rules"]["_own"]["unpinned"] = user["unpinned_own"]
+    for key in LIST_KEYS:
+        if isinstance(user.get(key), list):
+            out["rules"].setdefault("_lists", {})[key] = [x.strip() for x in user[key][:200] if isinstance(x, str) and 0 < len(x.strip()) <= 300]
     if isinstance(user.get("ignore"), list):
         out["ignore"] = [x for x in user["ignore"] if isinstance(x, str) and IGNORE_PATTERN_RE.match(x)]
     if isinstance(user.get("enabled"), bool):
@@ -422,7 +430,22 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
             for file, number, declared in container_action_traps(action[0], action[1]):
                 traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
             out += lint_model.seal(traps)
+    out += repository_findings(root or path, rules)
     return out, problems
+
+
+def repository_findings(root, rules):
+    """The findings of the rules about files that are not workflows, for a local folder; nothing is read when none of them is on."""
+    wanted = {rule for rule in lint_repo.RULES if ((rules or {}).get(rule) or {}).get("enabled", False)}
+    if not wanted or Path(root).is_file():
+        return []
+    found = []
+
+    def add(rule, file, line, detail="", kind=""):
+        found.append(lint_model.finding(file, line, rule, rules[rule].get("severity", DEFAULT_SEVERITY[rule]), detail, kind))
+
+    lint_repo.scan(root, add, wanted, rules.get("_lists"))
+    return lint_model.seal(found)
 
 
 def lint_path(path, rules=None, root=None, maintenance=None):
@@ -553,21 +576,26 @@ def main(argv=None):
     ap.add_argument("--anon", action="store_true", help=i18n.t("lint.help_anon"))
     ap.add_argument("--check-actions", action="store_true", help=i18n.t("lint.help_check_actions"))
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
+    ap.add_argument("--use-settings", action="store_true", help=i18n.t("lint.help_use_settings"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
     findings = []
     unread = 0
-    health, rules = None, None
+    health, rules, ignore = None, None, None
+    if args.use_settings:      # asked on purpose: the optional rules and lists of actions_monitor.json
+        from github_actions_monitor.app import toolconfig
+        mine = settings(toolconfig.raw_config())
+        rules, ignore = mine["rules"], mine["ignore"]
     if args.check_actions or args.inactive_years:      # the information rule about archived actions: asked on purpose, it reads GitHub through `gh`
-        rules = settings(None)["rules"]
+        rules = rules or settings(None)["rules"]
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
     for path in args.paths or ([] if args.remote else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
-        findings += found
+        findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
             unread += 1

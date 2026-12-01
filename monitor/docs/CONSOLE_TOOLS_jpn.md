@@ -32,6 +32,8 @@
 
 実際の攻撃に関する任意のルールです。設定タブ（ワークフローリンターのサブタブ）か `lint.rules.<rule>.enabled` で有効にするまで、すべてオフです。ワークフローファイルの文章を読むだけで、何も呼び出さず、何も書き込みません。必要なものだけを有効にし、個々の検出は `# monitor-lint: ignore <rule>` で黙らせます。
 
+`--use-settings`: actions_monitor.json の lint 設定 (任意ルール、リスト、除外) を適用します。指定しない場合は既定値を使います.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
@@ -79,6 +81,10 @@
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
 - `false_green` (`lint.rules.false_green.enabled`): 嘘をつく可能性のある成功表示です。失敗を無視するコマンド、オプション、または最後のジョブがあります. 失敗がステップの結果に反映されるようにするか、依存するジョブの結果を読み取ってください。
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): 公開を行うワークフローが成果物を既定の期間のまま保存しています. アップロードするすべての成果物に retention-days を指定してください。
+- `image_registry` (`lint.rules.image_registry.enabled`): 公開を行うワークフローが許可されていないイメージレジストリを使っています. 許可されたレジストリを使うか、lint.allowed_registries に追加してください。
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): ワークフローの変更を確認するコードオーナーがいません. CODEOWNERS で .github/ にオーナーを割り当て、レビューを必須にしてください。
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): ワークフローが、チェックを待たず更新の種類も限定せずにボットのプルリクエストをマージします. 必須チェック付きの自動マージを使い、--admin は使わず、更新の種類で限定してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

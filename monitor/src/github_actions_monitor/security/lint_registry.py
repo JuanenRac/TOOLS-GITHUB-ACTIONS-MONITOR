@@ -79,6 +79,10 @@ RULES = {      # the order is the one of the settings screen
     "outdated_action": _rule("maintenance", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
     "typosquat_action": _rule("supply_chain", "bad", "medium", HARDENING + "#using-third-party-actions", optional=True),
     "false_green": _rule("reliability", "info", "medium", SYNTAX + "#jobsjob_idstepscontinue-on-error", optional=True),
+    "artifact_retention": _rule("reliability", "info", "high", DOCS + "writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow", optional=True),
+    "image_registry": _rule("supply_chain", "warn", "medium", HARDENING, optional=True),
+    "workflow_owners": _rule("permissions", "info", "high", "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners", optional=True, kinds={}),
+    "bot_automerge": _rule("permissions", "warn", "medium", HARDENING, optional=True, kinds={"admin": "high"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

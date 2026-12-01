@@ -48,7 +48,8 @@ RELEASE_ACTIONS = ("softprops/action-gh-release", "ncipollo/release-action")
 SIGNING_RE = re.compile(r"(?i)attest|cosign|sigstore|\bgpg\b|minisign|slsa|signtool|codesign|ssh-keygen\s+-Y\s+sign")
 APP_KEY_RE = re.compile(r"^\s*(?:app[-_])?private[-_]key\s*:\s*['\"]?\$\{\{\s*secrets\.([A-Za-z0-9_]{1,100})", re.IGNORECASE)
 PINNED_RE = re.compile(r"^[^@\s]{1,200}@[0-9a-f]{40}\Z")
-VERSION_NOTE_RE = re.compile(r"#.{0,100}?(?:\bv?\d+(?:\.\d+)*\b)")
+# a version in the comment, plain or in the words of the tools that pin: "v1.2.3", "tag=v3", "pin@v3", "ratchet:owner/action@v3", "renovate: tag=v3"
+VERSION_NOTE_RE = re.compile(r"#.{0,100}?(?:\bv?\d+(?:\.\d+)*\b)|#\s*(?:ratchet:[^\s@]{1,200}@|pin@|tag=|frizbee:\s*)[A-Za-z0-9._/-]{1,100}")
 
 
 def steps_of(lines, start, end):

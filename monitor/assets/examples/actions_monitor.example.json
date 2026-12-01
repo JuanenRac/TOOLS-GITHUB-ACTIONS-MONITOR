@@ -708,6 +708,7 @@
       "refresh_seconds": 21600,
       "max_repos_per_tick": 2
     },
+    "allowed_registries": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -938,6 +939,22 @@
       "false_green": {
         "enabled": false,
         "severity": "info"
+      },
+      "artifact_retention": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "workflow_owners": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "bot_automerge": {
+        "enabled": false,
+        "severity": "warn"
       },
       "archived_action": {
         "enabled": false

@@ -32,6 +32,8 @@ Duas ferramentas de linha de comandos, opcionais. O monitor em si não precisa d
 
 Regras opcionais sobre ataques reais, todas desligadas até as ligar no separador Definições (subseparador do linter de workflows) ou com `lint.rules.<rule>.enabled`. Só leem o texto dos ficheiros de workflow: não chamam nada nem escrevem nada. Ligue as que lhe interessam e silencie um resultado concreto com `# monitor-lint: ignore <rule>`.
 
+`--use-settings`: aplica as definições de lint de actions_monitor.json (regras opcionais, listas, exclusões); sem ela o comando usa as predefinições.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisíveis ou bidirecionais no ficheiro. Apague-os: o ficheiro tem de se ler da mesma forma para uma pessoa e para o executor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): um executor auto-alojado executa pull requests de forks. Use um executor do GitHub para os pull requests, ou exija aprovação e use executores descartáveis.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): uma chave de cache usa texto controlado por um fork. Forme a chave com os ficheiros de bloqueio e o sistema, nunca com o ramo ou o título de um pull request.
@@ -79,6 +81,10 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `outdated_action` (`lint.rules.outdated_action.enabled`): uma ação popular numa versão que usa um Node descontinuado. Passe para uma versão principal atual da ação.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): o proprietário da ação difere numa letra de um conhecido. Verifique o proprietário letra a letra antes de confiar nele.
 - `false_green` (`lint.rules.false_green.enabled`): um verde que pode mentir: um comando, uma opção ou um trabalho final que ignora a falha. Deixe a falha chegar ao resultado do passo ou leia o resultado dos trabalhos de que depende.
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): um workflow que publica guarda os artefactos pelo tempo predefinido. Defina retention-days em cada artefacto enviado.
+- `image_registry` (`lint.rules.image_registry.enabled`): um workflow que publica usa um registo de imagens não permitido. Use um registo permitido ou acrescente este a lint.allowed_registries.
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): nenhum proprietário do código revê as alterações dos workflows. Dê um proprietário a .github/ em CODEOWNERS e exija a sua revisão.
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): um workflow funde os PR de um bot sem esperar pelas verificações nem limitar a atualização. Use a fusão automática com verificações obrigatórias, nunca --admin, e limite-a por tipo de atualização.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

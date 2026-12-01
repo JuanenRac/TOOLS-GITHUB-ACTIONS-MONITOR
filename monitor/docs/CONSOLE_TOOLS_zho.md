@@ -32,6 +32,8 @@
 
 针对真实攻击的可选规则，在设置标签页（工作流检查器子页）或用 `lint.rules.<rule>.enabled` 打开之前全部关闭。它们只读取工作流文件的文本：不发起任何调用，也不写入任何内容。打开你关心的规则，用 `# monitor-lint: ignore <rule>` 让单条结果静默。
 
+`--use-settings`: 应用 actions_monitor.json 中的 lint 设置(可选规则、列表、忽略项);不加此项时使用默认值.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): 文件中有不可见或双向控制字符. 请删除：文件在人眼和运行器看来必须一致。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): 自托管运行器会运行派生仓库的拉取请求. 拉取请求请使用 GitHub 托管的运行器，或要求审批并使用一次性运行器。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): 缓存键使用了派生仓库可控制的文本. 缓存键应由锁文件和系统生成，绝不要用拉取请求的分支名或标题。
@@ -79,6 +81,10 @@
 - `outdated_action` (`lint.rules.outdated_action.enabled`): 常用操作的版本仍在使用已停用的 Node. 升级到该操作的当前主版本。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
 - `false_green` (`lint.rules.false_green.enabled`): 可能说谎的绿色结果:某个命令、选项或最后的作业忽略了失败. 让失败体现在步骤结果中,或读取所依赖作业的结果。
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): 发布工作流按默认时长保留构建产物. 为每个上传的产物设置 retention-days。
+- `image_registry` (`lint.rules.image_registry.enabled`): 发布工作流使用了未被允许的镜像仓库. 改用允许的仓库,或将其加入 lint.allowed_registries。
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): 没有代码所有者审查工作流的改动. 在 CODEOWNERS 中为 .github/ 指定所有者,并要求其审查。
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): 工作流在不等待检查、也不限制更新类型的情况下合并机器人的拉取请求. 使用带必需检查的自动合并,绝不使用 --admin,并按更新类型加以限制。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
