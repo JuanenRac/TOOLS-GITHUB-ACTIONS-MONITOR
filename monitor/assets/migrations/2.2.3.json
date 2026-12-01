@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "65478ccbe98642cede542ac29623b9b339c1a8fdba7f24c59a52d45f2b7514f9",
+ "digest": "6a86ff090ca5e5705791d626b485e6d2aa7bfdc0b983bc57c485417f30a119a3",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -103,6 +103,38 @@
     "default": false
    },
    {
+    "key": "lint.allowed_binaries",
+    "kind": "names"
+   },
+   {
+    "key": "lint.allowed_registries",
+    "kind": "names"
+   },
+   {
+    "key": "lint.compromised_actions",
+    "kind": "names"
+   },
+   {
+    "key": "lint.moving_tags",
+    "kind": "names"
+   },
+   {
+    "key": "lint.online.cooldown_days",
+    "kind": "int",
+    "bounds": [
+     1,
+     365
+    ]
+   },
+   {
+    "key": "lint.online.max_calls",
+    "kind": "int",
+    "bounds": [
+     1,
+     500
+    ]
+   },
+   {
     "key": "lint.policy.enabled",
     "kind": "bool"
    },
@@ -112,6 +144,19 @@
    },
    {
     "key": "lint.rules.adhoc_install.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.advisory_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.advisory_action.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -138,6 +183,32 @@
    },
    {
     "key": "lint.rules.app_key_in_pr.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.artifact_retention.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.artifact_retention.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.bot_automerge.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.bot_automerge.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -211,6 +282,32 @@
     ]
    },
    {
+    "key": "lint.rules.composite_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.composite_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.compromised_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.compromised_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.context_dump.enabled",
     "kind": "bool"
    },
@@ -229,6 +326,19 @@
    },
    {
     "key": "lint.rules.debug_access.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.dependabot_cooldown.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.dependabot_cooldown.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -276,6 +386,19 @@
     ]
    },
    {
+    "key": "lint.rules.evil_merge.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.evil_merge.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.false_green.enabled",
     "kind": "bool"
    },
@@ -315,6 +438,19 @@
     ]
    },
    {
+    "key": "lint.rules.fresh_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.fresh_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.github_app_scope.enabled",
     "kind": "bool"
    },
@@ -333,6 +469,19 @@
    },
    {
     "key": "lint.rules.hidden_unicode.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.image_registry.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.image_registry.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -367,6 +516,19 @@
     ]
    },
    {
+    "key": "lint.rules.lockfile_integrity.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.lockfile_integrity.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.masked_failure.enabled",
     "kind": "bool"
    },
@@ -380,11 +542,37 @@
     ]
    },
    {
+    "key": "lint.rules.missing_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.missing_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.moving_pr_ref.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.moving_pr_ref.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.moving_tag.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.moving_tag.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -437,6 +625,45 @@
    },
    {
     "key": "lint.rules.outdated_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.package_cooldown.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.package_cooldown.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.package_lifecycle.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.package_lifecycle.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.package_registry.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.package_registry.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -536,6 +763,19 @@
     ]
    },
    {
+    "key": "lint.rules.self_repository.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.self_repository.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.sha_without_version.enabled",
     "kind": "bool"
    },
@@ -567,6 +807,32 @@
    },
    {
     "key": "lint.rules.static_publish_credential.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.sts_policy.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.sts_policy.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.tag_pin.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.tag_pin.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -692,11 +958,37 @@
     ]
    },
    {
+    "key": "lint.rules.versioned_binary.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.versioned_binary.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.with_injection.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.with_injection.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.workflow_owners.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.workflow_owners.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -716,6 +1008,10 @@
      "warn",
      "bad"
     ]
+   },
+   {
+    "key": "lint.tag_required",
+    "kind": "names"
    },
    {
     "key": "posture.ignore_owner_admin",
