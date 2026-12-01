@@ -72,6 +72,12 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): the private key of a GitHub App is reachable in a pull request run. Keep the key in a protected environment that pull requests cannot reach.
 - `sha_without_version` (`lint.rules.sha_without_version.enabled`): an action is pinned to a commit with no version note. Add the version as a comment after the commit SHA.
 - `broad_trigger` (`lint.rules.broad_trigger.enabled`): the trigger starts on more events than it needs. Limit it with branches or types.
+- `unknown_needs` (`lint.rules.unknown_needs.enabled`): a job waits for or reads a job that is not there. Name an existing job in needs, and add to needs every job that is read.
+- `unknown_step_ref` (`lint.rules.unknown_step_ref.enabled`): an expression reads a step that is not in the job. Give that step the id, or correct the name in the expression.
+- `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): two steps of a job have the same id. Give each step its own id.
+- `invalid_cron` (`lint.rules.invalid_cron.enabled`): a schedule that GitHub cannot follow as written. Use five valid fields and leave at least five minutes between runs.
+- `outdated_action` (`lint.rules.outdated_action.enabled`): a popular action in a version that runs on a retired Node. Move to a current major version of the action.
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner of the action is one letter away from a popular one. Check the owner letter by letter before trusting it.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 
