@@ -108,6 +108,8 @@
 - `executed_sha` (`lint.rules.executed_sha.enabled`): 运行通过标签或分支下载了动作:日志记录了实际执行的提交. 将动作固定到所示提交,版本写在注释里,并检查该提交一次。
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): 标签或分支解析到的提交与上次读取运行时不同. 按可能的攻击处理:比较两个提交,固定你审查过的那个,并轮换这些运行可能读取的密钥。
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 运行找不到某个动作:日志说明了原因(引用不存在、仓库已迁移或已消失). 请填写当前的所有者和仓库(日志或 GitHub 会说明它迁到了哪里)以及存在的引用;如果已消失,请替换该动作。
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 运行无法与云交换其 OIDC 令牌:日志说明了提供商和失败类型. 请一并检查三件事:作业中的 id-token: write、受众,以及信任策略的主体(日志会显示实际发送的主体)。
+  类型(`kind`):`no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`;提供商(aws、azure、gcp、octo-sts)和运行发送的主体在详情中。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

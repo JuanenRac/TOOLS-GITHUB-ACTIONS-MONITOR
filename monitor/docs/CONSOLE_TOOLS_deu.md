@@ -108,6 +108,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `executed_sha` (`lint.rules.executed_sha.enabled`): Ein Lauf lud eine Action über ein Tag oder einen Branch: das Log nennt den Commit, der wirklich lief. Fixieren Sie die Action auf den genannten Commit, mit der Version als Kommentar, und prüfen Sie diesen Commit einmal.
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): ein Tag oder Branch wurde auf einen anderen Commit aufgelöst als beim letzten gelesenen Lauf. Behandeln Sie es als möglichen Angriff: vergleichen Sie die beiden Commits, fixieren Sie den geprüften und rotieren Sie die Secrets, die diese Läufe lesen konnten.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): ein Lauf fand eine Action nicht: das Log nennt den Grund (eine Referenz, die es nicht gibt, ein umgezogenes oder verschwundenes Repository). Nennen Sie Besitzer und Repository von heute (Log oder GitHub sagen, wohin es ging) und eine Referenz, die existiert; ist es verschwunden, ersetzen Sie die Action.
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): ein Lauf konnte sein OIDC-Token nicht bei der Cloud eintauschen: das Log nennt Anbieter und Art des Fehlers. Prüfen Sie drei Dinge zusammen: id-token: write im Job, die Audience und das Subject der Vertrauensrichtlinie (das Log zeigt das gesendete).
+  Klassen (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; Anbieter (aws, azure, gcp, octo-sts) und das vom Lauf gesendete Subject stehen im Detail.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

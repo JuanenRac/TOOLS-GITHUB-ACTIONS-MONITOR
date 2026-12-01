@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器:OIDC 交换失败的原因**(`lint.rules.oidc_exchange.enabled`,关闭):`lint-workflows --use-settings --log 文件` 对运行日志中与 AWS、Azure、Google Cloud 或 octo-sts 交换令牌时的失败进行分类(无 `id-token` 权限、信任被拒、受众、提供商缺失、权限被拒、令牌过期),并显示运行发送的主体;只读文件,不联网。
 - **工作流检查器:运行找不到动作的原因**(`lint.rules.unresolved_action.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取失败的日志,找出无法解析或下载的动作并说明原因(引用不存在、找不到仓库、没有动作文件、下载被拒);在 `lint.online.max_calls` 的调用上限内,还会询问 GitHub 仓库是否已迁移或消失。
 - **工作流检查器:移动过的标签或分支**(`lint.rules.mutable_ref_moved.enabled`,关闭):`lint-workflows --use-settings --log 文件 --ledger 文件`(或 `lint.ledger_file`)记住每个标签或分支的提交,当之后的日志显示不同提交时报告,并给出之前的提交。
 - **工作流检查器:一次运行实际执行的提交**(`lint.rules.executed_sha.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取运行日志(步骤 "Set up job")中的 "Download action repository" 行,并说明每个标签或分支解析到了哪个提交;只读文件,不联网。

@@ -108,6 +108,8 @@
 - `executed_sha` (`lint.rules.executed_sha.enabled`): 実行がタグまたはブランチでアクションを取得しました。ログに実際に動いたコミットが記録されています. 示されたコミットにアクションを固定し、バージョンをコメントに書いて、そのコミットを一度確認してください。
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): タグまたはブランチが、前回読んだ実行時とは別のコミットに解決されました. 攻撃の可能性として扱ってください。2つのコミットを比較し、確認した方に固定し、それらの実行が読めたシークレットを更新してください。
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 実行がアクションを見つけられませんでした。ログに理由があります(存在しない参照、移動または消えたリポジトリ). 現在の所有者とリポジトリ(移動先はログか GitHub で分かります)と、存在する参照を指定してください。なくなった場合はアクションを置き換えてください。
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 実行が OIDC トークンをクラウドと交換できませんでした。ログにプロバイダーと失敗の種類があります. 次の3点を合わせて確認してください。ジョブの id-token: write、audience、信頼ポリシーのサブジェクト(送信されたものはログに出ます)。
+  種類(`kind`): `no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`。プロバイダー(aws、azure、gcp、octo-sts)と実行が送ったサブジェクトは詳細に入ります。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

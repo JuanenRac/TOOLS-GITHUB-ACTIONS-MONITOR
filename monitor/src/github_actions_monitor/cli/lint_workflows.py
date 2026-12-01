@@ -51,7 +51,7 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
 
-Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`) unresolved_action (asks GitHub only when it may, with the same limit of calls)
+Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`) unresolved_action (asks GitHub only when it may, with the same limit of calls) oidc_exchange
 
 Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
 

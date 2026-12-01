@@ -7,6 +7,8 @@ What a log does not say gives nothing: "no line found" is never "all is well".
 
   executed_sha        the commit that a tag or a branch resolved to when the run downloaded the action (the lines "Download action repository" of the step "Set up job")
   mutable_ref_moved   a tag or a branch that resolved to ANOTHER commit than the last time a run was read: the ledger (`--ledger FILE`) keeps the commit it had before
+  oidc_exchange       a red run that could not exchange its OIDC token with a cloud or a token service: which provider, what class of failure (no id-token permission, trust denied, audience, provider missing,
+                      permission denied, token expired) and the subject that the run sent, when the log prints it
   unresolved_action   a red run that could not find or download an action: why (the reference does not exist, the repository is not found, it has no action file, the download was refused) and,
                       when GitHub may be asked (with a hard limit of calls), whether the repository moved or is gone
 """
@@ -17,7 +19,7 @@ from pathlib import Path
 
 from github_actions_monitor.security import lint_model, lint_online, lint_registry, private_io
 
-RULES = ("executed_sha", "mutable_ref_moved", "unresolved_action")
+RULES = ("executed_sha", "mutable_ref_moved", "unresolved_action", "oidc_exchange")
 LEDGER_FORMAT, MAX_REFS, MAX_HISTORY, MAX_LEDGER_BYTES = 1, 5000, 5, 4_000_000
 
 MAX_CHARS = 8_388_608      # of one log that is read
@@ -45,6 +47,38 @@ def executed(lines):
         if found and lint_online.parse(found.group(1)) and (found.group(1), found.group(2).lower()) not in seen:
             seen.add((found.group(1), found.group(2).lower()))
             out.append((number, found.group(1), found.group(2).lower(), raw))
+    return out
+
+
+OIDC_PATTERNS = tuple((kind, provider, re.compile(pattern, re.IGNORECASE)) for kind, provider, pattern in (
+    ("no_token_permission", "any", r"Unable to get ACTIONS_ID_TOKEN_REQUEST_(?:URL|TOKEN)|(?:OIDC|ID token)[^\n]{0,120}id-token: write"),
+    ("trust_denied", "aws", r"(?:Not authorized to perform|is not authorized to perform:?) sts:AssumeRoleWithWebIdentity"),
+    ("provider_missing", "aws", r"No OpenIDConnect provider found in your account"),
+    ("provider_missing", "azure", r"AADSTS700016"),
+    ("trust_denied", "azure", r"AADSTS70021"),
+    ("token_expired", "azure", r"AADSTS700024"),
+    ("trust_denied", "gcp", r"rejected by the attribute condition"),
+    ("permission_denied", "gcp", r"Permission 'iam\.serviceAccounts\.getAccessToken' denied|Unable to acquire impersonated credentials"),
+    ("trust_denied", "octo-sts", r"octo-sts[^\n]{0,200}(?:trust policy|unauthorized|permission[_ ]denied)"),
+    ("audience_mismatch", "any", r"Incorrect token audience|audience in ID Token \[[^\]\n]{0,200}\] does not match|audience[^\n]{0,60}does not match"),
+    ("token_expired", "any", r"(?:ID token|JWT|OIDC token)[^\n]{0,60}expired"),
+))
+SUBJECT_RE = re.compile(r"\b(?:subject|sub)\b['\"]?[ =:]+['\"]?(repo:[\w.-]{1,100}/[\w.-]{1,100}[^'\"\s,;]{0,150})", re.IGNORECASE)
+
+
+def oidc_failures(lines):
+    """[(line number, provider, kind, subject or "", raw line)] of the failures of the exchange of an OIDC token, once for each (provider, kind, subject). The subject is the one the log prints
+    (`repo:OWNER/REPO:...`, never a secret): it is what the trust policy of the cloud has to say."""
+    seen, out = set(), []
+    for number, raw in enumerate(lines, 1):
+        for kind, provider, pattern in OIDC_PATTERNS:
+            if pattern.search(raw):
+                found = SUBJECT_RE.search(raw) or SUBJECT_RE.search(lines[number] if number < len(lines) else "")
+                subject = found.group(1) if found else ""
+                if (provider, kind, subject) not in seen:
+                    seen.add((provider, kind, subject))
+                    out.append((number, provider, kind, subject, raw))
+                break
     return out
 
 
@@ -141,6 +175,9 @@ class Ledger:
 
 def scan(lines, add, on, ledger=None, online=None):
     """`add(rule, line, detail, kind, text)` for each finding."""
+    if "oidc_exchange" in on:
+        for number, provider, kind, subject, raw in oidc_failures(lines):
+            add("oidc_exchange", number, f"{provider} {subject or '-'}", kind, raw)
     if "unresolved_action" in on:
         for number, spec, kind, raw in unresolved(lines):
             kind, moved = _where_it_went(spec, kind, online)

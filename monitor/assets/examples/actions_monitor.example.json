@@ -1038,6 +1038,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "oidc_exchange": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

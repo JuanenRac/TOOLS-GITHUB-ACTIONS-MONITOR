@@ -108,6 +108,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `executed_sha` (`lint.rules.executed_sha.enabled`): une exécution a téléchargé une action par étiquette ou branche : le journal dit quel commit a vraiment tourné. Fixez l'action sur le commit indiqué, avec la version en commentaire, et vérifiez ce commit une fois.
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): une étiquette ou une branche s'est résolue vers un autre commit que lors de la dernière exécution lue. Traitez-le comme une attaque possible : comparez les deux commits, fixez celui que vous avez vérifié et renouvelez les secrets que ces exécutions pouvaient lire.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): une exécution n'a pas trouvé une action : le journal dit pourquoi (une référence inexistante, un dépôt déplacé ou disparu). Indiquez le propriétaire et le dépôt actuels (le journal ou GitHub disent où il est allé) et une référence qui existe ; s'il a disparu, remplacez l'action.
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): une exécution n'a pas pu échanger son jeton OIDC avec le cloud : le journal dit quel fournisseur et quel type d'échec. Vérifiez trois choses ensemble : id-token: write dans le job, l'audience et le sujet de la politique de confiance (le journal montre celui qui a été envoyé).
+  Classes (`kind`) : `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired` ; le fournisseur (aws, azure, gcp, octo-sts) et le sujet envoyé par l'exécution figurent dans le détail.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 
