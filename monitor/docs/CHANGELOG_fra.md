@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Vérificateur de workflows : changements cachés dans les fusions** (`lint.rules.evil_merge.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : délai (cooldown) pour Dependabot** (`lint.rules.dependabot_cooldown.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : appels à son propre dépôt** (`lint.rules.self_repository.enabled`, désactivée ; lu lors de la vérification d'un dossier local).
 - **Vérificateur de workflows : politiques octo-sts** (`lint.rules.sts_policy.enabled`, désactivée ; lu lors de la vérification d'un dossier local).

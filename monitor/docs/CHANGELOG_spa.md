@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Revisor de workflows: cambios escondidos en fusiones** (`lint.rules.evil_merge.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: espera (cooldown) en Dependabot** (`lint.rules.dependabot_cooldown.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: llamadas al propio repositorio** (`lint.rules.self_repository.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: políticas de confianza de octo-sts** (`lint.rules.sts_policy.enabled`, apagada; se lee al revisar una carpeta local).

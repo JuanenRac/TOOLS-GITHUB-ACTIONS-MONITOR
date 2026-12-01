@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查:藏在合并提交里的改动** (`lint.rules.evil_merge.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:Dependabot 的冷却期** (`lint.rules.dependabot_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:对自身仓库的调用** (`lint.rules.self_repository.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:octo-sts 信任策略** (`lint.rules.sts_policy.enabled`,默认关闭;检查本地文件夹时读取)。

@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository", "dependabot_cooldown")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository", "dependabot_cooldown", "evil_merge")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
@@ -282,6 +282,29 @@ def _dependabot(root, add):
         return
 
 
+MERGES_READ = 40
+MAX_MERGE_OUTPUT = 4 * 1048576
+
+
+def evil_files(output):
+    """{(commit, file)} that a merge changed without there being a conflict, from `git log --remerge-diff -p` with "\x01<sha>" before each commit."""
+    found = []
+    for block in output[:MAX_MERGE_OUTPUT].split("\x01")[1:]:
+        sha, _newline, body = block.partition("\n")
+        for piece in re.split(r"(?m)^diff --git ", body)[1:]:
+            head = piece.split("\n@@", 1)[0]
+            name = piece.split("\n", 1)[0].rsplit(" b/", 1)[-1]
+            if "\nremerge CONFLICT" not in head:
+                found.append((sha.strip()[:12], name))
+    return found
+
+
+def _merges(root, add):
+    output = _git(root, "log", "--merges", "--first-parent", "-n", str(MERGES_READ), "--remerge-diff", "-p", "--no-ext-diff", "--no-textconv", "--no-color", "--format=%x01%H")
+    for sha, name in evil_files(output or "")[:MAX_PER_FILE]:
+        add("evil_merge", name, 1, sha, "no_conflict")
+
+
 def scan(root, add, on, lists=None):
     """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
@@ -304,3 +327,5 @@ def scan(root, add, on, lists=None):
         _self(root, add)
     if "dependabot_cooldown" in on:
         _dependabot(root, add)
+    if "evil_merge" in on:
+        _merges(root, add)

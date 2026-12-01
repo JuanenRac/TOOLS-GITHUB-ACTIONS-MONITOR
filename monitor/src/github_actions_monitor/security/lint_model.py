@@ -144,6 +144,7 @@ def expectation(rule, detail=""):
         "sts_policy": (detail, "<exact subject and only the permissions needed>"),
         "self_repository": (detail, "uses: ./path"),
         "dependabot_cooldown": ("", "cooldown: { default-days: 7 }"),
+        "evil_merge": (detail, "<change in a commit of its own, reviewed>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

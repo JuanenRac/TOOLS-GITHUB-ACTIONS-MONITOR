@@ -93,6 +93,7 @@ RULES = {      # the order is the one of the settings screen
     "sts_policy": _rule("permissions", "warn", "medium", HARDENING, optional=True),
     "self_repository": _rule("supply_chain", "info", "high", SYNTAX + "#jobsjob_idstepsuses", optional=True),
     "dependabot_cooldown": _rule("maintenance", "info", "high", HARDENING, optional=True),
+    "evil_merge": _rule("supply_chain", "warn", "medium", HARDENING, optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

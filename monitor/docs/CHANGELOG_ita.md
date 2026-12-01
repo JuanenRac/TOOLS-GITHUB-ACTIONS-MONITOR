@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Controllo dei workflow: modifiche nascoste nelle unioni** (`lint.rules.evil_merge.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: attesa (cooldown) per Dependabot** (`lint.rules.dependabot_cooldown.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: richiami al proprio repository** (`lint.rules.self_repository.enabled`, spenta; letta controllando una cartella locale).
 - **Controllo dei workflow: politiche octo-sts** (`lint.rules.sts_policy.enabled`, spenta; letta controllando una cartella locale).

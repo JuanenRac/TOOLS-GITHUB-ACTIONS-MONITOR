@@ -95,6 +95,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `sts_policy` (`lint.rules.sts_policy.enabled`): eine octo-sts-Richtlinie ist zu weit, gewährt Schreibzugriff oder fehlt für einen Workflow. Nennen Sie ein genaues Subject, gewähren Sie nur das Nötige und führen Sie je Identität eine Richtlinie.
 - `self_repository` (`lint.rules.self_repository.enabled`): ein Workflow ruft das eigene Repository mit vollem Namen und Referenz auf. Nutzen Sie die lokale Form ./pfad, damit derselbe Commit läuft.
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot schlägt Versionen sofort nach Veröffentlichung vor. Ergänzen Sie in dependabot.yml je Ökosystem einen cooldown.
+- `evil_merge` (`lint.rules.evil_merge.enabled`): ein Merge-Commit ändert eine Datei ohne Konflikt. Sehen Sie nach, was der Merge hinzufügte, und verschieben Sie echte Änderungen in einen geprüften Commit.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

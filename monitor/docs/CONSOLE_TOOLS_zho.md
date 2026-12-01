@@ -95,6 +95,7 @@
 - `sts_policy` (`lint.rules.sts_policy.enabled`): octo-sts 信任策略过宽、授予写权限,或缺少工作流所请求的策略. 指定精确的 subject,只授予所需权限,并为每个使用的身份保留策略。
 - `self_repository` (`lint.rules.self_repository.enabled`): 工作流用完整名称和引用调用自己的仓库. 使用本地写法 ./路径,以运行同一个提交。
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot 在版本刚发布时就提议升级. 为 dependabot.yml 的每个生态添加 cooldown。
+- `evil_merge` (`lint.rules.evil_merge.enabled`): 合并提交修改了没有冲突的文件. 查看合并新增了什么,把真正的改动放到经过审查的提交中。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

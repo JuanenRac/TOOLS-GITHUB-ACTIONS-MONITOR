@@ -95,6 +95,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `sts_policy` (`lint.rules.sts_policy.enabled`): an octo-sts trust policy is too wide, grants write access or is missing for a workflow that asks for it. Name an exact subject, grant only what is needed and keep a policy for every identity used.
 - `self_repository` (`lint.rules.self_repository.enabled`): a workflow calls its own repository by full name and reference. Use the local form ./path so the same commit is run.
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot proposes versions as soon as they are published. Add a cooldown to each ecosystem of dependabot.yml.
+- `evil_merge` (`lint.rules.evil_merge.enabled`): a merge commit changes a file where there was no conflict. Look at what the merge added and move real changes to a reviewed commit.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

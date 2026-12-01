@@ -999,6 +999,10 @@
         "enabled": false,
         "severity": "info"
       },
+      "evil_merge": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

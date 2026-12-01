@@ -95,6 +95,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `sts_policy` (`lint.rules.sts_policy.enabled`): una politica octo-sts è troppo ampia, concede scrittura o manca per un workflow che la chiede. Indica un subject esatto, concedi solo il necessario e tieni una politica per ogni identità.
 - `self_repository` (`lint.rules.self_repository.enabled`): un workflow richiama il proprio repository con nome completo e riferimento. Usa la forma locale ./percorso per eseguire lo stesso commit.
 - `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot propone le versioni appena pubblicate. Aggiungi un cooldown a ogni ecosistema di dependabot.yml.
+- `evil_merge` (`lint.rules.evil_merge.enabled`): un commit di unione modifica un file senza conflitto. Guarda cosa ha aggiunto l'unione e sposta le modifiche vere in un commit rivisto.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 
