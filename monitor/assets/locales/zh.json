@@ -766,7 +766,7 @@
  "cfg.h.ai_alerts.diagnose.log_lines": "每条告警包含多少行相关日志 (默认 10)。",
  "cfg.h.ai_alerts.diagnose.max_bytes": "清除机密后, 一条诊断不会超过这个字节数。",
  "cfg.h.ai_alerts.diagnose.startup_lint": "默认关闭。需要诊断功能。对于 GitHub 未能启动的运行 (startup_failure)，会读取该提交的工作流文件（两次只读调用），并用检查器的有效性规则检查，使警报指出导致其停止的那一行。",
- "cfg.h.ai_alerts.diagnose.executed_refs": "默认关闭。需要诊断功能。读取红色运行中第一个作业的日志（两次只读调用），取得每个操作实际运行的提交并按仓库保存；当某个标签或分支运行的提交与上次不同时，警报会指出。",
+ "cfg.h.ai_alerts.diagnose.executed_refs": "默认关闭。需要诊断功能。读取红色运行中第一个作业的日志（两次只读调用），取得每个操作实际运行的提交并按仓库保存；当某个标签或分支运行的提交与上次不同时，警报会指出。 当日志显示某个操作无法解析时，再多一次读取即可判断其仓库是被重命名还是已消失。",
  "cfg.h.ai_alerts.diagnose.max_per_cycle": "每个周期读取的运行数上限; 其余的等下一个周期。",
  "cfg.h.ai_alerts.enabled": "只写本地文件(ai_alerts.jsonl 和 ALERTS_BRIEF.md),不用网络。AI 启动时读取摘要。",
  "cfg.h.ai_alerts.folder": "留空 = 监视器的 ai/ 文件夹。请选择你的 AI 会话会读取的文件夹。",

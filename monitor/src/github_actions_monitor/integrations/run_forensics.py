@@ -18,6 +18,7 @@ from github_actions_monitor.security import private_io
 from github_actions_monitor.storage import locks
 
 DOWNLOAD_RE = re.compile(r"Download action repository '([A-Za-z0-9._-]{1,100}/[A-Za-z0-9._/-]{1,150})@([^'\s]{1,200})' \(SHA:([0-9a-f]{40})\)")
+UNRESOLVED_RE = re.compile(r"Unable to resolve action [`']([A-Za-z0-9._-]{1,100})/([A-Za-z0-9._-]{1,100})(?:/[^@`'\s]{0,150})?@[^`'\s]{1,200}[`']")
 STORE = "executed_refs.json"
 MAX_REPOS, MAX_REFS = 200, 200
 MAX_LOG = 200_000
@@ -107,6 +108,29 @@ def moved(store, repo, seen):
     if len(store["repos"]) > MAX_REPOS:
         for name in sorted(store["repos"], key=lambda n: max([v.get("seen", 0) for v in store["repos"][n].values()] or [0]))[:len(store["repos"]) - MAX_REPOS]:
             store["repos"].pop(name, None)
+    return out
+
+
+def moved_action(runner, lines, count=3):
+    """["owner/repo now lives at ..."] for the actions that the log says GitHub could not resolve: one read of the repository of each (at most `count`), to tell a repository that was renamed or moved from one that is
+    gone. Nothing is said when the repository answers under its own name (then the reference is the problem, and the log already says so)."""
+    seen, out = [], []
+    for line in lines or []:
+        for match in UNRESOLVED_RE.finditer(str(line)):
+            pair = (match.group(1), match.group(2))
+            if pair not in seen and len(seen) < count:
+                seen.append(pair)
+    for name, repo in seen:
+        code, text, error = runner(["api", f"repos/{name}/{repo}"], 60)
+        if code == 0:
+            try:
+                full = str(json.loads(text).get("full_name") or "")
+            except (ValueError, AttributeError):
+                continue
+            if full and full.lower() != f"{name}/{repo}".lower():
+                out.append(f"{name}/{repo} now lives at {full} (the action was moved or renamed)")
+        elif "404" in (error or "") or "not found" in (error or "").lower():
+            out.append(f"{name}/{repo} is not there any more (deleted, renamed or made private)")
     return out
 
 

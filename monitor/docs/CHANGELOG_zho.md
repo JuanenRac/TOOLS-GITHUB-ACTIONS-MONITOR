@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **解释无法解析的操作** (配合 `ai_alerts.diagnose.executed_refs`，默认关闭)：当红色运行的日志显示 GitHub 无法解析某个操作时，读取一次其仓库即可得知它是被重命名了（以及现在在哪里）还是已经消失。
 - **工作流检查器：云身份与会报告的操作** (`oidc_identity`、`oidc_subject` 和 `call_home_action`，均默认关闭)：第一项列出每个步骤使用的身份（AWS 角色、Google 工作负载身份提供方、Azure 客户端、Vault 角色）；第二项在标识调用者的声明几乎说明不了问题时提示（外部人员可启动的事件、没有环境的作业、给所有作业的令牌）；第三项列出你自己的表 `lint.call_home.actions` 中的操作以及 `lint.call_home.mirrors` 中的可移动标签。监视器不自带他人代码的表。
 - **工作流检查器：不可变发布的标签** (`lint.immutable_tags.enabled`，默认关闭)：固定到版本标签的操作，如果 GitHub 将该标签的发布保持为不可变，则不会被报告为未固定，因为标签不能再被移动。每个标签一次读取，在 `lint.maintenance.max_calls_per_tick` 的上限之内。
 - **按身份交换被拒绝归类失败** (`lessons.oidc_exchange`，默认关闭)：日志显示云、Vault 或 octo-sts 拒绝交换运行的身份令牌的红色失败，会归入专属类型 `oidc_exchange`，并附带指向信任策略及读取它的检查器规则的教训。

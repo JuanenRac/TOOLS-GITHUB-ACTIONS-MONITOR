@@ -76,6 +76,41 @@ class Executed(unittest.TestCase):
             self.assertIsNone(run_forensics.executed("me", "bad/name", URL, Runner(setup_log(NEW)), folder))
 
 
+class MovedAction(unittest.TestCase):
+    LINE = "Error: Unable to resolve action `%s@v1`, repository not found"
+
+    @staticmethod
+    def runner(args, timeout=60):
+        answers = {"repos/old/act": (0, json.dumps({"full_name": "new/act"}), ""), "repos/same/act": (0, json.dumps({"full_name": "same/act"}), ""), "repos/gone/act": (1, "", "gh: Not Found (HTTP 404)"),
+                   "repos/flaky/act": (1, "", "gh: Bad Gateway (HTTP 502)")}
+        return answers.get(args[-1], (1, "", "HTTP 404"))
+
+    def test_a_renamed_or_deleted_action_is_told_apart(self):
+        said = run_forensics.moved_action(self.runner, [self.LINE % "old/act", self.LINE % "gone/act", self.LINE % "same/act", self.LINE % "flaky/act", "nothing here"])
+        self.assertEqual(len(said), 2)
+        self.assertIn("old/act now lives at new/act", said[0])
+        self.assertIn("gone/act is not there any more", said[1])
+
+    def test_it_asks_at_most_a_few_times_and_never_twice_for_the_same_action(self):
+        calls = []
+
+        def counting(args, timeout=60):
+            calls.append(args[-1])
+            return 1, "", "HTTP 404"
+        run_forensics.moved_action(counting, [self.LINE % ("a/" + str(n)) for n in range(10)] + [self.LINE % "a/1"])
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(run_forensics.moved_action(counting, ["`" * 5000, "Unable to resolve action `bad name/x@v1`"]), [])
+
+    def test_the_diagnosis_gets_the_line_only_with_the_switch(self):
+        block = ai_alerts.settings({"ai_alerts": {"diagnose": {"enabled": True, "executed_refs": True}}})["diagnose"]
+        found = {"run": 55, "step": "Set up job", "lines": [self.LINE % "old/act"]}
+        row = {"repo": "demo", "url": URL, "conclusion": "failure"}
+        out = ai_alerts._forensics(block, "me", row, self.runner, found, Path("."))
+        self.assertTrue(any("old/act now lives at new/act" in line for line in out["lines"]))
+        quiet = ai_alerts.settings(None)["diagnose"]
+        self.assertIs(ai_alerts._forensics(quiet, "me", row, self.runner, found, Path(".")), found)
+
+
 class Startup(unittest.TestCase):
     def test_only_the_validity_rules_are_on(self):
         from github_actions_monitor.cli import lint_workflows as lw

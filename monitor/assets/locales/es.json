@@ -766,7 +766,7 @@
  "cfg.h.ai_alerts.diagnose.log_lines": "Cuántas líneas relevantes del log entran en cada alerta (10 por defecto).",
  "cfg.h.ai_alerts.diagnose.max_bytes": "Un diagnóstico nunca supera estos bytes una vez limpio de secretos.",
  "cfg.h.ai_alerts.diagnose.startup_lint": "Apagado por defecto. Necesita el diagnóstico. Para una ejecución que GitHub no arrancó (startup_failure) se lee el fichero del workflow de ese commit (dos llamadas de solo lectura) y se revisa con las reglas de validez del linter, para que la alerta nombre la línea que la detuvo.",
- "cfg.h.ai_alerts.diagnose.executed_refs": "Apagado por defecto. Necesita el diagnóstico. Lee el log del primer trabajo de una ejecución roja (dos llamadas de solo lectura), toma el commit que ejecutó realmente cada acción y lo guarda por repositorio; cuando una etiqueta o una rama ejecutó otro commit que la vez anterior, la alerta lo nombra.",
+ "cfg.h.ai_alerts.diagnose.executed_refs": "Apagado por defecto. Necesita el diagnóstico. Lee el log del primer trabajo de una ejecución roja (dos llamadas de solo lectura), toma el commit que ejecutó realmente cada acción y lo guarda por repositorio; cuando una etiqueta o una rama ejecutó otro commit que la vez anterior, la alerta lo nombra. Cuando el log dice que una acción no se pudo resolver, una lectura más dice si su repositorio se renombró o ya no existe.",
  "cfg.h.ai_alerts.diagnose.max_per_cycle": "Máximo de ejecuciónes leidas por ciclo; el resto espera al siguiente.",
  "cfg.h.ai_alerts.enabled": "Solo ficheros locales (ai_alerts.jsonl y ALERTS_BRIEF.md); sin red. Una IA lee el resumen al empezar.",
  "cfg.h.ai_alerts.folder": "Vacío = la carpeta ai/ del monitor. Elige una carpeta que lean tus sesiones de IA.",

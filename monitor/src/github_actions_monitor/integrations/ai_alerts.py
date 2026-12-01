@@ -250,6 +250,10 @@ def _forensics(block, owner, row, runner, found, folder):
         explained = run_forensics.startup(owner, row["repo"], row.get("url"), runner, block["log_lines"], block["max_bytes"])
         if explained:
             return explained
+    if block.get("executed_refs") and isinstance(found, dict) and found.get("lines"):
+        said = run_forensics.moved_action(runner, found["lines"])
+        if said:
+            found = {**found, "lines": found["lines"] + said}
     if block.get("executed_refs") and row.get("conclusion") not in ("startup_failure", "panel"):
         more = run_forensics.executed(owner, row["repo"], row.get("url"), runner, folder, block["log_lines"], block["max_bytes"])
         if more:

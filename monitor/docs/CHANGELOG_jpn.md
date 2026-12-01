@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **解決できないアクションの説明** (`ai_alerts.diagnose.executed_refs` 使用時、オフ): 赤い実行のログに GitHub がアクションを解決できなかったと出た場合、そのリポジトリを 1 回読み取って、名前が変わった (現在の場所) のか、なくなったのかを示します。
 - **ワークフロー Linter: クラウド ID と報告するアクション** (`oidc_identity`、`oidc_subject`、`call_home_action`、いずれもオフ): 1 つ目は各ステップが利用する ID (AWS ロール、Google ワークロード ID プロバイダー、Azure クライアント、Vault ロール) を一覧にし、2 つ目は呼び出し元を示すクレームがほとんど意味を持たない場合 (部外者が開始するイベント、環境のないジョブ、全ジョブに与えたトークン) を知らせ、3 つ目は自前の表 `lint.call_home.actions` のアクションと `lint.call_home.mirrors` の動くタグを一覧にします。他人のコードの表はモニターに含まれません。
 - **ワークフロー Linter: イミュータブルなリリースのタグ** (`lint.immutable_tags.enabled`、オフ): バージョンタグに固定されたアクションは、そのタグのリリースを GitHub がイミュータブルに保っている場合、タグが動かせないため固定されていないとは報告されません。タグごとに 1 回の読み取りで、`lint.maintenance.max_calls_per_tick` の上限内です。
 - **ID 交換の拒否による失敗の分類** (`lessons.oidc_exchange`、オフ): ログにクラウド、Vault、octo-sts が実行の ID トークンの交換を拒否したと示される赤は、独自の種類 `oidc_exchange` で分類され、信頼ポリシーとそれを読む Linter のルールを指す教訓が付きます。
