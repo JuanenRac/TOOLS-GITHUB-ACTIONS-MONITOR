@@ -12,6 +12,7 @@ sys.path.insert(0, str(HERE / "src"))
 sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
+import _timing  # noqa: E402
 from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
 from github_actions_monitor.security import lint_hygiene, lint_repo  # noqa: E402
 
@@ -138,7 +139,7 @@ class Rules(unittest.TestCase):
         text = job(("      - run: " + "|| ; --exit-code https://a/" * 100 + "\n") * 300)
         start = time.time()
         lw.lint_text(text, rules=rules)
-        self.assertLess(time.time() - start, 20)
+        self.assertLess(time.time() - start, _timing.limit(20))
 
 
 if __name__ == "__main__":
