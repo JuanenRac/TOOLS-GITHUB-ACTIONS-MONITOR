@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー Linter: 紛らわしいアクション名** (`typosquat_action`、オフ): 所有者に加えて、有名なアクションと 1 文字違いのリポジトリ名 (本物の所有者の下、または紛らわしい所有者との組み合わせ) も報告します。
 - **ワークフローリンター: 参照、到達範囲、他のブランチ** (すべてオフ): ルール `repo_jacking`、`ref_version_mismatch`、`impostor_commit` は `lint.maintenance.max_calls_per_tick` の上限内で GitHub に問い合わせます。`lint.exposure.enabled` は誰がワークフローを起動できるかを示し、チームしか届かないものを下げます。`lint.branches.enabled` はローカルクローンの最大 `lint.branches.max` ブランチのワークフローも読みます。
 - **ワークフローリンター: リポジトリが受け入れるものに関する任意ルール 6 件** (`lint.rules.<rule>.enabled`、すべてオフ): リスト外のアクション (`lint.actions.allowed`、`lint.actions.forbidden`)、特権実行が書き込むキャッシュ、名前のない定義、実行時に組み立てる変数名、書き込み権限とシークレットを持つ外部起動イベント、外部コードを実行する Dependabot。
 - **ワークフロー検査: 侵害されたアクションとリスクのあるアクション** (`lint.rules.<rule>.enabled`、初期値オフ): 組み込みと独自の侵害アクション一覧 (`lint.compromised_actions`)。`--use-settings` を付けたコマンドラインでのみ、公開勧告、公開直後のバージョン、アクションのない参照や移動したリポジトリ、複合アクション内の未固定アクションを調べ、呼び出し回数を制限します (`lint.online.max_calls`)。

@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：相似的操作名称** (`typosquat_action`，默认关闭)：除所有者外，还会报告与知名操作只差一个字母的仓库名称（在真实所有者下单独出现，或与相似的所有者一同出现）。
 - **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
 - **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
 - **工作流检查:已被入侵及有风险的动作** (`lint.rules.<rule>.enabled`,默认关闭):内置和自定义的被入侵动作列表 (`lint.compromised_actions`);仅在命令行加 `--use-settings` 时,检查已发布公告、刚发布的版本、没有动作的引用或已迁移的仓库、复合动作内部未固定的动作,并限制调用次数 (`lint.online.max_calls`)。

@@ -79,7 +79,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): two steps of a job have the same id. Give each step its own id.
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): a schedule that GitHub cannot follow as written. Use five valid fields and leave at least five minutes between runs.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): a popular action in a version that runs on a retired Node. Move to a current major version of the action.
-- `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner of the action is one letter away from a popular one. Check the owner letter by letter before trusting it.
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner or the name of the action is one letter away from a popular one. Check the owner and the name letter by letter before trusting them.
 - `forbidden_action` (`lint.rules.forbidden_action.enabled`): an action that your lists do not allow. Use an allowed action, or add it to lint.actions.allowed after reviewing it. (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): a privileged or publishing run writes to the cache. Only read the cache there (cache-mode: read or lookup-only: true), or do not use it.
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): a workflow or a job without a name. Give it a name that says what it does.

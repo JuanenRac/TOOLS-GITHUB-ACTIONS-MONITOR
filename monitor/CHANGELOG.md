@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: look-alike names of actions** (`typosquat_action`, off): besides the owner, the name of the repository one letter away from a popular action (alone under the real owner, or together with a look-alike owner) is reported.
 - **Workflow linter: references, exposure and other branches** (all off): rules `repo_jacking`, `ref_version_mismatch` and `impostor_commit` ask GitHub within the cap of `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` says who can start the workflow and lowers what only the team reaches; `lint.branches.enabled` also reads the workflows of up to `lint.branches.max` branches of the local clone.
 - **Workflow linter: 6 optional rules about what a repository lets in** (`lint.rules.<rule>.enabled`, all off): actions outside your lists (`lint.actions.allowed`, `lint.actions.forbidden`), caches written by privileged runs, definitions without a name, variable names built at run time, outsider events with write access and secrets, and Dependabot running external code.
 - **Workflow linter: known compromised and risky actions** (`lint.rules.<rule>.enabled`, all off): a built-in and a personal list of compromised actions (`lint.compromised_actions`); with `--use-settings`, from the command line only, published advisories, versions just released, references with no action or a moved repository and unpinned actions inside composite ones, with a limit of calls (`lint.online.max_calls`).

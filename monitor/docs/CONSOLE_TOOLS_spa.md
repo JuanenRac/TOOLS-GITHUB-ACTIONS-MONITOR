@@ -79,7 +79,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): dos pasos de un trabajo tienen el mismo id. Da a cada paso su propio id.
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): una programación que GitHub no puede cumplir tal como está escrita. Usa cinco campos válidos y deja al menos cinco minutos entre ejecuciones.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): una acción popular en una versión que usa un Node retirado. Pasa a una versión mayor actual de la acción.
-- `typosquat_action` (`lint.rules.typosquat_action.enabled`): el propietario de la acción se diferencia en una letra de uno popular. Comprueba el propietario letra a letra antes de fiarte.
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): el propietario o el nombre de la acción se diferencia en una letra de uno popular. Comprueba el propietario y el nombre letra a letra antes de fiarte.
 - `forbidden_action` (`lint.rules.forbidden_action.enabled`): una acción que tus listas no permiten. Usa una acción permitida o añádela a lint.actions.allowed tras revisarla. (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): una ejecución con privilegios o que publica escribe en la caché. Ahí solo lee la caché (cache-mode: read o lookup-only: true), o no la uses.
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): un workflow o un trabajo sin nombre. Ponle un nombre que diga lo que hace.
