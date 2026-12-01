@@ -203,7 +203,7 @@ def read_one(get, full, entry, cfg, today):
         row = days.setdefault(today, {})
         row["downloads"] = sum(assets.values())
         if isinstance(previous, dict):      # the new downloads of the files that are there now: a deleted release never makes a negative day
-            row["new"] = sum(max(0, count - _count(previous.get(key))) for key, count in assets.items())
+            row["new"] = _count(row.get("new")) + sum(max(0, count - _count(previous.get(key))) for key, count in assets.items())      # a second read of the same day adds to the first
         changed = {key: count for key, count in assets.items() if not isinstance(previous, dict) or previous.get(key) != count}
         if changed:
             row.setdefault("assets", {}).update(changed)
@@ -247,6 +247,15 @@ def room(config, data):
     return remaining is None or remaining > 2 * _number(config.get("min_rate_remaining"), 800, 0, 100000)
 
 
+RETRY_S = 3600      # a read that failed (not for lack of permission) is tried again after this long
+
+
+def is_due(entry, today, now):
+    """True when a repository has to be read: not read today, or its read of today failed and the pause before the next try is over."""
+    retry = entry.get("retry_after")
+    return entry.get("day") != today or (isinstance(retry, int) and not isinstance(retry, bool) and now >= retry)
+
+
 def refresh(config, owner, account="", get=None, now=None):
     """Reads the chosen repositories not yet read today (UTC), at most traffic.repos_per_cycle of them. Returns the names read."""
     if not active(config):
@@ -267,7 +276,7 @@ def refresh(config, owner, account="", get=None, now=None):
             dropped = dropped or len(entry.get("days") or {}) != before
         if dropped:
             save(data, account)
-        due = [full for full in selected(config, owner) if (data["repos"].get(full) or {}).get("day") != today]
+        due = [full for full in selected(config, owner) if is_due(data["repos"].get(full) or {}, today, now)]
         for full in due[:_number(cfg.get("repos_per_cycle"), 2, 1, 10)]:
             entry = copy.deepcopy(data["repos"].get(full) or {})      # a read cut half way leaves what was kept as it was, so its new downloads are still counted next time
             try:
@@ -275,6 +284,10 @@ def refresh(config, owner, account="", get=None, now=None):
             except Refused:      # the allowance is over: stop, and try again in a later cycle
                 break
             prune(entry, _number(cfg.get("keep_days"), 400, 30, 3650), now)
+            if "failed" in (entry.get("releases_status"), entry.get("traffic_status")):      # not a refusal of permission: a passing fault must not cost the whole day
+                entry["retry_after"] = int(now) + RETRY_S
+            else:
+                entry.pop("retry_after", None)
             data["repos"][full] = entry
             done.append(full)
         if done:

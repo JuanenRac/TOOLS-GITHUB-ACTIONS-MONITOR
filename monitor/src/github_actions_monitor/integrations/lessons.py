@@ -432,8 +432,11 @@ def apply_now(config, repo="", limit=5, now=None):
 
 # -- what is written for the AIs ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
+NO_LESSON = "no lesson written for this kind of failure yet: read the log of the run, then register one"
+
+
 def _lesson_lines(row, with_guard=True):
-    lesson = row.get("lesson") or row
+    lesson = row.get("lesson") or (row if row.get("what") else {"what": NO_LESSON})
     out = [f"- **{row['category']}**" + (f" ({row['n7']} in 7 d, {row['trend']})" if row.get("n7") is not None else "") + f": {lesson['what']}"]
     if lesson.get("do"):
         out.append(f"  - do: {lesson['do']}")

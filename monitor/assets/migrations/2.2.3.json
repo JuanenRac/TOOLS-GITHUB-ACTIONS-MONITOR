@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "398a7c86bbfa443c2a5507125ea0fc8b050942585e8beab7effe6424d5d64de5",
+ "digest": "203a00953d8e08cb92e7fc23599f7b10a4de65eb456cbe0cc8a710562da4ae8e",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -23,6 +23,15 @@
      5,
      1800
     ]
+   },
+   {
+    "key": "cache.etag.save_every_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     3600
+    ],
+    "default": 120
    },
    {
     "key": "lint.policy.enabled",
