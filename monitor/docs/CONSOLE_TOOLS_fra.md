@@ -100,6 +100,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `actionlint` (`lint.rules.actionlint.enabled`): résultat de actionlint (installé sur cet ordinateur). Suivez l'explication du code actionlint.
 - `zizmor` (`lint.rules.zizmor.enabled`): résultat de zizmor (installé sur cet ordinateur). Suivez l'explication du code zizmor.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): résultat de shellcheck (installé sur cet ordinateur). Suivez l'explication du code shellcheck.
+- `--startup` aide pour une exécution non démarrée (STARTUP_FAILURE) : seules les règles de validité s'exécutent.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : pourquoi une exécution n'a pas démarré** (`--startup`) : les règles de validité, activées pour cet appel, nomment ce qui fait rejeter un workflow.
 - **Linter de workflows : adaptateurs facultatifs d'actionlint, zizmor et shellcheck** (`lint.rules.<tool>.enabled`, désactivé) : seulement s'ils sont installés, hors ligne, sur des fichiers locaux.
 - **Linter de workflows : table propre des actions obsolètes** (`lint.actions_table.enabled`, désactivé ; `config/lint_actions.json`).
 - **Linter de workflows : actions composites locales** (`lint.local_actions.enabled`, désactivé) lues avec les mêmes règles ; les fichiers sont distingués par leurs clés.

@@ -528,7 +528,7 @@ def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
     return result
 
 
-def lint_remote_status(name, read=None, anon=False, config=None, maintenance=None):
+def lint_remote_status(name, read=None, anon=False, config=None, maintenance=None, rules=None):
     """`(findings, failure)` for `OWNER/REPO` read through the API of GitHub (no clone). `failure` is None when the repository was read, otherwise the reason why it was not (the name is not OWNER/REPO, the
     repository does not exist or the token cannot see it, SSO not authorised, no network...). Each failure is printed on the standard error. "Not read" is never the same as "read and clean"."""
     from github_actions_monitor.integrations import remote_workflows
@@ -556,7 +556,7 @@ def lint_remote_status(name, read=None, anon=False, config=None, maintenance=Non
     if reason:
         print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
         return [], reason
-    return lint_remote(reader, [repo], maintenance=maintenance).get(repo, []), None
+    return lint_remote(reader, [repo], rules=rules, maintenance=maintenance).get(repo, []), None
 
 
 def anonymous_allowed(config):
@@ -643,6 +643,17 @@ def show_uses(paths, as_json=False):
     return 0 if rows else EXIT_NOT_READ
 
 
+STARTUP_RULES = ("unknown_needs", "duplicate_step_id", "invalid_cron", "unknown_key", "invalid_matrix", "invalid_glob", "context_unavailable", "unknown_function", "reusable_call")
+
+
+def startup_rules(rules=None):
+    """The rules that explain a run GitHub did not start (STARTUP_FAILURE): every validity rule on, every other one off."""
+    rules = dict(rules or settings(None)["rules"])
+    for name in RULES:
+        rules[name] = {**rules[name], "enabled": name in STARTUP_RULES}
+    return rules
+
+
 def main(argv=None):
     i18n.cli_language()
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
@@ -650,6 +661,7 @@ def main(argv=None):
     ap.add_argument("--questions", action="store_true", help=i18n.t("lint.help_questions"))
     ap.add_argument("--check-with", action="store_true", help=i18n.t("lint.help_check_with"))
     ap.add_argument("--uses", action="store_true", help=i18n.t("lint.help_uses"))
+    ap.add_argument("--startup", action="store_true", help=i18n.t("lint.help_startup"))
     ap.add_argument("--json", action="store_true", help=i18n.t("lint.help_json"))
     ap.add_argument("--details", action="store_true", help=i18n.t("lint.help_details"))
     ap.add_argument("--fail-on", choices=SEVERITIES, default="bad", help=i18n.t("lint.help_fail_on"))
@@ -678,6 +690,8 @@ def main(argv=None):
         rules = rules or settings(None)["rules"]
         rules["unknown_with"]["enabled"] = True
         rules["_with_reader"] = action_inputs.Reader(_gh_json).text
+    if args.startup:
+        rules = startup_rules(rules)
     for path in args.paths or ([] if args.remote else ["."]):
         found, problems = lint_path_status(path, rules, None, health)
         findings += found
@@ -689,7 +703,7 @@ def main(argv=None):
         from github_actions_monitor.app import toolconfig
         config = toolconfig.raw_config()
     for name in args.remote or []:
-        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health)
+        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules if args.startup else None)
         findings += found
         unread += 1 if failure else 0
     if health is not None:

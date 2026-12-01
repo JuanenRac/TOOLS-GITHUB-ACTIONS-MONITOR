@@ -5342,6 +5342,7 @@
  "lint.question_row": "{job} (riga {line}): sbarramento {gate}; contenuto {content}; gira {runs}",
  "lint.help_check_with": "controlla with: con l'action.yml delle action; legge quelli di terzi tramite gh (al massimo 20 chiamate)",
  "lint.help_uses": "mostra un record per ogni uses: (forma, ref, come è fissato, nota di versione); nulla viene giudicato",
+ "lint.help_startup": "diagnostica un'esecuzione non partita: solo le regole di validità, tutte attive",
  "lint.help_check_actions": "controlla anche con gh se le action usate dai file sono archiviate (solo informazione; lo dice se GitHub non è raggiungibile)",
  "lint.help_inactive_years": "come --check-actions e segnala anche un'action senza push da N anni (da 1 a 10)",
  "lint.maintenance_offline": "Impossibile leggere {n} action da GitHub (nessuna rete o nessun accesso): non sono state valutate, quindi non si segnala nulla su di esse.",

@@ -100,6 +100,7 @@
 - `actionlint` (`lint.rules.actionlint.enabled`)：actionlint の指摘（このコンピューターにインストール済み）。actionlint のコードの説明に従ってください
 - `zizmor` (`lint.rules.zizmor.enabled`)：zizmor の指摘（このコンピューターにインストール済み）。zizmor のコードの説明に従ってください
 - `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck の指摘（このコンピューターにインストール済み）。shellcheck のコードの説明に従ってください
+- `--startup` は開始しなかった実行（STARTUP_FAILURE）向けで、妥当性ルールだけをすべて実行します。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

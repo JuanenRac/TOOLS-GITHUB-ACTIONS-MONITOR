@@ -100,6 +100,7 @@
 - `actionlint` (`lint.rules.actionlint.enabled`)：actionlint 的结果（本机已安装）。按 actionlint 代码的说明处理
 - `zizmor` (`lint.rules.zizmor.enabled`)：zizmor 的结果（本机已安装）。按 zizmor 代码的说明处理
 - `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck 的结果（本机已安装）。按 shellcheck 代码的说明处理
+- `--startup` 用于排查未启动的运行（STARTUP_FAILURE）：只运行全部有效性规则。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

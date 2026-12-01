@@ -100,6 +100,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `actionlint` (`lint.rules.actionlint.enabled`): hallazgo de actionlint (instalado en este equipo). Sigue la explicación del código de actionlint.
 - `zizmor` (`lint.rules.zizmor.enabled`): hallazgo de zizmor (instalado en este equipo). Sigue la explicación del código de zizmor.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): hallazgo de shellcheck (instalado en este equipo). Sigue la explicación del código de shellcheck.
+- `--startup` ayuda con una ejecución que no arrancó (STARTUP_FAILURE): corren solo las reglas de validez, todas activas.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

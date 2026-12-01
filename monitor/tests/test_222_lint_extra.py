@@ -232,6 +232,12 @@ class External(unittest.TestCase):
             self.assertEqual(external_linters.scan(files, rules_with(), which=lambda name: None), ([], []))
             self.assertEqual(external_linters.scan(files, rules_with("actionlint"), which=lambda name: None), ([], ["actionlint"]))
 
+class Startup(unittest.TestCase):
+    def test_only_validity_rules(self):
+        rules = lw.startup_rules()
+        found = lw.lint_text("on: [push]\njobs:\n  t:\n    needs: gone\n    runs-on: x\n    steps:\n      - uses: a/b@v1\n", "ci.yml", rules)
+        self.assertEqual([f["rule"] for f in found], ["unknown_needs"])
+
 
 if __name__ == "__main__":
     unittest.main()

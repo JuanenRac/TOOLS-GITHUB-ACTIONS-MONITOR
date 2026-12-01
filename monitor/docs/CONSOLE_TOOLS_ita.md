@@ -100,6 +100,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `actionlint` (`lint.rules.actionlint.enabled`): segnalazione di actionlint (installato su questo computer). Segui la spiegazione del codice di actionlint.
 - `zizmor` (`lint.rules.zizmor.enabled`): segnalazione di zizmor (installato su questo computer). Segui la spiegazione del codice di zizmor.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): segnalazione di shellcheck (installato su questo computer). Segui la spiegazione del codice di shellcheck.
+- `--startup` aiuta con un'esecuzione non partita (STARTUP_FAILURE): girano solo le regole di validità, tutte attive.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。
 - **工作流检查器：可选的 actionlint、zizmor、shellcheck 适配器**（`lint.rules.<tool>.enabled`，关闭）：仅在本机已安装时离线用于本地文件。
 - **工作流检查器：自定义过时 action 表**（`lint.actions_table.enabled`，关闭；`config/lint_actions.json`）。
 - **工作流检查器：本地复合 action**（`lint.local_actions.enabled`，关闭）用同一套规则读取，并按顶层键区分文件类型。

@@ -100,6 +100,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `actionlint` (`lint.rules.actionlint.enabled`): finding of actionlint (installed on this computer). Follow the explanation of the actionlint code.
 - `zizmor` (`lint.rules.zizmor.enabled`): finding of zizmor (installed on this computer). Follow the explanation of the zizmor code.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): finding of shellcheck (installed on this computer). Follow the explanation of the shellcheck code.
+- `--startup` helps with a run that did not start (STARTUP_FAILURE): only the validity rules run, all on.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

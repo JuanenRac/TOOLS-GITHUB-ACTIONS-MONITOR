@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: por qué no arrancó una ejecución** (`--startup`): las reglas de validez, activadas solo para esa llamada, nombran lo que hace que GitHub rechace un workflow.
 - **Linter de workflows: adaptadores opcionales de actionlint, zizmor y shellcheck** (`lint.rules.<tool>.enabled`, apagado): solo si están instalados en el equipo, sin red, sobre ficheros locales.
 - **Linter de workflows: tabla propia de actions obsoletas** (`lint.actions_table.enabled`, apagado; `config/lint_actions.json`).
 - **Linter de workflows: actions compuestas locales** (`lint.local_actions.enabled`, apagado): se leen con las mismas reglas, y los ficheros se distinguen por sus claves.

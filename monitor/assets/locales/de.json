@@ -5342,6 +5342,7 @@
  "lint.question_row": "{job} (Zeile {line}): Schranke {gate}; Inhalt {content}; läuft {runs}",
  "lint.help_check_with": "prüft with: gegen die action.yml der Actions; liest fremde über gh (höchstens 20 Aufrufe)",
  "lint.help_uses": "gibt je uses: einen Datensatz aus (Form, Ref, Fixierung, Versionshinweis); nichts wird bewertet",
+ "lint.help_startup": "einen nicht gestarteten Lauf untersuchen: nur die Gültigkeitsregeln, alle an",
  "lint.help_check_actions": "prüft zusätzlich über gh, ob die von den Dateien verwendeten Actions archiviert sind (nur Information; sagt es, wenn GitHub nicht erreichbar ist)",
  "lint.help_inactive_years": "wie --check-actions und meldet zusätzlich eine Action ohne Push seit N Jahren (1 bis 10)",
  "lint.maintenance_offline": "{n} Action(s) konnten nicht von GitHub gelesen werden (kein Netz oder kein Zugriff): Sie wurden nicht beurteilt, daher gibt es keinen Hinweis zu ihnen.",

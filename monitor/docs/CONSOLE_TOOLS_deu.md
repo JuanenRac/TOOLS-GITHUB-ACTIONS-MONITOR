@@ -100,6 +100,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `actionlint` (`lint.rules.actionlint.enabled`): Befund von actionlint (auf diesem Rechner installiert). Folge der Erklärung des actionlint-Codes.
 - `zizmor` (`lint.rules.zizmor.enabled`): Befund von zizmor (auf diesem Rechner installiert). Folge der Erklärung des zizmor-Codes.
 - `shellcheck` (`lint.rules.shellcheck.enabled`): Befund von shellcheck (auf diesem Rechner installiert). Folge der Erklärung des shellcheck-Codes.
+- `--startup` hilft bei einem nicht gestarteten Lauf (STARTUP_FAILURE): nur die Gültigkeitsregeln laufen, alle an.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 
