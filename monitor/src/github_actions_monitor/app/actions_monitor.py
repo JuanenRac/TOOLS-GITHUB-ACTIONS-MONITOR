@@ -27,6 +27,7 @@ from github_actions_monitor.app import degraded
 from github_actions_monitor.app import viewers
 from github_actions_monitor.app import lastpicture
 from github_actions_monitor.app import cycle_watch
+import contextlib
 import argparse
 import hmac
 import json
@@ -151,7 +152,7 @@ DEFAULTS = {
     "sound": {"enabled": True, "on_new_red": True, "on_connection_lost": True, "on_warning": True, "on_resolved": True, "on_report": True, "on_lesson": True, "on_sentinel": True, "on_stuck": True, "on_score_drop": True, "on_info": True, "on_live_recovered": True, "cooldown_seconds": 30, "volume": 40, "server_beep": False, "theme": "classic", "quiet_enabled": False, "quiet_from_hour": 22, "quiet_to_hour": 7, "voices": "", "ambient": False, "ambient_volume": 10, "tick": False, "tick_seconds": 1},   # the "bing bing" of the page (soundalert.py: server_beep is the one for when the page is closed, off)
     "mcp": {"prompts": True, "write_tools": False},      # the MCP server (bin/mcp_server.py): guided prompts on, the governed write tool OFF (integrations/mcp_extras.py)
     "siem": {"queue_max": 500, "sinks": []},      # OFF: events towards Elasticsearch, Splunk, Loki, Sentinel, BigQuery or an HTTP receiver; each sink is enabled by hand in the file (integrations/siem.py)
-    "selfwatch": {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60},      # the monitor watches its own memory and threads (app/selfwatch.py)
+    "selfwatch": {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100},      # the monitor watches its own memory and threads (app/selfwatch.py)
     "updates": {"check": True, "systemd_helper": False},    # tell when a newer version is published (read only, updatecheck.py); never installs anything
     "airgapped": False,            # True: nothing is requested from the network except GitHub's data you asked for; the update check is off
     "open_browser": True,
@@ -2212,7 +2213,8 @@ def ai_state(lang=None, data=None, panels=None):
     data = data if data is not None else (STATE.get("data") or {})
     if panels is None:
         try:
-            panels = panel_list(lang)
+            with timed_step("ai_state.panels", SLOW_ANSWER_SECONDS):
+                panels = panel_list(lang)
         except Exception as error:   # noqa: BLE001
             degraded.note("ai_alerts.panels", error)
             panels = []
@@ -2225,7 +2227,9 @@ def ai_state(lang=None, data=None, panels=None):
     warnings = []
     try:
         from github_actions_monitor.cli import doctor
-        for name, check in (("timezone", doctor.time_zone(config)), ("risks", doctor.risks(config))):
+        with timed_step("ai_state.doctor", SLOW_ANSWER_SECONDS):
+            found = (("timezone", doctor.time_zone(config)), ("risks", doctor.risks(config)))
+        for name, check in found:
             if check[0] != "ok":
                 warnings.append(f"{name}: {check[1]}")
     except Exception as error:   # noqa: BLE001
@@ -2237,7 +2241,8 @@ def ai_state(lang=None, data=None, panels=None):
     central = None
     try:
         from github_actions_monitor.sentinels import central_source
-        central = central_source.read(config, toolconfig.github_owner(config), workspace_root_text())
+        with timed_step("ai_state.central", SLOW_ANSWER_SECONDS):
+            central = central_source.read(config, toolconfig.github_owner(config), workspace_root_text())
         if central.get("source") == "off":
             central = None
         elif central.get("ok") and central.get("stale"):
@@ -2254,7 +2259,8 @@ def ai_state(lang=None, data=None, panels=None):
                                                                            "central": central}, version=TOOL_VERSION, trend=trend, sentinels=sentinel_reports())
     try:
         from github_actions_monitor.integrations import lessons
-        doc["lessons"] = lessons.apply_now(config, limit=5) if lessons.settings(config)["enabled"] else []      # what the failures of this CI have already taught, for the AI that reads the state
+        with timed_step("ai_state.lessons", SLOW_ANSWER_SECONDS):
+            doc["lessons"] = lessons.apply_now(config, limit=5) if lessons.settings(config)["enabled"] else []      # what the failures of this CI have already taught, for the AI that reads the state
     except Exception as error:   # noqa: BLE001 - the lessons never stop the state
         degraded.note("lessons.apply", error)
     return doc
@@ -2628,7 +2634,7 @@ def report_gather():
     storage, account = runtime.process_storage(CHILD["account"] or None)
     snapshot = score_api.latest(storage, account, config)
     try:
-        alerts = alert_center.collect(SENTINEL["registry"], extra=credential_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
+        alerts = alert_center.collect(SENTINEL["registry"], extra=credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
     except Exception as error:   # noqa: BLE001 - the report still has the rest
         degraded.note("reports.alerts", error)
         alerts = []
@@ -2691,7 +2697,7 @@ def health_views(now=None, only=None):
     failing, active = data.get("failing") or [], data.get("active") or []
     registry = SENTINEL["registry"]
     try:
-        alerts = alert_center.collect(registry, extra=credential_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
+        alerts = alert_center.collect(registry, extra=credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
     except Exception as error:   # noqa: BLE001 - the health still answers without the alerts
         degraded.note("health.alerts", error)
         alerts = []
@@ -2756,10 +2762,51 @@ def digest_tick(config):
         degraded.note("notify", error)
 
 
+SLOW_STEP_SECONDS = 30      # a step of the upkeep that takes longer than this is named in the log
+SLOW_ANSWER_SECONDS = 10    # and so is a part of GET /api/ai/state
+JOB_FAILURES = {}           # run id -> passing failures while reading its jobs
+
+
+@contextlib.contextmanager
+def timed_step(name, limit=None):
+    """Writes in the log which step took long (only then): where a slow cycle or a slow answer spends its time."""
+    started = time.monotonic()
+    try:
+        yield
+    finally:
+        took = time.monotonic() - started
+        if took >= (SLOW_STEP_SECONDS if limit is None else limit):
+            degraded_line(f"slow step={name} took={int(took)}s")
+
+
+def sample_jobs(config, data, store, cfg, clock=time.monotonic):
+    """Reads the jobs of a few completed runs, for at most analytics.jobs_budget_s seconds: each read can wait for its whole timeout, and several of them in a row held the cycle for minutes.
+    A run GitHub refuses for good is skipped; a passing failure stops the sample until the next cycle (the third one on the same run skips it)."""
+    started = clock()
+    for run in analytics.pending_runs(source_runs(config, data), store, cfg["jobs_per_cycle"]):
+        if clock() - started >= cfg["jobs_budget_s"]:
+            return
+        try:
+            body = gh_read(f"repos/{toolconfig.github_owner()}/{run['repo']}/actions/runs/{run['id']}/jobs?per_page=100", retries=0)
+        except Exception as error:   # noqa: BLE001
+            text = str(error)
+            if "404" not in text and (resilience.is_transient(text) or "timeout" in text.lower() or "rate limit" in text.lower()):
+                JOB_FAILURES[run["id"]] = JOB_FAILURES.get(run["id"], 0) + 1
+                if JOB_FAILURES[run["id"]] < 3:
+                    return
+            JOB_FAILURES.pop(run["id"], None)
+            store.add_jobs(run["repo"], run["name"], run["id"], [], cfg["steps"])      # a job list that cannot be read is skipped for good
+            continue
+        JOB_FAILURES.pop(run["id"], None)
+        store.add_jobs(run["repo"], run["name"], run["id"], (body or {}).get("jobs") or [], cfg["steps"])
+
+
 def maintain(config, data):
     """After each cycle: the conditional-read cache is saved, a few completed runs have their jobs sampled and the analytics are refreshed."""
-    quota_watch(config)
-    digest_tick(config)
+    with timed_step("quota"):
+        quota_watch(config)
+    with timed_step("digest"):
+        digest_tick(config)
     clone_tick(config)
     try:      # the connection that goes down is announced once, by the same switch as a new red
         from github_actions_monitor.integrations import soundalert
@@ -2787,13 +2834,19 @@ def maintain(config, data):
             soundalert.beep_kinds(sound_config, kinds)
     except Exception as error:   # noqa: BLE001 - a sound never stops a cycle
         degraded.note("loop.extra2", error)
-    maintain_extras(toolconfig.raw_config() if not LITE["on"] else config, data)
-    retention_tick(toolconfig.raw_config() if not LITE["on"] else config)
-    backup_tick(toolconfig.raw_config() if not LITE["on"] else config)
-    score_tick(toolconfig.raw_config() if not LITE["on"] else config, data)
-    report_tick(toolconfig.raw_config() if not LITE["on"] else config)
+    current = toolconfig.raw_config() if not LITE["on"] else config
+    with timed_step("extras"):
+        maintain_extras(current, data)
+    with timed_step("retention"):
+        retention_tick(current)
+    with timed_step("backup"):
+        backup_tick(current)
+    with timed_step("score"):
+        score_tick(current, data)
+    with timed_step("report"):
+        report_tick(current)
     if not LITE["on"]:
-        families.run_ticks(toolconfig.raw_config(), data, degraded.note)
+        families.run_ticks(toolconfig.raw_config(), data, degraded.note, timed=timed_step)
     try:
         if ETAG["cache"]:
             ETAG["cache"].save()
@@ -2801,13 +2854,8 @@ def maintain(config, data):
         store = ANALYTICS["store"]
         if store is None or not cfg["enabled"] or data.get("loading") or data["offline"]["offline"]:
             return
-        for run in analytics.pending_runs(source_runs(config, data), store, cfg["jobs_per_cycle"]):
-            try:
-                body = gh_read(f"repos/{toolconfig.github_owner()}/{run['repo']}/actions/runs/{run['id']}/jobs?per_page=100", retries=0)
-            except Exception:   # noqa: BLE001 - a job list that cannot be read is skipped for good
-                store.add_jobs(run["repo"], run["name"], run["id"], [], cfg["steps"])
-                continue
-            store.add_jobs(run["repo"], run["name"], run["id"], (body or {}).get("jobs") or [], cfg["steps"])
+        with timed_step("jobs"):
+            sample_jobs(config, data, store, cfg)
         ranked = source_runs(config, data)
         if workflow_scope.settings(config)["reusable_out"]:      # ci.reusable_out_of_rankings: the runs of a workflow that only others call stay out of the rankings
             ranked = workflow_scope.drop_flat(ranked, local_reusable_files())
@@ -2849,11 +2897,23 @@ def write_cycle_log(data):
         row = ETAG["cache"].end_cycle() if ETAG["cache"] else None      # I-155: how the conditional reads did in THIS cycle (a few figures, never a title)
         etag_part = f" etag={row['saved']}/{row['calls']} no_etag={row['no_etag']}" if row and row["calls"] else ""
         with private_io.open_append(LOG_FILE) as log:
-            log.write(tzdisplay.localize(f"{data['updated']} repos={len(data['repos'])} hot={data['hot']} refreshed={data['refreshed']} active={len(data['active'])} issues={len(data['issues'])} rate={data['rate']}{etag_part}\n"))
+            now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")      # the moment of this line (data["updated"] is when the cycle read, minutes earlier: the lines went out of order)
+            log.write(tzdisplay.localize(f"{now} repos={len(data['repos'])} hot={data['hot']} refreshed={data['refreshed']} active={len(data['active'])} issues={len(data['issues'])} rate={data['rate']}{etag_part} read={data['updated']}\n"))
         WATCH.log_ok()
     except Exception as error:   # noqa: BLE001 - a log that cannot be written never stops the monitor, but it is said
         WATCH.log_failed(error)
         degraded.note("loop.log", error)
+
+
+def identity_first(config):
+    """Brings the saved state to the owner being watched BEFORE the cycle judges anything with it (also in the lite edition). Never raises."""
+    if DEMO["on"]:
+        return
+    try:
+        from github_actions_monitor.storage import identity_migration
+        identity_migration.tick(toolconfig.raw_config() if not LITE["on"] else config)
+    except Exception as error:   # noqa: BLE001 - a migration that fails never stops the cycle
+        degraded.note("identity.migration", error)
 
 
 def run_cycle(config, generation):
@@ -2875,6 +2935,7 @@ def run_cycle(config, generation):
     except Exception as error:   # noqa: BLE001
         WATCH.log_failed(error)
     brief_status(toolconfig.raw_config() if not LITE["on"] else config, "running, a cycle has started, the alerts below are from the last complete cycle")
+    identity_first(config)
     data = collect(config, publish)
     phase_marks["collect"] = time.time() - cycle_t0
     if WATCH.current(generation):      # the finished picture goes to the page NOW: the box "loading repositories" must not wait for the upkeep that follows (it may be slow)
@@ -4836,7 +4897,7 @@ def alerts_payload(ask):
     from github_actions_monitor.sentinels import alert_center
     refresh_feed()
     registry = SENTINEL["registry"]
-    extra = credential_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts()
+    extra = credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts()
     everything = alert_center.collect(registry, extra=extra)
     chosen = alert_center.select(everything, ask.get("sentinel", ""), ask.get("level", ""), ask.get("muted", "show") if ask.get("muted") in ("show", "hide", "only") else "show")
     out = {"schema": 1, "account": CHILD["account"] or None, "alerts": chosen, "summary": alert_center.summary(everything), "mutes": alert_center.active(), "history": alert_center.history(20),
@@ -4961,6 +5022,24 @@ def credential_alerts():
     info = credential.snapshot()
     reason = i18n.t("credential.reason_" + info["reason"]) if info["reason"] else ""
     return credential.system_alerts(CHILD["account"] or "", i18n.t("credential.alert_title", reason=reason))
+
+
+def repeated_failure_alerts():
+    """One warning for each place of the monitor that keeps failing in silence (selfwatch.repeated_failure_after times, still happening; 0 switches it off). Reads only memory; never raises."""
+    try:
+        after = selfwatch.settings(LIVE_CONFIG or toolconfig.raw_config())["repeated_failure_after"]
+        account = CHILD["account"] or ""
+        out = []
+        for row in degraded.repeated(after):
+            since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row["since"]))
+            out.append({"id": f"system.repeated_failure:{account or 'main'}:{row['origin']}", "code": "system.repeated_failure", "level": "warning", "sentinel": "system", "account_id": account, "repo": None,
+                        "title": i18n.t("alert.repeated_failure", origin=row["origin"], n=row["count"]),
+                        "details": {"origin": row["origin"], "kind": row["kind"], "where": row["where"], "count": row["count"], "since": since,
+                                    "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row["last"]))}, "created_at": since})
+        return out
+    except Exception as error:   # noqa: BLE001 - the list of alerts must still answer
+        degraded.note("alerts.repeated", error)
+        return []
 
 
 def verify_credential():

@@ -153,8 +153,16 @@ def files(get, base, ctx):
     return out
 
 
-def _protection(get, base, branch):
-    """What protects a branch: (protected, reviews asked, who can skip them)."""
+ADMIN_ROLE_ID = 5      # the built-in "admin" repository role in the bypass list of a ruleset
+
+
+def owner_is_the_only_administrator(info, cfg):
+    """True for a repository of a personal account (posture.ignore_owner_admin): its only administrator is the owner, so "administrators can skip it" says nothing to act on."""
+    return cfg.get("ignore_owner_admin", True) is True and _dict(info.get("owner")).get("type") == "User"
+
+
+def _protection(get, base, branch, own_admin=False):
+    """What protects a branch: (protected, reviews asked, who can skip them). With `own_admin` the administrator is the owner himself and is not named."""
     name = urllib.parse.quote(branch, safe="")
     protected, reviews, bypass = False, 0, []
     rules = _dicts(_optional(get, f"{base}/rules/branches/{name}"))
@@ -165,6 +173,8 @@ def _protection(get, base, branch):
     for ruleset in sorted({r.get("ruleset_id") for r in rules if isinstance(r.get("ruleset_id"), int)})[:5]:
         detail = _dict(_optional(get, f"{base}/rulesets/{ruleset}"))
         actors = _dicts(detail.get("bypass_actors"))
+        if own_admin:
+            actors = [a for a in actors if not (a.get("actor_type") == "RepositoryRole" and a.get("actor_id") == ADMIN_ROLE_ID)]
         if actors:
             bypass.append(f"ruleset {detail.get('name') or ruleset}: " + ", ".join(sorted({str(a.get('actor_type')) for a in actors})))
     classic = _dict(_optional(get, f"{base}/branches/{name}/protection"))
@@ -176,7 +186,7 @@ def _protection(get, base, branch):
         skippers = [f"{kind}: {len(allowed.get(kind) or [])}" for kind in ("users", "teams", "apps") if allowed.get(kind)]
         if skippers:
             bypass.append("reviews: " + ", ".join(skippers))
-        if required and _dict(classic.get("enforce_admins")).get("enabled") is False:
+        if required and not own_admin and _dict(classic.get("enforce_admins")).get("enabled") is False:
             bypass.append("administrators")
     elif not protected and _dict(_optional(get, f"{base}/branches/{name}")).get("protected") is True:
         raise Unread("forbidden")      # GitHub answers 404 for the protection to who may not read it: the branch IS protected, how is not known
@@ -186,7 +196,7 @@ def _protection(get, base, branch):
 def branch(get, base, ctx):
     out = []
     default = ctx["repo_info"].get("default_branch") or "main"
-    protected, reviews, bypass = _protection(get, base, default)
+    protected, reviews, bypass = _protection(get, base, default, owner_is_the_only_administrator(ctx["repo_info"], ctx["cfg"]))
     if not protected:
         out.append(finding("branch.unprotected", default))
     else:

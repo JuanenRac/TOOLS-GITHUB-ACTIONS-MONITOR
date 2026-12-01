@@ -13,6 +13,8 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **A failure the monitor swallows again and again is now an alert** (`system.repeated_failure`, a warning that names the place) after `selfwatch.repeated_failure_after` times (100; 0 never), while it is still happening.
+- **Slow steps are named in the log** (`slow step=... took=...`): a part of the upkeep of a cycle over 30 seconds, or a part of `GET /api/ai/state` over 10.
 - **How often the file of the conditional reads is written** is a setting (`cache.etag.save_every_s`, 120 seconds by default; it was after every cycle).
 - **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
 - **Workflow linter: complete rule metadata.** One registry holds each rule's category, default severity, confidence, whether it is optional, the page of GitHub's documentation about it and, in the eight languages, how to fix it.
@@ -22,10 +24,20 @@ when this file and `tool_version.py` disagree.
 
 ### Changed
 
+- **The posture no longer reports your own administrator role as a way around a branch protection** on repositories of a personal account (`posture.ignore_owner_admin`, on; switch it off to see them again).
 - **Who the second person is when a proposal of the AI is approved** is now a setting, `ai.actions.second_person`. The default `other_user` needs a user other than the one who asked, so with a single user a proposal can no longer be approved by typing its fingerprint; `same_user_again` lets the same person confirm a second time after `ai.actions.second_wait_seconds`. Only administrators approve and are counted.
 
 ### Fixed
 
+- **A release draft is published only when the signatures of its files verify**, not only when the four names are there.
+- **The check of the attestation names who must have made it**: the release workflow, run on the main branch.
+- **The quality gate of a release installs its packages pinned by version and hash.**
+- **A secret backend that answers slowly no longer holds a call of gh**: the token read before is used meanwhile.
+- **After a change of owner, the silences of the former one are set aside before the first cycle judges anything** (also in the lite edition), and what is set aside is written before anything else is changed.
+- **The static demo loads its Python interpreter with the hash of the file.**
+- **The sample of the jobs of completed runs no longer holds the cycle for minutes**: it stops starting new reads after `analytics.jobs_budget_s` seconds (90), and a passing failure stops it until the next cycle instead of skipping the run for good.
+- **The lines of the log go in order**: the line of a cycle carries the moment it is written, and the moment of its reading at the end (`read=`).
+- **The number of workflows of the panel of red workflows stays the same** from one cycle to the next: it counts the workflows seen in the last 14 days, not only the ones of the last sample.
 - **A read of downloads or traffic that failed** for a passing reason is tried again an hour later instead of the next day.
 - **The trend of the posture** no longer reads as worse only because more repositories had been read: the older figure is brought to the number read now.
 - **The brief of lessons** is written again when a kind of failure has no lesson yet; before, one such kind stopped the whole file from being updated.

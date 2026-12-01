@@ -141,6 +141,11 @@ jobs:
           done
           grep -q "linux/amd64" inspect.txt && grep -q "linux/arm64" inspect.txt || { cat inspect.txt; echo "the image lacks a platform: the release stays a draft"; exit 1; }
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+
       - name: Publish the draft release (a release that is not a draft is left as it is)
         run: |
           draft="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo missing)"
@@ -151,6 +156,9 @@ jobs:
               for name in github_actions_monitor.zip SHA256SUMS SHA256SUMS.ed25519.sig monitor_updater.py; do
                 printf '%s\n' "$assets" | grep -qxF "$name" || { echo "the draft ${TAG} lacks ${name}: it stays a draft"; exit 1; }
               done
+              # the four names are not enough: every file is downloaded and its signature checked with the key the product carries
+              gh release download "$TAG" --dir signed
+              python3 source/monitor/tools/sign_release.py verify signed || { echo "the signatures of the draft ${TAG} do not verify: it stays a draft"; exit 1; }
               gh release edit "$TAG" --draft=false --latest; echo "published ${TAG} after the image" ;;
             false) echo "${TAG} was already public: nothing to do" ;;
             *) echo "there is no release ${TAG} yet: create it as a draft and the next run of this workflow publishes it" ;;

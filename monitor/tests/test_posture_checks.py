@@ -112,6 +112,22 @@ class Checks(unittest.TestCase):
         self.assertEqual([f["check"] for f in checks.branch(FakeGitHub(answers), base, ctx)], ["branch.bypass"])
         self.assertEqual([f["item"] for f in checks.reviews(FakeGitHub(answers), base, ctx)], ["#4"])
 
+    def test_the_administrator_of_a_personal_account_is_the_owner(self):
+        base = "repos/acme/app"
+        answers = {f"{base}/rules/branches/main": [{"type": "pull_request", "ruleset_id": 7, "parameters": {"required_approving_review_count": 1}}],
+                   f"{base}/rulesets/7": {"name": "main", "bypass_actors": [{"actor_type": "RepositoryRole", "actor_id": 5}]},
+                   f"{base}/branches/main/protection": {"required_pull_request_reviews": {"required_approving_review_count": 1}, "enforce_admins": {"enabled": False}}}
+
+        def found(owner, **extra):
+            ctx = {"cfg": engine.settings(config(release_branches=[], **extra)), "now": NOW, "repo_info": {"default_branch": "main", "owner": {"type": owner}}, "memory": {}}
+            return [f["check"] for f in checks.branch(FakeGitHub(answers), base, ctx)]
+
+        self.assertEqual(found("User"), [])
+        self.assertEqual(found("Organization"), ["branch.bypass"])
+        self.assertEqual(found("User", ignore_owner_admin=False), ["branch.bypass"])
+        answers[f"{base}/rulesets/7"]["bypass_actors"].append({"actor_type": "Integration", "actor_id": 9})
+        self.assertEqual(found("User"), ["branch.bypass"], "an application that can skip it is still said")
+
     def test_releases_are_compared_with_what_was_seen(self):
         base = "repos/acme/app"
         release = {"tag_name": "v1", "published_at": "2027-01-09T23:00:00Z", "assets": [{"id": 1, "name": "a.zip", "size": 5}, {"id": 2, "name": "b.zip", "size": 6}]}

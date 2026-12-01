@@ -36,6 +36,8 @@ GitHub 拒绝或未应答的内容列为**未检查**,绝不视为正常,该区�
 
 `posture.profile` 为 basic 或 strict。`posture.types` 按模式指定类型(`standard`、`library`、`internal`、`sandbox`),各有基线;`posture.skip` 排除检查。`posture.release_branches` 是需保护的分支模式。`posture.deploy_max_days` 和 `posture.stored_max_days` 设定年龄上限。需主动开启:`posture.audit_log`(组织审计日志,GitHub Enterprise)、`posture.review_sample`(未经批准即合并)、`posture.runner_runs`(实际运行中的加固步骤)。`posture.releases` 监视被替换的文件和移动的标签;`posture.release_window` 设定发布时段。
 
+`posture.ignore_owner_admin`（开启）：在只有您一位管理员的个人账户仓库中，管理员不算作绕过分支保护的途径。
+
 ## 查看位置
 
 哨兵区的安全标签页显示发现项、各仓库安全流水线成熟度、每日历史和权限。`posture.alerts` 将每个发现项放入告警页,可静音。API:`GET /api/posture`。命令行:

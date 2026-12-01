@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -203,11 +204,17 @@ def _apply_backend(config):
         error = "" if valid(token) else "format"
     except secret_backends.BackendError as failure:
         token, error = "", failure.code
+    if BACKEND["config"] is not config:
+        return False      # switched off or changed while the backend was answering: its answer no longer counts
     BACKEND["error"] = error
     if error:
         return False      # the token read before stays: a backend that does not answer for a moment does not stop the monitor
     APPLIED["token"] = token
     return True
+
+
+RELOAD = {"thread": None}
+RELOAD_WAIT_S = 0.5
 
 
 def reload_backend():
@@ -218,7 +225,12 @@ def reload_backend():
     from github_actions_monitor.security import secret_backends
     cfg = secret_backends.settings(config)
     if cfg.get("reload_on_rotate", True) is True and time.monotonic() - BACKEND["at"] >= cfg.get("reload_seconds", 900):
-        _apply_backend(config)
+        if RELOAD["thread"] is not None and RELOAD["thread"].is_alive():
+            return      # one read at a time: a backend that never answers does not pile up threads
+        BACKEND["at"] = time.monotonic()
+        RELOAD["thread"] = threading.Thread(target=_apply_backend, args=(config,), name="secret-reload", daemon=True)
+        RELOAD["thread"].start()
+        RELOAD["thread"].join(RELOAD_WAIT_S)      # a quick backend is applied before this call; a slow one answers later and this call goes on with the token read before
 
 
 def gh_kwargs():

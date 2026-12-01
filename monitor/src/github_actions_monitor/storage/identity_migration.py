@@ -103,23 +103,25 @@ def apply(config, now=None):
     before = recorded()
     was = before["owner"] if before else todo["owner"]
     backup = _copy([row["file"] for row in todo["items"]], now)
-    aside = {}
-    for row in todo["items"]:
-        if row["kind"] == "alerts":
-            with alert_center.LOCK:
+    with alert_center.LOCK:
+        aside, changes = {}, []
+        for row in todo["items"]:
+            if row["kind"] == "alerts":
                 data = _load(alert_center.STATE_FILE) or {}
                 ids = _repo_alerts(data)
                 aside["silences"] = _silences_of(data, ids)
                 aside["ledger"] = {i: data["seen"].pop(i) for i in sorted(ids)}
                 data["active"] = [e for e in data.get("active") or [] if e not in aside["silences"]]
-                state_io.save_text(alert_center.STATE_FILE, json.dumps(data, ensure_ascii=False))
-        else:
-            aside["events_state"] = _load(events.STATE_FILE)
-            state_io.save_text(events.STATE_FILE, "null")      # the feed takes a new first look: nothing of the other owner is announced as fixed
-    if aside:
-        rows = (_load(aside_file()) or {}).get("rows") or []
-        rows = (rows + [dict(aside, owner=was, at=int(now))])[-HISTORY:]
-        state_io.save_text(aside_file(), json.dumps({"rows": rows}, ensure_ascii=False))
+                changes.append((alert_center.STATE_FILE, json.dumps(data, ensure_ascii=False)))
+            else:
+                aside["events_state"] = _load(events.STATE_FILE)
+                changes.append((events.STATE_FILE, "null"))      # the feed takes a new first look: nothing of the other owner is announced as fixed
+        if aside:      # kept first: a stop half way leaves the originals, or the originals changed and the "aside" already written
+            rows = (_load(aside_file()) or {}).get("rows") or []
+            rows = (rows + [dict(aside, owner=was, at=int(now))])[-HISTORY:]
+            state_io.save_text(aside_file(), json.dumps({"rows": rows}, ensure_ascii=False))
+        for path, content in changes:
+            state_io.save_text(path, content)
     previous = (before or {}).get("previous") or []
     if before:
         previous = (previous + [{"owner": before["owner"], "since": before.get("since"), "until": int(now)}])[-HISTORY:]
@@ -128,7 +130,7 @@ def apply(config, now=None):
 
 
 def tick(config):
-    """After a cycle: applies the migration when it is due (once for each owner). A monitor that has not saved anything yet has nothing to bring along."""
+    """Before a cycle (so that no alert of the new owner is judged with the silences of the old one) and after it: applies the migration when it is due (once for each owner). A monitor that has not saved anything yet has nothing to bring along."""
     if not record_file().parent.is_dir():
         return
     owner, before = _owner(config), recorded()

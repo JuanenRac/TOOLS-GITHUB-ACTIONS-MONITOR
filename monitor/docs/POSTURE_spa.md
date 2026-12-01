@@ -36,6 +36,8 @@ Lo que GitHub deniega o no responde aparece como **sin comprobar**, nunca como c
 
 `posture.profile` es basic o strict. `posture.types` asigna a patrones un tipo (`standard`, `library`, `internal`, `sandbox`) con su línea base; `posture.skip` omite comprobaciones. `posture.release_branches` son patrones de ramas protegidas. `posture.deploy_max_days` y `posture.stored_max_days` fijan edades. Apagados hasta pedirlos: `posture.audit_log` (auditoría de la organización, GitHub Enterprise), `posture.review_sample` (cambios fusionados sin aprobación), `posture.runner_runs` (paso de endurecimiento en lo ejecutado). `posture.releases` vigila ficheros reemplazados y etiquetas movidas; `posture.release_window` fija el horario.
 
+`posture.ignore_owner_admin` (activado): en un repositorio de una cuenta personal, donde el único administrador es usted, los administradores no cuentan como forma de saltarse la protección de una rama.
+
 ## Dónde verlo
 
 La pestaña de Seguridad de los centinelas muestra los hallazgos, la madurez de la cadena de seguridad de cada repositorio, un historial diario y los permisos. `posture.alerts` lleva cada hallazgo a Alertas, donde se puede silenciar. API: `GET /api/posture`. Consola:

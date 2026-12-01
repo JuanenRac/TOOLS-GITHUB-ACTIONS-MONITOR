@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "Days and hours in UTC, as 1-5 07-19 (1 = Monday); empty = any time.",
  "cfg.f.posture.release_branches": "Release branches",
  "cfg.h.posture.release_branches": "Patterns of branches that must be protected like the default one.",
+ "cfg.f.posture.ignore_owner_admin": "Own administrator is not a way around",
+ "cfg.h.posture.ignore_owner_admin": "On a repository of a personal account the only administrator is you, so \"administrators can skip the protection\" is not reported. Organizations are not affected. On by default.",
  "cfg.f.posture.deploy_max_days": "Age limit of deploy keys",
  "cfg.h.posture.deploy_max_days": "Days after which a deploy key is old.",
  "cfg.f.posture.stored_max_days": "Age limit of stored secrets",
