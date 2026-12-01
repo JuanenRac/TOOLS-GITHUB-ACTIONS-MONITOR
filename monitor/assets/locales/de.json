@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "zeigen, was diese Ausnahme ausblenden würde, ohne es zu tun",
  "lint.help_exempt_topic": "mit --remote: Repositorys mit diesem Topic überspringen",
  "lint.preview": "Diese Ausnahme würde {hidden} von {total} Befund(en) ausblenden:",
- "lint.topic_exempt": "{name}: übersprungen, wegen Topic {topic} ausgenommen."
+ "lint.topic_exempt": "{name}: übersprungen, wegen Topic {topic} ausgenommen.",
+ "lint.help_group": "nur diese Regelgruppe zeigen",
+ "lint.help_skip_group": "diese Regelgruppe weglassen",
+ "lint.help_breakdown": "Befunde und Note je Regelgruppe",
+ "lint.group_row": "{group}: {score}/100 (schwer {bad}, Warnung {warn}, Hinweis {info})"
 }

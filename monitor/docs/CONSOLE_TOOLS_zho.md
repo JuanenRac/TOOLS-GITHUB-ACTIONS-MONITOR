@@ -102,3 +102,7 @@
 ## 安全豁免
 
 在策略文件中，`"never_suppress": ["secrets_in_clear"]` 使规则无论注释、豁免或过滤如何都保持可见，`"exempt_topics"` 列出主题。先试用：`--preview-ignore ':release*:*'`。
+
+## 规则分组
+
+分组包括 `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance`。示例：`--group secrets --breakdown`。

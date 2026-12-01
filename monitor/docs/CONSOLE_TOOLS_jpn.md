@@ -102,3 +102,7 @@
 ## 安全な除外
 
 ポリシーファイルの `"never_suppress": ["secrets_in_clear"]` は、コメント・除外・フィルターに関係なく規則を表示し続けます。`"exempt_topics"` はトピックの一覧です。先に `--preview-ignore ':release*:*'` で確認できます。
+
+## 規則グループ
+
+グループは `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance` です。例: `--group secrets --breakdown`。

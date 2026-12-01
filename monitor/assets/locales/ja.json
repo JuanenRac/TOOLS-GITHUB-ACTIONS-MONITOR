@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "この除外で隠れる内容を示す（実際には隠さない）",
  "lint.help_exempt_topic": "--remote 使用時、このトピックを持つリポジトリを省略",
  "lint.preview": "この除外では {total} 件中 {hidden} 件が隠れます:",
- "lint.topic_exempt": "{name}: トピック {topic} により除外しました。"
+ "lint.topic_exempt": "{name}: トピック {topic} により除外しました。",
+ "lint.help_group": "この規則グループだけを表示",
+ "lint.help_skip_group": "この規則グループを除外",
+ "lint.help_breakdown": "規則グループごとの指摘数と点数",
+ "lint.group_row": "{group}: {score}/100（重大 {bad}、警告 {warn}、情報 {info}）"
 }

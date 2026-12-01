@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: gruppi di regole.** `--group`, `--skip-group` e `disabled_groups` della policy scelgono per categoria; `--breakdown` dà risultati e voto di ciascuna.
 - **Linter dei workflow: esenzioni sicure.** `never_suppress` nella policy (e `--never-suppress`) indica regole che nulla può silenziare; `--preview-ignore` mostra cosa nasconderebbe un'esenzione; `--exempt-topic` salta repository remoti per topic (una lettura ciascuno, al massimo 20).
 - **Linter dei workflow: riferimento.** `--write-baseline FILE` registra l'esistente e `--baseline FILE` mostra solo il nuovo. Un riferimento errato non nasconde nulla.
 - **Linter dei workflow: ignorare per posizione e filtrare.** `--ignore FILE:REGOLA[:RIGA[:COL]]`, `--exclude-path`, `--exclude-message`, il commento `# monitor-lint: ignore-file REGOLA`, e `line` e `message` nelle esenzioni della policy.

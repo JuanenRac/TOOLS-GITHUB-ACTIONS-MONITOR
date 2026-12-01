@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "mostra cosa nasconderebbe questa esenzione, senza nasconderlo",
  "lint.help_exempt_topic": "con --remote: salta i repository con questo topic",
  "lint.preview": "Questa esenzione nasconderebbe {hidden} di {total} risultato/i:",
- "lint.topic_exempt": "{name}: saltato, esente per il topic {topic}."
+ "lint.topic_exempt": "{name}: saltato, esente per il topic {topic}.",
+ "lint.help_group": "mostra solo questo gruppo di regole",
+ "lint.help_skip_group": "escludi questo gruppo di regole",
+ "lint.help_breakdown": "risultati e voto di ogni gruppo di regole",
+ "lint.group_row": "{group}: {score}/100 (gravi {bad}, avvisi {warn}, informazioni {info})"
 }

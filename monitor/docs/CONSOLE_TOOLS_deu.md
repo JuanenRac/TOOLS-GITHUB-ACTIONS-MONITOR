@@ -102,3 +102,7 @@ Den Linter ohne Lärm einführen: einmal `--write-baseline lint_baseline.json`, 
 ## Sichere Ausnahmen
 
 In der Richtliniendatei hält `"never_suppress": ["secrets_in_clear"]` eine Regel sichtbar, egal was Kommentare, Ausnahmen oder Filter sagen; `"exempt_topics"` listet Topics. Eine Ausnahme zuerst prüfen: `--preview-ignore ':release*:*'`.
+
+## Regelgruppen
+
+Die Gruppen sind `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` und `maintenance`. Beispiel: `--group secrets --breakdown`.

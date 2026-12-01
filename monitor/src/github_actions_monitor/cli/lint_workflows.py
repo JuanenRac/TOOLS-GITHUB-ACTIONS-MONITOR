@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_exempt, lint_flow, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -590,6 +590,9 @@ def main(argv=None):
     ap.add_argument("--never-suppress", action="append", metavar="RULE", choices=RULES, default=[], help=i18n.t("lint.help_never_suppress"))
     ap.add_argument("--preview-ignore", metavar="REPO:FILE:RULE", help=i18n.t("lint.help_preview_ignore"))
     ap.add_argument("--exempt-topic", action="append", metavar="TOPIC", default=[], help=i18n.t("lint.help_exempt_topic"))
+    ap.add_argument("--group", action="append", choices=lint_groups.GROUPS, default=[], help=i18n.t("lint.help_group"))
+    ap.add_argument("--skip-group", action="append", choices=lint_groups.GROUPS, default=[], help=i18n.t("lint.help_skip_group"))
+    ap.add_argument("--breakdown", action="store_true", help=i18n.t("lint.help_breakdown"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -651,6 +654,10 @@ def main(argv=None):
     findings = lint_baseline.new_only(findings, known, args.never_suppress)
     if args.sensitivity or args.min_confidence:
         findings = lint_select.shown(findings, {"sensitivity": args.sensitivity, "min_confidence": args.min_confidence})
+    findings = lint_groups.choose(findings, args.group, args.skip_group, args.never_suppress)
+    if args.breakdown:      # on the standard error: the output of --json stays a list of findings
+        for group, row in lint_groups.breakdown(findings).items():
+            print(i18n.t("lint.group_row", group=group, **row), file=sys.stderr)
     if args.json:
         print(json.dumps(findings, ensure_ascii=False, indent=1))
     else:

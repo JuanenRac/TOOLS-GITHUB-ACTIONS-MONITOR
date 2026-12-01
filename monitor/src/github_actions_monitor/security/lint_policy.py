@@ -15,7 +15,7 @@ import fnmatch
 import json
 import re
 
-from github_actions_monitor.security import lint_exempt, lint_registry, lint_safe, lint_select
+from github_actions_monitor.security import lint_exempt, lint_groups, lint_registry, lint_safe, lint_select
 from github_actions_monitor.util import paths
 
 FILE_NAME = "lint_policy.json"
@@ -58,7 +58,7 @@ def _check_rules(rules, where, errors):
 def problems(data):
     """The mistakes of a policy (empty = valid)."""
     errors = []
-    if not _keys(data, ("version", "rules", "overrides", "ignore", "sensitivity", "min_confidence", "never_suppress", "exempt_topics"), "policy", errors):
+    if not _keys(data, ("version", "rules", "overrides", "ignore", "sensitivity", "min_confidence", "never_suppress", "exempt_topics", "disabled_groups"), "policy", errors):
         return errors
     if data.get("version") != 1:
         errors.append("version: must be 1")
@@ -68,6 +68,7 @@ def problems(data):
     _check_rules(data.get("rules", {}), "rules", errors)
     lint_safe.safety_list(data.get("never_suppress", []), lint_exempt.rule_name, "never_suppress", errors)
     lint_safe.safety_list(data.get("exempt_topics", []), lint_exempt.topic_name, "exempt_topics", errors)
+    lint_safe.safety_list(data.get("disabled_groups", []), lambda g: g in lint_groups.GROUPS, "disabled_groups", errors)
     for block, limit in (("overrides", MAX_OVERRIDES), ("ignore", MAX_IGNORE)):
         items = data.get(block, [])
         if not isinstance(items, list) or len(items) > limit:
@@ -125,6 +126,10 @@ def apply(rules, data):
     """Puts a valid policy into the rules handed to the linter, in place: its `rules` at once, its overrides and exemptions to be read for each repository."""
     _merge(rules, data.get("rules", {}))
     rules["_never"] = tuple(data.get("never_suppress", []))
+    for group in data.get("disabled_groups", []):
+        for name in lint_groups.rules_of(group):
+            if name in rules and name not in rules["_never"]:
+                rules[name]["enabled"] = False
     rules["_topics"] = tuple(data.get("exempt_topics", []))
     choice = {key: data[key] for key in ("sensitivity", "min_confidence") if key in data}
     if choice:

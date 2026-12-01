@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "decir qué ocultaría esta exención, sin ocultarlo",
  "lint.help_exempt_topic": "con --remote: saltar los repositorios que tienen este topic",
  "lint.preview": "Esta exención ocultaría {hidden} de {total} hallazgo(s):",
- "lint.topic_exempt": "{name}: omitido, exento por su topic {topic}."
+ "lint.topic_exempt": "{name}: omitido, exento por su topic {topic}.",
+ "lint.help_group": "mostrar solo este grupo de reglas",
+ "lint.help_skip_group": "omitir este grupo de reglas",
+ "lint.help_breakdown": "hallazgos y nota de cada grupo de reglas",
+ "lint.group_row": "{group}: {score}/100 (graves {bad}, avisos {warn}, información {info})"
 }

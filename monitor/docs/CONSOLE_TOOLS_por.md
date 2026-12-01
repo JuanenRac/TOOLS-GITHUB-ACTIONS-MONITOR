@@ -102,3 +102,7 @@ Adote o linter sem ruído: `--write-baseline lint_baseline.json` uma vez e depoi
 ## Isenções seguras
 
 No ficheiro de política, `"never_suppress": ["secrets_in_clear"]` mantém uma regra visível digam o que disserem comentários, isenções ou filtros, e `"exempt_topics"` enumera tópicos. Experimente primeiro: `--preview-ignore ':release*:*'`.
+
+## Grupos de regras
+
+Os grupos são `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` e `maintenance`. Exemplo: `--group secrets --breakdown`.

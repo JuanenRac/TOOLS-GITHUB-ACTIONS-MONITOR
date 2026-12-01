@@ -102,3 +102,7 @@ Adopt the linter without noise: `--write-baseline lint_baseline.json` once, then
 ## Safe exemptions
 
 In the policy file, `"never_suppress": ["secrets_in_clear"]` keeps a rule visible whatever comments, exemptions or filters say, and `"exempt_topics"` lists topics. Try an exemption first: `--preview-ignore ':release*:*'`.
+
+## Groups of rules
+
+The groups are `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` and `maintenance`. Example: `--group secrets --breakdown`.

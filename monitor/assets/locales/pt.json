@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "dizer o que esta isenção ocultaria, sem o ocultar",
  "lint.help_exempt_topic": "com --remote: ignorar os repositórios com este tópico",
  "lint.preview": "Esta isenção ocultaria {hidden} de {total} resultado(s):",
- "lint.topic_exempt": "{name}: ignorado, isento pelo tópico {topic}."
+ "lint.topic_exempt": "{name}: ignorado, isento pelo tópico {topic}.",
+ "lint.help_group": "mostrar apenas este grupo de regras",
+ "lint.help_skip_group": "omitir este grupo de regras",
+ "lint.help_breakdown": "resultados e nota de cada grupo de regras",
+ "lint.group_row": "{group}: {score}/100 (graves {bad}, avisos {warn}, informação {info})"
 }

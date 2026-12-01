@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "say what this exemption would hide, without hiding it",
  "lint.help_exempt_topic": "with --remote: skip repositories that have this topic",
  "lint.preview": "This exemption would hide {hidden} of {total} finding(s):",
- "lint.topic_exempt": "{name}: skipped, exempt by its topic {topic}."
+ "lint.topic_exempt": "{name}: skipped, exempt by its topic {topic}.",
+ "lint.help_group": "show only this group of rules",
+ "lint.help_skip_group": "leave out this group of rules",
+ "lint.help_breakdown": "findings and score of each group of rules",
+ "lint.group_row": "{group}: {score}/100 (bad {bad}, warn {warn}, info {info})"
 }

@@ -5557,5 +5557,9 @@
  "lint.help_preview_ignore": "说明此豁免会隐藏什么，但不实际隐藏",
  "lint.help_exempt_topic": "配合 --remote：跳过带有此主题的仓库",
  "lint.preview": "此豁免将隐藏 {total} 条结果中的 {hidden} 条：",
- "lint.topic_exempt": "{name}：因主题 {topic} 豁免，已跳过。"
+ "lint.topic_exempt": "{name}：因主题 {topic} 豁免，已跳过。",
+ "lint.help_group": "仅显示此规则组",
+ "lint.help_skip_group": "略去此规则组",
+ "lint.help_breakdown": "各规则组的结果与得分",
+ "lint.group_row": "{group}：{score}/100（严重 {bad}，警告 {warn}，信息 {info}）"
 }

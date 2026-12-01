@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：规则分组。** `--group`、`--skip-group` 与策略的 `disabled_groups` 按类别选择规则；`--breakdown` 给出每类的结果与得分。
 - **工作流检查器：安全豁免。** 策略中的 `never_suppress`（及 `--never-suppress`）指定任何手段都无法屏蔽的规则；`--preview-ignore` 显示豁免会隐藏什么；`--exempt-topic` 按主题跳过远程仓库（每个读取一次，最多 20 个）。
 - **工作流检查器：基线。** `--write-baseline FILE` 记录现状，`--baseline FILE` 只显示新增内容。有错误的基线不会隐藏任何内容。
 - **工作流检查器：按位置忽略与过滤。** `--ignore FILE:RULE[:LINE[:COL]]`、`--exclude-path`、`--exclude-message`、注释 `# monitor-lint: ignore-file RULE`，以及策略豁免中的 `line` 和 `message`。
