@@ -954,6 +954,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "action_metadata": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

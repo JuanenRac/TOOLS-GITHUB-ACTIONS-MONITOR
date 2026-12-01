@@ -5,9 +5,11 @@
 Every one is optional (off until `lint.rules.<rule>.enabled`)."""
 import re
 
-from github_actions_monitor.security import lint_attack, lint_model
+from github_actions_monitor.security import lint_attack, lint_model, lint_tree
 
-RULES = ("no_actions_updates",)
+RULES = ("no_actions_updates", "action_metadata")
+RUNTIMES = ("node20", "node24", "composite", "docker")
+MAX_ACTIONS = 20
 DEPENDABOT = (".github/dependabot.yml", ".github/dependabot.yaml")
 RENOVATE = ("renovate.json", "renovate.json5", ".github/renovate.json", ".github/renovate.json5", ".renovaterc", ".renovaterc.json")
 ECOSYSTEM_RE = re.compile(r"^\s*(?:-\s*)?package-ecosystem\s*:\s*['\"]?github-actions['\"]?\s*(?:#.*)?\Z", re.MULTILINE)
@@ -44,9 +46,60 @@ def actions_updates(texts, read, rules):
     return [_finding(rules, "no_actions_updates", DEPENDABOT[0], 1)]
 
 
+def local_actions(texts):
+    """The folders of the actions of the repository itself: the root one and the ones the workflows use with `./`."""
+    folders = [""]
+    for name in sorted(texts):
+        for line in str(texts[name]).split("\n")[:20000]:
+            match = lint_attack.USES_RE.match(line[:4000].rstrip())
+            if not match or not match.group(1).startswith("./"):
+                continue
+            folder = match.group(1)[2:].split("@", 1)[0].strip("/")
+            if folder and not folder.endswith((".yml", ".yaml")) and ".." not in folder.split("/") and folder not in folders:
+                folders.append(folder)
+    return folders[:MAX_ACTIONS]
+
+
+def action_texts(texts, read):
+    """[(path, text)] of the action.yml files of the repository that can be read."""
+    out = []
+    for folder in local_actions(texts):
+        for name in ("action.yml", "action.yaml"):
+            path = (folder + "/" if folder else "") + name
+            text = read(path)
+            if text is not None:
+                out.append((path, text[:262144].replace("\r\n", "\n")))
+                break
+    return out
+
+
+def action_problems(text):
+    """[(line, what, class)] of one action.yml; nothing when its shape cannot be read."""
+    root, sure = lint_tree.parse(text.split("\n"))
+    if not sure:
+        return []
+    out = [(1, key, "missing") for key in ("name", "description", "runs") if root.get(key) is None]
+    runs = root.get("runs")
+    if runs is None:
+        return out
+    using = runs.get("using")
+    if using is None:
+        return out + [(runs.line, "runs.using", "missing")]
+    if using.value not in RUNTIMES and "${{" not in using.value:
+        out.append((using.line, using.value[:60], "retired" if using.value in ("node12", "node16") else "unknown"))
+    if using.value == "composite":
+        for step in lint_tree.steps(runs):
+            if step.get("run") is not None and step.get("shell") is None:
+                out.append((step.get("run").line, "shell", "no_shell"))
+    return out
+
+
 def scan(texts, read, rules):
     """The findings of the repository rules that are switched on. `texts` = {workflow file name: text}."""
     out = []
     if _on(rules, "no_actions_updates"):
         out += actions_updates(texts, read, rules)
+    if _on(rules, "action_metadata"):
+        for path, text in action_texts(texts, read):
+            out += [_finding(rules, "action_metadata", path, line, what, kind=kind) for line, what, kind in action_problems(text)]
     return lint_model.seal(out)

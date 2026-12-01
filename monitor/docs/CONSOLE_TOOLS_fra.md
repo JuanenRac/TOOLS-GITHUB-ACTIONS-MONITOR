@@ -83,6 +83,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `unknown_key` (`lint.rules.unknown_key.enabled`): une clé que GitHub ne connaît pas à cet endroit. Vérifiez l'orthographe et l'indentation de la clé.
 - `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): une matrice que GitHub ne peut pas développer. Donnez à chaque axe une liste non vide et n'excluez que des axes existants.
 - `invalid_glob` (`lint.rules.invalid_glob.enabled`): un filtre de branche ou de chemin qui ne peut pas correspondre tel quel. Corrigez le motif ; ne combinez pas un filtre avec sa forme -ignore et n'utilisez pas que des négations.
+- `action_metadata` (`lint.rules.action_metadata.enabled`): le action.yml de votre propre action est incomplet ou périmé. Donnez-lui name, description et un runs.using pris en charge ; chaque étape run d'une action composite a besoin d'un shell.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

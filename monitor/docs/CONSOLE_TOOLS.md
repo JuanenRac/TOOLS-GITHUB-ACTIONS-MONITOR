@@ -83,6 +83,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `unknown_key` (`lint.rules.unknown_key.enabled`): a key that GitHub does not know in this place. Check the spelling and the indentation of the key.
 - `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): a matrix that GitHub cannot expand. Give every axis a non-empty list, and exclude only axes that exist.
 - `invalid_glob` (`lint.rules.invalid_glob.enabled`): a branch or path filter that cannot match as written. Fix the pattern; do not combine a filter with its -ignore form, nor use only negations.
+- `action_metadata` (`lint.rules.action_metadata.enabled`): the action.yml of your own action is incomplete or out of date. Give it name, description and a supported runs.using; every run step of a composite action needs a shell.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

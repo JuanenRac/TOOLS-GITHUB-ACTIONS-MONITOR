@@ -83,6 +83,7 @@
 - `unknown_key` (`lint.rules.unknown_key.enabled`)：この場所で GitHub が知らないキーがあります。キーの綴りとインデントを確認してください
 - `invalid_matrix` (`lint.rules.invalid_matrix.enabled`)：GitHub が展開できない matrix です。各軸に空でないリストを指定し、exclude には存在する軸だけを使ってください
 - `invalid_glob` (`lint.rules.invalid_glob.enabled`)：このままでは一致しないブランチまたはパスのフィルターです。パターンを直してください。フィルターと -ignore 形式を併用せず、否定だけを指定しないでください
+- `action_metadata` (`lint.rules.action_metadata.enabled`)：自分のアクションの action.yml が不完全か古くなっています。name、description、対応する runs.using を指定してください。複合アクションの run ステップには shell が必要です
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

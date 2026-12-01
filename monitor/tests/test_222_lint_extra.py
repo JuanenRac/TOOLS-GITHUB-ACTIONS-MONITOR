@@ -84,6 +84,16 @@ class Shape(unittest.TestCase):
                 self.assertEqual({f["rule"] for f in lw.lint_text(text, "ci.yml", rules_with(rule))}, {rule}, text)
         self.assertEqual(lw.lint_text(self.GOOD, "ci.yml", rules_with(*self.BAD)), [])
 
+class OwnAction(unittest.TestCase):
+    def test_metadata(self):
+        files = {".github/workflows/ci.yml": job("      - uses: ./.github/actions/a\n"),
+                 ".github/actions/a/action.yml": "name: a\nruns:\n  using: composite\n  steps:\n    - run: x\n",
+                 "action.yml": "name: r\ndescription: d\nruns:\n  using: node16\n  main: i.js\n"}
+        with repo(files) as folder:
+            self.assertEqual(lw.lint_path(folder, rules_with()), [])
+            found = lw.lint_path(folder, rules_with("action_metadata"))
+        self.assertEqual(sorted((f["file"], f["detail"]) for f in found), [(".github/actions/a/action.yml", "description"), (".github/actions/a/action.yml", "shell"), ("action.yml", "node16")])
+
 
 if __name__ == "__main__":
     unittest.main()

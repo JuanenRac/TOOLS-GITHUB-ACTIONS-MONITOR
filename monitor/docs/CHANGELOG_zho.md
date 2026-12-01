@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：自有 action.yml**（`lint.rules.action_metadata.enabled`，关闭）：缺少 name 或 description、已停用的运行时、复合 run 步骤缺少 shell。
 - **工作流检查器：文件结构**（`lint.rules.<rule>.enabled`，关闭）：未知的键、无法展开的矩阵，以及无法匹配的分支或路径过滤器。
 - **工作流检查器：缺少 action 更新**（`lint.rules.no_actions_updates.enabled`，关闭）：使用了 action，却既没有针对 github-actions 的 Dependabot 条目，也没有 Renovate 的仓库。
 - **工作流检查器：脚本中的隐藏字符**（`lint.scripts.enabled`，关闭）：`hidden_unicode` 规则也会读取工作流运行的脚本。

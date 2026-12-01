@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: your own action.yml** (`lint.rules.action_metadata.enabled`, off): missing name or description, a retired runtime, a composite run step without shell.
 - **Workflow linter: shape of the file** (`lint.rules.<rule>.enabled`, off): unknown keys, matrices GitHub cannot expand and branch or path filters that cannot match.
 - **Workflow linter: missing action updates** (`lint.rules.no_actions_updates.enabled`, off): a repository that uses actions and has neither a Dependabot entry for github-actions nor Renovate.
 - **Workflow linter: hidden characters in scripts** (`lint.scripts.enabled`, off): the rule `hidden_unicode` also reads the scripts the workflows run.
