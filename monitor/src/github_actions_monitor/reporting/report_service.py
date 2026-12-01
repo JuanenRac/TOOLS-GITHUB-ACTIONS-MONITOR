@@ -98,6 +98,7 @@ def run(config, account, snapshot, alerts, team, now=None, base=None, lang=None,
     approved = pending_summary(account, base)
     if approved:      # the text a person approved goes into THIS report, once: it says something about this period
         doc["summary"] = approved
+        doc["report_digest"] = builder.digest_of(doc)
     language = lang or i18n.language()
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime(now))
     wanted = ("html", "markdown") if cfg["formats"] == "both" else (cfg["formats"],)

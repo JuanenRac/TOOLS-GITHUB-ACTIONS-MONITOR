@@ -37,7 +37,7 @@ Não escreve nada nem toca em nada no GitHub. O que um repositório escreveu (um
 
 ## Propostas que pessoas aprovam
 
-Cada comando proposto por uma IA (`ai.actions.enabled`) fica marcado como vindo de uma IA, leva a impressão digital (SHA-256) do que seria executado e é guardado até expirar, mesmo após um reinício. Nunca corre sozinho. Aprová-lo é uma decisão de pessoas: com dois ou mais utilizadores são precisas duas pessoas (quem perguntou à IA conta como uma e não pode aprovar a sua); sozinho, escreve os oito primeiros caracteres da impressão digital. Uma pessoa basta para rejeitar. Com `ai.assistant.can_propose` (desligado) uma resposta da conversa também pode tornar-se proposta. Veem-se no separador Alertas.
+Cada comando proposto por uma IA (`ai.actions.enabled`) fica marcado como vindo de uma IA, leva a impressão digital (SHA-256) do que seria executado e é guardado até expirar, mesmo após um reinício. Nunca corre sozinho. Aprová-lo é uma decisão de pessoas: quem é a segunda pessoa é definido por `ai.actions.second_person`: `other_user` (predefinição) exige um utilizador diferente de quem perguntou (sem o nome de quem perguntou, dois utilizadores diferentes), por isso com um só utilizador não se pode aprovar; `same_user_again` permite que a mesma pessoa confirme uma segunda vez após `ai.actions.second_wait_seconds` (sozinho, escreve das duas vezes os oito primeiros caracteres da impressão digital). Só os administradores aprovam. Uma pessoa basta para rejeitar. Com `ai.assistant.can_propose` (desligado) uma resposta da conversa também pode tornar-se proposta. Veem-se no separador Alertas.
 
 ## Conversa livre
 

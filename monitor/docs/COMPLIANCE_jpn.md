@@ -27,7 +27,7 @@
 
 ## 操作ログの署名付きチェックポイント
 
-`audit_checkpoints.enabled` (オフ) はインストール固有の鍵で連鎖に署名します (HMAC-SHA256)。鍵は `config/audit_checkpoint.key`、分離するなら `MONITOR_AUDIT_KEY_FILE` で指定したファイルです。最初の行と、その後は少なくとも 1 時間ごと・1000 行ごとにチェックポイントを作り、アンカーにも署名します。末尾の切り詰めの後に新しい行が書かれると、その事実が連鎖に記録されます。`python bin/monitor_cli.py audit verify` (`--audit-from N`)、`audit checkpoint`、`audit purge --older-than-days N` (`--dry-run`) があり、purge はローテーション済みファイルを丸ごと削除して連鎖の続きに署名します。鍵を読める者は署名できるので、ログを書ける者から離してください。
+`audit_checkpoints.enabled` (オフ) はインストール固有の鍵で連鎖に署名します (HMAC-SHA256)。鍵は `config/audit_checkpoint.key`、分離するなら `MONITOR_AUDIT_KEY_FILE` で指定したファイルです。最初の行と、その後は少なくとも 1 時間ごと・1000 行ごとにチェックポイントを作り、アンカーにも署名します。末尾の切り詰めの後に新しい行が書かれると、その事実が連鎖に記録されます。`python bin/monitor_cli.py audit verify` (`--audit-from N`)、`audit checkpoint`、`audit purge --older-than-days N` (`--dry-run`) があり、purge はローテーション済みファイルを丸ごと削除して連鎖の続きに署名します。鍵を読める者は署名できるので、ログを書ける者から離してください。最後のチェックポイントは鍵の隣にも記録されるため、チェックポイントを取り除くと検出されます。意図的にログを削除または復元する場合は、対応する `.last-` とコードで終わるファイルを削除してください。
 
 ## 操作ログのエクスポート
 

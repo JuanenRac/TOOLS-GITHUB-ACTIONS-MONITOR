@@ -23,7 +23,7 @@ from github_actions_monitor.security import localguard  # noqa: E402
 
 
 class ReviewRoute(unittest.TestCase):
-    CONFIG = {"ai": {"actions": {"enabled": True, "execute": True, "require_approval": True}}}
+    CONFIG = {"ai": {"actions": {"enabled": True, "execute": True, "require_approval": True, "second_person": "same_user_again", "second_wait_seconds": 5}}}
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
@@ -55,7 +55,11 @@ class ReviewRoute(unittest.TestCase):
         self.assertEqual(self.post("/api/ai/actions/confirm", {"id": self.ident, "command": self.command})[1]["reason"], "not_approved")
         self.assertEqual(self.post("/api/ai/actions/review", {"id": self.ident, "decision": "approve", "by": "cli"})[1]["reason"], "confirm")      # alone: the code of the proposal is typed
         typed = self.actions.listing(self.CONFIG)[0]["hash"][:8]
-        code, answer = self.post("/api/ai/actions/review", {"id": self.ident, "decision": "approve", "by": "cli", "confirm": typed})
+        body = {"id": self.ident, "decision": "approve", "by": "cli", "confirm": typed}
+        self.assertEqual(self.post("/api/ai/actions/review", body)[1]["reason"], "needs_second")
+        later = self.actions.clock() + 6
+        self.actions.clock = lambda: later      # the wait before the second confirmation
+        code, answer = self.post("/api/ai/actions/review", body)
         self.assertEqual((code, answer), (200, {"ok": True, "reason": "ok", "status": "approved"}))
         self.assertEqual([r["status"] for r in self.actions.listing(self.CONFIG)], ["approved"])
 

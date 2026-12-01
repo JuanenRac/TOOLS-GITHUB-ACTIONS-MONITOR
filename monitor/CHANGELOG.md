@@ -14,6 +14,15 @@ when this file and `tool_version.py` disagree.
 ### Added
 
 - **How often the file of the conditional reads is written** is a setting (`cache.etag.save_every_s`, 120 seconds by default; it was after every cycle).
+- **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
+- **Workflow linter: complete rule metadata.** One registry holds each rule's category, default severity, confidence, whether it is optional, the page of GitHub's documentation about it and, in the eight languages, how to fix it.
+- **Workflow linter: stable fingerprint of a finding.** Each finding has an identifier with a versioned recipe that survives edits elsewhere in the file and a new tag of the same action; no secret is ever part of it.
+- **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
+- **Workflow linter: policy as code.** Optional (`lint.policy.enabled`, off): `config/lint_policy.json` of the monitor sets severity and switch per rule, overrides per repository and exemptions with their reason. It is never read from the analysed repository, and a file with any mistake is not applied and is reported.
+
+### Changed
+
+- **Who the second person is when a proposal of the AI is approved** is now a setting, `ai.actions.second_person`. The default `other_user` needs a user other than the one who asked, so with a single user a proposal can no longer be approved by typing its fingerprint; `same_user_again` lets the same person confirm a second time after `ai.actions.second_wait_seconds`. Only administrators approve and are counted.
 
 ### Fixed
 
@@ -23,14 +32,10 @@ when this file and `tool_version.py` disagree.
 - **The share of reads answered 304** counts only the reads of the running process; after a restart it could show an impossible percentage.
 - **Temporary files left by a process that was ended** while writing are removed at the next start (only those older than a day).
 - **Failures on branches that are not watched** are no longer listed once the branch has been deleted (a tag of that name keeps the row).
-
-### Added
-
-- **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
-- **Workflow linter: complete rule metadata.** One registry holds each rule's category, default severity, confidence, whether it is optional, the page of GitHub's documentation about it and, in the eight languages, how to fix it.
-- **Workflow linter: stable fingerprint of a finding.** Each finding has an identifier with a versioned recipe that survives edits elsewhere in the file and a new tag of the same action; no secret is ever part of it.
-- **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
-- **Workflow linter: policy as code.** Optional (`lint.policy.enabled`, off): `config/lint_policy.json` of the monitor sets severity and switch per rule, overrides per repository and exemptions with their reason. It is never read from the analysed repository, and a file with any mistake is not applied and is reported.
+- **Hooks of a self-hosted runner with several accounts:** `runner-hook` and `actions` take `--account`, and the event is written under the same lock the monitor uses.
+- **Posture:** the audit log of a busy organization is read one action at a time until the start of the week instead of stopping at one page.
+- **Downloads and traffic panel:** it says when the history on this computer cannot be read, is damaged or a damaged copy was set aside, instead of looking empty.
+- **Plugins of other people on Linux are held tighter.** A system call filter keeps whatever a plugin starts inside the group that is ended with it, and while the monitor is restricted it also refuses the sockets that are files; where the filter cannot be set, a restricted plugin is not run.
 
 ## [2.2.1]
 

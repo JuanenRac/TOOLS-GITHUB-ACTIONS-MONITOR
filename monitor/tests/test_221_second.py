@@ -29,7 +29,7 @@ class Digest(unittest.TestCase):
 
 class AuditLog(unittest.TestCase):
     def test_a_full_page_of_this_week_is_not_all_of_it(self):
-        group = next(f for name, f in vars(posture_checks).items() if callable(f) and "audit-log" in str(getattr(f, "__code__", None) and f.__code__.co_consts))
+        group = posture_checks.audit
         rows = [{"action": "repo.access", "@timestamp": 1_000_000_000}] * 100
         ctx = {"cfg": {"audit_log": True}, "now": 1_000_100, "org": "o", "owner": "o"}
         names = group.__code__.co_varnames[:group.__code__.co_argcount]

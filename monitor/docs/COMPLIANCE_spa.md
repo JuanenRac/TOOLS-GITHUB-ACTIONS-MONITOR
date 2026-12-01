@@ -27,7 +27,7 @@ Eventos, analítica y puntuaciones conservan sus ajustes (`retention.events_days
 
 ## Puntos de control firmados del registro de acciones
 
-`audit_checkpoints.enabled` (apagado) firma la cadena (HMAC-SHA256) con una clave de la instalación: `config/audit_checkpoint.key`, o el fichero indicado en `MONITOR_AUDIT_KEY_FILE` para tenerla aparte. Un punto de control en la primera línea y después al menos cada hora y cada 1000 líneas; el ancla también va firmada, y un recorte del final seguido de una línea nueva queda escrito en la cadena. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint` y `audit purge --older-than-days N` (`--dry-run`), que borra ficheros rotados enteros y firma por dónde sigue la cadena. Quien pueda leer la clave puede firmar: tenla lejos de quien pueda escribir el registro.
+`audit_checkpoints.enabled` (apagado) firma la cadena (HMAC-SHA256) con una clave de la instalación: `config/audit_checkpoint.key`, o el fichero indicado en `MONITOR_AUDIT_KEY_FILE` para tenerla aparte. Un punto de control en la primera línea y después al menos cada hora y cada 1000 líneas; el ancla también va firmada, y un recorte del final seguido de una línea nueva queda escrito en la cadena. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint` y `audit purge --older-than-days N` (`--dry-run`), que borra ficheros rotados enteros y firma por dónde sigue la cadena. Quien pueda leer la clave puede firmar: tenla lejos de quien pueda escribir el registro. El último punto de control se recuerda además junto a la clave, de modo que quitar puntos se nota; si borra o restaura el registro a propósito, borre el fichero acabado en `.last-` y un código que le corresponde.
 
 ## Exportación del registro de acciones
 

@@ -446,7 +446,9 @@
       "require_approval": true,
       "allowed": ["rerun_failed", "close_issue"],
       "max_per_hour": 5,
-      "ttl_seconds": 600
+      "ttl_seconds": 600,
+      "second_person": "other_user",
+      "second_wait_seconds": 60
     },
     "assistant": {
       "max_context": 6000,
