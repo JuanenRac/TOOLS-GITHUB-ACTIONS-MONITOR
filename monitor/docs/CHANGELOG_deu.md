@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: weitere Ausgaben.** `--format github` (Anmerkungen an der Zeile), `--template TEXT` mit festen Feldern und `--policy-schema`, das JSON-Schema der Richtliniendatei.
 - **Workflow-Linter: Einstiegshilfen.** `--list-rules`, `--select REGEL`, `--repos-file DATEI` (bis zu 50 Repositorys) und `--init DATEI`, das eine erste Richtlinie aus den Befunden schreibt.
 - **Workflow-Linter: Regelgruppen.** `--group`, `--skip-group` und `disabled_groups` der Richtlinie wählen Regeln nach Kategorie; `--breakdown` liefert je Gruppe Befunde und Note.
 - **Workflow-Linter: sichere Ausnahmen.** `never_suppress` in der Richtlinie (und `--never-suppress`) nennt Regeln, die nichts stummschalten kann; `--preview-ignore` zeigt, was eine Ausnahme ausblenden würde; `--exempt-topic` überspringt entfernte Repositorys nach Topic (je ein Lesezugriff, höchstens 20).

@@ -110,3 +110,7 @@
 ## はじめに
 
 `--list-rules` は全規則を表示し、`--select injection --select pr_target` はそれだけを実行します。`--repos-file repos.txt` は複数リポジトリを読み、`--init lint_policy.json` は最初のポリシーを書き出します。
+
+## 出力形式
+
+ワークフロー内の `--format github` は行に注記します。`--template '{file}:{line} {rule}'` で独自の行を作れます。`--policy-schema > lint_policy.schema.json` はエディターを補助します。

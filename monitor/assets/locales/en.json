@@ -5567,5 +5567,8 @@
  "lint.help_repos_file": "read the repositories listed in this file (OWNER/REPO per line, at most 50)",
  "lint.help_init": "write a first policy file from what is found (never overwrites)",
  "lint.bad_repos_file": "{name}: not usable ({reason}).",
- "lint.init_written": "Policy written to {name} ({n} finding(s) seen)."
+ "lint.init_written": "Policy written to {name} ({n} finding(s) seen).",
+ "lint.help_format": "shape of the output: text, json or github (annotations)",
+ "lint.help_template": "one line per finding from this text with {file}, {line}, {rule}, {severity}...",
+ "lint.help_policy_schema": "print the JSON Schema of the policy file and exit"
 }

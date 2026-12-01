@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -597,6 +597,9 @@ def main(argv=None):
     ap.add_argument("--select", action="append", metavar="RULE", choices=RULES, default=[], help=i18n.t("lint.help_select"))
     ap.add_argument("--repos-file", metavar="FILE", help=i18n.t("lint.help_repos_file"))
     ap.add_argument("--init", metavar="FILE", help=i18n.t("lint.help_init"))
+    ap.add_argument("--format", choices=("text", "json", "github"), default="text", help=i18n.t("lint.help_format"))
+    ap.add_argument("--template", metavar="TEXT", help=i18n.t("lint.help_template"))
+    ap.add_argument("--policy-schema", action="store_true", help=i18n.t("lint.help_policy_schema"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -606,6 +609,9 @@ def main(argv=None):
     if wrong:      # a filter that is not understood never runs half
         print(i18n.t("lint.bad_filter", text=wrong[0][:80]), file=sys.stderr)
         return EXIT_NOT_READ
+    if args.policy_schema:
+        print(lint_output.policy_schema())
+        return 0
     if args.list_rules:
         entries = lint_catalog.listing(i18n.t)
         if args.json:
@@ -689,8 +695,14 @@ def main(argv=None):
     if args.breakdown:      # on the standard error: the output of --json stays a list of findings
         for group, row in lint_groups.breakdown(findings).items():
             print(i18n.t("lint.group_row", group=group, **row), file=sys.stderr)
-    if args.json:
+    if args.json or args.format == "json":
         print(json.dumps(findings, ensure_ascii=False, indent=1))
+    elif args.template:
+        for f in findings:
+            print(lint_output.template(args.template, f))
+    elif args.format == "github":
+        for f in findings:
+            print(lint_output.github(f, i18n.t("lint.rule." + f["rule"])))
     else:
         for f in findings:
             print(f"{f['file']}:{f['line']}: [{f['severity']}] {i18n.t('lint.rule.' + f['rule'])}" + (f" ({f['detail']}{', ' + f['kind'] if f.get('kind') else ''})" if f["detail"] and f["detail"] != "missing" else ""))

@@ -5567,5 +5567,8 @@
  "lint.help_repos_file": "このファイルに列挙したリポジトリを読む（1 行に OWNER/REPO、最大 50）",
  "lint.help_init": "検出結果から最初のポリシーを書き出す（上書きしない）",
  "lint.bad_repos_file": "{name}: 使用できません（{reason}）。",
- "lint.init_written": "ポリシーを {name} に書き出しました（指摘 {n} 件）。"
+ "lint.init_written": "ポリシーを {name} に書き出しました（指摘 {n} 件）。",
+ "lint.help_format": "出力形式: text、json、github（アノテーション）",
+ "lint.help_template": "{file}、{line}、{rule}、{severity} などを含むこのテキストで指摘ごとに 1 行",
+ "lint.help_policy_schema": "ポリシーファイルの JSON Schema を出力して終了"
 }

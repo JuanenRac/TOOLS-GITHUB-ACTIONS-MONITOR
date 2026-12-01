@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: more outputs.** `--format github` (annotations on the line), `--template TEXT` with a fixed set of fields and `--policy-schema`, the JSON Schema of the policy file.
 - **Workflow linter: start-up helpers.** `--list-rules`, `--select RULE`, `--repos-file FILE` (up to 50 repositories) and `--init FILE`, which writes a first policy from what is found.
 - **Workflow linter: groups of rules.** `--group`, `--skip-group` and `disabled_groups` of the policy choose rules by category; `--breakdown` gives findings and a score for each.
 - **Workflow linter: safe exemptions.** `never_suppress` in the policy file (and `--never-suppress`) names rules nothing can silence; `--preview-ignore` shows what an exemption would hide; `--exempt-topic` skips remote repositories by topic (one read each, at most 20).

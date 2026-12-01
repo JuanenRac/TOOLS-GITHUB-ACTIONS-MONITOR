@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: más salidas.** `--format github` (anotaciones en la línea), `--template TEXTO` con un juego fijo de campos y `--policy-schema`, el JSON Schema del fichero de política.
 - **Linter de workflows: ayudas para empezar.** `--list-rules`, `--select REGLA`, `--repos-file FICHERO` (hasta 50 repositorios) e `--init FICHERO`, que escribe una primera política con lo encontrado.
 - **Linter de workflows: grupos de reglas.** `--group`, `--skip-group` y `disabled_groups` de la política eligen reglas por categoría; `--breakdown` da hallazgos y nota de cada una.
 - **Linter de workflows: exenciones seguras.** `never_suppress` en la política (y `--never-suppress`) nombra reglas que nada puede silenciar; `--preview-ignore` muestra lo que ocultaría una exención; `--exempt-topic` salta repositorios remotos por topic (una lectura cada uno, como mucho 20).

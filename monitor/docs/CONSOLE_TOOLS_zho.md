@@ -110,3 +110,7 @@
 ## 入门
 
 `--list-rules` 显示全部规则；`--select injection --select pr_target` 只运行这些规则；`--repos-file repos.txt` 读取多个仓库；`--init lint_policy.json` 写出初始策略。
+
+## 输出格式
+
+在工作流中使用 `--format github` 会为行添加注释。`--template '{file}:{line} {rule}'` 自定义行格式。`--policy-schema > lint_policy.schema.json` 供编辑器使用。

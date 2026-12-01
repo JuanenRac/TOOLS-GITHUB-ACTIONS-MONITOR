@@ -110,3 +110,7 @@ Los grupos son `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`
 ## Primeros pasos
 
 `--list-rules` muestra todas las reglas; `--select injection --select pr_target` ejecuta solo esas; `--repos-file repos.txt` lee varios repositorios; `--init lint_policy.json` escribe una primera política.
+
+## Formatos de salida
+
+`--format github` dentro de un workflow anota las líneas. `--template '{file}:{line} {rule}'` compone tu propia línea. `--policy-schema > lint_policy.schema.json` ayuda al editor.

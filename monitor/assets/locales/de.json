@@ -5567,5 +5567,8 @@
  "lint.help_repos_file": "die in dieser Datei genannten Repositorys lesen (OWNER/REPO je Zeile, höchstens 50)",
  "lint.help_init": "eine erste Richtliniendatei aus den Befunden schreiben (überschreibt nie)",
  "lint.bad_repos_file": "{name}: nicht nutzbar ({reason}).",
- "lint.init_written": "Richtlinie nach {name} geschrieben ({n} Befund(e) gesehen)."
+ "lint.init_written": "Richtlinie nach {name} geschrieben ({n} Befund(e) gesehen).",
+ "lint.help_format": "Ausgabeform: text, json oder github (Anmerkungen)",
+ "lint.help_template": "eine Zeile je Befund aus diesem Text mit {file}, {line}, {rule}, {severity}...",
+ "lint.help_policy_schema": "das JSON-Schema der Richtliniendatei ausgeben und beenden"
 }

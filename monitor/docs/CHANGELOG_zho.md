@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：更多输出。** 行内注释 `--format github`、固定字段的 `--template TEXT`，以及输出策略文件 JSON Schema 的 `--policy-schema`。
 - **工作流检查器：上手辅助。** `--list-rules`、`--select RULE`、`--repos-file FILE`（最多 50 个仓库），以及根据发现写出初始策略的 `--init FILE`。
 - **工作流检查器：规则分组。** `--group`、`--skip-group` 与策略的 `disabled_groups` 按类别选择规则；`--breakdown` 给出每类的结果与得分。
 - **工作流检查器：安全豁免。** 策略中的 `never_suppress`（及 `--never-suppress`）指定任何手段都无法屏蔽的规则；`--preview-ignore` 显示豁免会隐藏什么；`--exempt-topic` 按主题跳过远程仓库（每个读取一次，最多 20 个）。

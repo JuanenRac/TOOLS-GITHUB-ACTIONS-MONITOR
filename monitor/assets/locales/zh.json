@@ -5567,5 +5567,8 @@
  "lint.help_repos_file": "读取此文件列出的仓库（每行一个 OWNER/REPO，最多 50 个）",
  "lint.help_init": "根据发现结果写出初始策略文件（从不覆盖）",
  "lint.bad_repos_file": "{name}：不可用（{reason}）。",
- "lint.init_written": "策略已写入 {name}（发现 {n} 条结果）。"
+ "lint.init_written": "策略已写入 {name}（发现 {n} 条结果）。",
+ "lint.help_format": "输出格式：text、json 或 github（注释）",
+ "lint.help_template": "按此文本每条结果输出一行，可用 {file}、{line}、{rule}、{severity} 等",
+ "lint.help_policy_schema": "输出策略文件的 JSON Schema 后退出"
 }

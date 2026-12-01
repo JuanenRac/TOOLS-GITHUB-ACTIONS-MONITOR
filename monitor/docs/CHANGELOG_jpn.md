@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローリンター: 出力形式の追加。** 行へのアノテーション `--format github`、固定フィールドの `--template TEXT`、ポリシーファイルの JSON Schema を出す `--policy-schema`。
 - **ワークフローリンター: 導入支援。** `--list-rules`、`--select RULE`、`--repos-file FILE`（最大 50 リポジトリ）、検出結果から最初のポリシーを書く `--init FILE`。
 - **ワークフローリンター: 規則グループ。** `--group`、`--skip-group`、ポリシーの `disabled_groups` で分類ごとに選択し、`--breakdown` で各分類の指摘と点数を示します。
 - **ワークフローリンター: 安全な除外。** ポリシーの `never_suppress`（と `--never-suppress`）は何も抑止できない規則を指定します。`--preview-ignore` は除外で隠れる内容を示し、`--exempt-topic` はトピックでリモートリポジトリを省略します（各 1 回の読み取り、最大 20）。

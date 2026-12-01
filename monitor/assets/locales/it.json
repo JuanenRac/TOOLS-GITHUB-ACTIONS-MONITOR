@@ -5567,5 +5567,8 @@
  "lint.help_repos_file": "leggi i repository elencati in questo file (OWNER/REPO per riga, al massimo 50)",
  "lint.help_init": "scrivi una prima policy da ciò che trova (non sovrascrive mai)",
  "lint.bad_repos_file": "{name}: non utilizzabile ({reason}).",
- "lint.init_written": "Policy scritta in {name} ({n} risultato/i visti)."
+ "lint.init_written": "Policy scritta in {name} ({n} risultato/i visti).",
+ "lint.help_format": "formato dell'uscita: text, json o github (annotazioni)",
+ "lint.help_template": "una riga per risultato da questo testo con {file}, {line}, {rule}, {severity}...",
+ "lint.help_policy_schema": "stampa il JSON Schema del file di policy ed esci"
 }
