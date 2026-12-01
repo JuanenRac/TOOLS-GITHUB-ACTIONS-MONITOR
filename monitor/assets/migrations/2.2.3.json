@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "123f99ab348d3af02613cf5c953574b360da4988118c58611415b9ff09c90196",
+ "digest": "5b4202133278b1ce63157faa6b5f7e668ea77f7d90a66b7e8667f226913ebda9",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -107,6 +107,19 @@
     "kind": "bool"
    },
    {
+    "key": "lint.rules.adhoc_install.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.adhoc_install.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.agent_surface.enabled",
     "kind": "bool"
    },
@@ -120,11 +133,50 @@
     ]
    },
    {
+    "key": "lint.rules.app_key_in_pr.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.app_key_in_pr.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.bot_condition.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.bot_condition.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.broad_trigger.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.broad_trigger.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.build_of_fork_code.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.build_of_fork_code.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -185,6 +237,19 @@
     ]
    },
    {
+    "key": "lint.rules.deprecated_runner_syntax.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.deprecated_runner_syntax.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.env_file_write.enabled",
     "kind": "bool"
    },
@@ -203,6 +268,19 @@
    },
    {
     "key": "lint.rules.fork_artifact.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.fork_code_with_secrets.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.fork_code_with_secrets.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -263,11 +341,76 @@
     ]
    },
    {
+    "key": "lint.rules.moving_pr_ref.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.moving_pr_ref.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.mutable_remote_code.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.mutable_remote_code.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.no_concurrency.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.no_concurrency.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.obfuscated_code.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.obfuscated_code.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.pipe_to_shell.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.pipe_to_shell.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.privilege_escalation.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.privilege_escalation.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -302,6 +445,19 @@
     ]
    },
    {
+    "key": "lint.rules.secret_egress.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.secret_egress.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.secret_in_command.enabled",
     "kind": "bool"
    },
@@ -328,6 +484,19 @@
     ]
    },
    {
+    "key": "lint.rules.sha_without_version.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.sha_without_version.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.static_cloud_key.enabled",
     "kind": "bool"
    },
@@ -341,11 +510,50 @@
     ]
    },
    {
+    "key": "lint.rules.static_publish_credential.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.static_publish_credential.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.tainted_output.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.tainted_output.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.unlocked_install.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.unlocked_install.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unmasked_secret.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unmasked_secret.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -372,6 +580,45 @@
    },
    {
     "key": "lint.rules.unsafe_pr_checkout.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unsigned_release.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unsigned_release.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.with_injection.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.with_injection.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.write_unused.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.write_unused.severity",
     "kind": "enum",
     "bounds": [
      "info",
