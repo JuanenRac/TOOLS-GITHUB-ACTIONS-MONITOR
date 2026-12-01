@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_scripts, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -116,6 +116,11 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
+def _on(user, key):
+    block = user.get(key)
+    return isinstance(block, dict) and block.get("enabled") is True
+
+
 def settings(config):
     """`lint` of the configuration: {"enabled", "refresh_seconds", "rules": {rule: {"enabled", "severity"}}}, merged over the defaults."""
     out = {"enabled": True, "refresh_seconds": 3600, "in_report": True, "ignore": [], "rules": {r: {"enabled": r not in OPTIONAL, "severity": DEFAULT_SEVERITY[r]} for r in RULES},
@@ -139,6 +144,8 @@ def settings(config):
             if isinstance(value, int) and not isinstance(value, bool) and ranges[key][0] <= value <= ranges[key][1]:
                 out[block][key] = value
     out["maintenance"] = action_health.settings(user.get("maintenance"))
+    if _on(user, "scripts"):
+        out["rules"]["_scripts"] = True
     if isinstance(user.get("own_owners"), list):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
@@ -409,6 +416,11 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
             continue
         label = str(file.relative_to(root)).replace("\\", "/") if root and Path(root) in file.parents else file.name
         out += lint_text(text, label, rules, maintenance)
+    base = repo_root(path, root)
+    if (rules or {}).get("_scripts") and base is not None:
+        texts = {file.name: _read_inside(base, ".github/workflows/" + file.name) or "" for file in workflow_files(path)}
+        under = sorted(p.relative_to(base).as_posix() for p in (base / ".github").rglob("*") if p.suffix in lint_scripts.SUFFIXES and p.is_file())[:lint_scripts.MAX_FILES]
+        out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules), under)
     cfg = (rules or {}).get("container_input_name") or {}
     if cfg.get("enabled", False):      # optional: the action and its scripts are read only when the rule is on
         action = action_files(root or path)
@@ -418,6 +430,28 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
                 traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
             out += lint_model.seal(traps)
     return out, problems
+
+
+def repo_root(path, root=None):
+    """The folder of the repository a linted path belongs to, or None when it cannot be told."""
+    if root:
+        return Path(root)
+    path = Path(path).resolve()
+    for folder in (path, *path.parents):
+        if (folder / ".github").is_dir() or (folder / ".git").exists():
+            return folder
+    return None
+
+
+def _read_inside(base, name):
+    """The text of a file of the repository, or None; a path (or a link) that leaves the folder is never read."""
+    try:
+        target = (base / name).resolve()
+        target.relative_to(base.resolve())
+        with open(target, "r", encoding="utf-8", errors="replace") as handle:
+            return handle.read(MAX_TEXT)
+    except (OSError, ValueError):
+        return None
 
 
 def lint_path(path, rules=None, root=None, maintenance=None):
@@ -441,16 +475,19 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
         if not (clone / ".github" / "workflows").is_dir() and not (clone / ".git").exists():
             continue
         texts, _note = mainsource.workflow_texts(clone)      # the default branch of the remote, not the working tree: a clone on an old branch is judged by what main says
-        found = _lint_repo(repo, texts, rules, ignore, maintenance)
+        found = _lint_repo(repo, texts, rules, ignore, maintenance, lambda name, at=clone: mainsource.read_file(at, name)[0])
         if found:
             result[repo] = found
     return result
 
 
-def _lint_repo(repo, texts, rules, ignore, maintenance):
+def _lint_repo(repo, texts, rules, ignore, maintenance, read=None):
     """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
     mine = lint_policy.rules_for(rules, repo)
-    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]
+    found = [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance)]
+    if read is not None and (mine or {}).get("_scripts"):
+        found += lint_scripts.scan(texts, read, lambda text, name: lint_text(text, name, mine))
+    return [f for f in found if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]
 
 
 def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):

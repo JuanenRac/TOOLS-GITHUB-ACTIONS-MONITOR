@@ -78,6 +78,7 @@
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): 按当前写法 GitHub 无法执行的计划. 使用五个有效字段，两次运行至少间隔五分钟。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): 常用操作的版本仍在使用已停用的 Node. 升级到该操作的当前主版本。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
+- `lint.scripts.enabled`: 启用 `hidden_unicode` 时，也读取被运行的脚本和 `.github` 下的脚本。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

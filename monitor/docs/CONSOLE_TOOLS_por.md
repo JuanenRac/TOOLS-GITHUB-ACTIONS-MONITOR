@@ -78,6 +78,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): um agendamento que o GitHub não consegue cumprir tal como está escrito. Use cinco campos válidos e deixe pelo menos cinco minutos entre execuções.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): uma ação popular numa versão que usa um Node descontinuado. Passe para uma versão principal atual da ação.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): o proprietário da ação difere numa letra de um conhecido. Verifique o proprietário letra a letra antes de confiar nele.
+- `lint.scripts.enabled`: com `hidden_unicode` ativa, são lidos também os scripts executados e os de `.github`.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

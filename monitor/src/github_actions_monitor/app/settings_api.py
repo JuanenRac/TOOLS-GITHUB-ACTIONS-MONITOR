@@ -868,6 +868,7 @@ _f("lint", "lint_maintenance", "lint.maintenance.inactive", "bool", restart=Fals
 _f("lint", "lint_maintenance", "lint.maintenance.inactive_years", "int", (1, 10), restart=False)
 _f("lint", "lint_maintenance", "lint.maintenance.refresh_seconds", "int", (3600, 2592000), restart=False)
 _f("lint", "lint_maintenance", "lint.maintenance.max_calls_per_tick", "int", (1, 100), restart=False, unit="calls")
+_f("lint", "main", "lint.scripts.enabled", "bool", restart=False, secure=True)
 for _rule in lint_registry.NAMES:
     _f("lint", "rule_" + _rule, f"lint.rules.{_rule}.enabled", "bool", label=["cfg.p.rule_on"], help="cfg.h.rule_on")
     if _rule != "archived_action":      # that rule only informs: it has no severity to choose

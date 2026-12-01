@@ -5320,6 +5320,8 @@
  "cfg.f.lint.maintenance.refresh_seconds": "Interroga di nuovo un'action dopo",
  "cfg.h.lint.maintenance.refresh_seconds": "Secondi per cui si conserva una risposta di GitHub su un'action (predefinito 604800, una settimana). Lo stato archiviata cambia raramente, quindi un tempo lungo risparmia la quota; un'action la cui lettura è fallita viene richiesta di nuovo dopo dieci minuti.",
  "cfg.f.lint.maintenance.max_calls_per_tick": "Letture di action per scansione",
+ "cfg.f.lint.scripts.enabled": "Leggere anche gli script",
+ "cfg.h.lint.scripts.enabled": "Disattivato per impostazione predefinita. Attivato insieme alla regola hidden_unicode, il linter cerca caratteri invisibili o bidirezionali anche negli script eseguiti dai workflow e in quelli sotto .github (al massimo 20 file di 256 KiB). Legge solo file del repository, mai la rete.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Limite delle chiamate a GitHub (una per action ancora sconosciuta) che una scansione del linter può spendere per questa regola (predefinito 10, da 1 a 100). Resta anche entro il budget orario e la porta della quota della Sentinella: un'action non ancora letta non viene valutata e viene letta in una scansione successiva. Senza rete non si segnala nulla e la scansione lo dice.",
  "ui.a13_maint": "Action archiviate: {n} controllate, {archived} archiviate, {inactive} senza attività.",
  "ui.a13_maint_off": "Impossibile leggere {n} action da GitHub (nessuna rete, nessun accesso o quota esaurita): non sono state valutate.",

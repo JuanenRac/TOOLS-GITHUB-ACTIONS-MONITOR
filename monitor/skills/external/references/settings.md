@@ -525,6 +525,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.with_injection.severity` | `-` | lint | lint.rules.with_injection.severity |
 | `lint.rules.write_unused.enabled` | `-` | lint | lint.rules.write_unused.enabled |
 | `lint.rules.write_unused.severity` | `-` | lint | lint.rules.write_unused.severity |
+| `lint.scripts.enabled` (secure) | `-` | lint | Also read the scripts |
 | `lint.source` | `-` | lint | Where the workflow files are read |
 | `lint.sparse.max_repos_per_tick` | `-` | lint | Sparse clones per cycle |
 | `lint.sparse.refresh_seconds` | `-` | lint | Refresh a sparse clone after |

@@ -691,6 +691,9 @@
     "team_hours_per_week": 0
   },
   "lint": {
+    "scripts": {
+      "enabled": false
+    },
     "enabled": true,
     "refresh_seconds": 3600,
     "in_report": true,

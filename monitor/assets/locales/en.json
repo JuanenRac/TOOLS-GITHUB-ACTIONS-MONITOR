@@ -5320,6 +5320,8 @@
  "cfg.f.lint.maintenance.refresh_seconds": "Ask about an action again after",
  "cfg.h.lint.maintenance.refresh_seconds": "Seconds an answer of GitHub about an action is kept (default 604800, one week). The archived state rarely changes, so a long time spares the allowance; an action whose read failed is asked again after ten minutes.",
  "cfg.f.lint.maintenance.max_calls_per_tick": "Reads of actions per scan",
+ "cfg.f.lint.scripts.enabled": "Also read the scripts",
+ "cfg.h.lint.scripts.enabled": "Off by default. With it on and the rule hidden_unicode switched on, the linter also looks for invisible or bidirectional characters in the scripts the workflows run and in the ones under .github (at most 20 files of 256 KiB). It reads only files of the repository, never the network.",
  "cfg.h.lint.maintenance.max_calls_per_tick": "Upper limit of the calls to GitHub (one per action not yet known) that one scan of the linter may spend on this rule (default 10, from 1 to 100). It also stays inside the hourly budget and the gate of the allowance of the Sentinel: an action not read yet is not judged and is read in a later scan. Without a network nothing is reported and the scan says so.",
  "ui.a13_maint": "Archived actions: {n} checked, {archived} archived, {inactive} without activity.",
  "ui.a13_maint_off": "{n} action(s) could not be read from GitHub (no network, no access or no allowance left) and were not judged.",

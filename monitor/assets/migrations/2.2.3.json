@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "974d90b6a31055b588660d7ff3bfb0dd65c31af65ab357e6626a1ce5f7bc6bcb",
+ "digest": "6762c6cf3396c2ce8f252e83ad35002e2a0502f0ab9aab4865b19f7302642c50",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -703,6 +703,10 @@
      "warn",
      "bad"
     ]
+   },
+   {
+    "key": "lint.scripts.enabled",
+    "kind": "bool"
    },
    {
     "key": "posture.ignore_owner_admin",
