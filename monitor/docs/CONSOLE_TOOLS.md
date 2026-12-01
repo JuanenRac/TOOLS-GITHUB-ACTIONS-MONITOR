@@ -38,6 +38,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 
 `--ledger FILE`: file where the commits of the tags and branches seen in the logs are remembered (the rule mutable_ref_moved needs it); it overrides lint.ledger_file
 
+`--oidc-inventory`: list, as JSON, the jobs of the workflows that take cloud credentials by OIDC, with the subject that the trust policy has to accept (nothing is checked or asked)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): invisible or bidirectional characters in the file. Delete them: the file must read the same to a person and to the runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): a self-hosted runner runs on pull requests of forks. Use a GitHub-hosted runner for pull requests, or require approval and use throwaway runners.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): a cache key takes text a fork controls. Build the key from the lock files and the system, never from the branch or title of a pull request.
@@ -109,6 +111,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): a tag or a branch resolved to another commit than the last time a run was read. Treat it as a possible attack: compare the two commits, pin the one you reviewed and rotate the secrets that those runs could read.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): a run could not find an action: the log says why (a reference that does not exist, a repository that moved or is gone). Name the current owner and repository (the log or GitHub says where it went) and a reference that exists; if it is gone, replace the action.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): a run could not exchange its OIDC token with the cloud: the log says which provider and what kind of failure. Check three things together: id-token: write in the job, the audience, and the subject of the trust policy (the log shows the one that was sent).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): a job takes cloud credentials by OIDC with a subject that is only a branch or a pull request, not an environment. Give the job an environment with required reviewers and make the trust policy accept only repo:OWNER/REPO:environment:NAME.
   Classes (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; the provider (aws, azure, gcp, octo-sts) and the subject that the run sent come in the detail.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action

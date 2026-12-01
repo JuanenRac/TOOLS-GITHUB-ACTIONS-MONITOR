@@ -1042,6 +1042,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "oidc_identity": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

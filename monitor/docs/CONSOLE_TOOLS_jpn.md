@@ -38,6 +38,8 @@
 
 `--ledger FILE`: ログで見たタグとブランチのコミットを記憶するファイル(mutable_ref_moved ルールに必要)。lint.ledger_file より優先されます
 
+`--oidc-inventory`: OIDC でクラウドの認証情報を取得するワークフローのジョブを、信頼ポリシーが受け入れるべきサブジェクトとともに JSON で一覧表示します(検査も問い合わせもしません)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
@@ -109,6 +111,7 @@
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): タグまたはブランチが、前回読んだ実行時とは別のコミットに解決されました. 攻撃の可能性として扱ってください。2つのコミットを比較し、確認した方に固定し、それらの実行が読めたシークレットを更新してください。
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 実行がアクションを見つけられませんでした。ログに理由があります(存在しない参照、移動または消えたリポジトリ). 現在の所有者とリポジトリ(移動先はログか GitHub で分かります)と、存在する参照を指定してください。なくなった場合はアクションを置き換えてください。
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 実行が OIDC トークンをクラウドと交換できませんでした。ログにプロバイダーと失敗の種類があります. 次の3点を合わせて確認してください。ジョブの id-token: write、audience、信頼ポリシーのサブジェクト(送信されたものはログに出ます)。
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): ジョブが OIDC でクラウドの認証情報を取得しますが、サブジェクトが環境ではなくブランチまたはプルリクエストだけです. ジョブに必須レビュアー付きの環境を設定し、信頼ポリシーが repo:OWNER/REPO:environment:NAME だけを受け入れるようにしてください。
   種類(`kind`): `no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`。プロバイダー(aws、azure、gcp、octo-sts)と実行が送ったサブジェクトは詳細に入ります。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力

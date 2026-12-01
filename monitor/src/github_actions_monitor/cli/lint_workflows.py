@@ -47,6 +47,8 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
   unknown_needs unknown_step_ref duplicate_step_id invalid_cron outdated_action typosquat_action
 
+Identity rules, optional too (`security/lint_identity.py`): oidc_identity; `--oidc-inventory` lists the jobs that take cloud credentials by OIDC and the subject that the trust policy has to accept.
+
 Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
@@ -76,7 +78,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_model, lint_online, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -307,6 +309,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_hygiene.scan(lines, add, {rule for rule in lint_hygiene.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
+    lint_identity.scan(lines, add, {rule for rule in lint_identity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_online.scan(lines, add, {rule for rule in lint_online.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_online"))
     return lint_model.seal(found)
 
@@ -545,6 +548,27 @@ def anonymous_allowed(config):
     return block.get("anonymous_public") is True
 
 
+def oidc_inventory(paths):
+    """Prints the jobs of the workflows under `paths` that sign in to a cloud with an OIDC token, as JSON: file, job, line, provider, environment and the subject that the trust policy has to accept."""
+    out, unread = [], 0
+    for path in paths:
+        if not Path(path).exists():
+            print(i18n.t("lint.path_unread", name=str(path), reason=i18n.t("lint.reason.not_found")), file=sys.stderr)
+            unread += 1
+            continue
+        for file in workflow_files(path):
+            try:
+                with open(file, "r", encoding="utf-8", errors="replace") as handle:
+                    lines = bounded(handle.read(MAX_TEXT))
+            except OSError:
+                print(i18n.t("lint.path_unread", name=str(file), reason=i18n.t("lint.reason.error")), file=sys.stderr)
+                unread += 1
+                continue
+            out += [{"file": file.name, **item} for item in lint_identity.inventory(lines)]
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return EXIT_NOT_READ if unread else 0
+
+
 def lint_log_file(name, rules, ledger=None):
     """`(findings, reason)` for one run log (a file, or `-` for the standard input). `reason` is None when it was read, otherwise why not; what is not read is never a clean log."""
     try:
@@ -607,12 +631,15 @@ def main(argv=None):
     ap.add_argument("--check-actions", action="store_true", help=i18n.t("lint.help_check_actions"))
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
     ap.add_argument("--use-settings", action="store_true", help=i18n.t("lint.help_use_settings"))
+    ap.add_argument("--oidc-inventory", action="store_true", help=i18n.t("lint.help_oidc_inventory"))
     ap.add_argument("--log", action="append", metavar="FILE", help=i18n.t("lint.help_log"))
     ap.add_argument("--ledger", metavar="FILE", help=i18n.t("lint.help_ledger"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
+    if args.oidc_inventory:      # a list of what the files say, not a check: nothing is switched on and nothing is asked
+        return oidc_inventory(args.paths or ["."])
     findings = []
     unread = 0
     health, rules, ignore = None, None, None

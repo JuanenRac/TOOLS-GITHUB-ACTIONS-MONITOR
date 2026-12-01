@@ -38,6 +38,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 
 `--ledger FILE`: file in cui si ricordano i commit di tag e rami visti nei log (la regola mutable_ref_moved ne ha bisogno); sostituisce lint.ledger_file
 
+`--oidc-inventory`: elenca, in JSON, i job dei workflow che prendono credenziali cloud tramite OIDC, con il soggetto che la policy di fiducia deve accettare (nulla viene controllato o chiesto)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caratteri invisibili o bidirezionali nel file. Cancellali: il file deve leggersi allo stesso modo per una persona e per il runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un runner autogestito esegue le pull request dei fork. Usa un runner di GitHub per le pull request, o richiedi l'approvazione e runner usa e getta.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una chiave di cache usa testo controllato da un fork. Componi la chiave con i lockfile e il sistema, mai con il ramo o il titolo di una pull request.
@@ -109,6 +111,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): un tag o un ramo è stato risolto in un commit diverso da quello dell'ultima esecuzione letta. Trattalo come un possibile attacco: confronta i due commit, fissa quello che hai controllato e ruota i segreti che quelle esecuzioni potevano leggere.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): un'esecuzione non ha trovato un'azione: il log dice perché (un riferimento inesistente, un repository spostato o scomparso). Indica proprietario e repository attuali (il log o GitHub dicono dove è andato) e un riferimento che esista; se è scomparso, sostituisci l'azione.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): un'esecuzione non ha potuto scambiare il suo token OIDC con il cloud: il log dice quale provider e che tipo di errore. Controlla insieme tre cose: id-token: write nel job, l'audience e il soggetto della policy di fiducia (il log mostra quello inviato).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): un job prende credenziali cloud tramite OIDC con un soggetto che è solo un ramo o una pull request, non un ambiente. Dai al job un ambiente con revisori obbligatori e fai accettare alla policy di fiducia solo repo:PROPRIETARIO/REPO:environment:NOME.
   Classi (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; il provider (aws, azure, gcp, octo-sts) e il soggetto inviato dall'esecuzione sono nel dettaglio.
 
 ## Regola `container_input_name`: input con trattino in una action di container

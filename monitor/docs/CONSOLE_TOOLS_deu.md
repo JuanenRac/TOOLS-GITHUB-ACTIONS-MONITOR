@@ -38,6 +38,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 
 `--ledger FILE`: Datei, in der die Commits der in den Logs gesehenen Tags und Branches gemerkt werden (die Regel mutable_ref_moved braucht sie); überschreibt lint.ledger_file
 
+`--oidc-inventory`: listet als JSON die Jobs der Workflows, die Cloud-Zugangsdaten per OIDC holen, mit dem Subject, das die Vertrauensrichtlinie akzeptieren muss (nichts wird geprüft oder abgefragt)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): unsichtbare oder bidirektionale Zeichen in der Datei. Löschen Sie sie: Die Datei muss für Menschen und Runner gleich lauten.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): ein selbst gehosteter Runner führt Pull Requests von Forks aus. Nutzen Sie für Pull Requests einen Runner von GitHub, oder verlangen Sie eine Freigabe und Wegwerf-Runner.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): ein Cache-Schlüssel enthält Text, den ein Fork bestimmt. Bilden Sie den Schlüssel aus Lockfiles und System, nie aus Branch oder Titel eines Pull Requests.
@@ -109,6 +111,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): ein Tag oder Branch wurde auf einen anderen Commit aufgelöst als beim letzten gelesenen Lauf. Behandeln Sie es als möglichen Angriff: vergleichen Sie die beiden Commits, fixieren Sie den geprüften und rotieren Sie die Secrets, die diese Läufe lesen konnten.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): ein Lauf fand eine Action nicht: das Log nennt den Grund (eine Referenz, die es nicht gibt, ein umgezogenes oder verschwundenes Repository). Nennen Sie Besitzer und Repository von heute (Log oder GitHub sagen, wohin es ging) und eine Referenz, die existiert; ist es verschwunden, ersetzen Sie die Action.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): ein Lauf konnte sein OIDC-Token nicht bei der Cloud eintauschen: das Log nennt Anbieter und Art des Fehlers. Prüfen Sie drei Dinge zusammen: id-token: write im Job, die Audience und das Subject der Vertrauensrichtlinie (das Log zeigt das gesendete).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): ein Job holt Cloud-Zugangsdaten per OIDC mit einem Subject, das nur ein Branch oder ein Pull Request ist, keine Umgebung. Geben Sie dem Job eine Umgebung mit Pflicht-Reviewern und lassen Sie die Vertrauensrichtlinie nur repo:OWNER/REPO:environment:NAME akzeptieren.
   Klassen (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; Anbieter (aws, azure, gcp, octo-sts) und das vom Lauf gesendete Subject stehen im Detail.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action

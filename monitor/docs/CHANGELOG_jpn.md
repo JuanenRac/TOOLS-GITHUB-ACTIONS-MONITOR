@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: OIDC でクラウドから取得する ID**(`lint.rules.oidc_identity.enabled`、オフ): `id-token: write` を持ち、`environment:` なしで AWS・Azure・Google Cloud・Vault・octo-sts にサインインするジョブを報告します。トークンのサブジェクトがブランチまたはプルリクエストだけだからです。`lint-workflows --oidc-inventory PATH` はそれらのジョブと、信頼ポリシーが受け入れるべきサブジェクトを一覧表示します。ネットワークは使いません。
 - **ワークフロー検査: OIDC 交換が失敗した理由**(`lint.rules.oidc_exchange.enabled`、オフ): `lint-workflows --use-settings --log FILE` が、AWS・Azure・Google Cloud・octo-sts とのトークン交換の失敗(`id-token` 権限なし、信頼拒否、audience、プロバイダーなし、権限拒否、トークン期限切れ)を分類し、送信されたサブジェクトを示します。ファイルを読むだけで、ネットワークは使いません。
 - **ワークフロー検査: 実行がアクションを見つけられなかった理由**(`lint.rules.unresolved_action.enabled`、オフ): `lint-workflows --use-settings --log FILE` が失敗したログを読み、解決またはダウンロードできなかったアクションとその理由(参照がない、リポジトリが見つからない、アクションファイルがない、ダウンロード拒否)を示します。`lint.online.max_calls` の呼び出し上限内で、リポジトリが移動または消えたかも GitHub に尋ねます。
 - **ワークフロー検査: 動いたタグまたはブランチ**(`lint.rules.mutable_ref_moved.enabled`、オフ): `lint-workflows --use-settings --log FILE --ledger FILE`(または `lint.ledger_file`)が各タグやブランチのコミットを記憶し、後のログで別のコミットが見えたら、以前のコミットとともに知らせます。

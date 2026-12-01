@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "58c12ee6d6082ec34684093e116bdf0aa0d0dc5e0ef900de2d43d67ffd4e3369",
+ "digest": "bef54a2684047baea93e3a8c1f867d5092c9c6101fdda36e6419f0f4212f2869",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -655,6 +655,19 @@
    },
    {
     "key": "lint.rules.oidc_exchange.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.oidc_identity.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_identity.severity",
     "kind": "enum",
     "bounds": [
      "info",

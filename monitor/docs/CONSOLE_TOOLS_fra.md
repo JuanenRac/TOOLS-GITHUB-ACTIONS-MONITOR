@@ -38,6 +38,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 
 `--ledger FILE`: fichier où sont mémorisés les commits des étiquettes et branches vues dans les journaux (la règle mutable_ref_moved en a besoin) ; remplace lint.ledger_file
 
+`--oidc-inventory`: liste, en JSON, les jobs des workflows qui prennent des identifiants cloud par OIDC, avec le sujet que la politique de confiance doit accepter (rien n'est vérifié ni demandé)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caractères invisibles ou bidirectionnels dans le fichier. Supprimez-les : le fichier doit se lire pareil pour une personne et pour l'exécuteur.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un exécuteur auto-hébergé lance les pull requests de forks. Utilisez un exécuteur hébergé par GitHub pour les pull requests, ou exigez une approbation et des exécuteurs jetables.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): une clé de cache reprend un texte contrôlé par un fork. Composez la clé avec les fichiers de verrouillage et le système, jamais avec la branche ou le titre d'une pull request.
@@ -109,6 +111,7 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): une étiquette ou une branche s'est résolue vers un autre commit que lors de la dernière exécution lue. Traitez-le comme une attaque possible : comparez les deux commits, fixez celui que vous avez vérifié et renouvelez les secrets que ces exécutions pouvaient lire.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): une exécution n'a pas trouvé une action : le journal dit pourquoi (une référence inexistante, un dépôt déplacé ou disparu). Indiquez le propriétaire et le dépôt actuels (le journal ou GitHub disent où il est allé) et une référence qui existe ; s'il a disparu, remplacez l'action.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): une exécution n'a pas pu échanger son jeton OIDC avec le cloud : le journal dit quel fournisseur et quel type d'échec. Vérifiez trois choses ensemble : id-token: write dans le job, l'audience et le sujet de la politique de confiance (le journal montre celui qui a été envoyé).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): un job prend des identifiants cloud par OIDC avec un sujet qui n'est qu'une branche ou une pull request, pas un environnement. Donnez au job un environnement avec relecteurs obligatoires et faites accepter à la politique de confiance seulement repo:PROPRIETAIRE/DEPOT:environment:NOM.
   Classes (`kind`) : `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired` ; le fournisseur (aws, azure, gcp, octo-sts) et le sujet envoyé par l'exécution figurent dans le détail.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur

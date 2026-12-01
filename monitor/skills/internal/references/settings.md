@@ -506,6 +506,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.obfuscated_code.severity` | `-` | lint | lint.rules.obfuscated_code.severity |
 | `lint.rules.oidc_exchange.enabled` | `-` | lint | lint.rules.oidc_exchange.enabled |
 | `lint.rules.oidc_exchange.severity` | `-` | lint | lint.rules.oidc_exchange.severity |
+| `lint.rules.oidc_identity.enabled` | `-` | lint | lint.rules.oidc_identity.enabled |
+| `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
 | `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
 | `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |

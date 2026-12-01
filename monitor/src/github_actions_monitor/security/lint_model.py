@@ -154,6 +154,7 @@ def expectation(rule, detail=""):
         "mutable_ref_moved": (detail, "<the same commit as before, or a new version you reviewed>"),
         "unresolved_action": (detail, "<the current owner, repository and a reference that exists>"),
         "oidc_exchange": (detail, "id-token: write + the audience and the subject of the trust policy"),
+        "oidc_identity": (detail, "environment: <name> + a trust policy on repo:OWNER/REPO:environment:<name>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

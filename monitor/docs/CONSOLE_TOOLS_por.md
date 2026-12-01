@@ -38,6 +38,8 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 
 `--ledger FILE`: ficheiro onde se guardam os commits das etiquetas e ramos vistos nos registos (a regra mutable_ref_moved precisa dele); substitui lint.ledger_file
 
+`--oidc-inventory`: lista, em JSON, os trabalhos dos workflows que obtêm credenciais da nuvem por OIDC, com o sujeito que a política de confiança tem de aceitar (nada é verificado nem perguntado)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisíveis ou bidirecionais no ficheiro. Apague-os: o ficheiro tem de se ler da mesma forma para uma pessoa e para o executor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): um executor auto-alojado executa pull requests de forks. Use um executor do GitHub para os pull requests, ou exija aprovação e use executores descartáveis.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): uma chave de cache usa texto controlado por um fork. Forme a chave com os ficheiros de bloqueio e o sistema, nunca com o ramo ou o título de um pull request.
@@ -109,6 +111,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): uma etiqueta ou ramo foi resolvido para outro commit diferente do da última execução lida. Trate-o como um possível ataque: compare os dois commits, fixe o que reviu e renove os segredos que essas execuções puderam ler.
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): uma execução não encontrou uma ação: o registo diz porquê (uma referência que não existe, um repositório que mudou ou desapareceu). Indique o proprietário e o repositório atuais (o registo ou o GitHub dizem para onde foi) e uma referência que exista; se desapareceu, substitua a ação.
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): uma execução não conseguiu trocar o seu token OIDC com a nuvem: o registo diz que fornecedor e que tipo de falha. Verifique três coisas em conjunto: id-token: write no trabalho, a audiência e o sujeito da política de confiança (o registo mostra o que foi enviado).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): um trabalho obtém credenciais da nuvem por OIDC com um sujeito que é só um ramo ou uma pull request, não um ambiente. Dê ao trabalho um ambiente com revisores obrigatórios e faça a política de confiança aceitar só repo:PROPRIETARIO/REPO:environment:NOME.
   Classes (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; o fornecedor (aws, azure, gcp, octo-sts) e o sujeito que a execução enviou vão no detalhe.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
