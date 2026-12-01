@@ -18,6 +18,17 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
 - **Workflow linter: policy as code.** Optional (`lint.policy.enabled`, off): `config/lint_policy.json` of the monitor sets severity and switch per rule, overrides per repository and exemptions with their reason. It is never read from the analysed repository, and a file with any mistake is not applied and is reported.
 
+### Fixed
+
+- **Hooks of a self-hosted runner with several accounts:** `runner-hook` and `actions` take `--account`, and the event is written under the same lock the monitor uses.
+- **Posture:** the audit log of a busy organization is read one action at a time until the start of the week instead of stopping at one page.
+- **Downloads and traffic panel:** it says when the history on this computer cannot be read, is damaged or a damaged copy was set aside, instead of looking empty.
+- **Plugins of other people on Linux are held tighter.** A system call filter keeps whatever a plugin starts inside the group that is ended with it, and while the monitor is restricted it also refuses the sockets that are files; where the filter cannot be set, a restricted plugin is not run.
+
+### Changed
+
+- **Who the second person is when a proposal of the AI is approved** is now a setting, `ai.actions.second_person`. The default `other_user` needs a user other than the one who asked, so with a single user a proposal can no longer be approved by typing its fingerprint; `same_user_again` lets the same person confirm a second time after `ai.actions.second_wait_seconds`. Only administrators approve and are counted.
+
 ## [2.2.1]
 
 ### Fixed
