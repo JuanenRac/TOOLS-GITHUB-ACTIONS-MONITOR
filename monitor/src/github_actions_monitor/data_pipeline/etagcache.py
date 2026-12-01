@@ -9,13 +9,15 @@ body is used and the allowance is not touched. Only the answers of GET reads are
   cache.etag.ttl_hours          an entry older than this is read again in full (default 24)
   cache.etag.skip_stateful      on by default; the endpoints that describe a state in motion (jobs of a run, check suites, one run) are always read in full
   cache.etag.revalidate_active  on by default; a list of runs whose last body still had a run that was not finished is read in full, never with `If-None-Match`
+  cache.etag.save_every_s       the file is written again at most every this many seconds (default 120; 0 = after every cycle that changed something)
   cache.negative_ttl_s          seconds a refusal (403 that is not a rate limit, 404) is remembered so it is not asked again every cycle (default 300; 0 = never remembered)
 
 Every entry is kept under the identity of the credential that read it (a short fingerprint, never the credential): the same endpoint read with another token has its own entry, so a `304` can never
 hand back the body of another identity. A file written before this (entries without an identity) is read as an empty cache once.
 
 The cache lives in `etag_cache.json` next to the monitor (a local file, never published; a broken or missing file is simply an empty cache). `saved` counts the reads
-answered with 304 since the cache was created, so the page and /metrics can say how much quota was saved.
+answered with 304 since the cache was created, so the page and /metrics can say how much quota was saved; `saved_run` counts those of this process only, the figure that can be
+compared with `calls` (which also starts at 0 with the process).
 """
 import hashlib
 import json
@@ -75,7 +77,9 @@ def split_response(text):
 
 
 class EtagCache:
-    def __init__(self, path=CACHE_FILE, ttl_hours=24, enabled=True, negative_ttl=300, skip_stateful=True, revalidate_active=True, identity=None):
+    def __init__(self, path=CACHE_FILE, ttl_hours=24, enabled=True, negative_ttl=300, skip_stateful=True, revalidate_active=True, identity=None, save_every=0):
+        self.save_every = max(0, int(save_every))
+        self.written_at = None       # monotonic time of the last write of this process
         self.path, self.ttl, self.enabled = Path(path), max(1, ttl_hours) * 3600, enabled
         self.negative_ttl = max(0, int(negative_ttl))
         self.skip_stateful, self.revalidate_active = bool(skip_stateful), bool(revalidate_active)
@@ -95,6 +99,7 @@ class EtagCache:
         self.recent = []             # the last cycles, newest last: {"calls", "saved", "misses", "no_etag", "hit_pct"}; memory only
         self.dirty = False
         self._load()
+        self._saved_before = self.saved      # what the file already counted: not part of this process
 
     def _load(self):
         try:
@@ -105,11 +110,14 @@ class EtagCache:
         except (OSError, ValueError, TypeError):
             self.entries = {}
 
-    def save(self):
-        """Writes the file when something changed (atomic); never raises."""
+    def save(self, force=False):
+        """Writes the file when something changed (atomic), at most every `save_every` seconds unless `force`; never raises. What is not written yet stays marked and goes out with a later call."""
         with self.lock:
             if not self.dirty:
                 return False
+            if not force and self.save_every and self.written_at is not None and time.monotonic() - self.written_at < self.save_every:
+                return False
+            self.written_at = time.monotonic()
             oldest = sorted(self.entries.items(), key=lambda kv: kv[1].get("at", 0))
             for key, _ in oldest[:max(0, len(oldest) - MAX_ENTRIES)]:
                 del self.entries[key]
@@ -251,9 +259,13 @@ class EtagCache:
             del self.recent[:-max(1, int(keep))]
             return row
 
+    def saved_run(self):
+        """The reads of this process answered with 304 (`saved` also counts those of earlier starts, kept in the file)."""
+        return max(0, self.saved - self._saved_before)
+
     def stats(self):
         """The counters of the cache. `hit_pct` is the share of conditional calls answered with 304; `no_etag` counts full answers without an ETag (something between here and GitHub strips it)."""
-        calls = self.calls
-        return {"enabled": self.enabled, "entries": len(self.entries), "saved": self.saved, "calls": calls, "invalid": self.invalid, "no_etag": self.no_etag, "misses": self.misses,
+        calls, run = self.calls, self.saved_run()
+        return {"enabled": self.enabled, "entries": len(self.entries), "saved": self.saved, "saved_run": run, "calls": calls, "invalid": self.invalid, "no_etag": self.no_etag, "misses": self.misses,
                 "skipped_stateful": self.skipped_stateful, "skipped_active": self.skipped_active, "denied": len(self.denied), "denied_hits": self.denied_hits,
-                "hit_pct": round(100.0 * self.saved / calls, 1) if calls else None, "recent_cycles": list(self.recent)}
+                "hit_pct": round(100.0 * run / calls, 1) if calls else None, "recent_cycles": list(self.recent)}

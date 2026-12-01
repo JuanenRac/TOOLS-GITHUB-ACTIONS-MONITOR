@@ -53,6 +53,7 @@ from github_actions_monitor.data_pipeline import activity
 from github_actions_monitor.data_pipeline import fork_ci
 from github_actions_monitor.data_pipeline import discovery
 from github_actions_monitor.data_pipeline import etagcache, knownstates
+from github_actions_monitor.data_pipeline import gonebranch
 from github_actions_monitor.data_pipeline import eventfeed, githubstatus, redeliver
 from github_actions_monitor.security import wsforward
 from github_actions_monitor.integrations import heartbeat
@@ -126,7 +127,7 @@ DEFAULTS = {
     "chatops": {"enabled": False, "slack": {"enabled": False, "signing_secret_env": "MONITOR_SLACK_SIGNING_SECRET"}, "discord": {"enabled": False, "public_key_env": "MONITOR_DISCORD_PUBLIC_KEY"}, "allowed_teams": [], "allowed_channels": [], "allowed_users": [],
                 "allowed_words": ["help", "status", "alerts", "red", "queue", "score"], "max_rows": 8, "show_repo_names": "public", "links": True, "max_age_seconds": 300, "rate_per_user_per_minute": 6, "rate_per_channel_per_minute": 20, "rate_per_minute": 60},   # read only commands from Slack and Discord, see chatops/inbound.py (off by default; the proofs are only in the environment)
     "config_check": {"strict": False},      # OFF: a key nobody reads, a wrong type or a number out of range is named at the start; ON: the monitor refuses to start (configcheck.py)
-    "cache": {"etag": {"enabled": True, "ttl_hours": 24, "skip_stateful": True, "revalidate_active": True}, "negative_ttl_s": 300, "heavy_fresh_s": 5, "stale_serve_h": 1},   # conditional reads: a 304 answer costs no quota; a refusal is remembered for negative_ttl_s seconds (etagcache.py)
+    "cache": {"etag": {"enabled": True, "ttl_hours": 24, "skip_stateful": True, "revalidate_active": True, "save_every_s": 120}, "negative_ttl_s": 300, "heavy_fresh_s": 5, "stale_serve_h": 1},   # conditional reads: a 304 answer costs no quota; a refusal is remembered for negative_ttl_s seconds (etagcache.py)
     "cli": {"prefer_v1": True, "default_format": "text", "status_codes": "classic", "watch": {"min_interval_seconds": 2, "default_interval_seconds": 5, "branch_timeout_seconds": 900}},      # the command line (cli/formats.py, cli/watch.py): the format of the answers when no --format is given, and the interval of `watch`
     "kiosk": {"enabled": False, "font_scale_percent": 150, "high_contrast": False, "rotate_views": False, "rotate_seconds": 30, "safe_margin_percent": 0, "scale_with_window": False},      # the profile for a TV or a wall (surfaces/kiosk.py): ?kiosk=1 only counts when enabled
     "expected_red": {"enabled": False, "max_days": 30},      # a workflow known to be red for a while, marked with a reason, an owner and an end (data_pipeline/expected_red.py): listed apart, not alerted until the mark runs out
@@ -402,7 +403,7 @@ def savings_report(config):
     figures = savings.stats(config)
     graphql = graphql_checks.stats(config) or {}
     etag = ETAG["cache"].stats() if ETAG["cache"] else None
-    return {"ways": [{"id": "etag", "on": bool(config.get("network", {}).get("etag", True)), "spared": (etag or {}).get("saved", 0), "saved": (etag or {}).get("saved", 0), "calls": (etag or {}).get("calls", 0),
+    return {"ways": [{"id": "etag", "on": bool(config.get("network", {}).get("etag", True)), "spared": (etag or {}).get("saved_run", 0), "saved": (etag or {}).get("saved_run", 0), "calls": (etag or {}).get("calls", 0),
                       "no_etag": (etag or {}).get("no_etag", 0), "invalid": (etag or {}).get("invalid", 0), "hit_pct": (etag or {}).get("hit_pct"), "recent_cycles": (etag or {}).get("recent_cycles", [])[-10:]},
                      {"id": "graphql", "on": graphql_checks.settings(config)["enabled"], "spared": max(0, graphql.get("repos", 0) - graphql.get("calls", 0))},
                      {"id": "webhook", "on": cfg["webhook_first"], "spared": figures["webhook"]},
@@ -1452,7 +1453,8 @@ def build(config, repos, started, refreshed, loading, progress_text):
         expected_rows = [{k: row.get(k) for k in ("repo", "workflow", "since", "url", "streak", "conclusion", "reason", "owner", "until", "class")} for row in held["expected"]]      # red on purpose for a while (expected_red.py): listed apart
         figures["expected"] = len(expected_rows)
         figures["services_failing"] = len(held["services"])
-        ignored_rows = [{"repo": row["repo"], "workflow": "%s (%s)" % (row["workflow"], row["branch"]), "since": row.get("since"), "url": row.get("url"), "branch": row["branch"]} for row in held["ignored"]]      # failures on branches nobody asked to watch: counted, not alerted
+        there = gonebranch.still_there(held["ignored"], lambda endpoint: gh_read(endpoint, retries=0), toolconfig.github_owner()) if held["ignored"] else []      # a deleted branch is not listed
+        ignored_rows = [{"repo": row["repo"], "workflow": "%s (%s)" % (row["workflow"], row["branch"]), "since": row.get("since"), "url": row.get("url"), "branch": row["branch"]} for row in there]      # failures on branches nobody asked to watch: counted, not alerted
         figures["ignored"] = len(ignored_rows)
         aged_rows = [{k: row.get(k) for k in ("repo", "workflow", "since", "url", "streak", "conclusion")} for row in held["inactive"] if row.get("aged")]      # the reds that aged into "inactive" (ci.red_age_days) do not vanish without a trace
         figures["aged"], figures["aged_days"] = len(aged_rows), redrule.POLICY.get("red_age_days") or 0
@@ -5923,7 +5925,8 @@ def main():
         print(i18n.t("mon.profile_qa", port=args.port), flush=True)
     ETAG["cache"] = etagcache.EtagCache(**({"path": qa_cache} if qa_cache is not None else {}), ttl_hours=etag_cfg.get("ttl_hours", 24) if isinstance(etag_cfg.get("ttl_hours"), int) else 24, enabled=etag_cfg.get("enabled", True) is True and (config.get("network") or {}).get("etag", True) is not False,      # network.etag is the switch of the Quota tab; cache.etag.enabled stays as it was
                                         negative_ttl=negative if isinstance(negative, int) and not isinstance(negative, bool) else 300, skip_stateful=etag_cfg.get("skip_stateful", True) is not False,
-                                        revalidate_active=etag_cfg.get("revalidate_active", True) is not False, identity=credential_fingerprint)
+                                        revalidate_active=etag_cfg.get("revalidate_active", True) is not False, identity=credential_fingerprint,
+                                        save_every=etag_cfg.get("save_every_s", 120) if type(etag_cfg.get("save_every_s", 120)) is int else 120)
     acfg = analytics.settings(config)
     if not LITE["on"]:
         ANALYTICS["store"] = analytics.Store(keep_days=acfg["keep_days"], max_samples=acfg["max_samples"])
@@ -5936,6 +5939,7 @@ def main():
         print(banner_mode_line(MODE.name, "" if ok else why), flush=True)
     degraded.attach(state_dir() / ("degraded_lite.json" if LITE["on"] else "degraded.json"))
     degraded.set_writer(degraded_line)
+    private_io.sweep_leftovers(state_dir())      # temporary files of writes cut by an earlier process
     if not LITE["on"]:
         try:      # the page shows the last picture with its age while the first cycle reads GitHub
             resumed = lastpicture.load(state_dir(), config)

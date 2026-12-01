@@ -658,7 +658,8 @@
       "enabled": true,
       "ttl_hours": 24,
       "skip_stateful": true,
-      "revalidate_active": true
+      "revalidate_active": true,
+      "save_every_s": 120
     },
     "negative_ttl_s": 300,
     "heavy_fresh_s": 5,

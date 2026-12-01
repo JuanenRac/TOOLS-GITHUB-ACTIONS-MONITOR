@@ -310,7 +310,7 @@ def brief_sections(doc):
 def etag_health_signal(etag):
     """The health of the conditional reads in one signal: the share of calls answered 304, the full answers that came without an ETag (a proxy that strips it makes the cache do nothing), the reads made in full on purpose
     because they describe something still running, and the refusals remembered. `watch` only when the cache stores nothing and answers without an ETag keep arriving."""
-    calls, saved, bare = int(etag.get("calls") or 0), int(etag.get("saved") or 0), int(etag.get("no_etag") or 0)
+    calls, saved, bare = int(etag.get("calls") or 0), int(etag.get("saved_run", etag.get("saved")) or 0), int(etag.get("no_etag") or 0)
     broken = bare >= 10 and bare > saved
     text = (f"conditional reads: {etag.get('hit_pct', 0) or 0}% of {calls} calls answered 304; {bare} full answer(s) without ETag; {int(etag.get('skipped_active') or 0)} list(s) with running work and "
             f"{int(etag.get('skipped_stateful') or 0)} read(s) of a state in motion made in full; {int(etag.get('denied_hits') or 0)} refused read(s) not repeated")

@@ -13,6 +13,17 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **How often the file of the conditional reads is written** is a setting (`cache.etag.save_every_s`, 120 seconds by default; it was after every cycle).
+
+### Fixed
+
+- **The brief of lessons** is written again when a kind of failure has no lesson yet; before, one such kind stopped the whole file from being updated.
+- **The share of reads answered 304** counts only the reads of the running process; after a restart it could show an impossible percentage.
+- **Temporary files left by a process that was ended** while writing are removed at the next start (only those older than a day).
+- **Failures on branches that are not watched** are no longer listed once the branch has been deleted (a tag of that name keeps the row).
+
+### Added
+
 - **Workflow linter: one finding model.** Every finding now carries its line range, category, severity and confidence (two separate things) and a short extract of the line, left empty whenever the line could hold a secret. The extract is never part of the data the page receives.
 - **Workflow linter: complete rule metadata.** One registry holds each rule's category, default severity, confidence, whether it is optional, the page of GitHub's documentation about it and, in the eight languages, how to fix it.
 - **Workflow linter: stable fingerprint of a finding.** Each finding has an identifier with a versioned recipe that survives edits elsewhere in the file and a new tag of the same action; no secret is ever part of it.
