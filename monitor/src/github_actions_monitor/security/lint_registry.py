@@ -72,6 +72,12 @@ RULES = {      # the order is the one of the settings screen
     "app_key_in_pr": _rule("secrets", "warn", "medium", HARDENING + "#using-secrets", optional=True),
     "sha_without_version": _rule("maintenance", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
     "broad_trigger": _rule("triggers", "info", "high", DOCS + "writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows", optional=True),
+    "unknown_needs": _rule("reliability", "warn", "high", SYNTAX + "#jobsjob_idneeds", optional=True),
+    "unknown_step_ref": _rule("reliability", "warn", "medium", SYNTAX + "#jobsjob_idstepsid", optional=True),
+    "duplicate_step_id": _rule("reliability", "warn", "high", SYNTAX + "#jobsjob_idstepsid", optional=True),
+    "invalid_cron": _rule("reliability", "warn", "high", DOCS + "writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule", optional=True),
+    "outdated_action": _rule("maintenance", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "typosquat_action": _rule("supply_chain", "bad", "medium", HARDENING + "#using-third-party-actions", optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])
