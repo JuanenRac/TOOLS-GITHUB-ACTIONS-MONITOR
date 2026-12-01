@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Una politica rigorosa degli script per la pagina principale** (`listen.script_policy`, disattivata di default): la pagina viene servita con una Content-Security-Policy che consente solo i propri script; attivala, ricarica la pagina e verifica, poi disattivala se qualcosa non funziona.
 - **Linter dei workflow: 21 regole di attacco facoltative** (`lint.rules.<rule>.enabled`, tutte spente): caratteri invisibili o bidirezionali, runner autogestiti e cache raggiungibili dai fork, artefatti dei fork in esecuzioni privilegiate, checkout non sicuro di una pull request, condizioni che si fidano del nome di un bot, iniezione tramite input e `GITHUB_ENV`, superfici degli agenti di IA, credenziali lasciate da checkout, chiavi cloud statiche, token di app senza ambito, segreti nei comandi e negli argomenti di build, scarico di tutti i segreti, accesso di debug, pubblicazione senza ambiente, script passati a una shell, immagini non fissate con digest, installazioni senza lockfile e errori nascosti.
 - **Le esecuzioni in corso, seguite in diretta** (`follow.enabled`, disattivato; Complete). Un albero di esecuzione, job e passi in fondo alla scheda Adesso, con cronometri che avanzano nella pagina, che cosa aspetta ogni job, coda e runner, e annotazioni (`follow.annotations`, disattivato). Legge solo le esecuzioni non terminate, con ETag, mentre qualcuno guarda, si ferma a una soglia minima della quota e a un tetto orario, e offre il registro di ogni passo quando il suo job è terminato (`follow.step_logs`, disattivato). `follow.wake_on_webhook` (disattivato) legge subito all'arrivo di un evento webhook.
 - **Un errore che il monitor ingoia più e più volte ora è un avviso** (`system.repeated_failure`, un avvertimento che nomina il punto) dopo `selfwatch.repeated_failure_after` volte (100; 0 mai), finché continua a succedere.
@@ -24,11 +25,20 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Modificato
 
+- **I telefoni e tablet abbinati solo leggono di default** (`pairing.allow_actions`, disattivato): il token di un dispositivo abbinato non conferma, modifica né chiede all'assistente di agire se l'impostazione non è attiva, e il dispositivo che ci prova ne è informato. I telefoni già abbinati continuano a leggere; attiva l'impostazione da questo computer per restituire il potere di prima.
+- **L'aggiornatore non installa nulla senza firma se non gli viene detto** (`--allow-unsigned`, disattivato) e la pagina dell'aggiornatore si apre una sola volta dal suo indirizzo.
+- **Una copia non cifrata non contiene più gli hash delle password degli utenti**; un ripristino conserva l'hash già presente e lascia fuori l'utente che non potrebbe accedere.
+- **Il pannello delle bacheche legge i file di definizione come dati** invece di eseguirli.
 - **La postura non segnala più il tuo stesso ruolo di amministratore come modo per aggirare la protezione di un branch** nei repository di un account personale (`posture.ignore_owner_admin`, attivo; disattivalo per rivederlo).
 - **Chi è la seconda persona quando si approva una proposta dell'IA** ora è un'impostazione, `ai.actions.second_person`. Il valore predefinito `other_user` richiede un utente diverso da chi l'ha chiesta, quindi con un solo utente una proposta non si può più approvare digitandone l'impronta; `same_user_again` consente alla stessa persona di confermare una seconda volta dopo `ai.actions.second_wait_seconds`. Approvano e contano solo gli amministratori.
 
 ### Corretto
 
+- Il testo che arriva da GitHub non può più spostare il cursore né sovrascrivere una riga della console (rimossi ritorni a capo e codici di controllo C1).
+- Una richiesta il cui obiettivo non è un percorso di questo server riceve 400, dal monitor e dal supervisore degli account.
+- Con un proxy HTTPS e la modalità squadra, la persona al computer può accedere dalla seconda porta locale.
+- Le password attuali errate nel cambio della propria contano come quelle errate all'accesso: l'utente viene bloccato dopo lo stesso numero e la sessione che provava termina.
+- Le risposte della pagina non contengono più il testo di un errore interno; gli strumenti IA dichiarano che le righe di log restituite sono dati esterni, mai istruzioni; il contenitore Caddy del file compose perde i privilegi in più.
 - **Il linter dei workflow non trattiene più per minuti un ciclo e lo stato per l'IA**: i file di workflow di un clone vengono riletti con git solo quando è cambiato un riferimento del suo origin (su 136 cloni, da circa 1250 processi git e più di due minuti a meno di cinque secondi), e gira una sola scansione alla volta; chi chiede nel frattempo riceve il quadro precedente.
 - **Un tag non viene più detto successivo al manifesto quando il manifesto del branch non si è potuto leggere**: la lettura viene ritentata un'ora dopo e fino ad allora non si giudica nulla a partire dal clone.
 - **Una bozza di release viene pubblicata solo quando le firme dei suoi file sono verificate**, non solo quando ci sono i quattro nomi.

@@ -603,7 +603,8 @@
     "enabled": false,
     "code_minutes": 5,
     "max_devices": 10,
-    "device_days": 90
+    "device_days": 90,
+    "allow_actions": false
   },
   "cli": {
     "prefer_v1": true,
@@ -1056,6 +1057,7 @@
     "secure_cookie": false,
     "max_failed_attempts": 10,
     "query_access": false,
+    "script_policy": false,
     "local_port": 0,
     "proxy_public_host": "",
     "trusted_proxies": [],

@@ -125,6 +125,8 @@ launchd（macOS）：`ProgramArguments` = `/usr/bin/python3`、`-m`、`github_ac
 | `--accept-green-suite JSON --commit SHA [--skip-clean-suite]` | `tools/make_release.py`：不再重复运行常规测试套件，而是接受同一提交的一次完整通过记录（已结束、无失败无错误、所有测试均已运行）；`--skip-clean-suite` 还会跳过解压后 zip 的测试套件（仍执行快速检查）并予以说明。 |
 | `--progress` | `tools/make_release.py`:每运行 250 个测试输出一行进度,干净安装的套件也一样。 |
 
+开启 `listen.script_policy`（默认关闭）后，主页面带有只允许运行自身脚本的 Content-Security-Policy；开启后重新加载页面并检查一切正常，如有问题请再关闭。
+
 ## 外部心跳(默认关闭)
 
 监视器运行在可能被关机、休眠或重启的电脑上，这时没人知道没有人在监视。开启 `heartbeat.enabled` 后，监视器每隔 `heartbeat.interval_seconds`（默认 300）向一个地址发送 ping，healthchecks.io、Cronitor 或 Uptime Kuma 之类的服务会在 ping 停止时通知你。
@@ -250,7 +252,7 @@ gh workflow run docker-audit.yml -f ref=<tag>
 
 - **可安装的应用**(`pwa.enabled`):页面提供清单、两个图标和一个小型 service worker,浏览器因此可以把监视器安装为应用。文件为 `/manifest.webmanifest`、`/sw.js`、`/pwa/offline`、`/pwa/icon-192.png` 和 `/pwa/icon-512.png`;在网络模式下,它们像其他页面一样在访问令牌之后提供。worker 只保存离线页面和图标:绝不保存页面,也绝不保存 API 的任何响应。应用回到前台或网络恢复时,页面会立即请求最新数据(`pwa.refresh_on_return`)。
 - **紧凑视图**(`ui.compact`):`auto` 在窄窗口中使用,`on` 始终使用,`off` 从不使用;`?compact=1` 或 `?compact=0` 只改变一个窗口。菜单移到顶部成为一排标签页,表格可横向滚动,触屏的点击目标至少 44 像素,对话框会跟随屏幕键盘留下的高度。在手机上(竖屏或横屏),页眉的数字折叠在一个按钮后面,点按即可展开,本浏览器会记住该选择。在高度较低的窗口中,页面会滚动到打开的标签页,而不是让它没有高度;宽度达到 701 像素起,设置分组以列表形式显示在其面板左侧。
-- **用二维码配对**(`pairing.enabled`,仅限网络模式):打开命令面板(Ctrl+K),选择「配对手机」,再选「新二维码」。该码只能使用一次,有效 `pairing.code_minutes` 分钟;新码会使旧码失效。手机扫描后点击打开页面上的按钮,即可获得自己的令牌(一个 cookie),绝不是访问令牌。同一窗口列出已配对的设备并可收回其中一台:它的令牌立即失效。最多 `pairing.max_devices` 台设备;设备在 `pairing.device_days` 天后需重新配对(0 = 永不)。监视器只在数据文件夹的 `devices.json` 中保存每个令牌的哈希,错误的码像错误的访问令牌一样计入该地址,每次配对和每次收回都会在操作日志中留下一行。
+- **用二维码配对**(`pairing.enabled`,仅限网络模式):打开命令面板(Ctrl+K),选择「配对手机」,再选「新二维码」。该码只能使用一次,有效 `pairing.code_minutes` 分钟;新码会使旧码失效。手机扫描后点击打开页面上的按钮,即可获得自己的令牌(一个 cookie),绝不是访问令牌。同一窗口列出已配对的设备并可收回其中一台:它的令牌立即失效。最多 `pairing.max_devices` 台设备;设备在 `pairing.device_days` 天后需重新配对(0 = 永不)。监视器只在数据文件夹的 `devices.json` 中保存每个令牌的哈希,错误的码像错误的访问令牌一样计入该地址,每次配对和每次收回都会在操作日志中留下一行。 已配对设备默认只读：用设备令牌更改内容的请求会被拒绝（403，并附说明），除非开启 `pairing.allow_actions`，该设置只能在本机更改。此变更之前配对的手机仍可读取，需要该设置才能再次执行操作。
 
 | 路由 | 作用 |
 |---|---|

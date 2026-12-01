@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "123f99ab348d3af02613cf5c953574b360da4988118c58611415b9ff09c90196",
+ "digest": "af14c212a4d97f450a90b5bbccb466e207c61d4b96a6e2e9b74b574e7b05bb13",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -378,6 +378,16 @@
      "warn",
      "bad"
     ]
+   },
+   {
+    "key": "listen.script_policy",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "pairing.allow_actions",
+    "kind": "bool",
+    "default": false
    },
    {
     "key": "posture.ignore_owner_admin",

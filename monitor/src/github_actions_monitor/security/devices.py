@@ -8,6 +8,8 @@ token of the monitor and can be taken away alone.
   valid(token, cfg, now)        True for the token of a device that is not revoked and not older than `pairing.device_days` (0 = it does not expire); marks the last use at most once a minute
   list_devices() / revoke(id)   what the page shows and the way a device is taken away (its token stops working at once)
 
+A paired device only READS unless `pairing.allow_actions` is on (every request that is not a read and is let in by a device token is answered 403 `read_only_device`).
+
 Everything is opt-in (`pairing.enabled`, off by default) and refuses without the network mode. The file never holds a token, an address or a name typed by the visitor beyond a short label made from the
 browser (kind of device), and the order of the keys is stable. Standard library only."""
 import hashlib
@@ -22,7 +24,7 @@ from github_actions_monitor.util import paths
 
 FILE = "devices.json"
 TOKEN_PREFIX = "dev_"
-DEFAULTS = {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90}
+DEFAULTS = {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90, "allow_actions": False}
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"      # nothing that looks like another character
 CODE_LENGTH = 12
 NAME_RE = re.compile(r"[^A-Za-z0-9 ._()/+-]")
@@ -39,7 +41,8 @@ def settings(raw):
     block = (raw or {}).get("pairing") if isinstance(raw, dict) else None
     block = block if isinstance(block, dict) else {}
     return {"enabled": block.get("enabled") is True, "code_minutes": _int(block.get("code_minutes"), 1, 30, DEFAULTS["code_minutes"]),
-            "max_devices": _int(block.get("max_devices"), 1, 50, DEFAULTS["max_devices"]), "device_days": _int(block.get("device_days"), 0, 365, DEFAULTS["device_days"])}
+            "max_devices": _int(block.get("max_devices"), 1, 50, DEFAULTS["max_devices"]), "device_days": _int(block.get("device_days"), 0, 365, DEFAULTS["device_days"]),
+            "allow_actions": block.get("allow_actions") is True}      # off: a paired device only reads; the access token is the only one that acts
 
 
 def _path():

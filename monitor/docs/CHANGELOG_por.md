@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Uma política estrita de scripts para a página principal** (`listen.script_policy`, desligada por predefinição): a página é servida com uma Content-Security-Policy que só deixa correr os seus próprios scripts; ligue, recarregue a página e verifique, e desligue se algo não funcionar.
 - **Linter de workflows: 21 regras de ataque opcionais** (`lint.rules.<rule>.enabled`, todas desligadas): caracteres invisíveis ou bidirecionais, executores auto-alojados e caches ao alcance de forks, artefactos de forks em execuções com privilégios, checkout inseguro de um pull request, condições que confiam no nome de um bot, injeção por entradas e por `GITHUB_ENV`, superfícies de agentes de IA, credenciais deixadas pelo checkout, chaves de nuvem estáticas, tokens de aplicação sem âmbito, segredos em comandos e argumentos de compilação, despejo de todos os segredos, acesso de depuração, publicação sem ambiente, scripts enviados para uma shell, imagens não fixadas por digest, instalações sem ficheiro de bloqueio e falhas escondidas.
 - **Execuções em curso, acompanhadas em direto** (`follow.enabled`, desligado; Complete). Uma árvore de execução, tarefas e passos no fim do separador Agora, com relógios que avançam na página, o que cada tarefa espera, fila e runner, e anotações (`follow.annotations`, desligado). Lê apenas as execuções por terminar, com ETags, enquanto alguém está a ver, para num mínimo da quota e num limite por hora, e disponibiliza o registo de cada passo depois de a respetiva tarefa terminar (`follow.step_logs`, desligado). `follow.wake_on_webhook` (desligado) lê de imediato quando chega um evento de webhook.
 - **Uma falha que o monitor engole vezes sem conta passa a ser um alerta** (`system.repeated_failure`, um aviso que indica o local) ao fim de `selfwatch.repeated_failure_after` vezes (100; 0 nunca), enquanto continuar a acontecer.
@@ -24,11 +25,20 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Alterado
 
+- **Os telemóveis e tablets emparelhados só leem por predefinição** (`pairing.allow_actions`, desligado): o token de um dispositivo emparelhado deixa de reconhecer, alterar ou pedir ao assistente que aja, salvo se a definição estiver ligada, e o dispositivo que tenta é informado. Os telemóveis já emparelhados continuam a ler; ligue a definição neste computador para lhes devolver o poder que tinham.
+- **O atualizador não instala nada sem assinatura, salvo indicação expressa** (`--allow-unsigned`, desligado) e a página do atualizador abre-se uma só vez a partir do seu endereço.
+- **Uma cópia não cifrada já não leva os hashes de palavra-passe dos utilizadores**; ao restaurar mantém-se o hash que a instalação já tem e deixa-se de fora o utilizador que não conseguiria entrar.
+- **O painel dos quadros lê os ficheiros de definição como dados** em vez de os executar.
 - **A postura deixa de assinalar o seu próprio papel de administrador como forma de contornar a proteção de um ramo** nos repositórios de uma conta pessoal (`posture.ignore_owner_admin`, ligado; desligue-o para voltar a vê-lo).
 - **Quem é a segunda pessoa quando se aprova uma proposta da IA** passa a ser uma definição, `ai.actions.second_person`. O valor por omissão `other_user` exige um utilizador diferente de quem a pediu, pelo que com um só utilizador uma proposta já não pode ser aprovada escrevendo a sua impressão digital; `same_user_again` permite que a mesma pessoa confirme uma segunda vez após `ai.actions.second_wait_seconds`. Só os administradores aprovam e são contados.
 
 ### Corrigido
 
+- O texto vindo do GitHub já não pode mover o cursor nem sobrescrever uma linha da consola (retornos de carro e códigos de controlo C1 removidos).
+- Um pedido cujo destino não é um caminho deste servidor recebe 400, tanto do monitor como do supervisor de contas.
+- Com um proxy HTTPS e o modo de equipa, a pessoa no computador pode iniciar sessão pela segunda porta local.
+- As palavras-passe atuais erradas ao alterar a própria contam como as erradas do início de sessão: o utilizador é bloqueado com o mesmo número e a sessão que tentava termina.
+- As respostas da página já não levam o texto de um erro interno; as ferramentas de IA dizem que as linhas de registo devolvidas são dados externos, nunca instruções; o contentor Caddy do ficheiro compose perde privilégios a mais.
 - **O linter de workflows deixa de reter durante minutos um ciclo e o estado para a IA**: os ficheiros de workflow de um clone só voltam a ser lidos com git quando muda uma referência do seu origin (em 136 clones, de cerca de 1250 processos git e mais de dois minutos para menos de cinco segundos), e só corre uma análise de cada vez; quem pede entretanto recebe a imagem anterior.
 - **Uma etiqueta deixa de ser dada como posterior ao manifesto quando não foi possível ler o manifesto do ramo**: a leitura é repetida uma hora depois e, até lá, nada é avaliado a partir do clone.
 - **Um rascunho de release só é publicado quando as assinaturas dos seus ficheiros são verificadas**, e não apenas quando os quatro nomes estão presentes.

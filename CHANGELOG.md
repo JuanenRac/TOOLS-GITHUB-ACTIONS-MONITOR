@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **A strict script policy for the main page** (`listen.script_policy`, off by default): the page is served with a Content-Security-Policy that lets only its own scripts run; turn it on, reload the page and check it, and turn it off again if something does not work.
 - **Workflow linter: 21 optional attack rules** (`lint.rules.<rule>.enabled`, all off): invisible or bidirectional characters, self-hosted runners and caches reachable from forks, artifacts of forks in privileged runs, unsafe checkout of a pull request, conditions that trust a bot name, injection through inputs and `GITHUB_ENV`, AI agent surfaces, credentials left by checkout, static cloud keys, unscoped app tokens, secrets in commands and build arguments, dumps of the secrets, debug access, publishing without an environment, scripts piped to a shell, images not pinned by digest, installs without a lockfile and hidden failures.
 - **Runs in progress, followed live** (`follow.enabled`, off; Complete). A tree of run, jobs and steps at the end of the Right now tab, with clocks that move in the page, what each job waits for, queue and runner, and annotations (`follow.annotations`, off). It reads only the unfinished runs, with ETags, while somebody looks, stops at a floor of the allowance and at a cap per hour, and offers the log of each step once its job has ended (`follow.step_logs`, off). `follow.wake_on_webhook` (off) reads at once on a webhook event.
 - **A failure the monitor swallows again and again is now an alert** (`system.repeated_failure`, a warning that names the place) after `selfwatch.repeated_failure_after` times (100; 0 never), while it is still happening.
@@ -25,11 +26,20 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Changed
 
+- **Paired phones and tablets only read by default** (`pairing.allow_actions`, off): the token of a paired device no longer acknowledges, changes or asks the assistant to act unless the setting is on, and a device that tries is told so. Phones that were already paired keep reading; turn the setting on from this computer to give them back the power they had.
+- **The updater installs nothing that carries no signature unless it is told to** (`--allow-unsigned`, off) and the page of the updater opens once from its address.
+- **A copy that is not encrypted no longer carries the password hashes of the users**; a restore keeps the hash the installation already holds and leaves out a user it cannot sign in.
+- **The boards panel reads the definition files as data** instead of running them.
 - **The posture no longer reports your own administrator role as a way around a branch protection** on repositories of a personal account (`posture.ignore_owner_admin`, on; switch it off to see them again).
 - **Who the second person is when a proposal of the AI is approved** is now a setting, `ai.actions.second_person`. The default `other_user` needs a user other than the one who asked, so with a single user a proposal can no longer be approved by typing its fingerprint; `same_user_again` lets the same person confirm a second time after `ai.actions.second_wait_seconds`. Only administrators approve and are counted.
 
 ### Fixed
 
+- Text from GitHub can no longer move the cursor or overwrite a line on the console (carriage returns and the C1 control codes are removed).
+- A request whose target is not a path of this server is answered 400, by the monitor and by the supervisor of the accounts.
+- With a proxy that speaks HTTPS and the team mode, the person at the computer can sign in through the second local port.
+- Wrong current passwords when changing one's own password count like wrong ones at the login: the user is locked after the same number, and the session that was trying ends.
+- Answers of the page no longer carry the text of an internal error; the AI tools say that the log lines they return are data from outside, never instructions; the Caddy container of the compose file drops its extra privileges.
 - **The workflow linter no longer holds a cycle and the state for the AI for minutes**: the workflow files of a clone are read with git again only when a reference of its origin changed (on 136 clones, from about 1250 git processes and over two minutes to under five seconds), and only one scan runs at a time; whoever asks meanwhile gets the previous picture.
 - **A tag is no longer called later than the manifest when the manifest of the branch could not be read**: the read is tried again an hour later, and until then nothing is judged from the clone.
 - **A release draft is published only when the signatures of its files verify**, not only when the four names are there.

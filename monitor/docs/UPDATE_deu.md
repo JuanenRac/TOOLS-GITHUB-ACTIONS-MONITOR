@@ -89,6 +89,7 @@ Ohne Befehl öffnet sich die Seite. Die Befehle antworten einmal (mit `--json` a
 | `--status-file` | schreibt den Fortschritt in diese JSON-Datei (das Menü Updates liest sie) |
 | `--edition` | complete oder lite, wenn sie sich nicht ableiten lässt |
 | `--allow-downgrade` | eine niedrigere Version erlauben |
+| `--allow-unsigned` | ein Zip ohne Signatur installieren (nur Versionen vor 2.2.0; ohne diese Option wird nichts Unsigniertes installiert) |
 | `--allow-container` | trotzdem in einem Container arbeiten (das Image wird nicht ersetzt) |
 | `--no-gh` | das Programm `gh` nicht verwenden, nur die öffentliche API |
 | `--backups` | Ordner der Kopien (Standard: update_backups in der Installation) |

@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Une politique stricte de scripts pour la page principale** (`listen.script_policy`, désactivée par défaut) : la page est servie avec une Content-Security-Policy qui n'autorise que ses propres scripts ; activez-la, rechargez la page et vérifiez, puis désactivez-la si quelque chose ne marche pas.
 - **Linter de workflows : 21 règles d'attaque facultatives** (`lint.rules.<rule>.enabled`, toutes désactivées) : caractères invisibles ou bidirectionnels, exécuteurs auto-hébergés et caches à la portée des forks, artefacts de forks dans des exécutions privilégiées, checkout dangereux d'une pull request, conditions qui font confiance au nom d'un bot, injection par les entrées et `GITHUB_ENV`, surfaces d'agents d'IA, identifiants laissés par checkout, clés cloud statiques, jetons d'application sans portée, secrets dans les commandes et les arguments de construction, affichage de tous les secrets, accès de débogage, publication sans environnement, scripts envoyés à un shell, images non épinglées par condensat, installations sans fichier de verrouillage et échecs masqués.
 - **Les exécutions en cours, suivies en direct** (`follow.enabled`, désactivé ; Complete). Une arborescence exécution, jobs et étapes à la fin de l'onglet Maintenant, avec des chronomètres qui avancent dans la page, ce que chaque job attend, la file d'attente et le runner, et les annotations (`follow.annotations`, désactivé). Seules les exécutions non terminées sont lues, avec des ETags, pendant que quelqu'un regarde ; la lecture s'arrête à un plancher du quota et à un plafond par heure, et propose le journal de chaque étape une fois son job terminé (`follow.step_logs`, désactivé). `follow.wake_on_webhook` (désactivé) lit immédiatement à l'arrivée d'un événement webhook.
 - **Un échec que le moniteur avale encore et encore est désormais une alerte** (`system.repeated_failure`, un avertissement qui nomme l'endroit) après `selfwatch.repeated_failure_after` fois (100 ; 0 jamais), tant qu'il se produit.
@@ -24,11 +25,20 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Modifié
 
+- **Les téléphones et tablettes appairés ne font que lire par défaut** (`pairing.allow_actions`, désactivé) : le jeton d'un appareil appairé n'acquitte, ne modifie ni ne demande plus rien à l'assistant sauf si le réglage est activé, et l'appareil qui essaie en est informé. Les téléphones déjà appairés continuent de lire ; activez le réglage depuis cet ordinateur pour leur rendre leur pouvoir.
+- **La mise à jour n'installe rien sans signature sauf demande expresse** (`--allow-unsigned`, désactivé) et la page de la mise à jour s'ouvre une seule fois depuis son adresse.
+- **Une copie non chiffrée ne contient plus les empreintes de mot de passe des utilisateurs** ; une restauration conserve l'empreinte déjà présente et écarte l'utilisateur qui ne pourrait pas se connecter.
+- **Le panneau des tableaux lit les fichiers de définition comme des données** au lieu de les exécuter.
 - **La posture ne signale plus votre propre rôle d'administrateur comme un moyen de contourner la protection d'une branche** sur les dépôts d'un compte personnel (`posture.ignore_owner_admin`, activé ; désactivez-le pour le revoir).
 - **Qui est la deuxième personne lorsqu'une proposition de l'IA est approuvée** est désormais un réglage, `ai.actions.second_person`. La valeur par défaut `other_user` exige un utilisateur différent de celui qui l'a demandée, si bien qu'avec un seul utilisateur une proposition ne peut plus être approuvée en tapant son empreinte ; `same_user_again` permet à la même personne de confirmer une seconde fois après `ai.actions.second_wait_seconds`. Seuls les administrateurs approuvent et sont comptés.
 
 ### Corrigé
 
+- Le texte venu de GitHub ne peut plus déplacer le curseur ni écraser une ligne de la console (retours chariot et codes de contrôle C1 retirés).
+- Une requête dont la cible n'est pas un chemin de ce serveur reçoit 400, du moniteur comme du superviseur des comptes.
+- Avec un proxy HTTPS et le mode équipe, la personne devant l'ordinateur peut se connecter par le second port local.
+- Les mots de passe actuels erronés lors du changement du sien comptent comme ceux de la connexion : l'utilisateur est verrouillé au même nombre et la session qui essayait prend fin.
+- Les réponses de la page ne contiennent plus le texte d'une erreur interne ; les outils d'IA indiquent que les lignes de journal renvoyées sont des données externes, jamais des instructions ; le conteneur Caddy du fichier compose perd ses privilèges superflus.
 - **Le linter de workflows ne retient plus un cycle ni l'état destiné à l'IA pendant des minutes** : les fichiers de workflow d'un clone ne sont relus avec git que lorsqu'une référence de son origin a changé (sur 136 clones, d'environ 1250 processus git et plus de deux minutes à moins de cinq secondes), et une seule analyse tourne à la fois ; qui demande entre-temps reçoit l'image précédente.
 - **Une étiquette n'est plus dite postérieure au manifeste quand le manifeste de la branche n'a pas pu être lu** : la lecture est retentée une heure plus tard et, d'ici là, rien n'est jugé à partir du clone.
 - **Un brouillon de release n'est publié que si les signatures de ses fichiers sont vérifiées**, et pas seulement quand les quatre noms sont là.

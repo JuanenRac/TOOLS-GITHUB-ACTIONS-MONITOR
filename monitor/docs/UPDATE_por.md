@@ -89,6 +89,7 @@ Sem comando abre-se a página. Os comandos respondem uma vez (acrescente `--json
 | `--status-file` | escreve o progresso neste ficheiro JSON (o menu Atualizações lê-o) |
 | `--edition` | complete ou lite, se não se puder deduzir |
 | `--allow-downgrade` | permitir uma versão inferior |
+| `--allow-unsigned` | instalar um zip sem assinatura (só versões anteriores à 2.2.0; sem isto nada sem assinatura é instalado) |
 | `--allow-container` | trabalhar mesmo assim dentro de um contentor (a imagem não é substituída) |
 | `--no-gh` | não usar o programa `gh`, só a API pública |
 | `--backups` | pasta das cópias (por omissão, update_backups na instalação) |

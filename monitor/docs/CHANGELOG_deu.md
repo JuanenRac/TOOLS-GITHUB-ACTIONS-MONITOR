@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Eine strenge Skript-Richtlinie für die Hauptseite** (`listen.script_policy`, standardmäßig aus): die Seite wird mit einer Content-Security-Policy ausgeliefert, die nur eigene Skripte laufen lässt; einschalten, Seite neu laden und prüfen, bei Problemen wieder ausschalten.
 - **Workflow-Linter: 21 optionale Angriffsregeln** (`lint.rules.<rule>.enabled`, alle aus): unsichtbare oder bidirektionale Zeichen, selbst gehostete Runner und Caches in Reichweite von Forks, Fork-Artefakte in privilegierten Läufen, unsicherer Checkout eines Pull Requests, Bedingungen, die einem Bot-Namen vertrauen, Injektion über Eingaben und `GITHUB_ENV`, Angriffsflächen von KI-Agenten, von checkout hinterlassene Anmeldedaten, statische Cloud-Schlüssel, App-Token ohne Eingrenzung, Secrets in Befehlen und Build-Argumenten, Ausgaben aller Secrets, Debug-Zugriff, Veröffentlichung ohne Environment, in eine Shell geleitete Skripte, nicht per Digest fixierte Images, Installationen ohne Lockfile und versteckte Fehler.
 - **Laufende Läufe, live verfolgt** (`follow.enabled`, aus; Complete). Ein Baum aus Lauf, Jobs und Schritten am Ende des Tabs Jetzt, mit Uhren, die in der Seite weiterlaufen, worauf jeder Job wartet, Warteschlange und Runner sowie Anmerkungen (`follow.annotations`, aus). Gelesen werden nur die nicht beendeten Läufe, mit ETags, solange jemand hinschaut; es hält an einer Untergrenze des Kontingents und an einer Obergrenze je Stunde an und bietet das Protokoll jedes Schritts an, sobald sein Job beendet ist (`follow.step_logs`, aus). `follow.wake_on_webhook` (aus) liest bei einem Webhook-Ereignis sofort.
 - **Ein Fehler, den der Monitor immer wieder verschluckt, ist jetzt ein Alarm** (`system.repeated_failure`, eine Warnung, die die Stelle nennt) nach `selfwatch.repeated_failure_after` Mal (100; 0 nie), solange er noch passiert.
@@ -24,11 +25,20 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Geändert
 
+- **Gekoppelte Telefone und Tablets lesen standardmäßig nur** (`pairing.allow_actions`, aus): das Token eines gekoppelten Geräts quittiert, ändert oder lässt den Assistenten nur noch handeln, wenn die Einstellung an ist; ein Gerät, das es versucht, erhält eine klare Meldung. Bereits gekoppelte Telefone lesen weiter; die Einstellung an diesem Computer einschalten, um ihnen die frühere Macht zurückzugeben.
+- **Der Aktualisierer installiert nichts ohne Signatur, außer man erlaubt es ausdrücklich** (`--allow-unsigned`, aus) und die Seite des Aktualisierers öffnet sich nur einmal über ihre Adresse.
+- **Eine unverschlüsselte Kopie enthält keine Passwort-Hashes der Benutzer mehr**; eine Wiederherstellung behält den vorhandenen Hash und lässt Benutzer weg, die sich nicht anmelden könnten.
+- **Das Bretter-Panel liest die Definitionsdateien als Daten** statt sie auszuführen.
 - **Die Sicherheitslage meldet deine eigene Administratorrolle nicht mehr als Umgehung eines Branch-Schutzes** bei Repositorys eines persönlichen Kontos (`posture.ignore_owner_admin`, an; ausschalten, um sie wieder zu sehen).
 - **Wer die zweite Person ist, wenn ein Vorschlag der KI genehmigt wird**, ist jetzt eine Einstellung, `ai.actions.second_person`. Der Standard `other_user` braucht einen anderen Benutzer als den anfragenden, sodass bei nur einem Benutzer ein Vorschlag nicht mehr durch Eintippen seines Fingerabdrucks genehmigt werden kann; `same_user_again` lässt dieselbe Person nach `ai.actions.second_wait_seconds` ein zweites Mal bestätigen. Nur Administratoren genehmigen und werden gezählt.
 
 ### Behoben
 
+- Text von GitHub kann auf der Konsole weder den Cursor bewegen noch eine Zeile überschreiben (Wagenrückläufe und C1-Steuerzeichen werden entfernt).
+- Eine Anfrage, deren Ziel kein Pfad dieses Servers ist, wird mit 400 beantwortet, vom Monitor und vom Konten-Supervisor.
+- Mit einem HTTPS-Proxy und dem Teammodus kann sich die Person am Computer über den zweiten lokalen Port anmelden.
+- Falsche aktuelle Passwörter beim Ändern des eigenen Passworts zählen wie falsche bei der Anmeldung: der Benutzer wird nach derselben Anzahl gesperrt und die Sitzung, die es versucht hat, endet.
+- Antworten der Seite enthalten nicht mehr den Text eines internen Fehlers; die KI-Werkzeuge sagen, dass zurückgegebene Logzeilen Daten von außen sind, nie Anweisungen; der Caddy-Container der Compose-Datei verliert zusätzliche Rechte.
 - **Der Workflow-Linter hält Zyklus und KI-Zustand nicht mehr minutenlang auf**: Die Workflow-Dateien eines Klons werden nur dann erneut mit git gelesen, wenn sich eine Referenz seines origin geändert hat (bei 136 Klonen von rund 1250 git-Prozessen und über zwei Minuten auf unter fünf Sekunden), und es läuft immer nur eine Prüfung; wer währenddessen fragt, bekommt das vorherige Bild.
 - **Ein Tag gilt nicht mehr als neuer als das Manifest, wenn das Manifest des Branches nicht gelesen werden konnte**: Der Lesezugriff wird eine Stunde später wiederholt, und bis dahin wird aus dem Klon nichts beurteilt.
 - **Ein Release-Entwurf wird nur veröffentlicht, wenn die Signaturen seiner Dateien gültig sind**, nicht schon, wenn die vier Namen da sind.
