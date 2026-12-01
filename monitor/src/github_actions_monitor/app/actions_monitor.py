@@ -62,6 +62,7 @@ from github_actions_monitor.data_pipeline import graphql_checks
 from github_actions_monitor import i18n
 from github_actions_monitor import families
 from github_actions_monitor.security import auth_http
+from github_actions_monitor.security import viewer_privacy
 from github_actions_monitor.security import envguard
 from github_actions_monitor.security import localguard
 from github_actions_monitor.app import modes
@@ -161,7 +162,7 @@ DEFAULTS = {
     "quota": {"billing_api": False, "chip": True, "warn_percent": 75, "alert_percent": 90, "default_runner": "linux", "failover": False, "failover_max_age_minutes": 60},
     "session_guard": True,         # the page asks for a one-use token before it changes a setting or confirms an action
     "discovery": {"events": True, "suggest_groups": True, "auto_frequency": False, "hide": [], "skip_archived": True, "fork_policy": "show", "fork_ci_days": 90, "fork_checks_per_pass": 30},
-    "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
+    "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10, "hide_private_from_viewers": False},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
     "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False},     # OFF: only this computer. On: a private address, with an access token for every request
     "github_token": {"enabled": False, "store": "auto"},       # OFF: the monitor uses your own `gh login`. On: a token kept in the store of the system (secretstore.py)
     "github_actions": {"enabled": False, "allowed": ["rerun_failed", "cancel"], "merge_method": "squash", "require_reason": True, "operator": "", "comment_on_target": False, "preflight": True, "writer_lock": True},      # OFF: actions on GitHub, each one confirmed on its own (ghactions.py)
@@ -680,6 +681,23 @@ def read_visibility(config, force=False):
     PRIVATE.clear()
     PRIVATE.update(item["name"] for item in data if isinstance(item, dict) and item.get("isPrivate"))
     VISIBILITY["known"] = {item["name"] for item in data if isinstance(item, dict) and isinstance(item.get("name"), str) and "isPrivate" in item}
+
+
+def hidden_repo_names():
+    """The repositories whose name a user who only looks never sees (`auth.hide_private_from_viewers`): the private ones and every watched repository whose visibility was never read (it counts as private, as on
+    the screens). The set of the last cycle plus the list of the configuration, so a repository that has not been read yet is hidden too."""
+    names = set(PRIVATE)
+    seen = set(list(RUN_CACHE))
+    with LOCK:
+        data = dict(STATE.get("data") or {})
+    for item in data.get("repos") or []:
+        seen.add(item.get("name") if isinstance(item, dict) else item)
+    wanted = toolconfig.raw_config().get("repos")
+    if isinstance(wanted, list):
+        seen.update(wanted)
+    known = VISIBILITY["known"]
+    names.update(n for n in seen if isinstance(n, str) and n and n not in known)
+    return names
 
 
 def switched_on(names):
@@ -3795,7 +3813,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     self.json_reply({"ok": False, "error": "forbidden", "code": "read_only_strict", "message": i18n.t("ui.compliance.refused")}, 403)
                 else:
                     try:
-                        self.handle_post()
+                        self.filtered_for_viewer(self.handle_post)
                     except Exception as error:      # noqa: BLE001 - see storage_failure
                         if not self.storage_failure(error):
                             raise
@@ -4164,10 +4182,31 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             return
         viewers.touch(self.path)      # a page, a wall screen or a live stream asking for data is somebody looking (modes.idle_minutes)
         with i18n.use_language(self.request_language()):
-            if self.v1 and self.path.split("?")[0] in api_v1.OWN_ROUTES:
-                self.handle_v1()
-            else:
-                self.handle_get()
+            self.filtered_for_viewer(self.serve_routes)
+
+    def serve_routes(self):
+        if self.v1 and self.path.split("?")[0] in api_v1.OWN_ROUTES:
+            self.handle_v1()
+        else:
+            self.handle_get()
+
+    def filtered_for_viewer(self, call):
+        """Runs `call` (what answers a request). For a `viewer` with `auth.hide_private_from_viewers` on, ONE filter stands between every answer and the socket (security/viewer_privacy.py): a request that names a
+        private repository is a 404, and what is written has the private names taken out, whichever route wrote it."""
+        if not viewer_privacy.applies(self, toolconfig.raw_config()):
+            return call()
+        hider = viewer_privacy.Hider(hidden_repo_names())
+        if hider.names_request(self.path):
+            viewer_privacy.not_found(self)
+            return None
+        real = self.wfile
+        gate = viewer_privacy.Gate(real, hider, self.path)
+        self.wfile = gate
+        try:
+            return call()
+        finally:
+            gate.finish()
+            self.wfile = real
 
     def v1_enter(self):
         """The prefix `/api/v1/` (app/api_v1.py): 404 while `api.v1_enabled` is off (or "auto" outside the service mode), in the lite edition and for any other version. A route that already exists is served under its old path (so the

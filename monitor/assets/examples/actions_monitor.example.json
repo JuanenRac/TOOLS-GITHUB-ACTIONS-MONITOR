@@ -1119,7 +1119,8 @@
     "min_length": 10,
     "allow_bearer": false,
     "audit": true,
-    "stream_revalidate_min": 10
+    "stream_revalidate_min": 10,
+    "hide_private_from_viewers": false
   },
   "listen": {
     "noindex": true,

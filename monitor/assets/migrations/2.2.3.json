@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "5b4202133278b1ce63157faa6b5f7e668ea77f7d90a66b7e8667f226913ebda9",
+ "digest": "0a692d9a237c12dabb40ce0f829e39c949944bbbd860e10cd573d37cc3c58efc",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -31,6 +31,11 @@
      10,
      3600
     ]
+   },
+   {
+    "key": "auth.hide_private_from_viewers",
+    "kind": "bool",
+    "default": false
    },
    {
     "key": "cache.etag.save_every_s",

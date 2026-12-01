@@ -238,6 +238,9 @@ _add("btn.discard", "Discard copy", "Descartar copia", "Kopie verwerfen", "Écar
 _add("btn.copies", "Copies", "Copias", "Kopien", "Copies", "Copie", "コピー", "副本", "Cópias")
 _add("btn.log", "Process log", "Registro del proceso", "Prozessprotokoll", "Journal du processus", "Registro del processo", "プロセスのログ", "进程日志", "Registo do processo")
 _add("web.confirm_discard", "Delete this copy? Only that copy is deleted, never the installation or the data.", "¿Borrar esta copia? Solo se borra esa copia, nunca la instalación ni los datos.", "Diese Kopie löschen? Es wird nur diese Kopie gelöscht, nie die Installation oder die Daten.", "Supprimer cette copie ? Seule cette copie est supprimée, jamais l'installation ni les données.", "Eliminare questa copia? Viene eliminata solo quella copia, mai l'installazione né i dati.", "このコピーを削除しますか？ 削除されるのはそのコピーだけで、インストールやデータには触れません。", "删除这个副本吗？只删除该副本，绝不会动安装和数据。", "Apagar esta cópia? Só essa cópia é apagada, nunca a instalação nem os dados.")
+_add("r.copy_incomplete", "The copy of the previous version is incomplete: {count} file(s) are missing or unreadable (the first is {first}). Nothing was changed.", "La copia de la versión anterior está incompleta: faltan o no se pueden leer {count} fichero(s) (el primero es {first}). No se cambió nada.", "Die Kopie der vorherigen Version ist unvollständig: {count} Datei(en) fehlen oder sind nicht lesbar (die erste ist {first}). Nichts wurde geändert.", "La copie de la version précédente est incomplète : {count} fichier(s) manquent ou sont illisibles (le premier est {first}). Rien n'a été modifié.", "La copia della versione precedente è incompleta: {count} file mancano o non sono leggibili (il primo è {first}). Nulla è stato modificato.", "前のバージョンのコピーが不完全です。{count} 個のファイルが無い、または読めません（最初は {first}）。何も変更していません。", "上一版本的副本不完整：有 {count} 个文件缺失或无法读取（第一个是 {first}）。未做任何更改。", "A cópia da versão anterior está incompleta: faltam ou não se conseguem ler {count} ficheiro(s) (o primeiro é {first}). Nada foi alterado.")
+_add("r.copy_incomplete_why", "The copy of the previous version could not be prepared: {why}. Nothing was changed.", "No se pudo preparar la copia de la versión anterior: {why}. No se cambió nada.", "Die Kopie der vorherigen Version konnte nicht vorbereitet werden: {why}. Nichts wurde geändert.", "La copie de la version précédente n'a pas pu être préparée : {why}. Rien n'a été modifié.", "Non è stato possibile preparare la copia della versione precedente: {why}. Nulla è stato modificato.", "前のバージョンのコピーを準備できませんでした: {why}。何も変更していません。", "无法准备上一版本的副本：{why}。未做任何更改。", "Não foi possível preparar a cópia da versão anterior: {why}. Nada foi alterado.")
+_add("r.back_failed", "Going back failed: {error} The copy is {backup}. The monitor was started again in the version that is installed.", "La vuelta atrás falló: {error} La copia es {backup}. El monitor se volvió a arrancar en la versión instalada.", "Die Rückkehr ist fehlgeschlagen: {error} Die Kopie ist {backup}. Der Monitor wurde in der installierten Version neu gestartet.", "Le retour en arrière a échoué : {error} La copie est {backup}. Le moniteur a été relancé dans la version installée.", "Il ritorno è fallito: {error} La copia è {backup}. Il monitor è stato riavviato nella versione installata.", "元に戻せませんでした: {error} コピーは {backup} です。モニターはインストール済みのバージョンで再起動しました。", "回退失败：{error} 副本为 {backup}。监视器已按已安装的版本重新启动。", "O regresso falhou: {error} A cópia é {backup}. O monitor foi iniciado de novo na versão instalada.")
 _add("r.no_previous", "There is no earlier update to go back to.", "No hay ninguna actualización anterior a la que volver.", "Es gibt kein früheres Update, zu dem man zurückkehren könnte.", "Il n'y a aucune mise à jour antérieure à laquelle revenir.", "Non c'è alcun aggiornamento precedente a cui tornare.", "戻れる以前の更新がありません。", "没有可回到的更早更新。", "Não há nenhuma atualização anterior a que voltar.")
 _add("r.no_network", "No connection to GitHub and no zip was given: use a zip you already have.", "Sin conexión con GitHub y sin zip indicado: usa un zip que ya tengas.", "Keine Verbindung zu GitHub und kein Zip angegeben: nutze ein vorhandenes Zip.", "Pas de connexion à GitHub et aucun zip indiqué : utilisez un zip que vous avez déjà.", "Nessuna connessione a GitHub e nessuno zip indicato: usa uno zip che hai già.", "GitHub に接続できず、zip も指定されていません。手元の zip を使ってください。", "无法连接 GitHub 且未指定 zip：请使用你已有的 zip。", "Sem ligação ao GitHub e sem zip indicado: use um zip que já tenha.")
 _add("p.confirm", "Apply this update? Type yes: ", "¿Aplicar esta actualización? Escribe sí: ", "Dieses Update anwenden? Gib ja ein: ", "Appliquer cette mise à jour ? Tapez oui : ", "Applicare questo aggiornamento? Scrivi sì: ", "この更新を適用しますか？ yes と入力: ", "应用此更新？请输入 yes：", "Aplicar esta atualização? Escreva sim: ")
@@ -2027,13 +2030,49 @@ class Updater:
         folders = {k: Path(v) for k, v in manifest["folders"].items()}
         areas = {"product", "config", "rootuser"} | ({"data", "ai"} if restore_data else set())
         wanted = {key: meta for key, meta in manifest["files"].items() if meta["area"] in areas}
+        broken = [key for key, meta in wanted.items() if not self._source_usable(bk, meta)]
+        if broken:      # an incomplete or unreadable copy is found BEFORE anything is moved: the installation stays as it is
+            raise UpdaterError(ROLLBACK_FAILED, tr("r.copy_incomplete", count=len(broken), first=broken[0]))
         current = {f"{a}/{r}": p for a, r, p in inventory(self.root, folders) if a in areas}
+        staged = []
+        try:      # every file of the copy is put next to its place first: a full disk or a file that cannot be read stops here, before one file of the installation is touched
+            for key, meta in wanted.items():
+                target = base_of(meta["area"], self.root, folders) / meta["rel"]
+                target.parent.mkdir(parents=True, exist_ok=True)
+                temp = target.with_name(f".{target.name}.upd{secrets.token_hex(3)}")
+                source = bk / "files" / meta["area"] / meta["rel"]
+                shutil.copyfile(str(source), str(temp))
+                shutil.copystat(str(source), str(temp))
+                staged.append((temp, target))
+        except BaseException as error:
+            for temp, _ in staged:
+                with contextlib.suppress(OSError):
+                    temp.unlink()
+            raise UpdaterError(ROLLBACK_FAILED, tr("r.copy_incomplete_why", why=str(error)[:150])) from error
         for key, path in current.items():
             if key not in wanted and not key.startswith("rootuser/"):
                 move_aside(path, bk / "rolled_back", key)
-        for key, meta in wanted.items():
-            copy_file(bk / "files" / meta["area"] / meta["rel"], base_of(meta["area"], self.root, folders) / meta["rel"])
+        try:
+            for temp, target in staged:
+                os.replace(str(temp), str(target))
+        finally:
+            for temp, _ in staged:
+                if temp.exists():
+                    with contextlib.suppress(OSError):
+                        temp.unlink()
         return {"restored": len(wanted), "data": restore_data}
+
+    @staticmethod
+    def _source_usable(bk, meta):
+        """True when the file of the copy is there, is a plain file, can be read and has the size it had when it was copied."""
+        source = bk / "files" / meta["area"] / meta["rel"]
+        try:
+            if source.is_symlink() or not source.is_file() or not os.access(str(source), os.R_OK):
+                return False
+            size = meta.get("size")
+            return not isinstance(size, int) or source.stat().st_size == size
+        except OSError:
+            return False
 
     def history(self):
         path = self.folders()["data"] / HISTORY_NAME
@@ -2182,7 +2221,19 @@ class Updater:
             registry = load_registry(None, self.root)
             want = (registry.docs.get(entry["from"]) or {}).get("data_schema")
             restore_data = bool(want and data_schema_of(folders) > want)
-        self.restore(bk, restore_data=restore_data)
+        try:
+            self.restore(bk, restore_data=restore_data)
+        except BaseException as error:      # noqa: B902 - whatever stops the return is told, written in the history, and the monitor that was stopped for it starts again
+            if isinstance(error, (KeyboardInterrupt, SystemExit)):
+                raise
+            message = str(error)[:300]
+            report.update(ok=False, code=ROLLBACK_FAILED, reason="back_failed", error=message, backup=str(bk))
+            with contextlib.suppress(BaseException):
+                self._history({"result": "rollback_failed", "from": entry["to"], "to": entry["from"], "backup": entry["backup"], "error": message}, folders)
+            if handover or systemd_unit:
+                with contextlib.suppress(BaseException):      # the installation is what it was (a copy that fails its check moves nothing): the monitor comes back in the version that is installed
+                    self._start({"editions": self.detect(probing=False)["editions"]}, entry["to"], {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})
+            return report
         self._history({"result": "manual_rollback", "from": entry["to"], "to": entry["from"], "undid": entry["backup"], "backup": entry["backup"]}, folders)
         report.update(ok=True, to=entry["from"], backup=str(bk), data=restore_data)
         if handover or systemd_unit:
@@ -2297,6 +2348,8 @@ def render_result(report, steps=True):
         lines.append(tr("r.ok", to=report.get("target"), backup=report.get("backup")))
     elif report.get("rolled_back"):
         lines.append(tr("r.rolled", error=report.get("error"), backup=report.get("backup")))
+    elif report.get("code") == ROLLBACK_FAILED and report.get("reason") == "back_failed":
+        lines.append(tr("r.back_failed", error=report.get("error"), backup=report.get("backup")))
     elif report.get("code") == ROLLBACK_FAILED:
         lines.append(tr("r.rollback_failed", error=report.get("error"), error2=report.get("error2"), backup=report.get("backup")))
     elif report.get("error"):

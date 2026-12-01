@@ -180,6 +180,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `auth.allow_bearer` (secure) | `false` | advanced | Tokens for scripts and apps |
 | `auth.audit` (secure) | `true` | advanced | Audit of the accesses |
 | `auth.enabled` (secure) | `false` | advanced | Team mode: users and roles |
+| `auth.hide_private_from_viewers` (secure) | `false` | advanced | Hide private repositories from viewers |
 | `auth.lockout_minutes` (secure) | `15` | advanced | Lock time |
 | `auth.max_failed_logins` (secure) | `5` | advanced | Wrong passwords before a lock |
 | `auth.min_length` (secure) | `10` | advanced | Shortest password |

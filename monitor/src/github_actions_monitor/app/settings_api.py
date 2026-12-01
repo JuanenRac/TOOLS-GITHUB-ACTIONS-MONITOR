@@ -898,6 +898,7 @@ _f("advanced", "auth", "auth.lockout_minutes", "int", (1, 1440), restart=False, 
 _f("advanced", "auth", "auth.min_length", "int", (8, 64), restart=False, secure=True, unit="")
 _f("advanced", "auth", "auth.allow_bearer", "bool", restart=False, secure=True)
 _f("advanced", "auth", "auth.audit", "bool", restart=False, secure=True)
+_f("advanced", "auth", "auth.hide_private_from_viewers", "bool", restart=False, secure=True)
 
 _f("advanced", "network", "listen.local_port", "int", (0, 65535), unit="", secure=True)
 _f("advanced", "token", "github_token.enabled", "bool", restart=False, secure=True)
