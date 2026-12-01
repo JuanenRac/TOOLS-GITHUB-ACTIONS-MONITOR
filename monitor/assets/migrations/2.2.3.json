@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "974d90b6a31055b588660d7ff3bfb0dd65c31af65ab357e6626a1ce5f7bc6bcb",
+ "digest": "0eac62a307bd9bec4e88e8b17374d668521e1b32cd517987ff3b42948bb3479e",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -198,6 +198,19 @@
     ]
    },
    {
+    "key": "lint.rules.cache_write_privileged.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.cache_write_privileged.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.checkout_credentials.enabled",
     "kind": "bool"
    },
@@ -237,6 +250,19 @@
     ]
    },
    {
+    "key": "lint.rules.dependabot_exec.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.dependabot_exec.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.deprecated_runner_syntax.enabled",
     "kind": "bool"
    },
@@ -263,11 +289,50 @@
     ]
    },
    {
+    "key": "lint.rules.dynamic_vars.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.dynamic_vars.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.env_file_write.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.env_file_write.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.escalation_pair.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.escalation_pair.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.forbidden_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.forbidden_action.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -632,6 +697,19 @@
    },
    {
     "key": "lint.rules.unmasked_secret.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unnamed_definition.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unnamed_definition.severity",
     "kind": "enum",
     "bounds": [
      "info",

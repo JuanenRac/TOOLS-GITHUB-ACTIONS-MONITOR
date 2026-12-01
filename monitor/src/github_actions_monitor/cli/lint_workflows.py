@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_supply, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -130,6 +130,7 @@ def settings(config):
     user = (config or {}).get("lint")
     if not isinstance(user, dict):
         return out
+    out["rules"]["_actions"] = lint_supply.lists(user.get("actions"))      # not a rule: the lists of forbidden_action
     if user.get("source") in SOURCES:
         out["source"] = user["source"]
     for block, defaults, ranges in (("api", API_DEFAULTS, API_RANGES), ("sparse", SPARSE_DEFAULTS, SPARSE_RANGES)):
@@ -278,6 +279,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_supply.scan(lines, add, {rule for rule in lint_supply.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
     return lint_model.seal(found)
 
 
@@ -417,7 +419,29 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
             for file, number, declared in container_action_traps(action[0], action[1]):
                 traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
             out += lint_model.seal(traps)
+    if ((rules or {}).get("dependabot_exec") or {}).get("enabled", False):
+        out += lint_dependabot(_read_text(Path(root or path) / ".github" / "dependabot.yml"), rules)
     return out, problems
+
+
+def _read_text(path):
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as handle:
+            return handle.read(MAX_TEXT)
+    except OSError:
+        return ""
+
+
+def lint_dependabot(text, rules):
+    """The findings of `.github/dependabot.yml` (rule `dependabot_exec`)."""
+    lines, found = bounded(text or ""), []
+    severity = (rules.get("dependabot_exec") or {}).get("severity", DEFAULT_SEVERITY["dependabot_exec"])
+
+    def add(rule, line, detail=""):
+        found.append(lint_model.finding(".github/dependabot.yml", line, rule, severity, detail, text=lines[line - 1]))
+
+    lint_supply.dependabot_findings(lines, add)
+    return lint_model.seal(found)
 
 
 def lint_path(path, rules=None, root=None, maintenance=None):
@@ -442,6 +466,9 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
             continue
         texts, _note = mainsource.workflow_texts(clone)      # the default branch of the remote, not the working tree: a clone on an old branch is judged by what main says
         found = _lint_repo(repo, texts, rules, ignore, maintenance)
+        if ((lint_policy.rules_for(rules, repo) or {}).get("dependabot_exec") or {}).get("enabled", False):
+            more = lint_dependabot(mainsource.read_file(clone, ".github/dependabot.yml")[0], rules)
+            found += [f for f in more if not ignored(repo, f, ignore) and not lint_policy.exempted(rules, repo, f)]
         if found:
             result[repo] = found
     return result

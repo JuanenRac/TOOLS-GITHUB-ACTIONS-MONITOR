@@ -78,6 +78,12 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): um agendamento que o GitHub não consegue cumprir tal como está escrito. Use cinco campos válidos e deixe pelo menos cinco minutos entre execuções.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): uma ação popular numa versão que usa um Node descontinuado. Passe para uma versão principal atual da ação.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): o proprietário da ação difere numa letra de um conhecido. Verifique o proprietário letra a letra antes de confiar nele.
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): uma ação que as suas listas não permitem. Use uma ação permitida ou acrescente-a a lint.actions.allowed depois de a rever.
+- `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): uma execução com privilégios ou de publicação escreve na cache. Aí leia apenas a cache (cache-mode: read ou lookup-only: true) ou não a use.
+- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): um workflow ou uma tarefa sem nome. Dê-lhe um nome que diga o que faz.
+- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): o nome de uma variável é construído em execução. Indique cada variável lida pelo nome em vez de indexar vars.
+- `escalation_pair` (`lint.rules.escalation_pair.enabled`): um evento que estranhos iniciam, com acesso de escrita e um segredo guardado ao mesmo tempo. Separe: a parte aberta sem segredos nem escrita, a privilegiada atrás de uma aprovação.
+- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): o Dependabot pode executar código dos pacotes que atualiza. Defina insecure-external-code-execution como deny.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

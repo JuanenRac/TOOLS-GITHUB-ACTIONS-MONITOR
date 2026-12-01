@@ -129,6 +129,12 @@ def expectation(rule, detail=""):
         "invalid_cron": (detail, "cron: '*/15 * * * *'"),
         "outdated_action": (detail, "<current major version>"),
         "typosquat_action": (detail, "<owner checked letter by letter>"),
+        "forbidden_action": (detail, "<an action of lint.actions.allowed>"),
+        "cache_write_privileged": (detail, "cache-mode: read / lookup-only: true"),
+        "unnamed_definition": (detail, "name: <what it does>"),
+        "dynamic_vars": (detail, "vars.NAME"),
+        "escalation_pair": (detail, "<no write access and secrets in a run that outsiders start>"),
+        "dependabot_exec": ("insecure-external-code-execution: allow", "insecure-external-code-execution: deny"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

@@ -699,6 +699,10 @@
     "policy": {
       "enabled": false
     },
+    "actions": {
+      "allowed": [],
+      "forbidden": []
+    },
     "api": {
       "refresh_seconds": 21600,
       "max_calls_per_tick": 20,
@@ -934,6 +938,30 @@
       "typosquat_action": {
         "enabled": false,
         "severity": "bad"
+      },
+      "forbidden_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "cache_write_privileged": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unnamed_definition": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dynamic_vars": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "escalation_pair": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "dependabot_exec": {
+        "enabled": false,
+        "severity": "warn"
       },
       "archived_action": {
         "enabled": false
