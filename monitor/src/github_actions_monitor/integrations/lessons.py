@@ -63,7 +63,11 @@ BUILT_IN_RULES = (
 EGRESS_RULE = ("blocked_egress", "The runner refused a destination (egress policy)", True,
                (r"harden-runner", r"egress[- ]polic", r"allowed-endpoints", r"blocked (?:outbound|egress|network|connection|call)", r"(?:outbound|egress) (?:call|connection|traffic)?[^\n]{0,40}\bblocked",
                 r"connection to [^\n]{1,80} (?:was )?blocked", r"blocked by (?:the )?(?:network|firewall|egress|runner|policy)", r"not in the allowed (?:list|endpoints|hosts)", r"proxy (?:denied|blocked)"))
-CATEGORIES = tuple(rule[0] for rule in BUILT_IN_RULES[:1]) + (EGRESS_RULE[0],) + tuple(rule[0] for rule in BUILT_IN_RULES[1:]) + ("other",)      # the texts of the built-in lessons are in the catalogue: lesson.<category>.what|do|guard
+#: only with `lessons.oidc_exchange` (off): the exchange of the token of the run for a credential of the cloud, of Vault or of octo-sts was refused: the trust of the other side does not match this run.
+EXCHANGE_RULE = ("oidc_exchange", "The exchange of the identity of the run was refused", True,
+                 (r"could not load credentials from any providers", r"assumerolewithwebidentity", r"unable to get actions_id_token_request", r"octo-sts", r"no matching (?:trust )?polic", r"invalid_grant",
+                  r"workload identity (?:pool|provider)", r"federated identity credential", r"aadsts700\d\d", r"failed to (?:get|exchange)[^\n]{0,30}(?:oidc|id token)", r"audience[^\n]{0,40}(?:mismatch|not allowed|invalid)"))
+CATEGORIES = tuple(rule[0] for rule in BUILT_IN_RULES[:1]) + (EGRESS_RULE[0], EXCHANGE_RULE[0]) + tuple(rule[0] for rule in BUILT_IN_RULES[1:]) + ("other",)      # the texts of the built-in lessons are in the catalogue: lesson.<category>.what|do|guard
 DEFAULT_LIMITS = {"retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000}
 
 
@@ -80,7 +84,7 @@ def settings(config):
     return {"enabled": block.get("enabled", True) is True, "allow_write": block.get("allow_write") is True,
             "retention_days": _int(block, "retention_days", 1, 3650, DEFAULT_LIMITS["retention_days"]), "max_entries": _int(block, "max_entries", 100, 100000, DEFAULT_LIMITS["max_entries"]),
             "brief_max_bytes": _int(block, "brief_max_bytes", 500, 20000, DEFAULT_LIMITS["brief_max_bytes"]), "recurring_from": _int(block, "recurring_from", 2, 20, 2),
-            "blocked_egress": block.get("blocked_egress") is True}
+            "blocked_egress": block.get("blocked_egress") is True, "oidc_exchange": block.get("oidc_exchange") is True}
 
 
 def _data_folder():
@@ -120,10 +124,10 @@ def clean(text, limit=300):
 
 # -- the classifier ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-def load_rules(path=None, egress=False):
+def load_rules(path=None, egress=False, exchange=False):
     """[{category, label, avoidable, patterns:[compiled]}]. The file wins over the built-in rules; a rule or a pattern that is not valid is skipped (a broken file never stops the book).
-    `egress` (`lessons.blocked_egress`) adds the built-in rule of the refused destinations before the one of the flaky network."""
-    built_in = (BUILT_IN_RULES[:1] + (EGRESS_RULE,) + BUILT_IN_RULES[1:]) if egress else BUILT_IN_RULES
+    `egress` (`lessons.blocked_egress`) adds the built-in rule of the refused destinations before the one of the flaky network, `exchange` (`lessons.oidc_exchange`) the one of the refused identity exchanges."""
+    built_in = BUILT_IN_RULES[:1] + ((EGRESS_RULE,) if egress else ()) + ((EXCHANGE_RULE,) if exchange else ()) + BUILT_IN_RULES[1:]
     source = [{"category": c, "label": label, "avoidable": av, "patterns": list(p)} for c, label, av, p in built_in]
     doc = _read_json(path or rules_path(), {})
     if isinstance(doc.get("rules"), list):
@@ -297,7 +301,7 @@ def record(config, alerts, shas=None, now=None):
     if not cfg["enabled"] or not alerts:
         return []
     now = time.time() if now is None else now
-    rules, library, path = load_rules(egress=cfg["blocked_egress"]), load_library(), book_path()
+    rules, library, path = load_rules(egress=cfg["blocked_egress"], exchange=cfg["oidc_exchange"]), load_library(), book_path()
     written = []
     try:
         with locks.os_lock(path, 5.0):
@@ -404,7 +408,8 @@ def round_close(config, now=None):
 
 def open_categories(config):
     """The categories of the alerts that are open now (the feed of the AIs): what the failures of today would be filed under."""
-    rules, found = load_rules(egress=settings(config)["blocked_egress"]), {}
+    own = settings(config)
+    rules, found = load_rules(egress=own["blocked_egress"], exchange=own["oidc_exchange"]), {}
     try:
         rows = ai_alerts.alerts(config, states=("open", "acknowledged"))
     except Exception as error:   # noqa: BLE001 - a feed that cannot be read is no lessons, not a failure
