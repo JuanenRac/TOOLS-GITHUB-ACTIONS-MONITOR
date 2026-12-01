@@ -78,6 +78,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): ein Zeitplan, den GitHub so nicht einhalten kann. Verwenden Sie fünf gültige Felder und lassen Sie mindestens fünf Minuten zwischen den Läufen.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): eine verbreitete Aktion in einer Version mit ausgemustertem Node. Wechseln Sie auf eine aktuelle Hauptversion der Aktion.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): der Besitzer der Aktion unterscheidet sich um einen Buchstaben von einem bekannten. Prüfen Sie den Besitzer Buchstabe für Buchstabe, bevor Sie ihm vertrauen.
+- `false_green` (`lint.rules.false_green.enabled`): ein Grün, das lügen kann: ein Befehl, eine Option oder ein letzter Job, der den Fehler ignoriert. Lassen Sie den Fehler das Ergebnis des Schritts erreichen oder lesen Sie das Ergebnis der benötigten Jobs.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

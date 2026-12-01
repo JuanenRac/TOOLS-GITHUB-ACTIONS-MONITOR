@@ -441,6 +441,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.duplicate_step_id.severity` | `-` | lint | lint.rules.duplicate_step_id.severity |
 | `lint.rules.env_file_write.enabled` | `-` | lint | lint.rules.env_file_write.enabled |
 | `lint.rules.env_file_write.severity` | `-` | lint | lint.rules.env_file_write.severity |
+| `lint.rules.false_green.enabled` | `-` | lint | lint.rules.false_green.enabled |
+| `lint.rules.false_green.severity` | `-` | lint | lint.rules.false_green.severity |
 | `lint.rules.fork_artifact.enabled` | `-` | lint | lint.rules.fork_artifact.enabled |
 | `lint.rules.fork_artifact.severity` | `-` | lint | lint.rules.fork_artifact.severity |
 | `lint.rules.fork_code_with_secrets.enabled` | `-` | lint | lint.rules.fork_code_with_secrets.enabled |

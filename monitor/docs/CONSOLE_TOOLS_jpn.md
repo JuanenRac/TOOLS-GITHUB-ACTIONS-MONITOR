@@ -78,6 +78,7 @@
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
+- `false_green` (`lint.rules.false_green.enabled`): 嘘をつく可能性のある成功表示です。失敗を無視するコマンド、オプション、または最後のジョブがあります. 失敗がステップの結果に反映されるようにするか、依存するジョブの結果を読み取ってください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

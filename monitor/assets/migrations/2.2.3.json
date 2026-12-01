@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "974d90b6a31055b588660d7ff3bfb0dd65c31af65ab357e6626a1ce5f7bc6bcb",
+ "digest": "65478ccbe98642cede542ac29623b9b339c1a8fdba7f24c59a52d45f2b7514f9",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -268,6 +268,19 @@
    },
    {
     "key": "lint.rules.env_file_write.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.false_green.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.false_green.severity",
     "kind": "enum",
     "bounds": [
      "info",

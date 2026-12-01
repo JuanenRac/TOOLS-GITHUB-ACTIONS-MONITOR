@@ -78,6 +78,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): una pianificazione che GitHub non può rispettare così com'è scritta. Usa cinque campi validi e lascia almeno cinque minuti tra le esecuzioni.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): un'azione diffusa in una versione che usa un Node ritirato. Passa a una versione principale attuale dell'azione.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): il proprietario dell'azione differisce di una lettera da uno noto. Controlla il proprietario lettera per lettera prima di fidarti.
+- `false_green` (`lint.rules.false_green.enabled`): un verde che può mentire: un comando, un'opzione o un job finale che ignora l'errore. Lascia che l'errore arrivi al risultato del passo, o leggi il risultato dei job richiesti.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

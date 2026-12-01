@@ -47,6 +47,10 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
   unknown_needs unknown_step_ref duplicate_step_id invalid_cron outdated_action typosquat_action
 
+Hygiene rules, all optional too (`security/lint_hygiene.py`):
+
+  false_green
+
 `unpinned_uses` tells an action of your own account (`lint.own_owners`, plus `github_owner`) from one of a third party in the `kind` of the finding; `lint.unpinned_own` can lower the own ones to
 information (`info`) or leave them out (`ignore`); the default (`same`) treats them like the rest.
 
@@ -66,7 +70,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -278,6 +282,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_hygiene.scan(lines, add, {rule for rule in lint_hygiene.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
     return lint_model.seal(found)
 
 

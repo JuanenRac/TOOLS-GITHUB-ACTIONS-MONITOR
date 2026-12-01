@@ -78,6 +78,7 @@ RULES = {      # the order is the one of the settings screen
     "invalid_cron": _rule("reliability", "warn", "high", DOCS + "writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule", optional=True),
     "outdated_action": _rule("maintenance", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
     "typosquat_action": _rule("supply_chain", "bad", "medium", HARDENING + "#using-third-party-actions", optional=True),
+    "false_green": _rule("reliability", "info", "medium", SYNTAX + "#jobsjob_idstepscontinue-on-error", optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

@@ -935,6 +935,10 @@
         "enabled": false,
         "severity": "bad"
       },
+      "false_green": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

@@ -78,6 +78,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): a schedule that GitHub cannot follow as written. Use five valid fields and leave at least five minutes between runs.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): a popular action in a version that runs on a retired Node. Move to a current major version of the action.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner of the action is one letter away from a popular one. Check the owner letter by letter before trusting it.
+- `false_green` (`lint.rules.false_green.enabled`): a green that can lie: a command, a flag or a final job that ignores the failure. Let the failure reach the result of the step, or read the result of the jobs it needs.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 
