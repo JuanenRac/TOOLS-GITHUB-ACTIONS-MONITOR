@@ -53,6 +53,25 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `unpinned_image` (`lint.rules.unpinned_image.enabled`): un'immagine di container non fissata con digest. Scrivi l'immagine come nome@sha256:... così un tag spostato non la cambia.
 - `unlocked_install` (`lint.rules.unlocked_install.enabled`): un'installazione che non segue un lockfile. Installa dal lockfile, fissa le dipendenze a un commit e salta gli script di installazione.
 - `masked_failure` (`lint.rules.masked_failure.enabled`): un errore viene nascosto e l'esecuzione resta verde. Togli continue-on-error o || true, o controlla il risultato in un passo successivo.
+- `write_unused` (`lint.rules.write_unused.enabled`): un job chiede l'accesso in scrittura e i suoi passi leggono soltanto. Dai al job la sola lettura o sposta il passo che scrive.
+- `static_publish_credential` (`lint.rules.static_publish_credential.enabled`): un pacchetto è pubblicato con una credenziale salvata. Usa la pubblicazione attendibile con id-token: write ed elimina la credenziale.
+- `unmasked_secret` (`lint.rules.unmasked_secret.enabled`): un segreto è letto campo per campo e le sue parti non sono mascherate. Salva ogni valore come segreto a sé o mascheralo prima di usarlo.
+- `obfuscated_code` (`lint.rules.obfuscated_code.enabled`): un testo codificato viene decodificato ed eseguito. Tieni lo script leggibile nel repository ed esegui quel file.
+- `with_injection` (`lint.rules.with_injection.enabled`): testo esterno è incollato in un input che l'azione esegue. Passa il valore con env: e metti la variabile tra virgolette.
+- `privilege_escalation` (`lint.rules.privilege_escalation.enabled`): un passo apre sulla macchina più accesso del necessario. Evita --privileged, il socket di Docker, il modo 777 e sudo senza password.
+- `secret_egress` (`lint.rules.secret_egress.enabled`): un passo con un segreto invia dati a un altro host. Controlla che l'host sia quello atteso; non dare segreti a quei passi.
+- `fork_code_with_secrets` (`lint.rules.fork_code_with_secrets.enabled`): un'esecuzione privilegiata scarica una pull request in un job con segreti. Separa il lavoro: compila senza segreti e usali in un altro job.
+- `moving_pr_ref` (`lint.rules.moving_pr_ref.enabled`): il checkout segue un riferimento di pull request che può muoversi dopo l'approvazione. Scarica lo SHA esatto del commit revisionato.
+- `no_concurrency` (`lint.rules.no_concurrency.enabled`): un workflow che pubblica non ha un gruppo di concorrenza. Aggiungi un gruppo di concorrenza perché due pubblicazioni non si sovrappongano.
+- `deprecated_runner_syntax` (`lint.rules.deprecated_runner_syntax.enabled`): è usato un comando di workflow rimosso o non sicuro. Scrivi in GITHUB_OUTPUT, GITHUB_STATE, GITHUB_ENV o GITHUB_PATH.
+- `adhoc_install` (`lint.rules.adhoc_install.enabled`): un pacchetto è installato per nome, senza versione né manifesto. Dichiaralo in un manifesto con la versione bloccata o fissa la versione.
+- `tainted_output` (`lint.rules.tainted_output.enabled`): uno script usa un output che porta testo esterno. Passa l'output con env: e metti la variabile tra virgolette.
+- `build_of_fork_code` (`lint.rules.build_of_fork_code.enabled`): il codice di una pull request è compilato o eseguito con privilegi. Compilalo in un'esecuzione pull_request, che non ha segreti.
+- `mutable_remote_code` (`lint.rules.mutable_remote_code.enabled`): uno script legge un file da un ramo o dall'ultima release. Usa l'URL di un commit o di una versione e verificane l'impronta.
+- `unsigned_release` (`lint.rules.unsigned_release.enabled`): una release è pubblicata senza firma né attestazione. Firma i file o aggiungi un'attestazione di compilazione.
+- `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): la chiave privata di una GitHub App è raggiungibile in un'esecuzione di pull request. Tieni la chiave in un ambiente protetto che le pull request non raggiungono.
+- `sha_without_version` (`lint.rules.sha_without_version.enabled`): un'azione è bloccata su un commit senza nota di versione. Aggiungi la versione come commento dopo lo SHA del commit.
+- `broad_trigger` (`lint.rules.broad_trigger.enabled`): il trigger parte per più eventi del necessario. Limitalo con branches o types.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 
