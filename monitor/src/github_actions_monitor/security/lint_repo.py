@@ -7,20 +7,20 @@ import json
 import re
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
 
 
-def read(root, name):
+def read(root, name, limit=MAX_BYTES):
     """The first MAX_BYTES of a regular file inside the repository, or None (missing, a link that leaves the folder, unreadable)."""
     path = Path(root) / name
     try:
         if not path.is_file() or not path.resolve().is_relative_to(Path(root).resolve()):
             return None
         with open(path, "rb") as handle:
-            return handle.read(MAX_BYTES).decode("utf-8-sig", "replace")
+            return handle.read(limit).decode("utf-8-sig", "replace")
     except (OSError, ValueError):
         return None
 
@@ -99,6 +99,43 @@ def _package_cooldown(root, add):
             add("package_cooldown", where, 1, key, "missing")
 
 
+LOCKS = ("package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb")
+MAX_LOCK = 8 * 1048576
+MAX_PER_FILE = 20
+
+
+def _lockfiles(root, add):
+    for name in ("package-lock.json", "npm-shrinkwrap.json"):
+        text = read(root, name, MAX_LOCK)
+        if text is None:
+            continue
+        packages = _json(text).get("packages")
+        if not isinstance(packages, dict):
+            if len(text) >= MAX_LOCK - 8:
+                continue      # cut: nothing can be said
+            packages = {}
+        bad = [(key, item) for key, item in packages.items() if isinstance(item, dict) and str(item.get("resolved", "")).startswith("http") and
+               (not item.get("integrity") or str(item["resolved"]).startswith("http://"))]
+        for key, item in bad[:MAX_PER_FILE]:
+            add("lockfile_integrity", name, _line_of(text, '"%s"' % key), key[-200:], "plain_http" if item.get("integrity") else "no_sum")
+    manifest = _json(read(root, "package.json") or "")
+    if (manifest.get("dependencies") or manifest.get("devDependencies")) and "workspaces" not in manifest and not any((Path(root) / name).is_file() for name in LOCKS):
+        add("lockfile_integrity", "package.json", 1, "package-lock.json", "no_lockfile")
+    for name in REQUIREMENTS:
+        text = read(root, name) or ""
+        pins = [(number, line) for number, line in enumerate(text.splitlines(), 1) if "==" in line.split("#", 1)[0] and not line.lstrip().startswith("-")]
+        if pins and "--hash=" not in text:
+            add("lockfile_integrity", name, pins[0][0], name, "no_hashes")
+    cargo = read(root, "Cargo.lock", MAX_LOCK)
+    if cargo and len(cargo) < MAX_LOCK - 8:
+        told = 0
+        for block in cargo.split("[[package]]")[1:]:
+            if 'source = "registry+' in block and "checksum = " not in block and told < MAX_PER_FILE:
+                found = re.search(r'name = "([^"]{1,200})"', block)
+                told += 1
+                add("lockfile_integrity", "Cargo.lock", _line_of(cargo, found.group(0)) if found else 1, found.group(1) if found else "", "no_sum")
+
+
 def scan(root, add, on, lists=None):
     """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
@@ -111,3 +148,5 @@ def scan(root, add, on, lists=None):
         _package_lifecycle(root, add)
     if "package_cooldown" in on:
         _package_cooldown(root, add)
+    if "lockfile_integrity" in on:
+        _lockfiles(root, add)

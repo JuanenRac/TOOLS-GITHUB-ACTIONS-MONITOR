@@ -90,6 +90,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `package_registry` (`lint.rules.package_registry.enabled`): ein Paketmanager des Repositorys hat eine unsichere Registry-Einstellung. Nutzen Sie https, Tokens aus der Umgebung und nur einen Index.
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): eine Datei des Repositorys führt beim Installieren der Pakete Code aus. Prüfen Sie, was ausgeführt wird, und installieren Sie möglichst ohne Skripte.
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): der Paketmanager nimmt eine Version sofort nach der Veröffentlichung. Setzen Sie ein Mindestalter für Veröffentlichungen in seiner Konfiguration.
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ein Lockfile fehlt oder ein Paket darin hat keine Prüfsumme. Führen Sie ein Lockfile mit Prüfsumme für jedes Paket, geladen über https.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

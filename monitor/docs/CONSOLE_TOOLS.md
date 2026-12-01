@@ -90,6 +90,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `package_registry` (`lint.rules.package_registry.enabled`): a package manager of the repository reads from an unsafe registry setting. Use https, take tokens from the environment and one index only.
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): a file of the repository runs code when the packages are installed. Check what it runs, and install with scripts off where you can.
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): the package manager takes a version as soon as it is published. Set a minimum release age in its configuration.
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): a lockfile is missing or a package in it has no checksum. Keep a lockfile with a checksum for every package, fetched over https.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

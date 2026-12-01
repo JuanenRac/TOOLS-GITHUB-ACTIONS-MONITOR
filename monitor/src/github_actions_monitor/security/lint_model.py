@@ -139,6 +139,7 @@ def expectation(rule, detail=""):
         "package_registry": (detail, "https + token from the environment + one index"),
         "package_lifecycle": (detail, "<reviewed, or install with --ignore-scripts>"),
         "package_cooldown": (detail, "<wait some days before a new version>"),
+        "lockfile_integrity": (detail, "<lockfile with a sum for every package>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

@@ -90,6 +90,7 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `package_registry` (`lint.rules.package_registry.enabled`): um gestor de pacotes do repositório tem uma definição de registo insegura. Use https, obtenha os tokens do ambiente e um só índice.
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): um ficheiro do repositório executa código ao instalar os pacotes. Verifique o que executa e instale sem scripts sempre que puder.
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): o gestor de pacotes adota uma versão assim que é publicada. Defina uma idade mínima de publicação na sua configuração.
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): falta um ficheiro de bloqueio ou um pacote dele não tem soma de verificação. Mantenha um lockfile com uma soma para cada pacote, obtido por https.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

@@ -90,6 +90,7 @@
 - `package_registry` (`lint.rules.package_registry.enabled`): リポジトリのパッケージマネージャーに安全でないレジストリ設定があります. https を使い、トークンは環境から渡し、インデックスは一つにしてください。
 - `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): パッケージのインストール時にコードを実行するファイルがリポジトリにあります. 実行内容を確認し、可能な場合はスクリプトを無効にしてインストールしてください。
 - `package_cooldown` (`lint.rules.package_cooldown.enabled`): パッケージマネージャーが公開直後のバージョンをそのまま取り込みます. 設定でリリースの最小経過日数を指定してください。
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ロックファイルがないか、その中のパッケージにチェックサムがありません. すべてのパッケージにチェックサムがあるロックファイルを https で取得して保持してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
