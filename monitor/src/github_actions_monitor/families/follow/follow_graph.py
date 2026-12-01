@@ -83,6 +83,12 @@ def job_graph(text):
     return jobs
 
 
+def label(graph, job_id):
+    """What to show for a job of the file: its name, or its id when the name is only expressions (`${{ matrix.name }}` says nothing before the run)."""
+    name = graph[job_id]["name"]
+    return job_id if "${{" in name and not EXPRESSION_RE.sub("", name).strip() else name
+
+
 def _fits(parts, head):
     """True when `head` is the fixed parts in order with anything between them. The parts are looked for one after the other: a regular expression would try every split and a name made of several
     expressions would take for ever."""
