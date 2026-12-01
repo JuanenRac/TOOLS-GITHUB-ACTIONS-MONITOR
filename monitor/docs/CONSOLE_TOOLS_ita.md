@@ -86,3 +86,7 @@ Facoltativa (`lint.rules.container_input_name.enabled`, disattivata per impostaz
 ## Sicurezza del linter
 
 Le espressioni scritte da te vengono rifiutate se superano 200 caratteri, ripetono un gruppo già ripetuto, ripetono un'alternativa, usano riferimenti all'indietro o hanno più di cinque ripetizioni. Il monitor segnala una voce scritta male di `lint.ignore`. Un file di workflow che è un collegamento fuori dalla cartella analizzata non viene letto.
+
+## Sensibilità e affidabilità
+
+`--sensitivity auditor` (predefinito) mostra tutto, `pedantic` esclude l'affidabilità bassa, `regular` esclude anche le informazioni. `--min-confidence medium` fissa una soglia. Nel file di policy: `sensitivity`, `min_confidence`.

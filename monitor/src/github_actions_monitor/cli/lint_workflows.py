@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_safe, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -283,7 +283,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
-    return lint_model.seal(found)
+    return lint_select.shown(lint_model.seal(found), rules.get("_show"))      # sealed first: a fingerprint never depends on what is shown
 
 
 def block_end(lines, start):
@@ -556,6 +556,8 @@ def main(argv=None):
     ap.add_argument("--anon", action="store_true", help=i18n.t("lint.help_anon"))
     ap.add_argument("--check-actions", action="store_true", help=i18n.t("lint.help_check_actions"))
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
+    ap.add_argument("--sensitivity", choices=lint_select.SENSITIVITIES, help=i18n.t("lint.help_sensitivity"))
+    ap.add_argument("--min-confidence", choices=lint_registry.CONFIDENCES, help=i18n.t("lint.help_min_confidence"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -584,6 +586,8 @@ def main(argv=None):
         unread += 1 if failure else 0
     if health is not None:
         _say_maintenance(health.summary())
+    if args.sensitivity or args.min_confidence:
+        findings = lint_select.shown(findings, {"sensitivity": args.sensitivity, "min_confidence": args.min_confidence})
     if args.json:
         print(json.dumps(findings, ensure_ascii=False, indent=1))
     else:

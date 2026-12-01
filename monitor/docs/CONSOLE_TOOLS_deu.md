@@ -86,3 +86,7 @@ Optional (`lint.rules.container_input_name.enabled`, standardmäßig aus, Stufe 
 ## Sicherheit des Linters
 
 Eigene Ausdrücke werden abgelehnt, wenn sie länger als 200 Zeichen sind, eine wiederholte Gruppe wiederholen, eine Alternative wiederholen, Rückverweise nutzen oder mehr als fünf Wiederholungen enthalten. Ein fehlerhafter Eintrag in `lint.ignore` wird vom Monitor gemeldet. Eine Workflow-Datei, die als Link aus dem geprüften Ordner führt, wird nicht gelesen.
+
+## Empfindlichkeit und Sicherheit
+
+`--sensitivity auditor` (Standard) zeigt alles, `pedantic` lässt geringe Sicherheit weg, `regular` auch Hinweise. `--min-confidence medium` setzt eine Untergrenze. In der Richtliniendatei: `sensitivity`, `min_confidence`.

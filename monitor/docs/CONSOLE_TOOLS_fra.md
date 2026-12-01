@@ -86,3 +86,7 @@ Facultative (`lint.rules.container_input_name.enabled`, désactivée par défaut
 ## Sûreté du linter
 
 Vos expressions sont refusées si elles dépassent 200 caractères, répètent un groupe répété, répètent une alternative, utilisent des références arrière ou comptent plus de cinq répétitions. Le moniteur signale une entrée mal écrite de `lint.ignore`. Un fichier de workflow qui est un lien sortant du dossier analysé n'est pas lu.
+
+## Sensibilité et confiance
+
+`--sensitivity auditor` (par défaut) montre tout, `pedantic` écarte la confiance faible, `regular` écarte aussi les informations. `--min-confidence medium` fixe un seuil. Dans le fichier de politique : `sensitivity`, `min_confidence`.

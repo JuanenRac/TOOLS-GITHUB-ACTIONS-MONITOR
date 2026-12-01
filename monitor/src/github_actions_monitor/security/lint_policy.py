@@ -15,7 +15,7 @@ import fnmatch
 import json
 import re
 
-from github_actions_monitor.security import lint_registry
+from github_actions_monitor.security import lint_registry, lint_select
 from github_actions_monitor.util import paths
 
 FILE_NAME = "lint_policy.json"
@@ -58,10 +58,13 @@ def _check_rules(rules, where, errors):
 def problems(data):
     """The mistakes of a policy (empty = valid)."""
     errors = []
-    if not _keys(data, ("version", "rules", "overrides", "ignore"), "policy", errors):
+    if not _keys(data, ("version", "rules", "overrides", "ignore", "sensitivity", "min_confidence"), "policy", errors):
         return errors
     if data.get("version") != 1:
         errors.append("version: must be 1")
+    for key, allowed in (("sensitivity", lint_select.SENSITIVITIES), ("min_confidence", lint_registry.CONFIDENCES)):
+        if key in data and data[key] not in allowed:
+            errors.append(f"{key}: not one of {', '.join(allowed)}")
     _check_rules(data.get("rules", {}), "rules", errors)
     for block, limit in (("overrides", MAX_OVERRIDES), ("ignore", MAX_IGNORE)):
         items = data.get(block, [])
@@ -115,6 +118,9 @@ def _merge(rules, changes):
 def apply(rules, data):
     """Puts a valid policy into the rules handed to the linter, in place: its `rules` at once, its overrides and exemptions to be read for each repository."""
     _merge(rules, data.get("rules", {}))
+    choice = {key: data[key] for key in ("sensitivity", "min_confidence") if key in data}
+    if choice:
+        rules["_show"] = choice
     rules["_overrides"] = [(item["repos"], item["rules"]) for item in data.get("overrides", [])]
     rules["_ignore"] = [(item["repos"], item["files"], tuple(item["rules"])) for item in data.get("ignore", [])]
 

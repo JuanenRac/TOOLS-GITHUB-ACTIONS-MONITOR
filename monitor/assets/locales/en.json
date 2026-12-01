@@ -5542,5 +5542,7 @@
  "cli.argparse_unrecognized": "unrecognized arguments: {values}",
  "cli.argparse_expected": "argument {name}: expected one argument",
  "cli.argparse_invalid_value": "argument {name}: invalid {kind} value: {value}",
- "cli.csv_only_compare": "--format csv only works with the compare command, not with {command}; use text, table, plain, json or ndjson"
+ "cli.csv_only_compare": "--format csv only works with the compare command, not with {command}; use text, table, plain, json or ndjson",
+ "lint.help_sensitivity": "auditor shows everything (default); pedantic leaves out unsure findings; regular also leaves out information",
+ "lint.help_min_confidence": "show only findings with at least this confidence"
 }

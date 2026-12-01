@@ -86,3 +86,7 @@
 ## 检查器的安全性
 
 您编写的表达式在以下情况会被拒绝：超过 200 个字符、重复已重复的分组、重复分支选择、使用反向引用或包含五个以上的重复。`lint.ignore` 中写错的条目由监视器报告。指向扫描文件夹之外的链接工作流文件不会被读取。
+
+## 敏感度与置信度
+
+`--sensitivity auditor`（默认）显示全部，`pedantic` 略去低置信度，`regular` 还略去信息级。`--min-confidence medium` 设定下限。策略文件中为 `sensitivity`、`min_confidence`。

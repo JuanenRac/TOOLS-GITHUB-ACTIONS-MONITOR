@@ -86,3 +86,7 @@ Opcional (`lint.rules.container_input_name.enabled`, apagada por defecto, graved
 ## Seguridad del linter
 
 Las expresiones que escribes se rechazan si pasan de 200 caracteres, repiten un grupo ya repetido, repiten una alternativa, usan referencias atrás o tienen más de cinco repeticiones. El monitor avisa de una entrada mal escrita de `lint.ignore`. Un fichero de workflow que es un enlace hacia fuera de la carpeta analizada no se lee.
+
+## Sensibilidad y confianza
+
+`--sensitivity auditor` (por defecto) lo muestra todo, `pedantic` omite la confianza baja, `regular` omite además la información. `--min-confidence medium` fija un mínimo. En el fichero de política: `sensitivity`, `min_confidence`.

@@ -86,3 +86,7 @@ Optional (`lint.rules.container_input_name.enabled`, off by default, severity `w
 ## Linter safety
 
 Expressions written by you are refused when they are longer than 200 characters, repeat a repeated group, repeat an alternation, use back references or have more than five repeats. A mistyped entry of `lint.ignore` is reported by the monitor. A workflow file that is a link out of the scanned folder is not read.
+
+## Sensitivity and confidence
+
+`--sensitivity auditor` (default) shows everything, `pedantic` leaves out low confidence, `regular` also leaves out information. `--min-confidence medium` sets a floor. In the policy file: `sensitivity`, `min_confidence`.
