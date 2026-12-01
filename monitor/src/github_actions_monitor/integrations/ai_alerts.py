@@ -78,7 +78,8 @@ def settings(config):
                      "max_per_hour": per_hour if isinstance(per_hour, int) and not isinstance(per_hour, bool) and 1 <= per_hour <= 60 else 6},
             # reads logs of GitHub (the allowance): OFF until you turn it on
             "diagnose": {"enabled": diagnose.get("enabled") is True, "max_per_cycle": _num(diagnose, "max_per_cycle", 1, 10, 3), "log_lines": _num(diagnose, "log_lines", 3, 40, 10),
-                         "max_bytes": _num(diagnose, "max_bytes", 200, 4000, 1500)},
+                         "max_bytes": _num(diagnose, "max_bytes", 200, 4000, 1500),
+                         "startup_lint": diagnose.get("startup_lint") is True, "executed_refs": diagnose.get("executed_refs") is True},
             # only a way of showing the alerts: on. `map` = {"base-repo": ["client-repo", ...]} for the cascades that a log does not name
             "cascade": {"enabled": cascade.get("enabled", True) is True,
                         "map": {str(k)[:100]: [str(v)[:100] for v in vs if isinstance(v, str)][:50] for k, vs in list(links.items())[:50] if isinstance(vs, list)}},
@@ -240,6 +241,27 @@ def diagnose(owner, repo, url, runner, count=10, max_bytes=1500):
     return result
 
 
+def _forensics(block, owner, row, runner, found, folder):
+    """The diagnosis plus what `ai_alerts.diagnose.startup_lint` (the file of a run that did not start) and `ai_alerts.diagnose.executed_refs` (a reference that ran another commit) can add; both off."""
+    if not (block.get("startup_lint") or block.get("executed_refs")):
+        return found
+    from github_actions_monitor.integrations import run_forensics
+    if block.get("startup_lint") and row.get("conclusion") == "startup_failure":
+        explained = run_forensics.startup(owner, row["repo"], row.get("url"), runner, block["log_lines"], block["max_bytes"])
+        if explained:
+            return explained
+    if block.get("executed_refs") and row.get("conclusion") not in ("startup_failure", "panel"):
+        more = run_forensics.executed(owner, row["repo"], row.get("url"), runner, folder, block["log_lines"], block["max_bytes"])
+        if more:
+            base = found if isinstance(found, dict) and not found.get("unavailable") else {"run": more["run"], "step": more["step"], "lines": []}
+            lines = (base.get("lines") or []) + more["lines"]
+            base = {**base, "lines": lines}
+            while lines and len(json.dumps(base, ensure_ascii=False).encode("utf-8")) > block["max_bytes"]:
+                lines.pop(0)
+            return base
+    return found
+
+
 def _words(text):
     return {w.lower() for w in re.findall(r"[A-Za-z0-9._-]{4,100}", str(text or ""))}
 
@@ -377,6 +399,7 @@ def update(config, red_rows, now=None, texts=None, opener=None, runner=None, own
                 budget -= 1
                 try:
                     found = diagnose(owner, row["repo"], row.get("url"), runner, cfg["diagnose"]["log_lines"], cfg["diagnose"]["max_bytes"])
+                    found = _forensics(cfg["diagnose"], owner, row, runner, found, folder)
                     if found:
                         fresh[ident] = found
                 except Exception as error:   # noqa: BLE001 - a diagnosis that fails never stops the feed

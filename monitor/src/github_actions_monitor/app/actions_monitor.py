@@ -193,7 +193,7 @@ DEFAULTS = {
     "lessons": {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2, "blocked_egress": False},      # the book of failures and the library of lessons (lessons.py): local, read only; writing a lesson is OFF
     "live": {"sse": {"enabled": False, "max_seconds": 3600, "max_clients": 3}},      # OFF: GET /api/live-events/stream, the live events as server-sent events (webhook.py)
     "ai_alerts": {"enabled": False, "folder": "", "brief_max_bytes": 2048, "hook": {"enabled": False, "url": "", "max_per_hour": 6},
-                  "diagnose": {"enabled": False, "max_per_cycle": 3, "log_lines": 10, "max_bytes": 1500},      # OFF: reads logs of GitHub (the allowance)
+                  "diagnose": {"enabled": False, "max_per_cycle": 3, "log_lines": 10, "max_bytes": 1500, "startup_lint": False, "executed_refs": False},      # OFF: reads logs of GitHub (the allowance)
                   "cascade": {"enabled": True, "map": {}},
                   "stream": {"enabled": False, "max_seconds": 3600, "max_clients": 3},      # OFF: GET /api/ai/stream
                   "briefs": {"access_log": False},      # OFF: a record of which brief of a tab was read and by whom (GET /api/ai/briefs), no secret and no text

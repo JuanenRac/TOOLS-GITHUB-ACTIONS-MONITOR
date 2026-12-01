@@ -981,6 +981,8 @@ _f(_T_AI, "alerts", "ai_alerts.diagnose.enabled", "bool", restart=False, secure=
 _f(_T_AI, "alerts", "ai_alerts.diagnose.max_per_cycle", "int", (1, 10), restart=False, unit="")
 _f(_T_AI, "alerts", "ai_alerts.diagnose.log_lines", "int", (3, 40), restart=False, unit="")
 _f(_T_AI, "alerts", "ai_alerts.diagnose.max_bytes", "int", (200, 4000), restart=False, unit="")
+_f(_T_AI, "alerts", "ai_alerts.diagnose.startup_lint", "bool", restart=False, secure=True)
+_f(_T_AI, "alerts", "ai_alerts.diagnose.executed_refs", "bool", restart=False, secure=True)
 _f(_T_AI, "alerts", "ai_alerts.cascade.enabled", "bool", restart=False)
 _f(_T_AI, "alerts", "ai_alerts.stream.enabled", "bool", restart=False, secure=True)
 _f(_T_AI, "alerts", "ai_alerts.stream.max_seconds", "int", (60, 86400), restart=False)
