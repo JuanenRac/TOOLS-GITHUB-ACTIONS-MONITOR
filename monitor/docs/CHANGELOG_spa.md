@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: jobs inalcanzables** (`lint.rules.unreachable_job.enabled`, apagado): una condición falsa para todos los eventos, o un job que espera a otro que nunca corre.
 - **Linter de workflows: evaluador estático** (`lint.evaluate.enabled`, apagado): las condiciones y valores de matrix escritos en el fichero quitan avisos de inyección imposibles.
 - **Linter de workflows: contextos y funciones por clave** (`lint.rules.<rule>.enabled`, apagado). Las tablas llevan fecha: un año después estos avisos solo informan.
 - **Linter de workflows: tu propio action.yml** (`lint.rules.action_metadata.enabled`, apagado): falta name o description, un runtime retirado o un paso run compuesto sin shell.

@@ -87,6 +87,7 @@
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`)：GitHub 在此键中不提供的上下文。把值移到支持该上下文的键中，或通过 env、outputs 传递
 - `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub 没有、或不能在此键使用的函数。检查名称；状态函数用于 if:，hashFiles 用于步骤
 - `lint.evaluate.enabled`: （`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`)：工作流的任何事件都无法启动的作业。修正其 if: 或所依赖的作业，或删除它
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

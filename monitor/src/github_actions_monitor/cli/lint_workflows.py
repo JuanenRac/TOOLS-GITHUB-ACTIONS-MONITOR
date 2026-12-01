@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_registry, lint_schema, lint_scripts, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -291,6 +291,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_context.scan(lines, add, {rule for rule in lint_context.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_evaluate"):
         found = lint_expr.prune(found, lines)
+    lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
     return lint_model.seal(found)
 
 

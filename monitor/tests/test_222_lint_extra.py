@@ -123,5 +123,14 @@ class Evaluator(unittest.TestCase):
         self.assertTrue(lw.settings({"lint": {"evaluate": {"enabled": True}}})["rules"]["_evaluate"])
 
 
+class Unreachable(unittest.TestCase):
+    def test_dead_jobs(self):
+        text = ("on: [push]\njobs:\n  a:\n    if: github.event_name == 'release'\n    runs-on: x\n  b:\n    needs: a\n    runs-on: x\n  c:\n    needs: a\n    if: always()\n    runs-on: x\n"
+                "  d:\n    if: github.ref == 'x'\n    runs-on: x\n")
+        found = lw.lint_text(text, "ci.yml", rules_with("unreachable_job"))
+        self.assertEqual([(f["detail"], f["kind"]) for f in found], [("a", "condition"), ("b", "needs")])
+        self.assertEqual(lw.lint_text(text, "ci.yml", rules_with()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

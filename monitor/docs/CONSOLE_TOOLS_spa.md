@@ -87,6 +87,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`): un contexto que GitHub no ofrece en esa clave. Lleva el valor a una clave donde exista el contexto, o pásalo por env u outputs.
 - `unknown_function` (`lint.rules.unknown_function.enabled`): una función que GitHub no tiene, o no en esa clave. Revisa el nombre; las funciones de estado van en if: y hashFiles en los pasos.
 - `lint.evaluate.enabled`: las condiciones y valores de matrix escritos en el fichero quitan avisos de inyección imposibles.
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`): un job que ningún evento del workflow puede arrancar. Corrige su if: o el job del que depende, o bórralo.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

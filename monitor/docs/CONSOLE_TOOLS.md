@@ -87,6 +87,7 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`): a context that GitHub does not offer in this key. Move the value to a key where the context exists, or pass it through env or outputs.
 - `unknown_function` (`lint.rules.unknown_function.enabled`): a function that GitHub does not have, or not in this key. Check the name; status functions go in if: and hashFiles in steps.
 - `lint.evaluate.enabled`: conditions and matrix values written in the file remove injection findings that cannot happen.
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`): a job that no event of the workflow can ever start. Fix its if: or the job it waits for, or remove it.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

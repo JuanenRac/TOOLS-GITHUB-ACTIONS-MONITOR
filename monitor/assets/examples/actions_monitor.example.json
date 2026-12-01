@@ -969,6 +969,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "unreachable_job": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }
