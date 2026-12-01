@@ -5,6 +5,8 @@ API of a run. The text is data from a repository: nothing in it is run, and what
 import re
 
 MAX_JOBS = 200
+MAX_NAME = 500
+MAX_DEPTH = 31
 ID_RE = re.compile(r"""^(["']?)([A-Za-z_][A-Za-z0-9_-]{0,99})\1\s*:\s*(?:#.*)?\Z""")
 KEY_RE = re.compile(r"^([A-Za-z_-]+)\s*:(?:\s+(.*))?\Z")
 EXPRESSION_RE = re.compile(r"\$\{\{.*?\}\}")
@@ -65,7 +67,7 @@ def job_graph(text):
         if value.startswith("#"):
             value = ""
         if key == "name" and value and value[:1] not in ("|", ">"):
-            current["name"] = _plain(value)
+            current["name"] = _plain(value)[:MAX_NAME]
         elif key == "needs":
             if value.startswith("["):
                 if "]" in value:
@@ -77,8 +79,23 @@ def job_graph(text):
             else:
                 listing = True
     for job in jobs.values():
-        job["needs"] = [need for need in job["needs"] if need in jobs]
+        job["needs"] = list(dict.fromkeys(need for need in job["needs"] if need in jobs))
     return jobs
+
+
+def _fits(parts, head):
+    """True when `head` is the fixed parts in order with anything between them. The parts are looked for one after the other: a regular expression would try every split and a name made of several
+    expressions would take for ever."""
+    first, last = parts[0], parts[-1]
+    at, end = len(first), len(head) - len(last)
+    if end < at or not head.startswith(first) or not head.endswith(last):
+        return False
+    for part in parts[1:-1]:
+        found = head.find(part, at, end)
+        if found < 0:
+            return False
+        at = found + len(part)
+    return True
 
 
 def match(name, graph):
@@ -95,13 +112,32 @@ def match(name, graph):
             return job_id
     for job_id, job in graph.items():
         parts = EXPRESSION_RE.split(job["name"])
-        if len(parts) > 1 and any(part.strip() for part in parts) and re.fullmatch(".*".join(re.escape(part) for part in parts), head):
+        if len(parts) > 1 and any(part.strip() for part in parts) and _fits(parts, head):
             return job_id
     return None
 
 
-def depth(graph, job_id, seen=()):
-    """How many jobs deep a job is: 0 when it waits for none. A circle (which GitHub refuses anyway) counts as the end."""
-    if job_id in seen or job_id not in graph or len(seen) > 30:
-        return 0
-    return max((depth(graph, need, seen + (job_id,)) + 1 for need in graph[job_id]["needs"]), default=0)
+def depths(graph):
+    """{job id: how many jobs deep it is}: 0 when it waits for none, never more than MAX_DEPTH. Each job is worked out once (without that a file whose jobs need several earlier ones takes
+    exponential time). A circle (which GitHub refuses anyway) counts as the end."""
+    done, open_ids = {}, set()
+
+    def walk(job_id):
+        if job_id in done:
+            return done[job_id]
+        if job_id in open_ids or job_id not in graph:
+            return 0
+        open_ids.add(job_id)
+        value = min(max((walk(need) + 1 for need in graph[job_id]["needs"]), default=0), MAX_DEPTH)
+        open_ids.discard(job_id)
+        done[job_id] = value
+        return value
+
+    for job_id in graph:
+        walk(job_id)
+    return done
+
+
+def depth(graph, job_id):
+    """The depth of one job (see depths); 0 for a job that is not in the file."""
+    return depths(graph).get(job_id, 0)

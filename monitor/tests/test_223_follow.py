@@ -5,6 +5,7 @@ hour stop it, a finished run is not read again, the log of a step only exists on
 import base64
 import json
 import sys
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -125,6 +126,39 @@ class Graph(unittest.TestCase):
         self.assertEqual(follow_graph.depth(graph, "publish"), 3)
         self.assertEqual(follow_graph.job_graph("name: x"), {})
         self.assertEqual(follow_graph.depth({"a": {"needs": ["a"]}}, "a"), 1)
+
+    def test_jobs_that_need_several_earlier_ones_do_not_take_for_ever(self):
+        graph = {f"j{n}": {"name": f"j{n}", "needs": [f"j{m}" for m in range(max(0, n - 2), n)]} for n in range(30)}
+        started = time.perf_counter()
+        self.assertEqual([follow_graph.depth(graph, job_id) for job_id in graph], list(range(30)))
+        every = {f"j{n}": {"name": f"j{n}", "needs": [f"j{m}" for m in range(n)]} for n in range(follow_graph.MAX_JOBS)}
+        self.assertEqual(follow_graph.depths(every)[f"j{follow_graph.MAX_JOBS - 1}"], follow_graph.MAX_DEPTH)
+        self.assertLess(time.perf_counter() - started, 3)
+
+    def test_a_name_made_of_many_expressions_does_not_take_for_ever(self):
+        graph = {"a": {"name": "x ${{ a }}-${{ b }}-${{ c }}-${{ d }}-${{ e }}-${{ f }}-${{ g }}-${{ h }} y", "needs": []}}
+        started = time.perf_counter()
+        self.assertIsNone(follow_graph.match("x " + "-" * 110, graph))
+        self.assertLess(time.perf_counter() - started, 1)
+        self.assertEqual(follow_graph.match("x 1-2-3-4-5-6-7-8 y", graph), "a")
+
+    def test_the_fixed_parts_of_a_name_are_found_in_order_without_overlapping(self):
+        def found(pattern, name):
+            return follow_graph.match(name, {"a": {"name": pattern, "needs": []}})
+
+        self.assertEqual(found("${{ a }} on ${{ b }}", "test on linux"), "a")
+        self.assertEqual(found("ab${{ x }}ba", "abba"), "a")
+        self.assertIsNone(found("ab${{ x }}ba", "aba"))
+        self.assertIsNone(found("${{ x }}-a-${{ y }}-b-${{ z }}", "1-b-2-a-3"))
+
+    def test_a_job_that_is_needed_twice_is_listed_once(self):
+        graph = follow_graph.job_graph("""jobs:
+  a:
+    runs-on: x
+  b:
+    needs: [a, a, a]
+""")
+        self.assertEqual(graph["b"]["needs"], ["a"])
 
 
 class Follow(unittest.TestCase):

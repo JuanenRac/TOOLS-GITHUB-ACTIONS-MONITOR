@@ -464,6 +464,7 @@ class Follower:
     def _run_view(self, key, entry):
         graph = entry.get("graph") or {}
         jobs, listed, finished = [], set(), set()
+        deep = follow_graph.depths(graph)
         ids = [follow_graph.match(job["name"], graph) for job in entry["jobs"]]
         open_ids = {job_id for job_id, job in zip(ids, entry["jobs"]) if job_id and job["status"] != "completed"}
         for job_id, job in zip(ids, entry["jobs"]):
@@ -474,14 +475,14 @@ class Follower:
             needs = graph.get(job_id, {}).get("needs", [])
             row = copy.deepcopy(job)
             row.update(needs=[graph[need]["name"] for need in needs], waiting_for=[graph[need]["name"] for need in needs if need not in finished] if job["status"] != "completed" else [],
-                       depth=follow_graph.depth(graph, job_id), listed=True)
+                       depth=deep.get(job_id, 0), listed=True)
             jobs.append(row)
         if entry["info"]["status"] != "completed":
             for job_id, job in graph.items():      # a job that still waits for others is not in the answer of GitHub yet: the file says it will be
                 if job_id not in listed and job["needs"]:
                     jobs.append({"id": None, "name": job["name"], "status": "pending", "conclusion": "", "created_at": "", "started_at": "", "completed_at": "", "runner": "", "group": "",
                                  "labels": [], "url": "", "steps": [], "annotations": None, "needs": [graph[need]["name"] for need in job["needs"]],
-                                 "waiting_for": [graph[need]["name"] for need in job["needs"] if need not in finished], "depth": follow_graph.depth(graph, job_id), "listed": False})
+                                 "waiting_for": [graph[need]["name"] for need in job["needs"] if need not in finished], "depth": deep.get(job_id, 0), "listed": False})
         jobs.sort(key=lambda job: job["depth"])
         info = entry["info"]
         return {"repo": key[0], "id": key[1], "name": info.get("name") or "", "title": info.get("title") or "", "number": info.get("number"), "attempt": info.get("attempt"), "branch": info.get("branch") or "",
