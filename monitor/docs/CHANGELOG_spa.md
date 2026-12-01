@@ -9,6 +9,47 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Añadido
+
+- **Ejecuciones en curso, seguidas en directo** (`follow.enabled`, desactivado; Complete). Un árbol de ejecución, trabajos y pasos al final de la pestaña Ahora, con cronómetros que avanzan en la página, a qué espera cada trabajo, cola y runner, y anotaciones (`follow.annotations`, desactivado). Solo lee las ejecuciones sin terminar, con ETags, mientras alguien mira, se detiene en un mínimo de la cuota y en un tope por hora, y ofrece el registro de cada paso cuando su trabajo ha terminado (`follow.step_logs`, desactivado). `follow.wake_on_webhook` (desactivado) lee de inmediato al llegar un evento de webhook.
+- **Un fallo que el monitor se traga una y otra vez ya es una alerta** (`system.repeated_failure`, un aviso que nombra el lugar) tras `selfwatch.repeated_failure_after` veces (100; 0 nunca), mientras siga ocurriendo.
+- **Los pasos lentos se nombran en el registro** (`slow step=... took=...`): una parte del mantenimiento de un ciclo de más de 30 segundos, o una parte de `GET /api/ai/state` de más de 10.
+- **Cada cuánto se escribe el fichero de las lecturas condicionales** es un ajuste (`cache.etag.save_every_s`, 120 segundos por defecto; antes era tras cada ciclo).
+- **Linter de workflows: un solo modelo de hallazgo.** Cada hallazgo lleva ahora su intervalo de líneas, categoría, gravedad y confianza (dos cosas distintas) y un extracto corto de la línea, que queda vacío siempre que la línea pueda contener un secreto. El extracto nunca forma parte de los datos que recibe la página.
+- **Linter de workflows: metadatos completos de las reglas.** Un único registro guarda de cada regla la categoría, la gravedad por defecto, la confianza, si es opcional, la página de la documentación de GitHub sobre ella y, en los ocho idiomas, cómo corregirla.
+- **Linter de workflows: huella estable de un hallazgo.** Cada hallazgo tiene un identificador con una receta versionada que sobrevive a cambios en otras partes del fichero y a una etiqueta nueva de la misma acción; ningún secreto forma nunca parte de él.
+- **Linter de workflows: observado y esperado, con el tramo exacto.** Cada hallazgo dice lo que el fichero tiene y lo que debería tener, y las columnas de lo que coincidió. `lint_workflows.py --details` lo muestra junto con cómo corregir la regla.
+- **Linter de workflows: política como código.** Opcional (`lint.policy.enabled`, desactivada): `config/lint_policy.json` del monitor fija la gravedad y el interruptor de cada regla, excepciones por repositorio y exenciones con su motivo. Nunca se lee del repositorio analizado, y un fichero con cualquier error no se aplica y se avisa.
+
+### Cambiado
+
+- **La postura ya no señala tu propio papel de administrador como forma de saltarse la protección de una rama** en los repositorios de una cuenta personal (`posture.ignore_owner_admin`, activado; desactívalo para volver a verlo).
+- **Quién es la segunda persona al aprobar una propuesta de la IA** es ahora un ajuste, `ai.actions.second_person`. El valor por defecto `other_user` necesita un usuario distinto del que la pidió, así que con un solo usuario una propuesta ya no se puede aprobar tecleando su huella; `same_user_again` permite que la misma persona confirme una segunda vez tras `ai.actions.second_wait_seconds`. Solo aprueban y cuentan los administradores.
+
+### Corregido
+
+- **El linter de workflows ya no retiene un ciclo ni el estado para la IA durante minutos**: los ficheros de workflow de un clon se vuelven a leer con git solo cuando cambió una referencia de su origin (en 136 clones, de unos 1250 procesos de git y más de dos minutos a menos de cinco segundos), y solo corre un análisis a la vez; quien pregunta mientras tanto recibe la imagen anterior.
+- **Ya no se dice que una etiqueta es posterior al manifiesto cuando no se pudo leer el manifiesto de la rama**: la lectura se reintenta una hora después y, hasta entonces, no se juzga nada a partir del clon.
+- **Un borrador de release solo se publica cuando las firmas de sus ficheros se verifican**, no solo cuando están los cuatro nombres.
+- **La comprobación de la atestación nombra quién debe haberla hecho**: el workflow de release, ejecutado en la rama main.
+- **La puerta de calidad de una release instala sus paquetes fijados por versión y hash.**
+- **Un almacén de secretos que responde despacio ya no retiene una llamada de gh**: mientras tanto se usa el token leído antes.
+- **Tras un cambio de propietario, los silencios del anterior se apartan antes de que el primer ciclo juzgue nada** (también en la edición lite), y lo apartado se escribe antes de cambiar cualquier otra cosa.
+- **La demo estática carga su intérprete de Python con el hash del fichero.**
+- **La muestra de los trabajos de las ejecuciones terminadas ya no retiene el ciclo durante minutos**: deja de empezar lecturas nuevas pasados `analytics.jobs_budget_s` segundos (90), y un fallo pasajero la detiene hasta el ciclo siguiente en vez de saltarse la ejecución para siempre.
+- **Las líneas del registro van en orden**: la línea de un ciclo lleva el momento en que se escribe, y al final el momento de su lectura (`read=`).
+- **El número de workflows del panel de workflows en rojo se mantiene igual** de un ciclo al siguiente: cuenta los workflows vistos en los últimos 14 días, no solo los de la última muestra.
+- **Una lectura de descargas o tráfico que falló** por un motivo pasajero se reintenta una hora después en vez de al día siguiente.
+- **La tendencia de la postura** ya no se lee como peor solo porque se habían leído más repositorios: la cifra anterior se lleva al número leído ahora.
+- **El resumen de lecciones** se vuelve a escribir cuando un tipo de fallo aún no tiene lección; antes, un solo tipo así impedía actualizar el fichero entero.
+- **El porcentaje de lecturas respondidas con 304** cuenta solo las lecturas del proceso en marcha; tras un reinicio podía mostrar un porcentaje imposible.
+- **Los ficheros temporales que dejó un proceso terminado** mientras escribía se eliminan en el siguiente arranque (solo los de más de un día).
+- **Los fallos de ramas que no se vigilan** ya no se listan una vez borrada la rama (una etiqueta con ese nombre mantiene la fila).
+- **Ganchos de un runner propio con varias cuentas:** `runner-hook` y `actions` admiten `--account`, y el evento se escribe bajo el mismo cerrojo que usa el monitor.
+- **Postura:** el registro de auditoría de una organización con mucha actividad se lee acción por acción hasta el principio de la semana en vez de detenerse en una página.
+- **Panel de descargas y tráfico:** dice cuándo el historial de este ordenador no se puede leer, está dañado o se apartó una copia dañada, en vez de verse vacío.
+- **Los plugins de terceros en Linux están más sujetos.** Un filtro de llamadas al sistema mantiene todo lo que un plugin arranca dentro del grupo que termina con él y, mientras el monitor está restringido, rechaza además los sockets que son ficheros; donde no se puede poner el filtro, un plugin restringido no se ejecuta.
+
 ## [2.2.1]
 
 ### Corregido

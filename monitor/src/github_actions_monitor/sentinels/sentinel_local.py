@@ -1174,6 +1174,7 @@ class Sentinel:
         self.unreleased_notes = {}
         self.pins_cache = {"at": 0.0, "value": None}
         self.lint_cache = {"at": 0.0, "value": None, "version": -1}
+        self.lint_busy = threading.Lock()      # one scan at a time: the cycle and every request of the AI state ask for it
         self.action_health = None      # the look-up of archived actions of the rule `archived_action` (lint.maintenance), made on the first scan that needs it
         self.remote = remote_workflows.Reader(lambda endpoint: self._gh("api", endpoint, retries=1), toolconfig.github_owner)      # workflow files read without a clone (lint.source)
         self.sparse = {"running": False, "done": {}, "version": 0}      # repo -> {"at", "ok", "reason"} of the sparse clones of .github
@@ -1307,6 +1308,11 @@ class Sentinel:
             return None
         version = (self.remote.version, self.sparse["version"])
         if self.lint_cache["value"] is None or time.time() - self.lint_cache["at"] > cfg["refresh_seconds"] or self.lint_cache.get("version") != version:
+            if not self.lint_busy.acquire(blocking=False):
+                if self.lint_cache["value"] is not None:
+                    return self.lint_cache["value"]      # the previous picture: the scan that is running will replace it
+                with self.lint_busy:
+                    return self.lint_cache["value"]      # the first one: wait for it instead of reading every clone twice
             try:
                 clones = self._clone_repos(repos)
                 health = self._action_health(cfg)
@@ -1318,12 +1324,14 @@ class Sentinel:
                     by_repo.update(lint_workflows.lint_remote(self.remote, [r for r in repos if r not in clones], cfg["rules"], cfg.get("ignore"), health))
                 value = {"by_repo": by_repo, "summary": lint_workflows.summarize(by_repo), "in_report": cfg["in_report"], "policy": cfg["policy"],
                          "coverage": remote_workflows.coverage(self.remote, repos, clones, sparse, cfg["source"]), "maintenance": health.summary() if health else None}
+                self.lint_cache = {"at": time.time(), "value": value, "version": version}
+                if value and (value.get("maintenance") or {}).get("skipped"):      # some actions were not read for lack of budget: look again soon, not in an hour
+                    self.lint_cache["at"] = time.time() - cfg["refresh_seconds"] + 120
             except Exception as error:   # a workflow file must never stop the picture
                 degraded.note("sentinel.lint", error)
-                value = None
-            self.lint_cache = {"at": time.time(), "value": value, "version": version}
-            if value and (value.get("maintenance") or {}).get("skipped"):      # some actions were not read for lack of budget: look again soon, not in an hour
-                self.lint_cache["at"] = time.time() - cfg["refresh_seconds"] + 120
+                self.lint_cache = {"at": time.time(), "value": None, "version": version}
+            finally:
+                self.lint_busy.release()
         return self.lint_cache["value"]
 
     def _action_health(self, cfg):

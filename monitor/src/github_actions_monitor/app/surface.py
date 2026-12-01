@@ -347,6 +347,9 @@ def is_version_tag(tag):
     return bool(VERSION_TAG.match(str(tag or "").strip()))
 
 
+MANIFEST_RETRY_S = 3600      # a read of the manifest of the branch that failed is tried again after this long
+
+
 def remote_manifest_version(gh, owner_name, repo, file, branch):
     """The `version` of the manifest as it is on the default branch of GitHub (one call), or None. The clone on this computer may be behind after a release."""
     import base64
@@ -786,7 +789,7 @@ def build(inp):
         if tag and not is_version_tag(tag):
             tag = None
         same_tag, same_man = (release_part(tag), release_part(man)) if tag_cfg.get("prerelease_ok") else (tag, man)      # betas of one day (CalVer) are the same version
-        unread = bool((scan.get("manifest") or {}).get("file")) and remote.get("tag") != (rel or {}).get("tagName")      # the manifest of the branch is still to be read after this release
+        unread = bool((scan.get("manifest") or {}).get("file")) and (remote.get("tag") != (rel or {}).get("tagName") or not remote.get("version"))      # the manifest of the branch is still to be read after this release
         if tag and man and compare_versions(same_tag, same_man) == 1:
             if not unread:
                 notes.append(t("surf.tag_after"))
@@ -1077,7 +1080,7 @@ class Collector:
 
     def confirm_manifests(self, repos, branches, budget):
         """When the tag of the latest release is ahead of the manifest read from the clone, reads the manifest from the default branch on GitHub once for that tag (the clone may be
-        behind after a release; the old reading must not raise a warning). One call per repository and per release; returns the calls made."""
+        behind after a release; the old reading must not raise a warning). One call per repository and per release, and one an hour while that read fails; returns the calls made."""
         used = 0
         for repo in sorted(repos):
             if used >= budget:
@@ -1086,12 +1089,13 @@ class Collector:
             tag = ((self.raw.get(repo) or {}).get("release") or {}).get("tagName")
             if not (tag and is_version_tag(tag) and manifest.get("version") and manifest.get("file")) or compare_versions(tag, manifest["version"]) != 1:
                 continue
-            if ((self.raw.get(repo) or {}).get("remote_manifest") or {}).get("tag") == tag:
+            kept = (self.raw.get(repo) or {}).get("remote_manifest") or {}
+            if kept.get("tag") == tag and (kept.get("version") or self.clock() - kept.get("at", 0) < MANIFEST_RETRY_S):
                 continue
             used += 1
             version = remote_manifest_version(self.gh, owner(), repo, manifest["file"], branches.get(repo) or "main")
             with self.lock:
-                self.raw.setdefault(repo, {"at": 0})["remote_manifest"] = {"tag": tag, "version": version or ""}
+                self.raw.setdefault(repo, {"at": 0})["remote_manifest"] = {"tag": tag, "version": version} if version else {"tag": tag, "version": "", "at": self.clock()}
         return used
 
     def refresh_graphql(self, repos):
