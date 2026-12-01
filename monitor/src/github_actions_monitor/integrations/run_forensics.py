@@ -6,6 +6,7 @@
                    so the alert names the line that stopped it (a job that needs another that is not there, a repeated step id, a schedule GitHub cannot follow...)
   executed_refs    (`ai_alerts.diagnose.executed_refs`) the log of the first job says which commit each action really ran (`Download action repository 'owner/repo@v4' (SHA:...)`): the commit is kept per
                    repository and a tag or branch that now ran ANOTHER commit than the last time is named in the alert (a mutable reference seen moving). Without the log nothing is said.
+                   The same switch tells, for a red run whose log says an action could not be resolved, whether the repository of that action was renamed or is gone (one read each, at most three).
 
 Both cost calls of `gh` (read only) inside the budget of the diagnosis of the cycle; everything that is said goes through the same cleaning as the rest of the diagnosis; a read that fails says nothing."""
 import base64
