@@ -28,6 +28,32 @@ Zwei optionale Kommandozeilenwerkzeuge. Der Monitor selbst braucht kein Paket; d
 - Sie ist nur lesend: Keine Taste startet neu, schließt oder schreibt etwas. Ohne Rich nennt sie die Installation und endet mit Code 3; der Monitor und seine Tests brauchen Rich nie.
 - Die interaktive Terminalanwendung `bin/tui_textual.py` (`pip install textual`; mit `--lite` für die Lite-Ausgabe) bearbeitet im Reiter Einstellungen die einfachen Einstellungen der aufgeführten Gruppen, **Listen** (Einträge durch Kommas getrennt: `a, b, c`) und **Zahlen-Maps** (`name=3, other=5`); der Server prüft jeden Wert erneut, und die Sicherheitsoptionen lassen sich nur auf der Seite ändern.
 
+## Angriffsregeln des Workflow-Linters
+
+Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellungen (Unterreiter Workflow-Linter) oder mit `lint.rules.<rule>.enabled` einschalten. Sie lesen nur den Text der Workflow-Dateien: Sie rufen nichts auf und schreiben nichts. Schalten Sie die wichtigen ein und stellen Sie einen einzelnen Fund mit `# monitor-lint: ignore <rule>` stumm.
+
+- `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): unsichtbare oder bidirektionale Zeichen in der Datei. Löschen Sie sie: Die Datei muss für Menschen und Runner gleich lauten.
+- `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): ein selbst gehosteter Runner führt Pull Requests von Forks aus. Nutzen Sie für Pull Requests einen Runner von GitHub, oder verlangen Sie eine Freigabe und Wegwerf-Runner.
+- `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): ein Cache-Schlüssel enthält Text, den ein Fork bestimmt. Bilden Sie den Schlüssel aus Lockfiles und System, nie aus Branch oder Titel eines Pull Requests.
+- `fork_artifact` (`lint.rules.fork_artifact.enabled`): ein Artefakt eines anderen Laufs wird mit Rechten verwendet. Behandeln Sie es als nicht vertrauenswürdig: getrennt entpacken, Inhalt prüfen und nie ausführen.
+- `unsafe_pr_checkout` (`lint.rules.unsafe_pr_checkout.enabled`): allow-unsafe-pr-checkout lässt Code eines Pull Requests herein. Entfernen Sie es, oder verlegen Sie die Arbeit in einen pull_request-Lauf ohne Secrets.
+- `bot_condition` (`lint.rules.bot_condition.enabled`): eine Bedingung vertraut dem Namen eines Bots. Prüfen Sie, wer den Pull Request geöffnet hat (user.login) und das Ereignis, nicht den letzten Akteur.
+- `input_injection` (`lint.rules.input_injection.enabled`): eine Eingabe des Laufs wird in ein Skript eingefügt. Übergeben Sie den Wert über env: und setzen Sie die Variable im Skript in Anführungszeichen.
+- `env_file_write` (`lint.rules.env_file_write.enabled`): ein Skript schreibt fremde Daten nach GITHUB_ENV oder GITHUB_PATH. Prüfen Sie den Wert vor dem Schreiben, oder nutzen Sie eine Schrittausgabe.
+- `agent_surface` (`lint.rules.agent_surface.enabled`): ein KI-Agent oder seine Einstellungen lassen sich von außen steuern. Geben Sie Agenten nur vertrauenswürdigen Text und schreiben Sie ihre Einstellungen nie aus einem Workflow.
+- `checkout_credentials` (`lint.rules.checkout_credentials.enabled`): checkout lässt das Token im Repository-Ordner zurück. Setzen Sie persist-credentials: false, sofern kein späterer Schritt pushen muss.
+- `static_cloud_key` (`lint.rules.static_cloud_key.enabled`): ein langlebiger Cloud-Schlüssel statt OpenID Connect. Nutzen Sie role-to-assume mit id-token: write und löschen Sie den gespeicherten Schlüssel.
+- `github_app_scope` (`lint.rules.github_app_scope.enabled`): ein GitHub-App-Token mit allen Rechten oder ohne Widerruf. Fordern Sie nur die nötigen Rechte an (permission-*) und lassen Sie das Token widerrufen.
+- `secret_in_command` (`lint.rules.secret_in_command.enabled`): ein Secret wird in einen Befehl eingefügt. Übergeben Sie es über env: oder die Standardeingabe, nie als Text des Befehls.
+- `secret_build_arg` (`lint.rules.secret_build_arg.enabled`): ein Secret steht in einem Build-Argument eines Images. Build-Argumente bleiben im Image: Nutzen Sie stattdessen Build-Secrets.
+- `context_dump` (`lint.rules.context_dump.enabled`): alle Secrets oder ein ganzer Kontext werden ausgegeben. Nennen Sie nur das benötigte Secret und serialisieren Sie nie einen Kontext.
+- `debug_access` (`lint.rules.debug_access.enabled`): eine Debug-Sitzung oder Remote-Shell bleibt offen. Entfernen Sie den Debug-Schritt oder die Variable, sobald der Fehler gefunden ist.
+- `publish_job` (`lint.rules.publish_job.enabled`): ein Job veröffentlicht ohne geschützte Umgebung oder baut im selben Job. Geben Sie dem Veröffentlichungs-Job eine Umgebung und bauen Sie in einem Job ohne Secrets.
+- `pipe_to_shell` (`lint.rules.pipe_to_shell.enabled`): ein Download wird direkt in einer Shell ausgeführt. Laden Sie in eine Datei, prüfen Sie Hash oder Signatur und führen Sie sie dann aus.
+- `unpinned_image` (`lint.rules.unpinned_image.enabled`): ein Container-Image ist nicht per Digest fixiert. Schreiben Sie das Image als name@sha256:..., damit ein verschobenes Tag es nicht ändert.
+- `unlocked_install` (`lint.rules.unlocked_install.enabled`): eine Installation ohne Bindung an ein Lockfile. Installieren Sie aus dem Lockfile, fixieren Sie Abhängigkeiten auf einen Commit und überspringen Sie Installationsskripte.
+- `masked_failure` (`lint.rules.masked_failure.enabled`): ein Fehler wird verdeckt und der Lauf bleibt grün. Entfernen Sie continue-on-error oder || true, oder prüfen Sie das Ergebnis in einem späteren Schritt.
+
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 
 Optional (`lint.rules.container_input_name.enabled`, standardmäßig aus, Stufe `warn`). Für ein Repository mit einer Action, die in einem Container läuft (`runs.using: docker` in `action.yml`), sucht sie die Falle der Eingaben mit Bindestrich: GitHub übergibt `fail-on-findings` als `INPUT_FAIL-ON-FINDINGS` an das Programm, mit Bindestrichen, ein Skript, das `INPUT_FAIL_ON_FINDINGS` liest, sieht den Wert also nie (und ein Modus, der nur warnt, hört lautlos auf zu funktionieren). Der Fund nennt Skript, Zeile und Eingabe; auch die Shell-Form `$INPUT_FAIL-ON-FINDINGS` wird genannt, weil die Shell den Namen am Bindestrich abschneidet. Den Wert mit `printenv` oder aus der Umgebung der Sprache lesen.

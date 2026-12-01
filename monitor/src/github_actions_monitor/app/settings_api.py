@@ -34,6 +34,7 @@ from github_actions_monitor.integrations import soundlib
 from github_actions_monitor.app import screens, surface
 from github_actions_monitor.app import toolconfig
 from github_actions_monitor.security import envguard
+from github_actions_monitor.security import lint_registry
 from github_actions_monitor.security import private_io
 from github_actions_monitor.ui import ordering
 from github_actions_monitor.util import ports
@@ -867,7 +868,7 @@ _f("lint", "lint_maintenance", "lint.maintenance.inactive", "bool", restart=Fals
 _f("lint", "lint_maintenance", "lint.maintenance.inactive_years", "int", (1, 10), restart=False)
 _f("lint", "lint_maintenance", "lint.maintenance.refresh_seconds", "int", (3600, 2592000), restart=False)
 _f("lint", "lint_maintenance", "lint.maintenance.max_calls_per_tick", "int", (1, 100), restart=False, unit="calls")
-for _rule in ("unpinned_uses", "permissions", "secrets_in_clear", "injection", "pr_target", "no_timeout", "secrets_inherit", "own_action_main", "permissions_top", "archived_action", "container_input_name"):
+for _rule in lint_registry.NAMES:
     _f("lint", "rule_" + _rule, f"lint.rules.{_rule}.enabled", "bool", label=["cfg.p.rule_on"], help="cfg.h.rule_on")
     if _rule != "archived_action":      # that rule only informs: it has no severity to choose
         _f("lint", "rule_" + _rule, f"lint.rules.{_rule}.severity", "enum", ("info", "warn", "bad"), label=["cfg.p.severity"], help="cfg.h.p.severity")

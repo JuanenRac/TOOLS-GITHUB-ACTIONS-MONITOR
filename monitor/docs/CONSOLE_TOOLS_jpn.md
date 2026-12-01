@@ -28,6 +28,32 @@
 - 読み取り専用で、再実行・クローズ・書き込みを行うキーはありません。Rich が無いときはインストール方法を表示してコード 3 で終了します。モニターとそのテストは Rich を必要としません。
 - 対話型ターミナルアプリ `bin/tui_textual.py`(`pip install textual`。lite 版には `--lite` を付けます)は、設定タブで、一覧表示されるグループの単純な設定、**リスト**(項目をカンマで区切って入力:`a, b, c`)、数値の**マップ**(`name=3, other=5`)を編集できます。サーバーが各値を再度検証し、セキュリティのオプションはページでのみ変更できます。
 
+## ワークフローリンターの攻撃ルール
+
+実際の攻撃に関する任意のルールです。設定タブ（ワークフローリンターのサブタブ）か `lint.rules.<rule>.enabled` で有効にするまで、すべてオフです。ワークフローファイルの文章を読むだけで、何も呼び出さず、何も書き込みません。必要なものだけを有効にし、個々の検出は `# monitor-lint: ignore <rule>` で黙らせます。
+
+- `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
+- `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
+- `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
+- `fork_artifact` (`lint.rules.fork_artifact.enabled`): 別の実行の成果物を権限付きで使っている. 信頼できないものとして扱い、別の場所に展開して中身を確認し、決して実行しないでください。
+- `unsafe_pr_checkout` (`lint.rules.unsafe_pr_checkout.enabled`): allow-unsafe-pr-checkout がプルリクエストのコードを取り込む. 削除するか、シークレットのない pull_request の実行に移してください。
+- `bot_condition` (`lint.rules.bot_condition.enabled`): 条件がボット名を信用している. 直近の actor ではなく、プルリクエストを開いたユーザー（user.login）とイベントを確認してください。
+- `input_injection` (`lint.rules.input_injection.enabled`): 実行の入力値がスクリプトに直接埋め込まれている. 値は env: で渡し、スクリプトでは変数を引用符で囲んでください。
+- `env_file_write` (`lint.rules.env_file_write.enabled`): スクリプトが外部データを GITHUB_ENV か GITHUB_PATH に書き込む. 書き込む前に値を検証するか、ステップの出力を使ってください。
+- `agent_surface` (`lint.rules.agent_surface.enabled`): AI エージェントやその設定が外部から操作されうる. エージェントには信頼できる文章だけを渡し、ワークフローから設定を書き換えないでください。
+- `checkout_credentials` (`lint.rules.checkout_credentials.enabled`): checkout がトークンをリポジトリのフォルダーに残す. 後のステップで push しないなら persist-credentials: false を指定してください。
+- `static_cloud_key` (`lint.rules.static_cloud_key.enabled`): OpenID Connect ではなく長期有効なクラウドキーを使っている. id-token: write と role-to-assume を使い、保存したキーを削除してください。
+- `github_app_scope` (`lint.rules.github_app_scope.enabled`): GitHub App トークンが全権限、または失効されない. 必要な権限だけを指定し（permission-*）、トークンは失効させてください。
+- `secret_in_command` (`lint.rules.secret_in_command.enabled`): シークレットがコマンドに直接埋め込まれている. env: か標準入力で渡し、コマンドの文字列には含めないでください。
+- `secret_build_arg` (`lint.rules.secret_build_arg.enabled`): シークレットがイメージのビルド引数に渡されている. ビルド引数はイメージに残ります。ビルドシークレットを使ってください。
+- `context_dump` (`lint.rules.context_dump.enabled`): 全シークレットまたはコンテキスト全体が出力される. 必要なシークレットだけを名前で指定し、コンテキストを丸ごと変換しないでください。
+- `debug_access` (`lint.rules.debug_access.enabled`): デバッグセッションやリモートシェルが開いたままになる. 原因が分かったら、デバッグのステップや変数を削除してください。
+- `publish_job` (`lint.rules.publish_job.enabled`): ジョブが保護環境なしで公開する、または同じジョブでビルドする. 公開ジョブに環境を設定し、ビルドはシークレットのないジョブで行ってください。
+- `pipe_to_shell` (`lint.rules.pipe_to_shell.enabled`): ダウンロードしたものをそのままシェルで実行している. ファイルに保存し、ハッシュか署名を確認してから実行してください。
+- `unpinned_image` (`lint.rules.unpinned_image.enabled`): コンテナーイメージがダイジェストで固定されていない. タグが移動しても変わらないよう、name@sha256:... の形で指定してください。
+- `unlocked_install` (`lint.rules.unlocked_install.enabled`): ロックファイルに従わないインストール. ロックファイルからインストールし、依存はコミットに固定して、インストールスクリプトは省いてください。
+- `masked_failure` (`lint.rules.masked_failure.enabled`): 失敗が隠れて実行が緑のままになる. continue-on-error や || true を外すか、後のステップで結果を確認してください。
+
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
 オプション（`lint.rules.container_input_name.enabled`、既定はオフ、重大度 `warn`）。コンテナーで動くアクション（`action.yml` の `runs.using: docker`）を持つリポジトリで、ハイフン付き入力の落とし穴を探します。GitHub は `fail-on-findings` をプログラムに `INPUT_FAIL-ON-FINDINGS`（ハイフンのまま）として渡すため、`INPUT_FAIL_ON_FINDINGS` を読むスクリプトは値を受け取れず、警告だけのモードが静かに機能しなくなります。検出結果にはスクリプト、行、入力名が示されます。シェルはハイフンで名前を切るため、シェル形式の `$INPUT_FAIL-ON-FINDINGS` も指摘します。値は `printenv` または使用言語の環境変数から読んでください。

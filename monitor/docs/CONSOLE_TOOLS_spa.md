@@ -28,6 +28,32 @@ Dos herramientas de línea de comandos, opcionales. El monitor no necesita ning�
 - Es de solo lectura: no hay tecla que relance, cierre o escriba nada. Sin Rich dice cómo instalarlo y sale con código 3; el monitor y sus pruebas nunca necesitan Rich.
 - La aplicación interactiva de terminal `bin/tui_textual.py` (`pip install textual`; añade `--lite` para la edición lite) edita en la pestaña Ajustes los ajustes simples de los grupos que lista, las **listas** (elementos separados por comas: `a, b, c`) y los **mapas de números** (`name=3, other=5`); el servidor vuelve a comprobar cada valor, y las opciones de seguridad solo se cambian en la página.
 
+## Reglas de ataque del linter de workflows
+
+Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes en la pestaña Ajustes (subpestaña del linter de workflows) o con `lint.rules.<rule>.enabled`. Solo leen el texto de los ficheros de workflow: no llaman a nada ni escriben nada. Enciende las que te importen y calla un hallazgo concreto con `# monitor-lint: ignore <rule>`.
+
+- `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisibles o bidireccionales en el fichero. Bórralos: el fichero debe leerse igual para una persona que para el corredor.
+- `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un corredor autoalojado ejecuta pull requests de forks. Usa un corredor de GitHub para las pull requests, o exige aprobación y usa corredores desechables.
+- `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una clave de caché usa texto que controla un fork. Forma la clave con los ficheros de bloqueo y el sistema, nunca con la rama o el título de una pull request.
+- `fork_artifact` (`lint.rules.fork_artifact.enabled`): se usa con privilegios un artefacto de otra ejecución. Trátalo como no fiable: descomprímelo aparte, comprueba su contenido y no lo ejecutes nunca.
+- `unsafe_pr_checkout` (`lint.rules.unsafe_pr_checkout.enabled`): allow-unsafe-pr-checkout deja entrar código de una pull request. Quítalo, o lleva el trabajo a una ejecución de pull_request sin secretos.
+- `bot_condition` (`lint.rules.bot_condition.enabled`): una condición se fía del nombre de un bot. Comprueba quién abrió la pull request (user.login) y el evento, no el último actor.
+- `input_injection` (`lint.rules.input_injection.enabled`): una entrada de la ejecución se pega dentro de un guion. Pasa el valor por env: y entrecomilla la variable en el guion.
+- `env_file_write` (`lint.rules.env_file_write.enabled`): un guion escribe GITHUB_ENV o GITHUB_PATH con datos de fuera. Valida el valor antes de escribirlo, o usa una salida del paso.
+- `agent_surface` (`lint.rules.agent_surface.enabled`): un agente de IA o su configuración se pueden dirigir desde fuera. Da a los agentes solo texto fiable y no escribas su configuración desde un workflow.
+- `checkout_credentials` (`lint.rules.checkout_credentials.enabled`): checkout deja el token en la carpeta del repositorio. Pon persist-credentials: false salvo que un paso posterior tenga que empujar.
+- `static_cloud_key` (`lint.rules.static_cloud_key.enabled`): una clave de nube de larga duración en vez de OpenID Connect. Usa role-to-assume con id-token: write y borra la clave guardada.
+- `github_app_scope` (`lint.rules.github_app_scope.enabled`): un token de GitHub App con todos los permisos o sin revocar. Pide solo los permisos necesarios (permission-*) y deja que el token se revoque.
+- `secret_in_command` (`lint.rules.secret_in_command.enabled`): un secreto se pega dentro de una orden. Pásalo por env: o por la entrada estándar, nunca como texto de la orden.
+- `secret_build_arg` (`lint.rules.secret_build_arg.enabled`): un secreto va en un argumento de construcción de una imagen. Los argumentos quedan dentro de la imagen: usa secretos de construcción.
+- `context_dump` (`lint.rules.context_dump.enabled`): se vuelcan todos los secretos o un contexto entero. Nombra solo el secreto que necesitas y no serialices nunca un contexto.
+- `debug_access` (`lint.rules.debug_access.enabled`): queda abierta una sesión de depuración o una consola remota. Quita el paso o la variable de depuración cuando encuentres el fallo.
+- `publish_job` (`lint.rules.publish_job.enabled`): un trabajo publica sin entorno protegido, o compila en el mismo trabajo. Pon un entorno al trabajo que publica y compila en un trabajo sin secretos.
+- `pipe_to_shell` (`lint.rules.pipe_to_shell.enabled`): una descarga se ejecuta directamente en un intérprete. Descarga a un fichero, comprueba su resumen o firma y después ejecútalo.
+- `unpinned_image` (`lint.rules.unpinned_image.enabled`): una imagen de contenedor sin fijar por resumen. Escribe la imagen como nombre@sha256:... para que una etiqueta movida no la cambie.
+- `unlocked_install` (`lint.rules.unlocked_install.enabled`): una instalación que no sigue un fichero de bloqueo. Instala desde el fichero de bloqueo, fija las dependencias a un commit y omite los guiones de instalación.
+- `masked_failure` (`lint.rules.masked_failure.enabled`): un fallo queda oculto y la ejecución sigue en verde. Quita continue-on-error o || true, o comprueba el resultado en un paso posterior.
+
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 
 Opcional (`lint.rules.container_input_name.enabled`, apagada por defecto, gravedad `warn`). Para un repositorio que tiene una acción que se ejecuta en un contenedor (`runs.using: docker` en `action.yml`) busca la trampa de las entradas con guion: GitHub pasa `fail-on-findings` al programa como `INPUT_FAIL-ON-FINDINGS`, con los guiones, así que un script que lee `INPUT_FAIL_ON_FINDINGS` nunca ve el valor (y un modo que solo avisa deja de funcionar sin ruido). El hallazgo nombra el script, la línea y la entrada; también se nombra la forma de shell `$INPUT_FAIL-ON-FINDINGS` porque el shell corta el nombre en el guion. Lee el valor con `printenv` o desde el entorno de tu lenguaje.

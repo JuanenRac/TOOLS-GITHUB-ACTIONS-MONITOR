@@ -28,6 +28,32 @@
 - 它是只读的:没有任何按键会重新运行、关闭或写入内容。没有 Rich 时它会说明如何安装并以代码 3 退出;监视器及其测试从不需要 Rich。
 - 交互式终端应用 `bin/tui_textual.py`(`pip install textual`;精简版加 `--lite`)可在“设置”标签页中编辑其所列分组的简单设置、**列表**(各项以逗号分隔输入:`a, b, c`)和数字**映射**(`name=3, other=5`);服务器会再次校验每个值,安全相关选项只能在页面中修改。
 
+## 工作流检查器的攻击规则
+
+针对真实攻击的可选规则，在设置标签页（工作流检查器子页）或用 `lint.rules.<rule>.enabled` 打开之前全部关闭。它们只读取工作流文件的文本：不发起任何调用，也不写入任何内容。打开你关心的规则，用 `# monitor-lint: ignore <rule>` 让单条结果静默。
+
+- `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): 文件中有不可见或双向控制字符. 请删除：文件在人眼和运行器看来必须一致。
+- `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): 自托管运行器会运行派生仓库的拉取请求. 拉取请求请使用 GitHub 托管的运行器，或要求审批并使用一次性运行器。
+- `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): 缓存键使用了派生仓库可控制的文本. 缓存键应由锁文件和系统生成，绝不要用拉取请求的分支名或标题。
+- `fork_artifact` (`lint.rules.fork_artifact.enabled`): 在有权限的运行中使用了另一次运行的构件. 视为不可信：单独解压、检查内容，绝不执行。
+- `unsafe_pr_checkout` (`lint.rules.unsafe_pr_checkout.enabled`): allow-unsafe-pr-checkout 会引入拉取请求的代码. 请删除，或把工作移到不带机密的 pull_request 运行中。
+- `bot_condition` (`lint.rules.bot_condition.enabled`): 条件信任了机器人的名称. 应检查拉取请求的发起者（user.login）和事件，而不是最后的操作者。
+- `input_injection` (`lint.rules.input_injection.enabled`): 运行的输入被直接拼接进脚本. 通过 env: 传值，并在脚本中给变量加引号。
+- `env_file_write` (`lint.rules.env_file_write.enabled`): 脚本把外部数据写入 GITHUB_ENV 或 GITHUB_PATH. 写入前先校验该值，或改用步骤输出。
+- `agent_surface` (`lint.rules.agent_surface.enabled`): AI 代理或其配置可能被外部操控. 只给代理可信的文本，绝不要在工作流中写入其配置。
+- `checkout_credentials` (`lint.rules.checkout_credentials.enabled`): checkout 会把令牌留在仓库目录中. 除非后续步骤需要推送，请设置 persist-credentials: false。
+- `static_cloud_key` (`lint.rules.static_cloud_key.enabled`): 使用长期云密钥而不是 OpenID Connect. 改用 role-to-assume 和 id-token: write，并删除存储的密钥。
+- `github_app_scope` (`lint.rules.github_app_scope.enabled`): GitHub App 令牌拥有全部权限或从不吊销. 只申请需要的权限（permission-*），并让令牌被吊销。
+- `secret_in_command` (`lint.rules.secret_in_command.enabled`): 机密被直接写进命令. 通过 env: 或标准输入传递，绝不要写进命令文本。
+- `secret_build_arg` (`lint.rules.secret_build_arg.enabled`): 机密被放进镜像的构建参数. 构建参数会留在镜像里：请改用构建机密。
+- `context_dump` (`lint.rules.context_dump.enabled`): 整体输出了全部机密或整个上下文. 只引用需要的机密名称，绝不要序列化整个上下文。
+- `debug_access` (`lint.rules.debug_access.enabled`): 留下了调试会话或远程 shell. 找到故障后请删除调试步骤或变量。
+- `publish_job` (`lint.rules.publish_job.enabled`): 作业在没有受保护环境的情况下发布，或在同一作业中构建. 为发布作业设置环境，并在不带机密的作业中构建。
+- `pipe_to_shell` (`lint.rules.pipe_to_shell.enabled`): 下载内容直接交给 shell 执行. 先下载到文件，校验哈希或签名后再执行。
+- `unpinned_image` (`lint.rules.unpinned_image.enabled`): 容器镜像未按摘要固定. 写成 name@sha256:...，使标签移动也不会改变镜像。
+- `unlocked_install` (`lint.rules.unlocked_install.enabled`): 安装未遵循锁文件. 按锁文件安装，把依赖固定到提交，并跳过安装脚本。
+- `masked_failure` (`lint.rules.masked_failure.enabled`): 失败被掩盖，运行仍显示绿色. 去掉 continue-on-error 或 || true，或在后续步骤中检查结果。
+
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
 可选（`lint.rules.container_input_name.enabled`，默认关闭，严重程度 `warn`）。对于包含在容器中运行的操作（`action.yml` 中的 `runs.using: docker`）的仓库，它会查找带连字符输入的陷阱：GitHub 会把 `fail-on-findings` 以 `INPUT_FAIL-ON-FINDINGS`（保留连字符）传给程序，因此读取 `INPUT_FAIL_ON_FINDINGS` 的脚本永远看不到该值（只警告的模式会悄悄失效）。发现项会指出脚本、行号和输入名；也会指出 shell 形式 `$INPUT_FAIL-ON-FINDINGS`，因为 shell 会在连字符处截断名称。请用 `printenv` 或所用语言的环境变量读取该值。
