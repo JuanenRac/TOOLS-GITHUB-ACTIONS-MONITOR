@@ -68,5 +68,22 @@ class ActionUpdates(unittest.TestCase):
         self.assertEqual(self.found({"renovate.json": "{}"}, "no_actions_updates"), [])
 
 
+class Shape(unittest.TestCase):
+    BAD = {"unknown_key": (job("      - run: a\n        timeout: 3\n"), "on: [push]\njob: {}\njobs:\n  t:\n    runs-on: x\n", job("      - uses: a/b@v1\n        run: x\n")),
+           "invalid_matrix": ("on: [push]\njobs:\n  t:\n    strategy:\n      matrix:\n        os: []\n    runs-on: x\n",
+                              "on: [push]\njobs:\n  t:\n    strategy:\n      matrix:\n        os: [a]\n        exclude:\n          - py: 3\n    runs-on: x\n"),
+           "invalid_glob": ("on:\n  push:\n    branches: ['a[']\njobs:\n  t:\n    runs-on: x\n", "on:\n  push:\n    paths:\n      - '!docs/**'\njobs:\n  t:\n    runs-on: x\n",
+                            "on:\n  push:\n    tags: [v1]\n    tags-ignore: [v2]\njobs:\n  t:\n    runs-on: x\n")}
+    GOOD = ("on:\n  push:\n    branches:\n    - main\n    - 'v[0-9]+.*'\n    - '!old/**'\njobs:\n  t:\n    runs-on: x\n    strategy:\n      matrix:\n        os: [a, b]\n        py: ${{ fromJSON(vars.P) }}\n"
+            "    steps:\n      - name: s\n        run: |\n          timeout: 3\n        env:\n          anything: 1\n")
+
+    def test_shape(self):
+        for rule, texts in self.BAD.items():
+            self.assertEqual(lw.lint_text(texts[0], "ci.yml", rules_with()), [], rule)
+            for text in texts:
+                self.assertEqual({f["rule"] for f in lw.lint_text(text, "ci.yml", rules_with(rule))}, {rule}, text)
+        self.assertEqual(lw.lint_text(self.GOOD, "ci.yml", rules_with(*self.BAD)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

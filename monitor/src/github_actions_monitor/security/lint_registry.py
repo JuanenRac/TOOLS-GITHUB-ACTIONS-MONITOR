@@ -79,6 +79,9 @@ RULES = {      # the order is the one of the settings screen
     "outdated_action": _rule("maintenance", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
     "typosquat_action": _rule("supply_chain", "bad", "medium", HARDENING + "#using-third-party-actions", optional=True),
     "no_actions_updates": _rule("maintenance", "info", "high", HARDENING, optional=True),
+    "unknown_key": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "invalid_matrix": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "invalid_glob": _rule("reliability", "warn", "medium", HARDENING, optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

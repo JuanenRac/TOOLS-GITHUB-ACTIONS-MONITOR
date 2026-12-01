@@ -80,6 +80,9 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): o proprietário da ação difere numa letra de um conhecido. Verifique o proprietário letra a letra antes de confiar nele.
 - `lint.scripts.enabled`: com `hidden_unicode` ativa, são lidos também os scripts executados e os de `.github`.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nada mantém atualizadas as actions do repositório. Adicione uma entrada github-actions em .github/dependabot.yml, ou use o Renovate.
+- `unknown_key` (`lint.rules.unknown_key.enabled`): uma chave que o GitHub não conhece nesse sítio. Verifique a ortografia e a indentação da chave.
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): uma matriz que o GitHub não consegue expandir. Dê a cada eixo uma lista não vazia e exclua apenas eixos que existam.
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`): um filtro de ramo ou caminho que assim não pode corresponder. Corrija o padrão; não combine um filtro com a forma -ignore nem use só negações.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

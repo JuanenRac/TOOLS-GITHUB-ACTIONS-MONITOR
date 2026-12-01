@@ -80,6 +80,9 @@
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
 - `lint.scripts.enabled`: 启用 `hidden_unicode` 时，也读取被运行的脚本和 `.github` 下的脚本。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：没有任何机制让仓库的 action 保持最新。在 .github/dependabot.yml 中添加 github-actions 条目，或使用 Renovate
+- `unknown_key` (`lint.rules.unknown_key.enabled`)：此位置存在 GitHub 不认识的键。检查该键的拼写和缩进
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`)：GitHub 无法展开的矩阵。为每个维度提供非空列表，并且只排除存在的维度
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`)：按现有写法无法匹配的分支或路径过滤器。修正模式；不要同时使用过滤器及其 -ignore 形式，也不要只写否定项
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 

@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: shape of the file** (`lint.rules.<rule>.enabled`, off): unknown keys, matrices GitHub cannot expand and branch or path filters that cannot match.
 - **Workflow linter: missing action updates** (`lint.rules.no_actions_updates.enabled`, off): a repository that uses actions and has neither a Dependabot entry for github-actions nor Renovate.
 - **Workflow linter: hidden characters in scripts** (`lint.scripts.enabled`, off): the rule `hidden_unicode` also reads the scripts the workflows run.
 - **Workflow linter: 6 optional rules about files that cannot do what they say** (`lint.rules.<rule>.enabled`, all off): a job that needs or reads a job that is not there, an expression that reads a missing step, two steps with the same id, a schedule GitHub cannot follow, a popular action on a retired Node and an action owner one letter away from a popular one.

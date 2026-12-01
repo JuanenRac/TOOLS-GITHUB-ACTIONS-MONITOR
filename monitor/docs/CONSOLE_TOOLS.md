@@ -80,6 +80,9 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): the owner of the action is one letter away from a popular one. Check the owner letter by letter before trusting it.
 - `lint.scripts.enabled`: with `hidden_unicode` on, the scripts the workflows run and the ones under `.github` are read too.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nothing keeps the actions of the repository up to date. Add a github-actions entry to .github/dependabot.yml, or use Renovate.
+- `unknown_key` (`lint.rules.unknown_key.enabled`): a key that GitHub does not know in this place. Check the spelling and the indentation of the key.
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): a matrix that GitHub cannot expand. Give every axis a non-empty list, and exclude only axes that exist.
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`): a branch or path filter that cannot match as written. Fix the pattern; do not combine a filter with its -ignore form, nor use only negations.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

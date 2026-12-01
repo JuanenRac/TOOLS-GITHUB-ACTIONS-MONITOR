@@ -80,6 +80,9 @@
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
 - `lint.scripts.enabled`: `hidden_unicode` がオンのとき、実行されるスクリプトと `.github` 配下のスクリプトも読みます。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：リポジトリのアクションを最新に保つ仕組みがありません。.github/dependabot.yml に github-actions の項目を追加するか、Renovate を使ってください
+- `unknown_key` (`lint.rules.unknown_key.enabled`)：この場所で GitHub が知らないキーがあります。キーの綴りとインデントを確認してください
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`)：GitHub が展開できない matrix です。各軸に空でないリストを指定し、exclude には存在する軸だけを使ってください
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`)：このままでは一致しないブランチまたはパスのフィルターです。パターンを直してください。フィルターと -ignore 形式を併用せず、否定だけを指定しないでください
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

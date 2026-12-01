@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: forma del fichero** (`lint.rules.<rule>.enabled`, apagado): claves desconocidas, matrices que GitHub no puede expandir y filtros de rama o ruta que no pueden casar.
 - **Linter de workflows: actions sin actualizar** (`lint.rules.no_actions_updates.enabled`, apagado): un repositorio que usa actions y no tiene entrada de Dependabot para github-actions ni Renovate.
 - **Linter de workflows: caracteres ocultos en scripts** (`lint.scripts.enabled`, apagado): la regla `hidden_unicode` lee además los scripts que ejecutan los workflows.
 - **Revisor de workflows: 6 reglas opcionales sobre ficheros que no pueden hacer lo que dicen** (`lint.rules.<rule>.enabled`, todas apagadas): un trabajo que necesita o lee otro que no existe, una expresión que lee un paso ausente, dos pasos con el mismo id, una programación que GitHub no puede cumplir, una acción popular con un Node retirado y un propietario de acción a una letra de uno popular.

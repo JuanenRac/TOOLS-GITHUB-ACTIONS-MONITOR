@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：文件结构**（`lint.rules.<rule>.enabled`，关闭）：未知的键、无法展开的矩阵，以及无法匹配的分支或路径过滤器。
 - **工作流检查器：缺少 action 更新**（`lint.rules.no_actions_updates.enabled`，关闭）：使用了 action，却既没有针对 github-actions 的 Dependabot 条目，也没有 Renovate 的仓库。
 - **工作流检查器：脚本中的隐藏字符**（`lint.scripts.enabled`，关闭）：`hidden_unicode` 规则也会读取工作流运行的脚本。
 - **工作流检查：新增 6 条可选规则，针对无法按其所写执行的文件**（`lint.rules.<rule>.enabled`，全部关闭）：依赖或读取不存在作业的作业、读取缺失步骤的表达式、两个 id 相同的步骤、GitHub 无法执行的计划、仍使用已停用 Node 的常用操作，以及与知名所有者只差一个字母的操作所有者。

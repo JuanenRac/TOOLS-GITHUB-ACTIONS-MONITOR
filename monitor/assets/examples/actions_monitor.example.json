@@ -942,6 +942,18 @@
         "enabled": false,
         "severity": "info"
       },
+      "unknown_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_matrix": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_glob": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

@@ -130,6 +130,9 @@ def expectation(rule, detail=""):
         "outdated_action": (detail, "<current major version>"),
         "typosquat_action": (detail, "<owner checked letter by letter>"),
         "no_actions_updates": ("", 'package-ecosystem: github-actions'),
+        "unknown_key": (detail, '<a key GitHub knows>'),
+        "invalid_matrix": (detail, 'name: [a, b]'),
+        "invalid_glob": (detail, '<a filter GitHub can match>'),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

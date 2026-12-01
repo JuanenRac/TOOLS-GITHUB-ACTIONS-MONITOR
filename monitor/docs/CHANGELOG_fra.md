@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : forme du fichier** (`lint.rules.<rule>.enabled`, désactivé) : clés inconnues, matrices impossibles à développer et filtres de branche ou de chemin qui ne peuvent pas correspondre.
 - **Linter de workflows : actions sans mises à jour** (`lint.rules.no_actions_updates.enabled`, désactivé) : un dépôt qui utilise des actions sans entrée Dependabot pour github-actions ni Renovate.
 - **Linter de workflows : caractères cachés dans les scripts** (`lint.scripts.enabled`, désactivé) : la règle `hidden_unicode` lit aussi les scripts que les workflows exécutent.
 - **Analyseur de workflows : 6 règles facultatives sur les fichiers qui ne peuvent pas faire ce qu'ils disent** (`lint.rules.<rule>.enabled`, toutes désactivées) : un job qui requiert ou lit un job absent, une expression qui lit une étape manquante, deux étapes avec le même id, une planification que GitHub ne peut pas suivre, une action répandue sur un Node retiré et un propriétaire d'action à une lettre d'un propriétaire connu.
