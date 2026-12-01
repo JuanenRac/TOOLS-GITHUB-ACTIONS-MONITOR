@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -19,7 +20,7 @@ from github_actions_monitor.accounts import accounts_supervisor  # noqa: E402
 from github_actions_monitor.app import actions_monitor as am  # noqa: E402
 from github_actions_monitor.cli import terminal  # noqa: E402
 from github_actions_monitor.security import auth, auth_http, localguard  # noqa: E402
-from github_actions_monitor.storage import factory  # noqa: E402
+from github_actions_monitor.storage import backup, factory  # noqa: E402
 
 PHRASE = "correct horse battery"
 CFG = auth.settings({"auth": {"enabled": True}})
@@ -89,6 +90,34 @@ class OwnPassword(unittest.TestCase):
         for _ in range(CFG["max_failed_logins"] + 2):
             self.assertEqual(self.change("nope", local=True), "invalid_credentials")
         self.assertEqual(self.change(PHRASE, local=True), "")
+
+
+class CopyWithoutHashes(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        self.base = Path(folder.name)
+
+    def store(self, name):
+        storage = factory.create_storage({"backend": "file", "path": str(self.base / name)})
+        self.addCleanup(storage.close)
+        return storage
+
+    def test_only_an_encrypted_package_carries_the_password_hashes(self):
+        source = self.store("a")
+        auth.create_user(source, "ana", PHRASE, "admin")
+        held = source.get_record("users", "ana")["hash"]
+        backup.write_package(source, self.base / "plain.zip")
+        with zipfile.ZipFile(self.base / "plain.zip") as bundle:
+            self.assertNotIn(held, bundle.read(backup.DUMP).decode("utf-8"))
+        backup.write_package(source, self.base / "full.zip", password_hashes=True)      # what an encrypted package holds before it is sealed
+        with zipfile.ZipFile(self.base / "full.zip") as bundle:
+            self.assertIn(held, bundle.read(backup.DUMP).decode("utf-8"))
+        fresh = self.store("b")
+        backup.restore_backup(self.base / "plain.zip", fresh)
+        self.assertIsNone(fresh.get_record("users", "ana"), "no user that nobody can sign in as")
+        backup.restore_backup(self.base / "plain.zip", source, force=True)
+        self.assertEqual(source.get_record("users", "ana")["hash"], held)
 
 
 if __name__ == "__main__":
