@@ -36,6 +36,8 @@ Ce que GitHub refuse ou ne répond pas est listé comme **non vérifié**, jamai
 
 `posture.profile` vaut basic ou strict. `posture.types` donne à des motifs un type (`standard`, `library`, `internal`, `sandbox`) avec sa référence ; `posture.skip` écarte des contrôles. `posture.release_branches` sont des motifs de branches à protéger. `posture.deploy_max_days` et `posture.stored_max_days` fixent les âges. Désactivés tant que vous ne les demandez pas : `posture.audit_log` (journal d'audit, GitHub Enterprise), `posture.review_sample` (changements fusionnés sans approbation), `posture.runner_runs` (étape de durcissement réellement exécutée). `posture.releases` surveille fichiers remplacés et étiquettes déplacées ; `posture.release_window` fixe les heures.
 
+`posture.ignore_owner_admin` (activé) : sur un dépôt d'un compte personnel, où vous êtes le seul administrateur, les administrateurs ne comptent pas comme un contournement de la protection d'une branche.
+
 ## Où le voir
 
 L'onglet Sécurité des sentinelles montre les constats, la maturité de la chaîne de sécurité de chaque dépôt, un historique par jour et les autorisations. `posture.alerts` place chaque constat dans Alertes, où il peut être mis en sourdine. API : `GET /api/posture`. Ligne de commande :

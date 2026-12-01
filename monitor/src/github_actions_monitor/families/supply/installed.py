@@ -15,7 +15,9 @@ SPDX_NAME = "github_actions_monitor.spdx.json"
 ZIP_NAME = "github_actions_monitor.zip"
 REPO = "JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR"
 PREFIX = "./github_actions_monitor/"
-NO_NETWORK = ("dial tcp", "could not resolve", "no such host", "connection refused", "timeout", "gh auth login", "network")
+NO_NETWORK = ("dial tcp", "could not resolve", "no such host", "connection refused", "timeout", "gh auth login", "network", "unknown flag")      # an old gh without the options below cannot ask: not checked, never invalid
+SIGNER_WORKFLOW = f"{REPO}/.github/workflows/release-build.yml"
+SOURCE_REF = "refs/heads/main"
 
 
 def compare_installed(folder, root=None, version=TOOL_VERSION):
@@ -54,7 +56,7 @@ def attestation(folder, runner=None):
         return "not_checked"
     runner = runner or (lambda command: subprocess.run(command, capture_output=True, text=True, timeout=120, creationflags=0x08000000 if os.name == "nt" else 0))
     try:
-        done = runner(["gh", "attestation", "verify", str(target), "--repo", REPO])
+        done = runner(["gh", "attestation", "verify", str(target), "--repo", REPO, "--signer-workflow", SIGNER_WORKFLOW, "--source-ref", SOURCE_REF])      # not any workflow of any branch of the repository
     except (OSError, subprocess.SubprocessError):
         return "not_checked"
     if done.returncode == 0:

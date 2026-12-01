@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "Jours et heures en UTC, p. ex. 1-5 07-19 (1 = lundi) ; vide = à tout moment.",
  "cfg.f.posture.release_branches": "Branches de version",
  "cfg.h.posture.release_branches": "Motifs de branches à protéger comme la branche par défaut.",
+ "cfg.f.posture.ignore_owner_admin": "Votre propre rôle d'administrateur n'est pas un contournement",
+ "cfg.h.posture.ignore_owner_admin": "Sur un dépôt d'un compte personnel, le seul administrateur est vous ; « les administrateurs peuvent contourner la protection » n'est donc pas signalé. Les organisations ne sont pas concernées. Activé par défaut.",
  "cfg.f.posture.deploy_max_days": "Âge maximal des clés de déploiement",
  "cfg.h.posture.deploy_max_days": "Jours au-delà desquels une clé est ancienne.",
  "cfg.f.posture.stored_max_days": "Âge maximal des secrets enregistrés",

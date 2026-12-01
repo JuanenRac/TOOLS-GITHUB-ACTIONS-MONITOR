@@ -158,12 +158,13 @@ def alerts(config, account, failed):
 
 # --- the loop and the network ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-def run_ticks(config, data, failed):
-    """Every tick of every part; one that raises is handed to `failed(name, error)` and the others still run."""
+def run_ticks(config, data, failed, timed=None):
+    """Every tick of every part; one that raises is handed to `failed(name, error)` and the others still run. `timed(name)` is a context manager around each one (to name the slow ones)."""
     for family in all_families():
         for tick in family.ticks:
             try:
-                tick(config, data)
+                with timed(f"family.{family.name}") if timed else contextlib.nullcontext():
+                    tick(config, data)
             except Exception as error:      # noqa: BLE001 - a part never stops the loop
                 failed(f"family.{family.name}", error)
 

@@ -36,6 +36,8 @@ Was GitHub verweigert oder nicht beantwortet, erscheint als **nicht geprüft**, 
 
 `posture.profile` ist basic oder strict. `posture.types` ordnet Mustern eine Art zu (`standard`, `library`, `internal`, `sandbox`) mit eigener Grundlinie; `posture.skip` lässt Prüfungen aus. `posture.release_branches` sind Muster zu schützender Branches. `posture.deploy_max_days` und `posture.stored_max_days` legen Alter fest. Erst auf Wunsch: `posture.audit_log` (Audit-Log, GitHub Enterprise), `posture.review_sample` (ohne Genehmigung gemergte Änderungen), `posture.runner_runs` (tatsächlich ausgeführter Härtungsschritt). `posture.releases` überwacht ersetzte Dateien und verschobene Tags; `posture.release_window` legt das Zeitfenster fest.
 
+`posture.ignore_owner_admin` (ein): in einem Repository eines persönlichen Kontos, wo Sie der einzige Administrator sind, zählen Administratoren nicht als Umgehung des Branch-Schutzes.
+
 ## Wo man es sieht
 
 Der Sicherheits-Reiter der Wächter zeigt Befunde, die Reife der Sicherheitskette je Repository, einen Tagesverlauf und die Berechtigungen. `posture.alerts` bringt jeden Befund zu den Warnungen, wo er stummgeschaltet werden kann. API: `GET /api/posture`. Befehlszeile:

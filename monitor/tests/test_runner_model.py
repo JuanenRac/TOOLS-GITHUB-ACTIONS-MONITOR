@@ -267,7 +267,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('path == "/api/runners/model"', inspect.getsource(am.Handler))
         self.assertEqual(auth.required_role("GET", "/api/runners/model"), "viewer")
         self.assertIn("/api/runners", am.LITE_PATHS)
-        self.assertEqual(inspect.getsource(am).count("credential_alerts() + score_alerts() + runner_alerts()"), 3)
+        self.assertEqual(inspect.getsource(am).count("credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts()"), 3)
         self.assertIn('("runner_model", lambda: spare and read_runner_jobs(config, data))', inspect.getsource(am.maintain_extras))
 
     def test_the_page_shows_the_model_in_the_advanced_tab(self):

@@ -28,6 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 PRODUCT = REPO / "monitor"
 PYODIDE = "0.28.3"
+PYODIDE_SRI = {"0.28.3": "sha384-4X7gSPzQ4pHfjTE5aBEPJAQcHu55sciq+NWO3OUOZ3zHSJhn4te9CBjUyRSr+nei"}      # the hash of pyodide.js of each version this tool may publish
 FORBIDDEN = re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}")
 
 SHIM = """<script>
@@ -63,7 +64,7 @@ LINT_PAGE = """<!doctype html>
 <textarea id="text" aria-label="workflow file" placeholder="Paste a workflow file"></textarea>
 <p><button id="go" type="button" disabled>Loading Python...</button></p>
 <div id="out" role="status"></div>
-<script src="https://cdn.jsdelivr.net/pyodide/v%(version)s/full/pyodide.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v%(version)s/full/pyodide.js" integrity="%(integrity)s" crossorigin="anonymous"></script>
 <script>
 (async function(){
   const go=document.getElementById("go"),out=document.getElementById("out");
@@ -131,7 +132,7 @@ def lint_site(target, version):
                 if path.is_file() and path.suffix in (".py", ".json"):
                     archive.write(path, path.relative_to(PRODUCT).as_posix())
     (target / "monitor.zip").write_bytes(buffer.getvalue())
-    (target / "index.html").write_text(LINT_PAGE % {"version": version}, encoding="utf-8", newline="\n")
+    (target / "index.html").write_text(LINT_PAGE % {"version": version, "integrity": PYODIDE_SRI[version]}, encoding="utf-8", newline="\n")
 
 
 def build(out, port, version=PYODIDE, wait=90):
@@ -181,6 +182,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not re.fullmatch(r"\d+\.\d+\.\d+", args.pyodide):
         raise SystemExit("make_public_demo: the version of Pyodide is X.Y.Z")
+    if args.pyodide not in PYODIDE_SRI:
+        raise SystemExit("make_public_demo: add the hash of pyodide.js of that version to PYODIDE_SRI first")
     index = build(args.out, args.port, args.pyodide)
     print(f"DEMO_SITE=WRITTEN {args.out} ({len(index)} answers)")
     return 0

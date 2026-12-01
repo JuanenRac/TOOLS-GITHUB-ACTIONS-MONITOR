@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "Días y horas en UTC, como 1-5 07-19 (1 = lunes); vacío = cualquiera.",
  "cfg.f.posture.release_branches": "Ramas de versión",
  "cfg.h.posture.release_branches": "Patrones de ramas que deben protegerse como la principal.",
+ "cfg.f.posture.ignore_owner_admin": "El propio administrador no es un atajo",
+ "cfg.h.posture.ignore_owner_admin": "En un repositorio de una cuenta personal el único administrador es usted, así que no se avisa de que \"los administradores pueden saltarse la protección\". No afecta a las organizaciones. Activado por defecto.",
  "cfg.f.posture.deploy_max_days": "Edad máxima de claves de despliegue",
  "cfg.h.posture.deploy_max_days": "Días a partir de los cuales una clave es antigua.",
  "cfg.f.posture.stored_max_days": "Edad máxima de los secretos guardados",

@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "Tage und Stunden in UTC, z. B. 1-5 07-19 (1 = Montag); leer = jederzeit.",
  "cfg.f.posture.release_branches": "Release-Branches",
  "cfg.h.posture.release_branches": "Muster von Branches, die wie der Standard-Branch geschützt sein müssen.",
+ "cfg.f.posture.ignore_owner_admin": "Eigener Administrator ist kein Umweg",
+ "cfg.h.posture.ignore_owner_admin": "In einem Repository eines persönlichen Kontos sind Sie der einzige Administrator, daher wird \"Administratoren können den Schutz umgehen\" nicht gemeldet. Organisationen sind nicht betroffen. Standardmäßig ein.",
  "cfg.f.posture.deploy_max_days": "Höchstalter von Deploy-Schlüsseln",
  "cfg.h.posture.deploy_max_days": "Tage, nach denen ein Schlüssel als alt gilt.",
  "cfg.f.posture.stored_max_days": "Höchstalter gespeicherter Secrets",

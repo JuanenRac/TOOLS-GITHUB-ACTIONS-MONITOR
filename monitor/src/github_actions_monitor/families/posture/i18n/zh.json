@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "UTC 的日期和小时,如 1-5 07-19(1 为周一);留空表示任意时间。",
  "cfg.f.posture.release_branches": "发布分支",
  "cfg.h.posture.release_branches": "须与默认分支同样受保护的分支模式。",
+ "cfg.f.posture.ignore_owner_admin": "本人的管理员身份不算绕过途径",
+ "cfg.h.posture.ignore_owner_admin": "个人账户的仓库中唯一的管理员就是您本人，因此不再报告“管理员可以绕过保护”。组织不受影响。默认开启。",
  "cfg.f.posture.deploy_max_days": "部署密钥年龄上限",
  "cfg.h.posture.deploy_max_days": "超过该天数视为过旧。",
  "cfg.f.posture.stored_max_days": "已存密钥年龄上限",

@@ -114,7 +114,8 @@ jobs:
         with:
           python-version: "3.13"
       - name: The optional packages of the terminal views
-        run: python -m pip install -r .github/ci-requirements.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r .github/release-requirements.txt
       - name: Unit tests, clean install and the files
         shell: bash
         env:

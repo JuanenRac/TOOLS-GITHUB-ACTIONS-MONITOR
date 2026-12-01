@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "Giorni e ore in UTC, es. 1-5 07-19 (1 = lunedì); vuoto = sempre.",
  "cfg.f.posture.release_branches": "Rami di rilascio",
  "cfg.h.posture.release_branches": "Modelli di rami da proteggere come quello predefinito.",
+ "cfg.f.posture.ignore_owner_admin": "Il proprio amministratore non è una scorciatoia",
+ "cfg.h.posture.ignore_owner_admin": "In un repository di un account personale l'unico amministratore è lei, quindi non si segnala che \"gli amministratori possono saltare la protezione\". Le organizzazioni non cambiano. Attivo per impostazione predefinita.",
  "cfg.f.posture.deploy_max_days": "Età massima delle chiavi di distribuzione",
  "cfg.h.posture.deploy_max_days": "Giorni oltre i quali una chiave è vecchia.",
  "cfg.f.posture.stored_max_days": "Età massima dei segreti salvati",
