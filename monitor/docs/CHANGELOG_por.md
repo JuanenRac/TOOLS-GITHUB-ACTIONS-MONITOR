@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **Linter de workflows: workflows reutilizáveis** (`lint.rules.<rule>.enabled`, desligado): o chamador face ao que o chamado declara, e entradas ou segredos lidos sem declaração.
 - **Linter de workflows: três perguntas por job** (`--questions`): quem o pode iniciar, de quem recebe conteúdo e se corre, cada uma provada, suposta ou desconhecida.
 - **Linter de workflows: barreiras** (`lint.simulate.enabled`, desligado): o `if:` de cada job é calculado para alguém de fora e os avisos atrás de uma barreira provada são só informação.
 - **Linter de workflows: caminhos de ataque** (`lint.rules.attack_path.enabled`, desligado): entrada, percurso e alcance no mesmo job, pontuados e marcados como provado, suposto ou desconhecido.

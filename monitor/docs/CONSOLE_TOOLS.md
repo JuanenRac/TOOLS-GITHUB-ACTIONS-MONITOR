@@ -91,6 +91,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `attack_path` (`lint.rules.attack_path.enabled`): an outsider has a path from a trigger to secrets, a writing token or your runner. Break one link: gate the job, do not take their content, or leave nothing to reach.
 - `lint.simulate.enabled`: findings behind a gate that an outsider cannot pass only inform.
 - `--questions` prints, for each job, who can start it, whose content it takes and whether it runs, each marked proven, assumed or unknown.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): a call of a reusable workflow does not match what it declares. Pass only declared inputs and secrets, pass the required ones and call a file that has workflow_call.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): a workflow reads an input or a secret that it does not declare. Declare it under workflow_call or workflow_dispatch, or correct the name.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

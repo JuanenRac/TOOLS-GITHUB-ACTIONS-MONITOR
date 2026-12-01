@@ -91,6 +91,8 @@
 - `attack_path` (`lint.rules.attack_path.enabled`)：部外者がトリガーからシークレット、書き込みトークン、ランナーまで到達する経路があります。どこかを断ち切ってください。ジョブに関門を置く、相手の内容を取り込まない、到達先をなくす
 - `lint.simulate.enabled`: 部外者が通れない関門の先の指摘は情報扱いになります。
 - `--questions` はジョブごとに、誰が起動できるか、誰の内容を取り込むか、実行されるかを、証明済み・推定・不明の別で表示します。
+- `reusable_call` (`lint.rules.reusable_call.enabled`)：再利用ワークフローの呼び出しが宣言と一致しません。宣言された入力とシークレットだけを渡し、必須のものを指定し、workflow_call を持つファイルを呼び出してください
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：宣言していない入力やシークレットをワークフローが参照しています。workflow_call か workflow_dispatch で宣言するか、名前を直してください
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

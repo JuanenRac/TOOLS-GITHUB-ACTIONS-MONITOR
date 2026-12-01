@@ -91,6 +91,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 - `attack_path` (`lint.rules.attack_path.enabled`): un tiers dispose d'un chemin d'un déclencheur vers les secrets, un jeton d'écriture ou votre runner. Coupez un maillon : protégez le job, ne prenez pas son contenu ou ne laissez rien à atteindre.
 - `lint.simulate.enabled` : les signalements derrière une barrière infranchissable pour un tiers sont informatifs.
 - `--questions` affiche pour chaque job qui peut le lancer, le contenu qu'il prend et s'il s'exécute, marqué prouvé, supposé ou inconnu.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): l'appel d'un workflow réutilisable ne correspond pas à ce qu'il déclare. Ne passez que des entrées et secrets déclarés, passez les obligatoires et appelez un fichier avec workflow_call.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): un workflow lit une entrée ou un secret qu'il ne déclare pas. Déclarez-le sous workflow_call ou workflow_dispatch, ou corrigez le nom.
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : workflows réutilisables** (`lint.rules.<rule>.enabled`, désactivé) : l'appelant face aux déclarations de l'appelé, et entrées ou secrets lus sans déclaration.
 - **Linter de workflows : trois questions par job** (`--questions`) : qui peut le lancer, quel contenu il prend et s'il s'exécute, chacune prouvée, supposée ou inconnue.
 - **Linter de workflows : barrières** (`lint.simulate.enabled`, désactivé) : le `if:` de chaque job est calculé pour un tiers et les signalements derrière une barrière prouvée sont informatifs.
 - **Linter de workflows : chemins d'attaque** (`lint.rules.attack_path.enabled`, désactivé) : entrée, parcours et portée dans le même job, notés et marqués prouvé, supposé ou inconnu.

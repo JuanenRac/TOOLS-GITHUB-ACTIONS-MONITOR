@@ -87,6 +87,8 @@ RULES = {      # the order is the one of the settings screen
     "unknown_function": _rule("reliability", "warn", "medium", HARDENING, optional=True),
     "unreachable_job": _rule("reliability", "info", "medium", HARDENING, optional=True),
     "attack_path": _rule("triggers", "bad", "medium", HARDENING, optional=True),
+    "reusable_call": _rule("reliability", "warn", "high", HARDENING, optional=True),
+    "undeclared_reference": _rule("reliability", "warn", "medium", HARDENING, optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

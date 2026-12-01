@@ -161,6 +161,18 @@ class Questions(unittest.TestCase):
         with repo({".github/workflows/ci.yml": text}) as folder:
             self.assertEqual(lw.main(["--questions", folder]), 0)
 
+class Calls(unittest.TestCase):
+    def test_caller_against_called(self):
+        called = ("on:\n  workflow_call:\n    inputs:\n      who:\n        required: true\n        type: string\n    secrets:\n      KEY:\n        required: false\njobs:\n  t:\n    runs-on: x\n"
+                  "    steps:\n      - run: echo ${{ inputs.who }} ${{ inputs.whom }} ${{ secrets.OTHER }} ${{ secrets.KEY }}\n")
+        caller = "on: [push]\njobs:\n  a:\n    uses: ./.github/workflows/called.yml\n    with:\n      wh: x\n  b:\n    uses: ./.github/workflows/none.yml\n"
+        with repo({".github/workflows/ci.yml": caller, ".github/workflows/called.yml": called}) as folder:
+            self.assertEqual(lw.lint_path(folder, rules_with()), [])
+            found = lw.lint_path(folder, rules_with("reusable_call", "undeclared_reference"))
+        self.assertEqual(sorted((f["rule"], f["detail"], f["kind"]) for f in found), [
+            ("reusable_call", "none.yml", "no_file"), ("reusable_call", "wh", "unknown_input"), ("reusable_call", "who", "missing_input"),
+            ("undeclared_reference", "OTHER", "secret"), ("undeclared_reference", "whom", "input")])
+
 
 if __name__ == "__main__":
     unittest.main()

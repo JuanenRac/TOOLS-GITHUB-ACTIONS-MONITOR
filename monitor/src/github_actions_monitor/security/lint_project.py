@@ -5,9 +5,9 @@
 Every one is optional (off until `lint.rules.<rule>.enabled`)."""
 import re
 
-from github_actions_monitor.security import lint_attack, lint_model, lint_tree
+from github_actions_monitor.security import lint_attack, lint_calls, lint_model, lint_tree
 
-RULES = ("no_actions_updates", "action_metadata")
+RULES = ("no_actions_updates", "action_metadata", "reusable_call", "undeclared_reference")
 RUNTIMES = ("node20", "node24", "composite", "docker")
 MAX_ACTIONS = 20
 DEPENDABOT = (".github/dependabot.yml", ".github/dependabot.yaml")
@@ -102,4 +102,9 @@ def scan(texts, read, rules):
     if _on(rules, "action_metadata"):
         for path, text in action_texts(texts, read):
             out += [_finding(rules, "action_metadata", path, line, what, kind=kind) for line, what, kind in action_problems(text)]
+    if _on(rules, "reusable_call"):
+        out += [_finding(rules, "reusable_call", ".github/workflows/" + name, line, what, kind=kind) for name, line, what, kind in lint_calls.reusable_problems(texts)]
+    if _on(rules, "undeclared_reference"):
+        for name in sorted(texts):
+            out += [_finding(rules, "undeclared_reference", ".github/workflows/" + name, line, what, kind=kind) for line, what, kind in lint_calls.undeclared(texts[name])]
     return lint_model.seal(out)

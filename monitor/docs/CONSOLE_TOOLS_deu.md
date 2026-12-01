@@ -91,6 +91,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `attack_path` (`lint.rules.attack_path.enabled`): ein Außenstehender hat einen Weg von einem Auslöser zu Secrets, einem schreibenden Token oder deinem Runner. Unterbrich ein Glied: sichere den Job ab, übernimm keine fremden Inhalte oder lass nichts Erreichbares.
 - `lint.simulate.enabled`: Befunde hinter einer für Außenstehende unpassierbaren Schranke informieren nur.
 - `--questions` zeigt je Job, wer ihn starten kann, wessen Inhalt er nimmt und ob er läuft, jeweils belegt, angenommen oder unbekannt.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): ein Aufruf eines wiederverwendbaren Workflows passt nicht zu dessen Deklaration. Übergib nur deklarierte Eingaben und Secrets, alle erforderlichen, und rufe eine Datei mit workflow_call auf.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): ein Workflow liest eine Eingabe oder ein Secret, das er nicht deklariert. Deklariere es unter workflow_call oder workflow_dispatch oder korrigiere den Namen.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

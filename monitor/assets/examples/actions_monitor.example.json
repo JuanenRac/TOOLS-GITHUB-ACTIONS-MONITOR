@@ -980,6 +980,14 @@
         "enabled": false,
         "severity": "bad"
       },
+      "reusable_call": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "undeclared_reference": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

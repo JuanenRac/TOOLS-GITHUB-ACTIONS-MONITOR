@@ -91,6 +91,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `attack_path` (`lint.rules.attack_path.enabled`): un estraneo ha un percorso da un trigger a segreti, un token con scrittura o il tuo runner. Spezza un anello: metti un controllo al job, non prendere i suoi contenuti o non lasciare nulla da raggiungere.
 - `lint.simulate.enabled`: le segnalazioni dietro uno sbarramento invalicabile per un estraneo sono solo informative.
 - `--questions` mostra per ogni job chi può avviarlo, di chi prende il contenuto e se gira, marcando provato, presunto o ignoto.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): la chiamata a un workflow riutilizzabile non corrisponde a ciò che dichiara. Passa solo input e segreti dichiarati, passa quelli obbligatori e chiama un file con workflow_call.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): un workflow legge un input o un segreto che non dichiara. Dichiaralo in workflow_call o workflow_dispatch, oppure correggi il nome.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

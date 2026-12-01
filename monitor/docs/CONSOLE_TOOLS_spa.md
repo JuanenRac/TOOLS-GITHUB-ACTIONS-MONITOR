@@ -91,6 +91,8 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `attack_path` (`lint.rules.attack_path.enabled`): alguien de fuera tiene un camino desde un disparador hasta secretos, un token con escritura o tu runner. Rompe un eslabón: pon una puerta al job, no tomes su contenido o no dejes nada que alcanzar.
 - `lint.simulate.enabled`: los avisos tras una puerta que alguien de fuera no puede pasar solo informan.
 - `--questions` muestra por cada job quién puede arrancarlo, de quién toma contenido y si corre, marcando probado, supuesto o desconocido.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): una llamada a un workflow reutilizable no coincide con lo que este declara. Pasa solo entradas y secretos declarados, pasa los obligatorios y llama a un fichero con workflow_call.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): un workflow lee una entrada o un secreto que no declara. Decláralo en workflow_call o workflow_dispatch, o corrige el nombre.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

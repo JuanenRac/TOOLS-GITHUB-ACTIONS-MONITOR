@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Linter dei workflow: workflow riutilizzabili** (`lint.rules.<rule>.enabled`, spento): il chiamante rispetto a quanto dichiara il chiamato, e input o segreti letti senza dichiarazione.
 - **Linter dei workflow: tre domande per job** (`--questions`): chi può avviarlo, di chi prende il contenuto e se gira, ciascuna provata, presunta o ignota.
 - **Linter dei workflow: sbarramenti** (`lint.simulate.enabled`, spento): l'`if:` di ogni job è calcolato per un estraneo e le segnalazioni dietro uno sbarramento provato sono solo informative.
 - **Linter dei workflow: percorsi di attacco** (`lint.rules.attack_path.enabled`, spento): ingresso, percorso e portata nello stesso job, con punteggio e marcati come provato, presunto o ignoto.
