@@ -94,3 +94,7 @@ Las expresiones que escribes se rechazan si pasan de 200 caracteres, repiten un 
 ## Ignorar y filtrar
 
 `--ignore ci.yml:unpinned_uses:6` omite un sitio, `--exclude-path 'release*'` unos ficheros, `--exclude-message 'actions/'` hallazgos por su texto. La línea de comentario `# monitor-lint: ignore-file no_timeout` silencia una regla en todo el fichero.
+
+## Línea base
+
+Adopta el linter sin ruido: `--write-baseline lint_baseline.json` una vez y después `--baseline lint_baseline.json`. Un hallazgo se reconoce aunque el fichero se edite en otro sitio.

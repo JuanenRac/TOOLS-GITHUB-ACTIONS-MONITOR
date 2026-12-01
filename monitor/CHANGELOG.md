@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Workflow linter: baseline.** `--write-baseline FILE` records what is there today and `--baseline FILE` shows only what is new. A baseline with a mistake hides nothing.
 - **Workflow linter: ignore by position and filter.** `--ignore FILE:RULE[:LINE[:COL]]`, `--exclude-path`, `--exclude-message`, the comment `# monitor-lint: ignore-file RULE`, and `line` and `message` in the exemptions of the policy file.
 - **Workflow linter: sensitivity and confidence.** `--sensitivity` (auditor, pedantic, regular) and `--min-confidence`, also as `sensitivity` and `min_confidence` of the policy file. Nothing is hidden unless asked.
 - **Workflow linter: safer configuration.** An expression written by the person is checked before it is used; a mistyped entry of `lint.ignore` is reported instead of being dropped in silence; a linked workflow file that leaves the scanned folder is not read.

@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "écarter le constat à FICHIER:RÈGLE[:LIGNE[:COL]]",
  "lint.help_exclude_path": "écarter les fichiers correspondant à ce motif",
  "lint.help_exclude_message": "écarter les constats dont le texte correspond à cette expression",
- "lint.bad_filter": "Filtre non compris, rien n'a été lu : {text}"
+ "lint.bad_filter": "Filtre non compris, rien n'a été lu : {text}",
+ "lint.help_baseline": "montrer seulement les constats absents de ce fichier de référence",
+ "lint.help_write_baseline": "écrire les constats actuels dans un fichier de référence",
+ "lint.bad_baseline": "Référence {name} inutilisable ({reason}) ; rien n'a été masqué ni lu.",
+ "lint.baseline_written": "{n} constat(s) écrits dans {name}."
 }

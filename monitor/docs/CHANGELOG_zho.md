@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：基线。** `--write-baseline FILE` 记录现状，`--baseline FILE` 只显示新增内容。有错误的基线不会隐藏任何内容。
 - **工作流检查器：按位置忽略与过滤。** `--ignore FILE:RULE[:LINE[:COL]]`、`--exclude-path`、`--exclude-message`、注释 `# monitor-lint: ignore-file RULE`，以及策略豁免中的 `line` 和 `message`。
 - **工作流检查器：敏感度与置信度。** `--sensitivity`（auditor、pedantic、regular）和 `--min-confidence`，也可用策略文件中的 `sensitivity` 与 `min_confidence`。未指定时不隐藏任何内容。
 - **工作流检查器：配置更安全。** 用户编写的正则表达式在使用前会先检查；`lint.ignore` 中写错的条目会被报告，而不是静默丢弃；指向扫描文件夹之外的链接工作流文件不会被读取。

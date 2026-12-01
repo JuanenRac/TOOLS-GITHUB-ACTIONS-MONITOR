@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "FILE:RULE[:LINE[:COL]] の指摘を除外",
  "lint.help_exclude_path": "このパターンに一致するファイルを除外",
  "lint.help_exclude_message": "本文がこの正規表現に一致する指摘を除外",
- "lint.bad_filter": "フィルターを解釈できないため、何も読みませんでした: {text}"
+ "lint.bad_filter": "フィルターを解釈できないため、何も読みませんでした: {text}",
+ "lint.help_baseline": "このベースラインにない指摘だけを表示",
+ "lint.help_write_baseline": "現在の指摘をベースラインファイルに書き出す",
+ "lint.bad_baseline": "ベースライン {name} は使用できません（{reason}）。何も隠さず、読み込みもしていません。",
+ "lint.baseline_written": "{n} 件の指摘を {name} に書き出しました。"
 }

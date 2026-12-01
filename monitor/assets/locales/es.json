@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "omitir el hallazgo en FICHERO:REGLA[:LÍNEA[:COL]]",
  "lint.help_exclude_path": "omitir los ficheros que coinciden con este patrón",
  "lint.help_exclude_message": "omitir hallazgos cuyo texto coincide con esta expresión",
- "lint.bad_filter": "Filtro no entendido, no se leyó nada: {text}"
+ "lint.bad_filter": "Filtro no entendido, no se leyó nada: {text}",
+ "lint.help_baseline": "mostrar solo los hallazgos que no están en este fichero de línea base",
+ "lint.help_write_baseline": "escribir lo que se encuentra ahora en un fichero de línea base",
+ "lint.bad_baseline": "Línea base {name} no utilizable ({reason}); no se ocultó ni leyó nada.",
+ "lint.baseline_written": "{n} hallazgo(s) escritos en {name}."
 }

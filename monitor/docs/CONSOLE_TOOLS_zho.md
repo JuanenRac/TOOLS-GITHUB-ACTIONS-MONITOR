@@ -94,3 +94,7 @@
 ## 忽略与过滤
 
 `--ignore ci.yml:unpinned_uses:6` 略去一处，`--exclude-path 'release*'` 略去文件，`--exclude-message 'actions/'` 按文本略去结果。注释行 `# monitor-lint: ignore-file no_timeout` 在整个文件中关闭某条规则。
+
+## 基线
+
+无噪声地采用检查器：先运行一次 `--write-baseline lint_baseline.json`，之后使用 `--baseline lint_baseline.json`。文件其他位置被修改后，结果仍能识别。

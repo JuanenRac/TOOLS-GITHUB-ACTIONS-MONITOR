@@ -94,3 +94,7 @@
 ## 無視とフィルター
 
 `--ignore ci.yml:unpinned_uses:6` は 1 か所を、`--exclude-path 'release*'` はファイルを、`--exclude-message 'actions/'` は本文で指摘を除外します。コメント行 `# monitor-lint: ignore-file no_timeout` はファイル全体で規則を無効にします。
+
+## ベースライン
+
+ノイズなしで導入できます。最初に `--write-baseline lint_baseline.json`、以後は `--baseline lint_baseline.json`。他の場所を編集しても指摘は識別されます。

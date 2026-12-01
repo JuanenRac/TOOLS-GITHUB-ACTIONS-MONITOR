@@ -94,3 +94,7 @@ Eigene Ausdrücke werden abgelehnt, wenn sie länger als 200 Zeichen sind, eine 
 ## Ignorieren und filtern
 
 `--ignore ci.yml:unpinned_uses:6` lässt eine Stelle weg, `--exclude-path 'release*'` Dateien, `--exclude-message 'actions/'` Befunde nach Text. Die Kommentarzeile `# monitor-lint: ignore-file no_timeout` schaltet eine Regel für die ganze Datei stumm.
+
+## Baseline
+
+Den Linter ohne Lärm einführen: einmal `--write-baseline lint_baseline.json`, danach `--baseline lint_baseline.json`. Ein Befund wird auch nach Änderungen an anderer Stelle erkannt.

@@ -94,3 +94,7 @@ Le espressioni scritte da te vengono rifiutate se superano 200 caratteri, ripeto
 ## Ignorare e filtrare
 
 `--ignore ci.yml:unpinned_uses:6` esclude un punto, `--exclude-path 'release*'` alcuni file, `--exclude-message 'actions/'` risultati in base al testo. La riga di commento `# monitor-lint: ignore-file no_timeout` silenzia una regola in tutto il file.
+
+## Riferimento
+
+Adotta il linter senza rumore: `--write-baseline lint_baseline.json` una volta, poi `--baseline lint_baseline.json`. Un risultato viene riconosciuto anche dopo modifiche altrove.

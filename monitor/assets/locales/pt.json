@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "omitir o resultado em FICHEIRO:REGRA[:LINHA[:COL]]",
  "lint.help_exclude_path": "omitir os ficheiros que correspondem a este padrão",
  "lint.help_exclude_message": "omitir resultados cujo texto corresponde a esta expressão",
- "lint.bad_filter": "Filtro não compreendido, nada foi lido: {text}"
+ "lint.bad_filter": "Filtro não compreendido, nada foi lido: {text}",
+ "lint.help_baseline": "mostrar apenas os resultados que não estão neste ficheiro de linha de base",
+ "lint.help_write_baseline": "escrever o que é encontrado agora num ficheiro de linha de base",
+ "lint.bad_baseline": "Linha de base {name} inutilizável ({reason}); nada foi ocultado nem lido.",
+ "lint.baseline_written": "{n} resultado(s) escritos em {name}."
 }

@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "略去 文件:规则[:行[:列]] 处的结果",
  "lint.help_exclude_path": "略去匹配此模式的文件",
  "lint.help_exclude_message": "略去文本匹配此表达式的结果",
- "lint.bad_filter": "无法理解过滤条件，未读取任何内容：{text}"
+ "lint.bad_filter": "无法理解过滤条件，未读取任何内容：{text}",
+ "lint.help_baseline": "仅显示不在此基线文件中的结果",
+ "lint.help_write_baseline": "将当前结果写入基线文件",
+ "lint.bad_baseline": "基线 {name} 不可用（{reason}）；未隐藏或读取任何内容。",
+ "lint.baseline_written": "已将 {n} 条结果写入 {name}。"
 }

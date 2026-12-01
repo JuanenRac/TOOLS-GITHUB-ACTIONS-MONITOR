@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "den Befund bei DATEI:REGEL[:ZEILE[:SPALTE]] weglassen",
  "lint.help_exclude_path": "Dateien weglassen, die auf dieses Muster passen",
  "lint.help_exclude_message": "Befunde weglassen, deren Text auf diesen Ausdruck passt",
- "lint.bad_filter": "Filter nicht verstanden, nichts gelesen: {text}"
+ "lint.bad_filter": "Filter nicht verstanden, nichts gelesen: {text}",
+ "lint.help_baseline": "nur Befunde zeigen, die nicht in dieser Baseline-Datei stehen",
+ "lint.help_write_baseline": "die jetzigen Befunde in eine Baseline-Datei schreiben",
+ "lint.bad_baseline": "Baseline {name} nicht nutzbar ({reason}); nichts ausgeblendet oder gelesen.",
+ "lint.baseline_written": "{n} Befund(e) nach {name} geschrieben."
 }

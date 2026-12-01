@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "escludi il risultato in FILE:REGOLA[:RIGA[:COL]]",
  "lint.help_exclude_path": "escludi i file che corrispondono a questo schema",
  "lint.help_exclude_message": "escludi i risultati il cui testo corrisponde a questa espressione",
- "lint.bad_filter": "Filtro non compreso, non è stato letto nulla: {text}"
+ "lint.bad_filter": "Filtro non compreso, non è stato letto nulla: {text}",
+ "lint.help_baseline": "mostra solo i risultati assenti da questo file di riferimento",
+ "lint.help_write_baseline": "scrivi i risultati attuali in un file di riferimento",
+ "lint.bad_baseline": "Riferimento {name} non utilizzabile ({reason}); nulla è stato nascosto o letto.",
+ "lint.baseline_written": "{n} risultato/i scritti in {name}."
 }

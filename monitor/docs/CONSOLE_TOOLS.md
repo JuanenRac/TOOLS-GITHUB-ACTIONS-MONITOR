@@ -94,3 +94,7 @@ Expressions written by you are refused when they are longer than 200 characters,
 ## Ignoring and filtering
 
 `--ignore ci.yml:unpinned_uses:6` leaves out one place, `--exclude-path 'release*'` some files, `--exclude-message 'actions/'` findings by their text. The comment line `# monitor-lint: ignore-file no_timeout` silences a rule in the whole file.
+
+## Baseline
+
+Adopt the linter without noise: `--write-baseline lint_baseline.json` once, then `--baseline lint_baseline.json`. A finding is recognised after the file is edited elsewhere.

@@ -5548,5 +5548,9 @@
  "lint.help_ignore": "leave out the finding at FILE:RULE[:LINE[:COL]]",
  "lint.help_exclude_path": "leave out the files that match this pattern",
  "lint.help_exclude_message": "leave out findings whose text matches this expression",
- "lint.bad_filter": "Filter not understood, nothing was read: {text}"
+ "lint.bad_filter": "Filter not understood, nothing was read: {text}",
+ "lint.help_baseline": "show only the findings that are not in this baseline file",
+ "lint.help_write_baseline": "write what is found now to a baseline file",
+ "lint.bad_baseline": "Baseline {name} not usable ({reason}); nothing was hidden or read.",
+ "lint.baseline_written": "{n} finding(s) written to {name}."
 }

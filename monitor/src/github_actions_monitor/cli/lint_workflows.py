@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_baseline, lint_flow, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -565,6 +565,8 @@ def main(argv=None):
     ap.add_argument("--ignore", action="append", metavar="FILE:RULE[:LINE[:COL]]", default=[], help=i18n.t("lint.help_ignore"))
     ap.add_argument("--exclude-path", action="append", metavar="GLOB", default=[], help=i18n.t("lint.help_exclude_path"))
     ap.add_argument("--exclude-message", action="append", metavar="REGEX", default=[], help=i18n.t("lint.help_exclude_message"))
+    ap.add_argument("--baseline", metavar="FILE", help=i18n.t("lint.help_baseline"))
+    ap.add_argument("--write-baseline", metavar="FILE", help=i18n.t("lint.help_write_baseline"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
@@ -574,6 +576,13 @@ def main(argv=None):
     if wrong:      # a filter that is not understood never runs half
         print(i18n.t("lint.bad_filter", text=wrong[0][:80]), file=sys.stderr)
         return EXIT_NOT_READ
+    known = set()
+    if args.baseline:
+        try:
+            known = lint_baseline.load(args.baseline)
+        except ValueError as error:      # a baseline half understood would hide what it did not mean to
+            print(i18n.t("lint.bad_baseline", name=args.baseline, reason=str(error)[:80]), file=sys.stderr)
+            return EXIT_NOT_READ
     findings = []
     unread = 0
     health, rules = None, None
@@ -594,11 +603,19 @@ def main(argv=None):
         config = toolconfig.raw_config()
     for name in args.remote or []:
         found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health)
-        findings += found
+        findings += [dict(f, repo=name) for f in found]
         unread += 1 if failure else 0
     if health is not None:
         _say_maintenance(health.summary())
     findings = lint_ignore.keep(findings, specs, args.exclude_path, args.exclude_message, lambda rule: i18n.t("lint.rule." + rule))
+    if args.write_baseline:
+        try:
+            Path(args.write_baseline).write_text(lint_baseline.dump(findings), encoding="utf-8", newline="\n")
+        except OSError as error:
+            print(i18n.t("lint.bad_baseline", name=args.write_baseline, reason=type(error).__name__), file=sys.stderr)
+            return EXIT_NOT_READ
+        print(i18n.t("lint.baseline_written", n=len(findings), name=args.write_baseline), file=sys.stderr)
+    findings = lint_baseline.new_only(findings, known)
     if args.sensitivity or args.min_confidence:
         findings = lint_select.shown(findings, {"sensitivity": args.sensitivity, "min_confidence": args.min_confidence})
     if args.json:
