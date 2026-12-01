@@ -118,7 +118,7 @@ class Export(unittest.TestCase):
             state = Path(folder) / "state.json"
             real = export.load_state
             with mock.patch.object(export.locks, "os_lock", lock), mock.patch.object(export, "load_state", lambda where=None: seen.append(list(held)) or real(where)):
-                config = {"compliance_export": {"enabled": True, "target": "file", "path": str(Path(folder) / "out.jsonl")}}
+                config = {"audit_export": {"enabled": True, "target": "file", "path": str(Path(folder) / "out.jsonl")}}
                 export.run(config, where=state, log=Path(folder) / "none.jsonl", now=NOW)
         self.assertTrue(seen and seen[0] == [state], seen)
 
