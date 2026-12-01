@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Aufrufe des eigenen Repositorys** (`lint.rules.self_repository.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: octo-sts-Richtlinien** (`lint.rules.sts_policy.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: Binärdateien im Repository** (`lint.rules.versioned_binary.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).
 - **Workflow-Linter: Integrität der Lockfiles** (`lint.rules.lockfile_integrity.enabled`, aus; wird beim Prüfen eines lokalen Ordners gelesen).

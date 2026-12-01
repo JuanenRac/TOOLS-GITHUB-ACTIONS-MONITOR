@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
@@ -254,6 +254,20 @@ def _origin(root):
     return ""
 
 
+SELF_USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?(([A-Za-z0-9-]{1,60})/([A-Za-z0-9._-]{1,100})(?:/[^@\s'\"]{0,200})?@[^\s'\"#]{1,200})")
+
+
+def _self(root, add):
+    here = _origin(root)
+    folder = Path(root) / ".github" / "workflows"
+    for path in sorted(folder.glob("*.y*ml")) if here and folder.is_dir() else ():
+        name = ".github/workflows/" + path.name
+        for number, line in enumerate((read(root, name) or "").splitlines(), 1):
+            found = SELF_USES_RE.match(line)
+            if found and (found.group(2) + "/" + found.group(3)).lower() == here:
+                add("self_repository", name, number, found.group(1), "full_name")
+
+
 def scan(root, add, on, lists=None):
     """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
@@ -272,3 +286,5 @@ def scan(root, add, on, lists=None):
         _binaries(root, add, lists)
     if "sts_policy" in on:
         _policies(root, add)
+    if "self_repository" in on:
+        _self(root, add)

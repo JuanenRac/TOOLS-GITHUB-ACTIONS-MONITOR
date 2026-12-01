@@ -93,6 +93,7 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): manca un lockfile o un suo pacchetto non ha la somma di controllo. Tieni un lockfile con una somma per ogni pacchetto, scaricato via https.
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): un binario compilato è conservato nel repository. Compilalo in CI, o elencalo in lint.allowed_binaries con il suo sha256.
 - `sts_policy` (`lint.rules.sts_policy.enabled`): una politica octo-sts è troppo ampia, concede scrittura o manca per un workflow che la chiede. Indica un subject esatto, concedi solo il necessario e tieni una politica per ogni identità.
+- `self_repository` (`lint.rules.self_repository.enabled`): un workflow richiama il proprio repository con nome completo e riferimento. Usa la forma locale ./percorso per eseguire lo stesso commit.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

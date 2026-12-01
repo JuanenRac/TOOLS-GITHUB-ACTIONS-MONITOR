@@ -142,6 +142,7 @@ def expectation(rule, detail=""):
         "lockfile_integrity": (detail, "<lockfile with a sum for every package>"),
         "versioned_binary": (detail, "<built in CI, or listed in lint.allowed_binaries>"),
         "sts_policy": (detail, "<exact subject and only the permissions needed>"),
+        "self_repository": (detail, "uses: ./path"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

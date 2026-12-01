@@ -93,6 +93,7 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ein Lockfile fehlt oder ein Paket darin hat keine Prüfsumme. Führen Sie ein Lockfile mit Prüfsumme für jedes Paket, geladen über https.
 - `versioned_binary` (`lint.rules.versioned_binary.enabled`): ein kompiliertes Binärprogramm liegt im Repository. Bauen Sie es in der CI oder tragen Sie es mit sha256 in lint.allowed_binaries ein.
 - `sts_policy` (`lint.rules.sts_policy.enabled`): eine octo-sts-Richtlinie ist zu weit, gewährt Schreibzugriff oder fehlt für einen Workflow. Nennen Sie ein genaues Subject, gewähren Sie nur das Nötige und führen Sie je Identität eine Richtlinie.
+- `self_repository` (`lint.rules.self_repository.enabled`): ein Workflow ruft das eigene Repository mit vollem Namen und Referenz auf. Nutzen Sie die lokale Form ./pfad, damit derselbe Commit läuft.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

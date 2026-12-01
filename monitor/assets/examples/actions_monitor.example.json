@@ -991,6 +991,10 @@
         "enabled": false,
         "severity": "warn"
       },
+      "self_repository": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }

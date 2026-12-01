@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Revisor de workflows: llamadas al propio repositorio** (`lint.rules.self_repository.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: políticas de confianza de octo-sts** (`lint.rules.sts_policy.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: binarios guardados en el repositorio** (`lint.rules.versioned_binary.enabled`, apagada; se lee al revisar una carpeta local).
 - **Revisor de workflows: integridad de los lockfiles** (`lint.rules.lockfile_integrity.enabled`, apagada; se lee al revisar una carpeta local).

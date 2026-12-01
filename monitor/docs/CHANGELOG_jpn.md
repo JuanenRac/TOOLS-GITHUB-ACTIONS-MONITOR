@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフロー検査: 自リポジトリの呼び出し** (`lint.rules.self_repository.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: octo-sts の信頼ポリシー** (`lint.rules.sts_policy.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: リポジトリ内のバイナリ** (`lint.rules.versioned_binary.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
 - **ワークフロー検査: ロックファイルの完全性** (`lint.rules.lockfile_integrity.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。

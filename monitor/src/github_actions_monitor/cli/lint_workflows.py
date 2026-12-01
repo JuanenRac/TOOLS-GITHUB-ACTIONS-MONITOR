@@ -51,7 +51,7 @@ Hygiene rules, all optional too (`security/lint_hygiene.py`):
 
   false_green artifact_retention image_registry bot_automerge moving_tag tag_pin
 
-About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners sts_policy versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
+About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners self_repository sts_policy versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
 
 `unpinned_uses` tells an action of your own account (`lint.own_owners`, plus `github_owner`) from one of a third party in the `kind` of the finding; `lint.unpinned_own` can lower the own ones to
 information (`info`) or leave them out (`ignore`); the default (`same`) treats them like the rest.
