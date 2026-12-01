@@ -162,6 +162,23 @@ def workflow_key(run):
     return run.get("path") or run.get("name") or ""
 
 
+SEEN_WORKFLOW_DAYS = 14
+
+
+def seen_workflows(memory, repos, runs_by_repo, now_ts):
+    """How many workflows are known in these repositories: the ones of the sample of this cycle and the ones seen in the last SEEN_WORKFLOW_DAYS days (`memory` is kept by the caller).
+    The sample of runs changes from one cycle to the next, so counting only it made "N red of M" change with nothing having changed."""
+    for repo in repos:
+        for run in runs_by_repo.get(repo, []):
+            if not redrule.is_dynamic(run):
+                memory[(repo, workflow_key(run))] = now_ts
+    known = set(repos)
+    for key, seen in list(memory.items()):
+        if key[0] not in known or now_ts - seen > SEEN_WORKFLOW_DAYS * 86400:
+            del memory[key]
+    return len(memory)
+
+
 def red_workflows(runs_by_repo, default_branches=None):
     """A2: the last completed run of each workflow on the default branch; red when it failed. Streak = consecutive reds. The rule lives in redrule.py (the lite edition uses it too)."""
     return redrule.red_workflows(runs_by_repo, default_branches)[0]
@@ -1178,6 +1195,7 @@ class Sentinel:
         self.surface_paused = None   # {"remaining", "needed"} while A10 waits for the allowance, else None
         self.sign_probe = {}         # "repo|run id" -> what was found about a run of the signing queue (signstate.probe_of): dry run, draft releases, published tags
         self.failed_jobs = {}        # "repo|run id" -> the failed jobs of that red run, grouped (causes.summarize_jobs), see _failed_jobs_tick
+        self.known_workflows = {}    # (repo, workflow) -> when it was last in the sample (the count of A2)
         self.a2_resolved = {}        # "repo|workflow file" -> last run on the default branch (or none), see _a2_resolve_tick
         self.tick_began = None       # when the tick in progress began (None between ticks): the calls of the tick are counted from here
         self.a2_reason = "pending"   # why an unresolved workflow is still unresolved: "pending" (waiting its turn) or "quota"
@@ -2016,6 +2034,9 @@ class Sentinel:
             }
         snap = compute_snapshot(inp)
         if isinstance(snap, dict):
+            if (snap.get("a2") or {}).get("workflows_checked"):      # nothing read yet stays nothing
+                with self.lock:
+                    snap["a2"]["workflows_checked"] = seen_workflows(self.known_workflows, repos, runs, now.timestamp())
             snap["not_checked"] = self.unchecked_reads()      # the repositories whose alerts or settings were never read: named, never shown as zero
         return snap
 

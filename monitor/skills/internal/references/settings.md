@@ -136,6 +136,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `alerts.silences_expire_days` | `0` | sentinel | Days after the review date when a silence expires |
 | `analytics.enabled` | `-` | analytics | Analytics on |
 | `analytics.flaky` | `-` | analytics | Flaky detection |
+| `analytics.jobs_budget_s` | `-` | analytics | Time for reading jobs per cycle |
 | `analytics.jobs_per_cycle` | `-` | analytics | Jobs read per cycle |
 | `analytics.keep_days` | `-` | analytics | History |
 | `analytics.max_samples` | `-` | analytics | Most samples |
@@ -567,6 +568,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `posture.audit_log` | `false` | posture | Read the organization audit log |
 | `posture.deploy_max_days` | `365` | posture | Age limit of deploy keys |
 | `posture.enabled` (secure) | `false` | posture | Check the posture |
+| `posture.ignore_owner_admin` | `true` | posture | Own administrator is not a way around |
 | `posture.org_checks` | `true` | posture | Check the organization |
 | `posture.profile` | `"basic"` | posture | Profile |
 | `posture.refresh_hours` | `24` | posture | Hours between reads |
@@ -747,6 +749,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `security.read_only_strict` (secure) | `false` | compliance | Strict read-only mode |
 | `selfwatch.enabled` | `true` | paths | The monitor watches itself |
 | `selfwatch.interval_seconds` | `60` | paths | Seconds between two readings |
+| `selfwatch.repeated_failure_after` | `100` | paths | Warn after the same failure |
 | `selfwatch.rss_warn_mb` | `1024` | paths | Warn when its memory is above |
 | `selfwatch.threads_warn` | `400` | paths | Warn when it runs more threads than |
 | `sentinel.a2_full_sample_unknown` | `-` | sentinel | Unknown when sample is full |

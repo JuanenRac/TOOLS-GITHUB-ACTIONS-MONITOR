@@ -13,8 +13,8 @@ import sys
 import threading
 import time
 
-DEFAULTS = {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60}
-RANGES = {"rss_warn_mb": (64, 262144), "threads_warn": (20, 100000), "interval_seconds": (5, 3600)}
+DEFAULTS = {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100}
+RANGES = {"rss_warn_mb": (64, 262144), "threads_warn": (20, 100000), "interval_seconds": (5, 3600), "repeated_failure_after": (0, 1000000)}
 
 
 def settings(config):

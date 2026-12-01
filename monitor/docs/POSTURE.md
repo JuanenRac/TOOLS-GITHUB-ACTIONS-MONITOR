@@ -36,6 +36,8 @@ What GitHub refuses or does not answer is listed as **not checked**, never as fi
 
 `posture.profile` is basic or strict. `posture.types` gives patterns a kind (`standard`, `library`, `internal`, `sandbox`), each with its own baseline; `posture.skip` leaves checks out. `posture.release_branches` are protected-branch patterns. `posture.deploy_max_days` and `posture.stored_max_days` set ages. Off until you ask: `posture.audit_log` (organization audit log, GitHub Enterprise), `posture.review_sample` (merged changes without approval), `posture.runner_runs` (hardening step in what actually ran). `posture.releases` watches replaced files and moved tags; `posture.release_window` sets the hours of publication.
 
+`posture.ignore_owner_admin` (on): on a repository of a personal account, where the only administrator is you, administrators are not counted as a way around the protection of a branch.
+
 ## Where to see it
 
 The Security tab of the Sentinel area shows the findings, the maturity of the security pipeline of each repository, a history per day and the permissions. `posture.alerts` puts each finding in the Alerts tab, where it can be silenced. API: `GET /api/posture`. Command line:

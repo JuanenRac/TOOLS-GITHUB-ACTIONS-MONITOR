@@ -674,6 +674,7 @@
     "max_samples": 200,
     "slow_factor": 1.5, "slow_min_seconds": 120, "slow_min_days": 5,
     "jobs_per_cycle": 3,
+    "jobs_budget_s": 90,
     "steps": true,
     "flaky": true,
     "query_timeout_s": 120
@@ -884,7 +885,8 @@
     "enabled": true,
     "rss_warn_mb": 1024,
     "threads_warn": 400,
-    "interval_seconds": 60
+    "interval_seconds": 60,
+    "repeated_failure_after": 100
   },
   "updates": {
     "check": true,

@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "203a00953d8e08cb92e7fc23599f7b10a4de65eb456cbe0cc8a710562da4ae8e",
+ "digest": "99e2479d7617838de1a6cfaa88f8140819aa6e811fe9c6fc1ac5685506982672",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -25,6 +25,14 @@
     ]
    },
    {
+    "key": "analytics.jobs_budget_s",
+    "kind": "int",
+    "bounds": [
+     10,
+     3600
+    ]
+   },
+   {
     "key": "cache.etag.save_every_s",
     "kind": "int",
     "bounds": [
@@ -36,6 +44,20 @@
    {
     "key": "lint.policy.enabled",
     "kind": "bool"
+   },
+   {
+    "key": "posture.ignore_owner_admin",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "selfwatch.repeated_failure_after",
+    "kind": "int",
+    "bounds": [
+     0,
+     1000000
+    ],
+    "default": 100
    }
   ],
   "removed": [],

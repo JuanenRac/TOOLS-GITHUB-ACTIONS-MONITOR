@@ -64,6 +64,8 @@
  "cfg.h.posture.release_window": "UTCの曜日と時刻(例 1-5 07-19、1は月曜)。空欄は常時。",
  "cfg.f.posture.release_branches": "リリースブランチ",
  "cfg.h.posture.release_branches": "既定ブランチと同様に保護すべきブランチのパターン。",
+ "cfg.f.posture.ignore_owner_admin": "自分自身の管理者権限は抜け道と数えない",
+ "cfg.h.posture.ignore_owner_admin": "個人アカウントのリポジトリでは管理者はあなただけなので、「管理者は保護を回避できる」は報告しません。組織には影響しません。既定でオン。",
  "cfg.f.posture.deploy_max_days": "デプロイキーの期限",
  "cfg.h.posture.deploy_max_days": "この日数を超えると古いとみなします。",
  "cfg.f.posture.stored_max_days": "保存シークレットの期限",
