@@ -84,6 +84,8 @@
 - `invalid_matrix` (`lint.rules.invalid_matrix.enabled`)：GitHub が展開できない matrix です。各軸に空でないリストを指定し、exclude には存在する軸だけを使ってください
 - `invalid_glob` (`lint.rules.invalid_glob.enabled`)：このままでは一致しないブランチまたはパスのフィルターです。パターンを直してください。フィルターと -ignore 形式を併用せず、否定だけを指定しないでください
 - `action_metadata` (`lint.rules.action_metadata.enabled`)：自分のアクションの action.yml が不完全か古くなっています。name、description、対応する runs.using を指定してください。複合アクションの run ステップには shell が必要です
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`)：このキーでは GitHub が提供しないコンテキストです。コンテキストが使えるキーに値を移すか、env や outputs で渡してください
+- `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub に存在しないか、このキーでは使えない関数です。名前を確認してください。状態関数は if:、hashFiles はステップで使います
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

@@ -958,6 +958,14 @@
         "enabled": false,
         "severity": "warn"
       },
+      "context_unavailable": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_function": {
+        "enabled": false,
+        "severity": "warn"
+      },
       "archived_action": {
         "enabled": false
       }

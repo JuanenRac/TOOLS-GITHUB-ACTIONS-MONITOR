@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Linter de workflows : contextes et fonctions par clé** (`lint.rules.<rule>.enabled`, désactivé). Les tables sont datées : un an plus tard, ces signalements ne font qu'informer.
 - **Linter de workflows : votre propre action.yml** (`lint.rules.action_metadata.enabled`, désactivé) : name ou description manquant, runtime retiré, étape run composite sans shell.
 - **Linter de workflows : forme du fichier** (`lint.rules.<rule>.enabled`, désactivé) : clés inconnues, matrices impossibles à développer et filtres de branche ou de chemin qui ne peuvent pas correspondre.
 - **Linter de workflows : actions sans mises à jour** (`lint.rules.no_actions_updates.enabled`, désactivé) : un dépôt qui utilise des actions sans entrée Dependabot pour github-actions ni Renovate.

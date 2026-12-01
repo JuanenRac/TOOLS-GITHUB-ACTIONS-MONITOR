@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Kontexte und Funktionen je Schlüssel** (`lint.rules.<rule>.enabled`, aus). Die Tabellen sind datiert: ein Jahr später informieren diese Befunde nur noch.
 - **Workflow-Linter: die eigene action.yml** (`lint.rules.action_metadata.enabled`, aus): fehlender name oder description, ausgemusterte Laufzeit, Composite-run-Schritt ohne shell.
 - **Workflow-Linter: Aufbau der Datei** (`lint.rules.<rule>.enabled`, aus): unbekannte Schlüssel, nicht auflösbare Matrizen und Branch- oder Pfadfilter, die nicht greifen können.
 - **Workflow-Linter: fehlende Action-Updates** (`lint.rules.no_actions_updates.enabled`, aus): ein Repository, das Actions nutzt und weder einen Dependabot-Eintrag für github-actions noch Renovate hat.

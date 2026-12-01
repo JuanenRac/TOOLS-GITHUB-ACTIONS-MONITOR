@@ -84,6 +84,8 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): una matriz que GitHub no puede expandir. Da a cada eje una lista no vacía y excluye solo ejes que existan.
 - `invalid_glob` (`lint.rules.invalid_glob.enabled`): un filtro de rama o ruta que no puede casar tal como está. Corrige el patrón; no combines un filtro con su forma -ignore ni uses solo negaciones.
 - `action_metadata` (`lint.rules.action_metadata.enabled`): el action.yml de tu propia action está incompleto o anticuado. Ponle name, description y un runs.using admitido; cada paso run de una action compuesta necesita shell.
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`): un contexto que GitHub no ofrece en esa clave. Lleva el valor a una clave donde exista el contexto, o pásalo por env u outputs.
+- `unknown_function` (`lint.rules.unknown_function.enabled`): una función que GitHub no tiene, o no en esa clave. Revisa el nombre; las funciones de estado van en if: y hashFiles en los pasos.
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

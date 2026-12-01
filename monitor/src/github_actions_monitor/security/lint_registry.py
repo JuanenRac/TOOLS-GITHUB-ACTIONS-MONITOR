@@ -83,6 +83,8 @@ RULES = {      # the order is the one of the settings screen
     "invalid_matrix": _rule("reliability", "warn", "medium", HARDENING, optional=True),
     "invalid_glob": _rule("reliability", "warn", "medium", HARDENING, optional=True),
     "action_metadata": _rule("reliability", "warn", "high", HARDENING, optional=True),
+    "context_unavailable": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "unknown_function": _rule("reliability", "warn", "medium", HARDENING, optional=True),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

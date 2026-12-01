@@ -84,6 +84,8 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): eine Matrix, die GitHub nicht auflösen kann. Gib jeder Achse eine nicht leere Liste und schließe nur vorhandene Achsen aus.
 - `invalid_glob` (`lint.rules.invalid_glob.enabled`): ein Branch- oder Pfadfilter, der so nicht greifen kann. Korrigiere das Muster; kombiniere einen Filter nicht mit seiner -ignore-Form und nutze nicht nur Verneinungen.
 - `action_metadata` (`lint.rules.action_metadata.enabled`): die action.yml deiner eigenen Action ist unvollständig oder veraltet. Gib ihr name, description und ein unterstütztes runs.using; jeder run-Schritt einer Composite-Action braucht shell.
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`): ein Kontext, den GitHub in diesem Schlüssel nicht bietet. Verlege den Wert in einen Schlüssel mit diesem Kontext oder reiche ihn über env oder outputs weiter.
+- `unknown_function` (`lint.rules.unknown_function.enabled`): eine Funktion, die GitHub nicht oder nicht in diesem Schlüssel kennt. Prüfe den Namen; Statusfunktionen gehören in if: und hashFiles in Schritte.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

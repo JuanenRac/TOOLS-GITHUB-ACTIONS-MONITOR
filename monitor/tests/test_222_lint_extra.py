@@ -95,5 +95,16 @@ class OwnAction(unittest.TestCase):
         self.assertEqual(sorted((f["file"], f["detail"]) for f in found), [(".github/actions/a/action.yml", "description"), (".github/actions/a/action.yml", "shell"), ("action.yml", "node16")])
 
 
+class Contexts(unittest.TestCase):
+    def test_contexts_and_functions(self):
+        bad = "on: [push]\njobs:\n  t:\n    runs-on: ${{ env.X }}\n    steps:\n      - if: secrets.A != ''\n        run: echo ${{ always() }} ${{ lower('a') }}\n"
+        good = ("on: [push]\nenv:\n  A: ${{ secrets.A }}\njobs:\n  t:\n    runs-on: ${{ matrix.os }}\n    if: github.ref == 'refs/heads/env.x' && !cancelled()\n    steps:\n"
+                "      - if: env.A != '' && hashFiles('a') != ''\n        run: echo ${{ secrets.A }} ${{ format('{0}', steps.a.outputs.b) }}\n")
+        on = rules_with("context_unavailable", "unknown_function")
+        self.assertEqual(sorted(f["detail"] for f in lw.lint_text(bad, "ci.yml", on)), ["always", "env", "lower", "secrets"])
+        self.assertEqual(lw.lint_text(good, "ci.yml", on), [])
+        self.assertEqual(lw.lint_text(bad, "ci.yml", rules_with()), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローのリンター: キーごとのコンテキストと関数**（`lint.rules.<rule>.enabled`、オフ）。表には日付があり、1 年後はこれらの指摘は情報のみになります。
 - **ワークフローのリンター: 自分の action.yml**（`lint.rules.action_metadata.enabled`、オフ）: name や description の欠落、廃止されたランタイム、shell のない複合 run ステップ。
 - **ワークフローのリンター: ファイル構造**（`lint.rules.<rule>.enabled`、オフ）: 未知のキー、展開できない matrix、一致しないブランチ・パスのフィルター。
 - **ワークフローのリンター: アクション更新の不足**（`lint.rules.no_actions_updates.enabled`、オフ）: アクションを使うのに github-actions 向けの Dependabot 設定も Renovate もないリポジトリ。

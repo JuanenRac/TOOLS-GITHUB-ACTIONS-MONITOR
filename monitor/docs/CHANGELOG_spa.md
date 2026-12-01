@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: contextos y funciones por clave** (`lint.rules.<rule>.enabled`, apagado). Las tablas llevan fecha: un año después estos avisos solo informan.
 - **Linter de workflows: tu propio action.yml** (`lint.rules.action_metadata.enabled`, apagado): falta name o description, un runtime retirado o un paso run compuesto sin shell.
 - **Linter de workflows: forma del fichero** (`lint.rules.<rule>.enabled`, apagado): claves desconocidas, matrices que GitHub no puede expandir y filtros de rama o ruta que no pueden casar.
 - **Linter de workflows: actions sin actualizar** (`lint.rules.no_actions_updates.enabled`, apagado): un repositorio que usa actions y no tiene entrada de Dependabot para github-actions ni Renovate.
