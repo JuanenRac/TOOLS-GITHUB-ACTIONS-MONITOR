@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **工作流检查器：按位置忽略与过滤。** `--ignore FILE:RULE[:LINE[:COL]]`、`--exclude-path`、`--exclude-message`、注释 `# monitor-lint: ignore-file RULE`，以及策略豁免中的 `line` 和 `message`。
 - **工作流检查器：敏感度与置信度。** `--sensitivity`（auditor、pedantic、regular）和 `--min-confidence`，也可用策略文件中的 `sensitivity` 与 `min_confidence`。未指定时不隐藏任何内容。
 - **工作流检查器：配置更安全。** 用户编写的正则表达式在使用前会先检查；`lint.ignore` 中写错的条目会被报告，而不是静默丢弃；指向扫描文件夹之外的链接工作流文件不会被读取。
 - **工作流检查：新增 6 条可选规则，针对无法按其所写执行的文件**（`lint.rules.<rule>.enabled`，全部关闭）：依赖或读取不存在作业的作业、读取缺失步骤的表达式、两个 id 相同的步骤、GitHub 无法执行的计划、仍使用已停用 Node 的常用操作，以及与知名所有者只差一个字母的操作所有者。

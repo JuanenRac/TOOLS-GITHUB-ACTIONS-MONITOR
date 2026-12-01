@@ -90,3 +90,7 @@ Vos expressions sont refusées si elles dépassent 200 caractères, répètent u
 ## Sensibilité et confiance
 
 `--sensitivity auditor` (par défaut) montre tout, `pedantic` écarte la confiance faible, `regular` écarte aussi les informations. `--min-confidence medium` fixe un seuil. Dans le fichier de politique : `sensitivity`, `min_confidence`.
+
+## Ignorer et filtrer
+
+`--ignore ci.yml:unpinned_uses:6` écarte un endroit, `--exclude-path 'release*'` des fichiers, `--exclude-message 'actions/'` des constats selon leur texte. La ligne de commentaire `# monitor-lint: ignore-file no_timeout` fait taire une règle dans tout le fichier.

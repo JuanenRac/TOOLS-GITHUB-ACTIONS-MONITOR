@@ -11,6 +11,7 @@
 
 ### 追加
 
+- **ワークフローリンター: 位置指定の無視とフィルター。** `--ignore FILE:RULE[:LINE[:COL]]`、`--exclude-path`、`--exclude-message`、コメント `# monitor-lint: ignore-file RULE`、ポリシーの除外項目の `line` と `message`。
 - **ワークフローリンター: 感度と信頼度。** `--sensitivity`（auditor、pedantic、regular）と `--min-confidence`。ポリシーファイルの `sensitivity` と `min_confidence` でも指定できます。指定しなければ何も隠しません。
 - **ワークフローリンター: 設定の安全性を向上。** ユーザーが書いた正規表現は使用前に検査します。`lint.ignore` の誤った項目は黙って捨てずに知らせます。解析対象フォルダーの外へ出るリンクのワークフローファイルは読みません。
 - **ワークフロー検査: 書かれたとおりに動けないファイルを調べる任意ルールを 6 件追加** (`lint.rules.<rule>.enabled`、すべてオフ): 存在しないジョブを必要とする、または参照するジョブ、ないステップを参照する式、同じ id を持つ 2 つのステップ、GitHub が守れないスケジュール、廃止された Node を使う有名なアクション、有名な所有者と 1 文字違いのアクション所有者。

@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: ignorar por posición y filtrar.** `--ignore FICHERO:REGLA[:LÍNEA[:COL]]`, `--exclude-path`, `--exclude-message`, el comentario `# monitor-lint: ignore-file REGLA`, y `line` y `message` en las exenciones de la política.
 - **Linter de workflows: sensibilidad y confianza.** `--sensitivity` (auditor, pedantic, regular) y `--min-confidence`, también como `sensitivity` y `min_confidence` del fichero de política. No se oculta nada si no se pide.
 - **Linter de workflows: configuración más segura.** Una expresión escrita por la persona se comprueba antes de usarla; una entrada mal escrita de `lint.ignore` se avisa en vez de descartarse en silencio; un fichero de workflow enlazado que sale de la carpeta analizada no se lee.
 - **Revisor de workflows: 6 reglas opcionales sobre ficheros que no pueden hacer lo que dicen** (`lint.rules.<rule>.enabled`, todas apagadas): un trabajo que necesita o lee otro que no existe, una expresión que lee un paso ausente, dos pasos con el mismo id, una programación que GitHub no puede cumplir, una acción popular con un Node retirado y un propietario de acción a una letra de uno popular.

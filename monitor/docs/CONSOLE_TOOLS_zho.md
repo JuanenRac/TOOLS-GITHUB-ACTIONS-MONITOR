@@ -90,3 +90,7 @@
 ## 敏感度与置信度
 
 `--sensitivity auditor`（默认）显示全部，`pedantic` 略去低置信度，`regular` 还略去信息级。`--min-confidence medium` 设定下限。策略文件中为 `sensitivity`、`min_confidence`。
+
+## 忽略与过滤
+
+`--ignore ci.yml:unpinned_uses:6` 略去一处，`--exclude-path 'release*'` 略去文件，`--exclude-message 'actions/'` 按文本略去结果。注释行 `# monitor-lint: ignore-file no_timeout` 在整个文件中关闭某条规则。

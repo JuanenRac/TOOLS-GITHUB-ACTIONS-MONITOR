@@ -5544,5 +5544,9 @@
  "cli.argparse_invalid_value": "引数 {name}: {kind} の値が無効です: {value}",
  "cli.csv_only_compare": "--format csv は compare コマンドでのみ使えます（{command} では使えません）。text、table、plain、json、ndjson を使ってください",
  "lint.help_sensitivity": "auditor はすべて表示（既定）、pedantic は不確かな指摘を除外、regular は情報レベルも除外",
- "lint.help_min_confidence": "この信頼度以上の指摘だけを表示"
+ "lint.help_min_confidence": "この信頼度以上の指摘だけを表示",
+ "lint.help_ignore": "FILE:RULE[:LINE[:COL]] の指摘を除外",
+ "lint.help_exclude_path": "このパターンに一致するファイルを除外",
+ "lint.help_exclude_message": "本文がこの正規表現に一致する指摘を除外",
+ "lint.bad_filter": "フィルターを解釈できないため、何も読みませんでした: {text}"
 }

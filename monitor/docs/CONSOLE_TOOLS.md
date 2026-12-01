@@ -90,3 +90,7 @@ Expressions written by you are refused when they are longer than 200 characters,
 ## Sensitivity and confidence
 
 `--sensitivity auditor` (default) shows everything, `pedantic` leaves out low confidence, `regular` also leaves out information. `--min-confidence medium` sets a floor. In the policy file: `sensitivity`, `min_confidence`.
+
+## Ignoring and filtering
+
+`--ignore ci.yml:unpinned_uses:6` leaves out one place, `--exclude-path 'release*'` some files, `--exclude-message 'actions/'` findings by their text. The comment line `# monitor-lint: ignore-file no_timeout` silences a rule in the whole file.

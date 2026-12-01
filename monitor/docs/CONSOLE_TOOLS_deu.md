@@ -90,3 +90,7 @@ Eigene Ausdrücke werden abgelehnt, wenn sie länger als 200 Zeichen sind, eine 
 ## Empfindlichkeit und Sicherheit
 
 `--sensitivity auditor` (Standard) zeigt alles, `pedantic` lässt geringe Sicherheit weg, `regular` auch Hinweise. `--min-confidence medium` setzt eine Untergrenze. In der Richtliniendatei: `sensitivity`, `min_confidence`.
+
+## Ignorieren und filtern
+
+`--ignore ci.yml:unpinned_uses:6` lässt eine Stelle weg, `--exclude-path 'release*'` Dateien, `--exclude-message 'actions/'` Befunde nach Text. Die Kommentarzeile `# monitor-lint: ignore-file no_timeout` schaltet eine Regel für die ganze Datei stumm.

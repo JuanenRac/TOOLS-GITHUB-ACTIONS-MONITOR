@@ -5544,5 +5544,9 @@
  "cli.argparse_invalid_value": "参数 {name}：无效的 {kind} 值：{value}",
  "cli.csv_only_compare": "--format csv 只适用于 compare 命令，不适用于 {command}；请使用 text、table、plain、json 或 ndjson",
  "lint.help_sensitivity": "auditor 显示全部（默认）；pedantic 略去不确定的结果；regular 还略去信息级结果",
- "lint.help_min_confidence": "仅显示达到此置信度的结果"
+ "lint.help_min_confidence": "仅显示达到此置信度的结果",
+ "lint.help_ignore": "略去 文件:规则[:行[:列]] 处的结果",
+ "lint.help_exclude_path": "略去匹配此模式的文件",
+ "lint.help_exclude_message": "略去文本匹配此表达式的结果",
+ "lint.bad_filter": "无法理解过滤条件，未读取任何内容：{text}"
 }

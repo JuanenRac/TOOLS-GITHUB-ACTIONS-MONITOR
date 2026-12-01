@@ -5544,5 +5544,9 @@
  "cli.argparse_invalid_value": "argumento {name}: valor {kind} inválido: {value}",
  "cli.csv_only_compare": "--format csv só funciona com o comando compare, não com {command}; use text, table, plain, json ou ndjson",
  "lint.help_sensitivity": "auditor mostra tudo (predefinição); pedantic omite os resultados incertos; regular omite também a informação",
- "lint.help_min_confidence": "mostrar apenas resultados com pelo menos esta confiança"
+ "lint.help_min_confidence": "mostrar apenas resultados com pelo menos esta confiança",
+ "lint.help_ignore": "omitir o resultado em FICHEIRO:REGRA[:LINHA[:COL]]",
+ "lint.help_exclude_path": "omitir os ficheiros que correspondem a este padrão",
+ "lint.help_exclude_message": "omitir resultados cujo texto corresponde a esta expressão",
+ "lint.bad_filter": "Filtro não compreendido, nada foi lido: {text}"
 }

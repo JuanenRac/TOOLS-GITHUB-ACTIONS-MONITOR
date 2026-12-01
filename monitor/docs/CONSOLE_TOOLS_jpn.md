@@ -90,3 +90,7 @@
 ## 感度と信頼度
 
 `--sensitivity auditor`（既定）はすべて表示し、`pedantic` は信頼度の低いものを、`regular` は情報レベルも除きます。`--min-confidence medium` で下限を指定します。ポリシーファイルでは `sensitivity`、`min_confidence` です。
+
+## 無視とフィルター
+
+`--ignore ci.yml:unpinned_uses:6` は 1 か所を、`--exclude-path 'release*'` はファイルを、`--exclude-message 'actions/'` は本文で指摘を除外します。コメント行 `# monitor-lint: ignore-file no_timeout` はファイル全体で規則を無効にします。

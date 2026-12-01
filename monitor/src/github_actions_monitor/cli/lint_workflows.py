@@ -66,7 +66,7 @@ from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
-from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_ignore, lint_model, lint_policy, lint_registry, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
@@ -84,6 +84,7 @@ ASSIGN_RE = re.compile(r"""(?i)\b([\w-]*(?:password|passwd|secret|token|api[_-]?
 FILLER = ("placeholder", "dummy", "example", "changeme", "change-me", "change_me", "fake", "sample", "not-a-real", "notreal", "redacted", "todo", "xxx", "test", "local", "demo", "nothing", "your-", "your_", "ci-", "-ci", "_ci",
           "value", "secret-here", "insert", "replace", "ignored", "unused", "empty", "none")
 IGNORE_RE = re.compile(r"#\s*monitor-lint:\s*ignore\s+([a-z_]+)")
+IGNORE_FILE_RE = re.compile(r"^\s*#\s*monitor-lint:\s*ignore-file\s+([a-z_]+)")      # a comment line of its own: the rule is silent in the whole file
 IGNORE_PATTERN_RE = re.compile(r"^[A-Za-z0-9._*-]{1,100}:[A-Za-z0-9._*/-]{1,100}:[a-z_*]{1,30}\Z")
 ORDER = {"info": 0, "warn": 1, "bad": 2}
 SOURCES = ("clone", "auto", "sparse")      # where the monitor reads the workflow files: the local clones only (default), the clones and, for the repositories without one, the API of GitHub, or a sparse clone
@@ -190,8 +191,11 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     rules = rules or settings(None)["rules"]
     lines = bounded(text)
     found = []
+    whole = {match.group(1) for line in lines for match in [IGNORE_FILE_RE.match(line)] if match}
 
     def silenced(number, rule):
+        if whole & {rule, "all"}:
+            return True
         for index in (number - 1, number - 2):      # the line itself and the one before
             if 0 <= index < len(lines):
                 match = IGNORE_RE.search(lines[index])
@@ -558,10 +562,18 @@ def main(argv=None):
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
     ap.add_argument("--sensitivity", choices=lint_select.SENSITIVITIES, help=i18n.t("lint.help_sensitivity"))
     ap.add_argument("--min-confidence", choices=lint_registry.CONFIDENCES, help=i18n.t("lint.help_min_confidence"))
+    ap.add_argument("--ignore", action="append", metavar="FILE:RULE[:LINE[:COL]]", default=[], help=i18n.t("lint.help_ignore"))
+    ap.add_argument("--exclude-path", action="append", metavar="GLOB", default=[], help=i18n.t("lint.help_exclude_path"))
+    ap.add_argument("--exclude-message", action="append", metavar="REGEX", default=[], help=i18n.t("lint.help_exclude_message"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
+    specs = [lint_ignore.parse(text) for text in args.ignore]
+    wrong = [text for text, spec in zip(args.ignore, specs) if spec is None] + [text for text in args.exclude_message if lint_safe.regex_problem(text)]
+    if wrong:      # a filter that is not understood never runs half
+        print(i18n.t("lint.bad_filter", text=wrong[0][:80]), file=sys.stderr)
+        return EXIT_NOT_READ
     findings = []
     unread = 0
     health, rules = None, None
@@ -586,6 +598,7 @@ def main(argv=None):
         unread += 1 if failure else 0
     if health is not None:
         _say_maintenance(health.summary())
+    findings = lint_ignore.keep(findings, specs, args.exclude_path, args.exclude_message, lambda rule: i18n.t("lint.rule." + rule))
     if args.sensitivity or args.min_confidence:
         findings = lint_select.shown(findings, {"sensitivity": args.sensitivity, "min_confidence": args.min_confidence})
     if args.json:
