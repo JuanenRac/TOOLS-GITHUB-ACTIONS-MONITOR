@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "Lesen Sie den Digest des Tags neu und aktualisieren Sie die Fixierung, oder wählen Sie ein Image, das noch existiert.",
  "lint.help_details": "Unter jedem Befund die genaue Stelle, das Gefundene, das Erwartete und die Abhilfe ausgeben.",
  "lint.observed": "gefunden: {text}",
+ "lint.verify": "selbst prüfen: {url}",
  "ui.a13_policy_bad": "Richtlinie nicht angewendet: Die Datei hat Fehler.",
  "ui.a13_policy_missing": "Richtlinie nicht angewendet: config/lint_policy.json gibt es nicht.",
  "ui.a13_policy_ok": "Die Richtliniendatei des Monitors wird angewendet.",

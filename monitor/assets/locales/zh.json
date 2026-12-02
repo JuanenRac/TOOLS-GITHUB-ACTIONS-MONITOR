@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "重新读取标签的摘要并更新固定值，或选择仍然存在的镜像。",
  "lint.help_details": "在每条发现下显示精确位置、实际内容、期望内容和修复方法。",
  "lint.observed": "实际:{text}",
+ "lint.verify": "自行核实:{url}",
  "ui.a13_policy_bad": "策略未应用:文件有错误。",
  "ui.a13_policy_missing": "策略未应用:config/lint_policy.json 不存在。",
  "ui.a13_policy_ok": "已应用监视器的策略文件。",

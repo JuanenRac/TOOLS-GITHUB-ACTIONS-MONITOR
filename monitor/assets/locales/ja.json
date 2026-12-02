@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "タグのダイジェストを読み直して固定を更新するか、まだ存在するイメージを選んでください。",
  "lint.help_details": "各指摘の下に正確な位置、検出内容、期待される内容、直し方を表示します。",
  "lint.observed": "検出: {text}",
+ "lint.verify": "自分で確認する: {url}",
  "ui.a13_policy_bad": "ポリシー未適用:ファイルに誤りがあります。",
  "ui.a13_policy_missing": "ポリシー未適用:config/lint_policy.json がありません。",
  "ui.a13_policy_ok": "モニターのポリシーファイルを適用しています。",

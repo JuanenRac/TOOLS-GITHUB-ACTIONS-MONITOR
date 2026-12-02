@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "Vuelve a leer el digest de la etiqueta y actualiza la fijación, o elige una imagen que siga existiendo.",
  "lint.help_details": "Bajo cada hallazgo, muestra su posición exacta, lo encontrado, lo esperado y cómo arreglarlo.",
  "lint.observed": "encontrado: {text}",
+ "lint.verify": "compruébalo tú mismo: {url}",
  "ui.a13_policy_bad": "Política no aplicada: el fichero tiene errores.",
  "ui.a13_policy_missing": "Política no aplicada: no existe config/lint_policy.json.",
  "ui.a13_policy_ok": "Se aplica el fichero de política del monitor.",

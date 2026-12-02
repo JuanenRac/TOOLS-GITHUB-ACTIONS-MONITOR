@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "Rileggi il digest dell'etichetta e aggiorna il pin, oppure scegli un'immagine che esiste ancora.",
  "lint.help_details": "Sotto ogni rilievo mostra la posizione esatta, ciò che è stato trovato, ciò che ci si aspetta e come correggere.",
  "lint.observed": "trovato: {text}",
+ "lint.verify": "verificalo tu stesso: {url}",
  "ui.a13_policy_bad": "Policy non applicata: il file contiene errori.",
  "ui.a13_policy_missing": "Policy non applicata: config/lint_policy.json non esiste.",
  "ui.a13_policy_ok": "Il file di policy del monitor è applicato.",

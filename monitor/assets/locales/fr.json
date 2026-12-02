@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "Relisez le digest de l'étiquette et mettez l'épinglage à jour, ou choisissez une image qui existe encore.",
  "lint.help_details": "Sous chaque constat, afficher sa position exacte, ce qui a été trouvé, ce qui est attendu et la correction.",
  "lint.observed": "trouvé : {text}",
+ "lint.verify": "vérifiez par vous-même : {url}",
  "ui.a13_policy_bad": "Politique non appliquée : le fichier contient des erreurs.",
  "ui.a13_policy_missing": "Politique non appliquée : config/lint_policy.json n'existe pas.",
  "ui.a13_policy_ok": "Le fichier de politique du moniteur est appliqué.",

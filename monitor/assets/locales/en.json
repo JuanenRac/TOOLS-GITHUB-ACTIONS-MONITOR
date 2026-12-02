@@ -227,6 +227,7 @@
  "lint.fix.image_stale_digest": "Read the digest of the tag again and update the pin, or choose an image that still exists.",
  "lint.help_details": "Under each finding, print its exact span, what was found, what is expected and how to fix it.",
  "lint.observed": "found: {text}",
+ "lint.verify": "check it yourself: {url}",
  "ui.a13_policy_bad": "Policy file not applied: it has mistakes.",
  "ui.a13_policy_missing": "Policy file not applied: config/lint_policy.json does not exist.",
  "ui.a13_policy_ok": "The policy file of the monitor is applied.",
