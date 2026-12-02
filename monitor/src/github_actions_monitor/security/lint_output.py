@@ -31,7 +31,7 @@ def _prop(value):
 def github(finding, title):
     """A workflow command that GitHub shows as an annotation on the line."""
     message = title + (f" ({finding['detail']})" if finding.get("detail") not in ("", "missing", None) else "")
-    return (f"::{LEVELS[finding['severity']]} file={_prop(finding['file'])},line={finding['line']},endLine={finding['end_line']},col={finding['col']},title={_prop(finding['rule'])}::{_data(message)}")
+    return (f"::{LEVELS[finding['severity']]} file={_prop(finding['file'])},line={int(finding['line'])},endLine={int(finding['end_line'])},col={int(finding['col'])},title={_prop(finding['rule'])}::{_data(message)}")
 
 
 def policy_schema():
