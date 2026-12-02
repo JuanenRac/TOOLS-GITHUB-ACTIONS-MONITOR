@@ -11,6 +11,22 @@
 
 ### 新增
 
+- **工作流检查器：含数千个空格的行不再耗时数秒。** 对 `uses:`（以及界面检查中的 `cron:`）的搜索曾出现二次回溯；由新的模糊测试发现，现为线性。
+- **工作流读取器的模糊测试。** `tools/fuzz_lint.py` 以固定种子（相同数字、相同输入）和时间上限，向读取器输入怪异字节、深层嵌套、超长行和相互指向的锚点，并检查每条结果保持原有形状。包含覆盖率引导模糊器的入口（`fuzz_one`）及 ClusterFuzzLite 文件；在拉取请求中运行它的工作流尚未添加。
+- **AI 的答案先于推理**（`ai.answer_first`，默认关闭）。会写出推理的模型先显示答案，再显示被截短的推理；CodeQL 警报的结论只读取第一行。每个答案的 `finding_id` 由问题和清理后的数据生成，绝不取自模型写的文字。
+- **工作流检查器：四态结论与仅建议模式。** `--decision` 给出 clear、review、block 或 unknown（有内容未能读取时绝不是 clear），`--advisory` 始终以 0 退出。
+- **工作流检查器：自定义规则**（`lint.rules.custom.enabled`，默认关闭；还需 `lint.policy.enabled`）。`config/lint_policy.json` 中的 `custom` 最多包含 20 条带模式、严重度和消息的规则；模式在使用前检查，绝不由 AI 解释或作为代码执行。
+- **工作流检查器：谁能启动它，以及两份报告为何不同。** `--trigger-class` 保留可由外部人员、特权事件、定时、手动或 push 启动的工作流；`--report FILE` 连同运行上下文保存结果，`--explain-diff OLD NEW` 说明两份报告为何不同（版本、规则、选项、改动的文件）。
+- **工作流检查器：文件来源。** `--root-aware` 可从仓库内任意文件夹找到仓库，`--branches REF` 用 git 读取其他分支，多个分支上相同的文件只判定一次；YAML 锚点在其书写处判定，并列出别名所在行。
+- **工作流检查器：运行摘要与 PR 模式。** `--summary` 说明读取、跳过（含原因）及经 GitHub 的读取；`--changed-from REF` 仅显示改动涉及的工作流。
+- **工作流检查器：更多输出。** 行内注释 `--format github`、固定字段的 `--template TEXT`，以及输出策略文件 JSON Schema 的 `--policy-schema`。
+- **工作流检查器：上手辅助。** `--list-rules`、`--select RULE`、`--repos-file FILE`（最多 50 个仓库），以及根据发现写出初始策略的 `--init FILE`。
+- **工作流检查器：规则分组。** `--group`、`--skip-group` 与策略的 `disabled_groups` 按类别选择规则；`--breakdown` 给出每类的结果与得分。
+- **工作流检查器：安全豁免。** 策略中的 `never_suppress`（及 `--never-suppress`）指定任何手段都无法屏蔽的规则；`--preview-ignore` 显示豁免会隐藏什么；`--exempt-topic` 按主题跳过远程仓库（每个读取一次，最多 20 个）。
+- **工作流检查器：基线。** `--write-baseline FILE` 记录现状，`--baseline FILE` 只显示新增内容。有错误的基线不会隐藏任何内容。
+- **工作流检查器：按位置忽略与过滤。** `--ignore FILE:RULE[:LINE[:COL]]`、`--exclude-path`、`--exclude-message`、注释 `# monitor-lint: ignore-file RULE`，以及策略豁免中的 `line` 和 `message`。
+- **工作流检查器：敏感度与置信度。** `--sensitivity`（auditor、pedantic、regular）和 `--min-confidence`，也可用策略文件中的 `sensitivity` 与 `min_confidence`。未指定时不隐藏任何内容。
+- **工作流检查器：配置更安全。** 用户编写的正则表达式在使用前会先检查；`lint.ignore` 中写错的条目会被报告，而不是静默丢弃；指向扫描文件夹之外的链接工作流文件不会被读取。
 - 安全面板新增“立即检查”按钮：重新读取有未关闭告警的仓库，并显示数据读取时间。
 - **工作流检查：新增 6 条可选规则，针对无法按其所写执行的文件**（`lint.rules.<rule>.enabled`，全部关闭）：依赖或读取不存在作业的作业、读取缺失步骤的表达式、两个 id 相同的步骤、GitHub 无法执行的计划、仍使用已停用 Node 的常用操作，以及与知名所有者只差一个字母的操作所有者。
 - **工作流检查器：再增加 19 条可选规则** (`lint.rules.<rule>.enabled`，全部关闭)：没有步骤使用的写权限、用保存的凭据发布、读出后失去屏蔽的机密、混淆代码、可执行输入中的外部文本、对主机的过度访问、发送到其他主机的机密、与机密同处或带权限构建的拉取请求代码、可移动的拉取请求引用、携带外部文本的输出、没有并发控制或签名的发布、旧的运行器语法、松散安装、可变的远程代码、拉取请求运行中可取得的应用密钥、没有版本注释的固定以及过宽的触发器。隐藏失败规则现在还能识别 || echo 和 set +e。
