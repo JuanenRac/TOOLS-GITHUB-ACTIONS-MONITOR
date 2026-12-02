@@ -12,6 +12,29 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **The streak of a red workflow counts failing commits, not runs** (`ci.streak_by_commit`, on): the number after a red workflow (x2, x3) counts the different commits that failed in a row; a re-run of the same commit does not add to it and a run started by hand is not counted (the alert says how many were left out).
+
+- **The brief can leave out repositories** (`ai_alerts.brief_skip_prefixes`, empty): the repositories whose name starts with one of the words are left out of the brief of the alerts, which says how many it left out; the feed and the page keep them all. The gate of the AI clients does not hand over the very same alerts again at every message (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = always).
+
+- **The card of hygiene for the pinning to a full commit carries the exact call** and says that changing it is a decision of the owner: the monitor never changes it.
+
+- **A 403 that says a feature is disabled is no missing permission**: when GitHub answers that Dependabot alerts (or another source) are disabled for the repository, the coverage warning counts it as switched off and no longer asks for a permission of the token.
+
+- **The warning that not everything was read names the repositories**: when the security sentinel cannot read a source for lack of permission (for example Dependabot alerts), the signal lists the repositories, the permission that is missing on the token and what to do (give the token that permission or switch the source off); it changes nothing by itself.
+
+- **A saturated queue is one notice** (`ci.stuck.congestion_repos`, 5; 0 = off): when runs of that many repositories or more wait in the queue at the same time, the panel A1 and the alerts say once that GitHub Actions is saturated, at the level watch, instead of one real alert per repository. The runs stay in the data of the panel.
+
+- **An issue opened by a manual attempt on a side branch is information** (`ci.stuck.side_run_issues`, on; `ci.stuck.side_run_window_minutes`, 120): an open issue whose failing run was started by hand on a branch that is not the default one (a dry run of a build) is shown at the level watch with its reason, not as a failed build.
+
+- **The server errors of GitHub are transient**: the answers HTTP 5xx, WinError 10053 and 10054, ECONNRESET and a cut connection join the default list of transient patterns of the alerts for AIs, so a watchdog that failed because the API answered 502 is no longer a real alert.
+
+- **A failure swallowed on purpose no longer makes the monitor degraded** (`selfwatch.swallowed_warns`, off): the doctor and the state list it as information with its origin; on, it is a warning as before.
+
+- **A repository with a finding is read again sooner** (`sentinel.hygiene_flawed_seconds`, 1800 seconds; 0 = the same time as `sentinel.hygiene_seconds`): a fix of the hygiene of a repository (for example the pinning to a full commit) shows up in minutes, not in hours.
+
+- **Remote access, safer by default:** `listen.allowed_networks` (empty by default) limits the addresses or networks that may reach the monitor from the network; any other address is refused before its token is looked at, and the person at this computer is never refused. Behind a proxy it needs `listen.trusted_proxy`.
+- **A refused request is written down:** a wrong token, a locked address and an address outside the list each leave one line (address, route and kind, never the token), at most one a minute per address, in the audit of the accesses.
+- **Exposure verdict:** the exposure line of `monitor_cli.py doctor` and the notice at start say `verdict: OK` or `verdict: RISK` with the codes `network_no_tls`, `token_short_ignored`, `token_weak`, `lockout_loose`, `query_access_on`, `indexable` and `ip_list_needs_proxy`; the token is only measured, never printed.
 - **Trust policy for the cloud: actions in jobs that take an identity** (`lint.rules.oidc_untrusted_action.enabled`, off; `lint.cloud_trust_owners`): in a job that can ask for the identity token of a cloud, a third-party action is trusted only when it is pinned by its full commit and its owner is on your list, which is empty by default; anything else is reported (`not_pinned`, `owner_not_listed`) and nothing is ever blocked. No network.
 - **A size limit for the cache of conditional reads** (`cache.etag.max_mb`, 40 MB by default, 0 = none): when `etag_cache.json` would be bigger, the oldest entries are dropped as it is written, besides the writing at most every `cache.etag.save_every_s` seconds. The cost of the limit is measured and shown in the statistics of the cache: `cap_misses` counts the reads in full (one call of the allowance each) that a dropped entry would have answered with a 304.
 - **Safe output of the linter in every format, with a link to check each finding.** What a workflow file says (the detail, the kind, the file name) is written with its control, invisible and direction-changing characters as `\uXXXX` in the text and the template, as escapes in JSON and never in the annotation of GitHub; `--details`, `{link}` and the annotation end with the page that explains the rule, so a person can check the claim by themselves. Tests send hostile text through each format.
@@ -49,18 +72,6 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: a green that can lie** (`lint.rules.false_green.enabled`, off): `|| exit 0` and its relatives, flags that turn failures into success, inputs that tolerate failures and a final job that always runs without reading how the others ended.
 - **Viewers do not see the private repositories** (`auth.hide_private_from_viewers`, off). A user with the viewer role never sees a private repository, or one whose visibility was not read: one filter between every answer and the socket takes the name out of lists, alerts, the live flow, screens, reports, headers and the versioned API, drops the records about it, refuses a request that names it (404) and refuses what cannot be filtered (a PDF, a download). Maintainers and administrators see everything.
 - **A strict script policy for the main page** (`listen.script_policy`, off by default): the page is served with a Content-Security-Policy that lets only its own scripts run; turn it on, reload the page and check it, and turn it off again if something does not work.
-- **The warning that not everything was read names the repositories**: when the security sentinel cannot read a source for lack of permission (for example Dependabot alerts), the signal lists the repositories, the permission that is missing on the token and what to do (give the token that permission or switch the source off); it changes nothing by itself.
-
-- **A saturated queue is one notice** (`ci.stuck.congestion_repos`, 5; 0 = off): when runs of that many repositories or more wait in the queue at the same time, the panel A1 and the alerts say once that GitHub Actions is saturated, at the level watch, instead of one real alert per repository. The runs stay in the data of the panel.
-
-- **An issue opened by a manual attempt on a side branch is information** (`ci.stuck.side_run_issues`, on; `ci.stuck.side_run_window_minutes`, 120): an open issue whose failing run was started by hand on a branch that is not the default one (a dry run of a build) is shown at the level watch with its reason, not as a failed build.
-
-- **The server errors of GitHub are transient**: the answers HTTP 5xx, WinError 10053 and 10054, ECONNRESET and a cut connection join the default list of transient patterns of the alerts for AIs, so a watchdog that failed because the API answered 502 is no longer a real alert.
-
-- **A failure swallowed on purpose no longer makes the monitor degraded** (`selfwatch.swallowed_warns`, off): the doctor and the state list it as information with its origin; on, it is a warning as before.
-
-- **A repository with a finding is read again sooner** (`sentinel.hygiene_flawed_seconds`, 1800 seconds; 0 = the same time as `sentinel.hygiene_seconds`): a fix of the hygiene of a repository (for example the pinning to a full commit) shows up in minutes, not in hours.
-
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.

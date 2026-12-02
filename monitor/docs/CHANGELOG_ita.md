@@ -11,6 +11,29 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **La serie di un workflow rosso conta i commit che falliscono, non le esecuzioni** (`ci.streak_by_commit`, attivo): il numero dopo un workflow rosso (x2, x3) conta i commit diversi falliti di seguito; rilanciare lo stesso commit non aggiunge nulla e un'esecuzione avviata a mano non viene contata (l'avviso dice quante sono rimaste fuori).
+
+- **Il riepilogo può escludere repository** (`ai_alerts.brief_skip_prefixes`, vuoto): i repository il cui nome inizia con una delle parole restano fuori dal riepilogo degli avvisi, che dice quanti; il registro e la pagina li conservano tutti. La porta dei client IA non consegna gli stessi avvisi a ogni messaggio (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).
+
+- **La scheda di igiene del blocco a un commit completo porta la chiamata esatta** e dice che cambiarlo è una decisione del proprietario: il monitor non lo cambia mai.
+
+- **Un 403 che dice che una funzione è disattivata non è un permesso mancante**: quando GitHub risponde che gli avvisi di Dependabot (o un'altra fonte) sono disattivati per il repository, l'avviso di copertura lo conta come spento e non chiede più un permesso del token.
+
+- **L'avviso che non tutto è stato letto nomina i repository**: quando la sentinella di sicurezza non può leggere una fonte per mancanza di permesso (per esempio gli avvisi di Dependabot), il segnale elenca i repository, il permesso che manca al token e cosa fare (dare quel permesso al token o disattivare la fonte); non cambia nulla da solo.
+
+- **Una coda satura è un solo avviso** (`ci.stuck.congestion_repos`, 5; 0 = disattivato): quando esecuzioni di tanti repository o più attendono in coda nello stesso momento, il pannello A1 e gli avvisi dicono una sola volta che GitHub Actions è saturo, al livello da tenere d'occhio, invece di un avviso reale per repository. Le esecuzioni restano nei dati del pannello.
+
+- **Una issue aperta da un tentativo manuale su un ramo secondario è informazione** (`ci.stuck.side_run_issues`, attivo; `ci.stuck.side_run_window_minutes`, 120): una issue aperta la cui esecuzione fallita è stata avviata a mano su un ramo che non è quello predefinito (una prova a vuoto di una build) viene mostrata al livello da tenere d'occhio con il motivo, non come una build fallita.
+
+- **Gli errori del server di GitHub sono transitori**: le risposte HTTP 5xx, WinError 10053 e 10054, ECONNRESET e una connessione interrotta entrano nell'elenco predefinito dei modelli transitori degli avvisi per IA, così un watchdog fallito perché l'API ha risposto 502 non è più un avviso reale.
+
+- **Un errore inghiottito di proposito non rende più il monitor degradato** (`selfwatch.swallowed_warns`, disattivato): il doctor e lo stato lo elencano come informazione con la sua origine; attivo, è un avviso come prima.
+
+- **Un repository con un rilievo viene riletto prima** (`sentinel.hygiene_flawed_seconds`, 1800 secondi; 0 = lo stesso tempo di `sentinel.hygiene_seconds`): una correzione dell'igiene di un repository (per esempio il blocco a un commit completo) si vede in minuti, non in ore.
+
+- **Accesso remoto, più sicuro per impostazione predefinita:** `listen.allowed_networks` (vuoto per impostazione predefinita) limita gli indirizzi o le reti che possono raggiungere il monitor dalla rete; ogni altro indirizzo viene rifiutato prima di guardare il suo token, e chi sta davanti a questo computer non viene mai rifiutato. Dietro un proxy serve `listen.trusted_proxy`.
+- **Una richiesta rifiutata viene annotata:** un token sbagliato, un indirizzo bloccato e un indirizzo fuori dalla lista lasciano ciascuno una riga (indirizzo, percorso e tipo, mai il token), al massimo una al minuto per indirizzo, nell'audit degli accessi.
+- **Verdetto di esposizione:** la riga di esposizione di `monitor_cli.py doctor` e l'avviso all'avvio dicono `verdict: OK` o `verdict: RISK` con i codici `network_no_tls`, `token_short_ignored`, `token_weak`, `lockout_loose`, `query_access_on`, `indexable` e `ip_list_needs_proxy`; il token viene solo misurato, mai stampato.
 - **Politica di fiducia per il cloud: azioni nei job che prendono un'identità** (`lint.rules.oidc_untrusted_action.enabled`, spento; `lint.cloud_trust_owners`): in un job che può chiedere il token di identità di un cloud, un'azione di terzi è di fiducia solo se è fissata con il suo commit completo e il suo proprietario è nella tua lista, vuota per impostazione predefinita; il resto viene segnalato (`not_pinned`, `owner_not_listed`) e nulla viene mai bloccato. Senza rete.
 - **Un limite di dimensione per la cache delle letture condizionali** (`cache.etag.max_mb`, 40 MB per impostazione predefinita, 0 = nessuno): se `etag_cache.json` fosse più grande, le voci più vecchie vengono scartate alla scrittura, oltre a scrivere al più ogni `cache.etag.save_every_s` secondi. Il costo del limite è misurato e visibile nelle statistiche della cache: `cap_misses` conta le letture complete (una chiamata della quota ciascuna) che una voce scartata avrebbe servito con un 304.
 - **Uscita sicura del linter in ogni formato, con un link per verificare ogni rilievo.** Ciò che dice un file di workflow (il dettaglio, il tipo, il nome del file) viene scritto con i suoi caratteri di controllo, invisibili o che cambiano la direzione come `\uXXXX` nel testo e nel modello, come escape in JSON e mai nell'annotazione di GitHub; `--details`, `{link}` e l'annotazione terminano con la pagina che spiega la regola, così una persona può verificare l'affermazione da sé. I test passano testo ostile in ogni formato.
@@ -48,18 +71,6 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Controllo dei workflow: un verde che può mentire** (`lint.rules.false_green.enabled`, spenta): `|| exit 0` e simili, opzioni che trasformano gli errori in successo, input che tollerano gli errori e un job finale sempre eseguito senza leggere come sono finiti gli altri.
 - **Chi guarda soltanto non vede i repository privati** (`auth.hide_private_from_viewers`, spento). Un utente con il ruolo di lettore non vede mai un repository privato, né uno la cui visibilità non è stata letta: un solo filtro tra ogni risposta e il socket toglie il nome da elenchi, avvisi, flusso in diretta, schermi, rapporti, intestazioni e API con versione, scarta i record che lo riguardano, rifiuta una richiesta che lo nomina (404) e nega ciò che non si può filtrare (un PDF, un download). Chi mantiene e chi amministra vede tutto.
 - **Una politica rigorosa degli script per la pagina principale** (`listen.script_policy`, disattivata di default): la pagina viene servita con una Content-Security-Policy che consente solo i propri script; attivala, ricarica la pagina e verifica, poi disattivala se qualcosa non funziona.
-- **L'avviso che non tutto è stato letto nomina i repository**: quando la sentinella di sicurezza non può leggere una fonte per mancanza di permesso (per esempio gli avvisi di Dependabot), il segnale elenca i repository, il permesso che manca al token e cosa fare (dare quel permesso al token o disattivare la fonte); non cambia nulla da solo.
-
-- **Una coda satura è un solo avviso** (`ci.stuck.congestion_repos`, 5; 0 = disattivato): quando esecuzioni di tanti repository o più attendono in coda nello stesso momento, il pannello A1 e gli avvisi dicono una sola volta che GitHub Actions è saturo, al livello da tenere d'occhio, invece di un avviso reale per repository. Le esecuzioni restano nei dati del pannello.
-
-- **Una issue aperta da un tentativo manuale su un ramo secondario è informazione** (`ci.stuck.side_run_issues`, attivo; `ci.stuck.side_run_window_minutes`, 120): una issue aperta la cui esecuzione fallita è stata avviata a mano su un ramo che non è quello predefinito (una prova a vuoto di una build) viene mostrata al livello da tenere d'occhio con il motivo, non come una build fallita.
-
-- **Gli errori del server di GitHub sono transitori**: le risposte HTTP 5xx, WinError 10053 e 10054, ECONNRESET e una connessione interrotta entrano nell'elenco predefinito dei modelli transitori degli avvisi per IA, così un watchdog fallito perché l'API ha risposto 502 non è più un avviso reale.
-
-- **Un errore inghiottito di proposito non rende più il monitor degradato** (`selfwatch.swallowed_warns`, disattivato): il doctor e lo stato lo elencano come informazione con la sua origine; attivo, è un avviso come prima.
-
-- **Un repository con un rilievo viene riletto prima** (`sentinel.hygiene_flawed_seconds`, 1800 secondi; 0 = lo stesso tempo di `sentinel.hygiene_seconds`): una correzione dell'igiene di un repository (per esempio il blocco a un commit completo) si vede in minuti, non in ore.
-
 - **Code scanning raggruppato per strumento** (`sentinels.security.signals.code_scanning.by_tool`, spento): l'avviso dice quante segnalazioni ha ogni strumento, senza chiamate in più.
 - **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.

@@ -95,6 +95,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.timeout_seconds` | `-` | ai | Time limit |
 | `ai.untrusted_text_max` | `-` | ai | Size of outside text |
 | `ai_alerts.brief_max_bytes` | `2048` | ai | Size of the brief |
+| `ai_alerts.brief_skip_prefixes` | `-` | ai | Repositories left out of the brief |
 | `ai_alerts.briefs.access_log` | `false` | ai | Record of the briefs read |
 | `ai_alerts.cascade.enabled` | `true` | ai | Group alerts that fall together |
 | `ai_alerts.client_hook.block_on_stop` (secure) | `false` | ai | Ask the AI to look before it ends a turn |
@@ -102,6 +103,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai_alerts.client_hook.enabled` | `true` | ai | Gate script for AI tools |
 | `ai_alerts.client_hook.max_chars` | `2400` | ai | Characters shown |
 | `ai_alerts.client_hook.max_lines` | `12` | ai | Alert lines shown |
+| `ai_alerts.client_hook.repeat_minutes` | `-` | ai | Do not repeat the same brief for |
 | `ai_alerts.client_hook.stale_hours` | `3` | ai | Warn when the brief is older than |
 | `ai_alerts.diagnose.enabled` (secure) | `false` | ai | Read the failing step of a red run |
 | `ai_alerts.diagnose.executed_refs` (secure) | `false` | ai | Name references that ran another commit |
@@ -245,6 +247,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ci.rerun_timing` | `false` | sentinel | Ask GitHub for the duration of re-runs |
 | `ci.reusable_out_of_rankings` | `false` | sentinel | Keep reusable workflows out of the failure lists |
 | `ci.stale_result_hours` | `0` | sentinel | Hours until a result is called stale |
+| `ci.streak_by_commit` | `true` | sentinel | Count failing commits, not runs |
 | `ci.stuck.awaiting_stuck` | `true` | sentinel | A run waiting for approval can be stuck |
 | `ci.stuck.congestion_repos` | `5` | sentinel | Repositories with a queue that mean congestion |
 | `ci.stuck.ghost_days` | `7` | sentinel | Days in the queue until a run is a ghost |
@@ -679,6 +682,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.tag_required` | `-` | lint | Actions that must be named by tag |
 | `lint.unpinned_own` | `-` | lint | Own actions that are not pinned |
 | `listen.allowed_hosts` (secure) | `[]` | advanced | Names the page may be opened with |
+| `listen.allowed_networks` (secure) | `[]` | advanced | Addresses allowed to reach the monitor |
 | `listen.host` (secure) | `"127.0.0.1"` | advanced | Address to listen on |
 | `listen.local_port` (secure) | `0` | advanced | Local-only port for this computer |
 | `listen.max_failed_attempts` (secure) | `10` | advanced | Wrong access tokens allowed |
