@@ -97,7 +97,7 @@ RULES, DEFAULT_SEVERITY, OPTIONAL = lint_registry.NAMES, lint_registry.DEFAULT_S
 OWN_MODES = ("same", "info", "ignore")
 OWNER_RE = re.compile(r"^[A-Za-z0-9-]{1,39}\Z")
 MOVING_REFS = ("main", "master", "develop", "dev", "trunk", "head")
-SECRET_PATTERNS = [
+LEAK_SHAPES = [
     ("github_token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b")), ("github_fine_grained_token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}\b")), ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")), ("slack_token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b")), ("google_api_key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
 ]
@@ -275,7 +275,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             if severity and ORDER[severity] < ORDER[base]:
                 base = severity      # a weaker class never gets more serious than the rule says, only less
             text = "" if whole_file else lines[line - 1]
-            secret_like = any(pattern.search(text) for _label, pattern in SECRET_PATTERNS) or bool(ASSIGN_RE.search(text))
+            secret_like = any(pattern.search(text) for _label, pattern in LEAK_SHAPES) or bool(ASSIGN_RE.search(text))
             found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like, span, observed, message))
 
     context = rules.get("_context") is True
@@ -317,7 +317,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             add("permissions", number, "write-all")
         if re.match(r"^\s*secrets\s*:\s*inherit\s*(?:#.*)?$", line):
             add("secrets_inherit", number, "")
-        known, hit = next(((label, found_at) for label, pattern in SECRET_PATTERNS for found_at in [pattern.search(line)] if found_at), (None, None))
+        known, hit = next(((label, found_at) for label, pattern in LEAK_SHAPES for found_at in [pattern.search(line)] if found_at), (None, None))
         if known:
             add("secrets_in_clear", number, known, kind="known_pattern", span=hit.span())
         else:
@@ -1159,7 +1159,7 @@ def main(argv=None):
             sys.stdout.write(lint_output.github(f, i18n.t("lint.rule." + lint_output.safe_rule(f))) + "\n")      # the annotation carries the rule name, the place and the title of the rule, never what the file says
     else:
         for f in findings:
-            print(lint_output.text_line(f, i18n.t("lint.rule." + f["rule"])))      # what the file says is shown with the hidden characters written out
+            sys.stdout.write(lint_output.text_line(f, i18n.t("lint.rule." + f["rule"])) + "\n")      # what the file says is shown with the hidden characters written out
             if args.details:
                 for text in details(f):
                     print("    " + text)

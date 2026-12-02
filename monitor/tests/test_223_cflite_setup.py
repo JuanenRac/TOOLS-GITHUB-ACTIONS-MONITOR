@@ -24,9 +24,9 @@ class Workflow(unittest.TestCase):
     def test_every_action_is_pinned_by_its_commit(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.MULTILINE)
-        self.assertEqual(len(uses), 2)
+        self.assertEqual(sorted(spec.split("@")[0] for spec in uses), ["actions/checkout", "actions/setup-python"])      # the only third-party actions that the repository allows
         for spec in uses:
-            self.assertRegex(spec, r"^google/clusterfuzzlite/actions/(?:build_fuzzers|run_fuzzers)@[0-9a-f]{40}\Z", spec)
+            self.assertRegex(spec, r"^actions/[a-z-]+@[0-9a-f]{40}\Z", spec)
 
     def test_nothing_can_be_written_and_only_the_contents_are_read(self):
         text = WORKFLOW.read_text(encoding="utf-8")
@@ -35,7 +35,7 @@ class Workflow(unittest.TestCase):
 
     def test_it_runs_on_a_change_of_the_reader_weekly_and_by_hand(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        for needle in ("pull_request:", "schedule:", "workflow_dispatch:", "monitor/tools/fuzz_lint.py", "monitor/tests/fixtures/lint_*.json", "language: python"):
+        for needle in ("pull_request:", "schedule:", "workflow_dispatch:", "monitor/tools/fuzz_lint.py", "monitor/tests/fixtures/lint_*.json", "atheris==2.3.0", "--write-seeds"):
             self.assertIn(needle, text)
         self.assertNotIn("pull_request_target", text)
 
@@ -48,6 +48,14 @@ class Build(unittest.TestCase):
         self.assertTrue((HERE / target).is_file(), target)
         for name in re.findall(r'"(lint_[a-z_]+\.json)"', script):
             self.assertTrue((HERE / "tests" / "fixtures" / name).is_file(), name)
+
+    def test_the_seeds_are_written_as_files_by_the_entry_point(self):
+        import tempfile
+        import fuzz_lint_atheris
+        with tempfile.TemporaryDirectory() as folder:
+            number = fuzz_lint_atheris.write_seeds(folder)
+            self.assertGreaterEqual(number, 80)
+            self.assertEqual(len(list(Path(folder).glob("seed_*.yml"))), number)
 
     def test_the_seeds_are_workflow_texts(self):
         count = 0

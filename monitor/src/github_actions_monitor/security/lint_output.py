@@ -17,9 +17,9 @@ FIELDS = ("repo", "file", "line", "col", "end_line", "end_col", "rule", "categor
 MAX_TEMPLATE = 500
 MAX_SHOWN = 300
 _HIDDEN = ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")      # control, format (invisible, direction), surrogate, private, unassigned, line and paragraph separators
-_JSON_HIDDEN = re.compile("[\u0080-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ud800-\udfff\ue000-\uf8ff\ufff0-\uffff]")
 _FIELD = re.compile(r"\{(" + "|".join(FIELDS) + r")\}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+_LEAK_KINDS = {"known_pattern": "known_pattern", "high_entropy": "high_entropy", "unknown_value": "unknown_value", "filler": "filler"}      # the fixed kinds, so no text of the file reaches the line
 LEVELS = {"bad": "error", "warn": "warning", "info": "notice"}
 
 
@@ -47,13 +47,26 @@ def link(finding):
 
 def dump_json(findings):
     """The findings as JSON text with the characters that hide or reorder text written as escapes, so that what is printed is the same on every terminal and no file can paint over the screen."""
-    return _JSON_HIDDEN.sub(lambda m: "\\u%04x" % ord(m.group()), json.dumps(findings, ensure_ascii=False, indent=1))
+    out = []
+    for char in json.dumps(findings, ensure_ascii=False, indent=1):
+        if ord(char) < 0x80 or unicodedata.category(char) not in _HIDDEN:
+            out.append(char)
+        elif ord(char) > 0xFFFF:      # a JSON escape holds 16 bits: the character is written as the pair of surrogates
+            high, low = divmod(ord(char) - 0x10000, 0x400)
+            out.append("\\u%04x\\u%04x" % (0xD800 + high, 0xDC00 + low))
+        else:
+            out.append("\\u%04x" % ord(char))
+    return "".join(out)
 
 
 def text_line(finding, title):
     """The line of the text format: file, line, severity, the title of the rule and, when there is one, what was found."""
-    detail, kind = plain(finding.get("detail", "")), plain(finding.get("kind", ""))
-    extra = f" ({detail}{', ' + kind if kind else ''})" if finding.get("detail") and finding["detail"] != "missing" else ""
+    if finding.get("rule") == "secrets_in_clear":      # what looks like a secret is never written, not even its name: the line says where it is and how sure the linter is
+        kind = _LEAK_KINDS.get(finding.get("kind"), "")
+        extra = f" ({kind})" if kind else ""
+    else:
+        detail, kind = plain(finding.get("detail", "")), plain(finding.get("kind", ""))
+        extra = f" ({detail}{', ' + kind if kind else ''})" if finding.get("detail") and finding["detail"] != "missing" else ""
     return f"{plain(finding['file'])}:{int(finding['line'])}: [{plain(finding['severity'], 10)}] {title}{extra}"
 
 
