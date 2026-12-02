@@ -1,42 +1,47 @@
 {
   "repo": "TOOLS-GITHUB-ACTIONS-MONITOR",
   "ecosystem": "monitor",
-  "layout": "stack",
+  "layout": "flow",
   "heading": "GitHub Actions Monitor",
-  "tagline": "A program that runs on your computer",
-  "description": "How GitHub Actions Monitor works, in four blocks from top to bottom. It reads from GitHub through your own gh login, from a signed webhook if you set one up and, optionally, from external CI (Buildbot, GitLab CI, Jenkins, Azure Pipelines) and from secret stores. Inside it applies one rule for what is red, runs the sentinels, keeps one list of alerts and silences, scores and reports, runs plugins and posture checks if you switch them on, and can apply a network policy and a strict read-only mode. It delivers a local web page, wall screens, a command line, notifications, files and metrics, a read API and an MCP server. It is used by one person, a team with roles, dashboards and AI tools. The sentinels only read; writing to GitHub is separate and off by default.",
+  "tagline": "A local program that watches your GitHub Actions",
+  "description": "How GitHub Actions Monitor works, in four blocks from top to bottom. It reads from GitHub through your own gh login or a token and, if you set them up, from a signed webhook, external CI (Buildbot, GitLab CI, Jenkins, Azure Pipelines) and secret stores. On your computer it applies one rule for red, follows runs live, runs five sentinels and a workflow linter, keeps alerts, scores, reports and lessons, and can add posture checks, traffic figures, plugins, fleet views, a network policy and a strict read-only mode. It delivers a web page with wall screens, a command line, notifications, files and metrics, the read API v1 and an MCP server, and actions that you confirm one by one. It is used by one person, a team with roles, the Android app, dashboards and AI assistants. By default it only reads GitHub.",
   "nodes": [
     {
       "id": "reads",
       "level": "contract",
-      "title": "1  Reads from",
-      "lines": [
-        "GitHub (gh login)",
-        "Signed webhook",
-        "External CI",
-        "Secret stores"
-      ],
+      "title": "1  READS FROM",
       "code": [
         "monitor/src/github_actions_monitor/security/webhook.py",
         "monitor/assets/examples/quotas.json",
         "monitor/src/github_actions_monitor/integrations/external_ci/extci_adapters.py",
         "monitor/src/github_actions_monitor/security/secret_backends.py"
+      ],
+      "cards": [
+        [
+          "GitHub",
+          "your gh login or a token"
+        ],
+        [
+          "Signed webhook",
+          "instant events",
+          "config"
+        ],
+        [
+          "External CI",
+          "Jenkins, GitLab, Azure...",
+          "config"
+        ],
+        [
+          "Secret stores",
+          "tokens kept elsewhere",
+          "config"
+        ]
       ]
     },
     {
       "id": "does",
       "level": "tested",
-      "title": "2  Does inside",
-      "lines": [
-        "One rule for red",
-        "Five sentinels",
-        "Alerts, silences",
-        "Score and health",
-        "Reports, lessons",
-        "Plugins, posture",
-        "Network policy",
-        "Strict read-only"
-      ],
+      "title": "2  WHAT IT DOES, ON YOUR COMPUTER",
       "code": [
         "monitor/src/github_actions_monitor/data_pipeline/etagcache.py",
         "monitor/src/github_actions_monitor/util/resilience.py",
@@ -61,21 +66,58 @@
         "monitor/src/github_actions_monitor/accounts/account_child.py",
         "monitor/src/github_actions_monitor/plugins/plugin_host.py",
         "monitor/src/github_actions_monitor/security/netguard.py",
-        "monitor/src/github_actions_monitor/security/compliance_guard.py"
+        "monitor/src/github_actions_monitor/security/compliance_guard.py",
+        "monitor/docs/FOLLOW.md",
+        "monitor/docs/POSTURE.md",
+        "monitor/docs/TRAFFIC.md",
+        "monitor/docs/FLEET_APIS.md",
+        "monitor/docs/COMPLIANCE.md",
+        "monitor/src/github_actions_monitor/security/lint_attack.py"
+      ],
+      "frame": true,
+      "cards": [
+        [
+          "One rule for red",
+          "default branch, every repo"
+        ],
+        [
+          "Runs, live",
+          "jobs, steps, step logs",
+          "config"
+        ],
+        [
+          "Five sentinels",
+          "CI, security, releases..."
+        ],
+        [
+          "Workflow linter",
+          "optional security rules"
+        ],
+        [
+          "Alerts and score",
+          "silences, reports, lessons"
+        ],
+        [
+          "Posture, traffic",
+          "settings and downloads",
+          "config"
+        ],
+        [
+          "Plugins, fleet",
+          "extensions, many places",
+          "config"
+        ],
+        [
+          "Compliance",
+          "network rules, read-only",
+          "config"
+        ]
       ]
     },
     {
       "id": "gives",
       "level": "tested",
-      "title": "3  Delivers",
-      "lines": [
-        "Local web page",
-        "Wall screens",
-        "Command line",
-        "Notifications",
-        "Files, metrics",
-        "Read API, MCP"
-      ],
+      "title": "3  DELIVERS",
       "code": [
         "monitor/assets/static/actions_monitor.html",
         "monitor/src/github_actions_monitor/ui/about.py",
@@ -93,26 +135,75 @@
         "monitor/src/github_actions_monitor/integrations/notifiers.py",
         ".github/workflows/dashboard-dispatch.yml",
         "monitor/src/github_actions_monitor/sentinels/sentinel_ai.py",
-        "monitor/src/github_actions_monitor/integrations/ai_actions.py"
+        "monitor/src/github_actions_monitor/integrations/ai_actions.py",
+        "monitor/docs/API_V1.md"
+      ],
+      "cards": [
+        [
+          "Web page",
+          "wall screens, 8 languages"
+        ],
+        [
+          "Command line",
+          "console and terminal"
+        ],
+        [
+          "Notifications",
+          "chat, MQTT, Apprise",
+          "config"
+        ],
+        [
+          "Files, metrics",
+          "ci_red.json, Prometheus",
+          "contract"
+        ],
+        [
+          "API v1 and MCP",
+          "for other programs",
+          "contract"
+        ],
+        [
+          "Actions",
+          "you confirm each one",
+          "config"
+        ]
       ]
     },
     {
       "id": "users",
       "level": "external",
-      "title": "4  Used by",
-      "lines": [
-        "One person",
-        "A team (roles)",
-        "Dashboards",
-        "AI tools"
-      ],
+      "title": "4  WHO USES IT",
       "code": [
         "monitor/MONITOR_GITHUB_ACTIONS.bat",
         "monitor/MONITOR_LITE_GITHUB_ACTIONS.bat",
         "monitor/src/github_actions_monitor/util/banner.py",
         "monitor/src/github_actions_monitor/security/auth.py"
+      ],
+      "cards": [
+        [
+          "One person",
+          "at the desk"
+        ],
+        [
+          "A team",
+          "users with roles"
+        ],
+        [
+          "Android app",
+          "on a paired phone"
+        ],
+        [
+          "Dashboards, AI",
+          "Grafana, AI assistants"
+        ]
       ]
     }
   ],
-  "footer": "Writing to GitHub is separate, off by default"
+  "footer": "By default it only reads GitHub; writing is off.",
+  "legend": {
+    "tested": "works as installed",
+    "contract": "stable format or source",
+    "config": "optional: you set it up",
+    "external": "people and tools"
+  }
 }

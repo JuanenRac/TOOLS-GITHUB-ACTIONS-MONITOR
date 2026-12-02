@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6474_passing-brightgreen.svg" alt="6474 tests">
+  <img src="https://img.shields.io/badge/Tests-6516_passing-brightgreen.svg" alt="6516 tests">
 </p>
 
 > Vigila los workflows de todos tus repositorios y te dice, en una página local, qué está en rojo, qué está atascado y qué te espera.
@@ -52,6 +52,7 @@ Cómo leerlo: todo es **solo de Complete** salvo que diga *ambas ediciones*. **A
 
 - **CI** (encendido): las comprobaciones de ejecuciones y workflows, alertas de seguridad, higiene, versiones listas para publicar y compilaciones pendientes de firma.
 - **Collab, Security, cadena de suministro y Delivery** (cada uno apagado): incidencias y pull requests que necesitan a una persona; Dependabot, escaneo de código y de secretos y reglas de rama ([guía](monitor/docs/SENTINEL_SECURITY_spa.md)); acciones sin fijar y permisos amplios ([guía](monitor/docs/SENTINEL_SUPPLY_spa.md)); versiones y etiquetas. Lo que no se pudo leer se nombra, nunca cuenta como correcto.
+- **Analizador de workflows**: acciones fijadas y permisos, más reglas opcionales sobre ataques reales, cada una apagada hasta que la actives; un hallazgo se puede silenciar en el propio fichero ([guía](monitor/docs/CONSOLE_TOOLS_spa.md)).
 - **Una lista de alertas** con filtro por origen y silencios que terminan solos.
 - **CI externa** (apagada, solo lectura): Buildbot, GitLab CI, Jenkins y Azure Pipelines. Probada solo contra servidores simulados; Jenkins y Azure son experimentales y tienen su propio interruptor ([guía](monitor/docs/EXTERNAL_CI_spa.md)).
 - **Postura** (apagada, solo lectura): cómo están protegidos los repositorios y la organización, relacionado con OWASP y CIS. No es una certificación; las comprobaciones de organización solo se han probado con respuestas inventadas ([guía](monitor/docs/POSTURE_spa.md)).
@@ -141,8 +142,8 @@ Método, supuestos y cómo medirlo en tu propio uso: [`monitor/docs/PRODUCTIVITY
 | | |
 |---|---|
 | **Madurez** | functional |
-| **Tests** | 6474 métodos de test (`python -m unittest discover -s monitor/tests`) |
-| **Ajustes** | 1194 ajustes, todos con ayuda |
+| **Tests** | 6516 métodos de test (`python -m unittest discover -s monitor/tests`) |
+| **Ajustes** | 1197 ajustes, todos con ayuda |
 | **Idiomas** | 8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués) |
 | **Probado en el CI en** | ubuntu, windows, Python 3.11, 3.13 |
 
