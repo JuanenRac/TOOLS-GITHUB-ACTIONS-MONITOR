@@ -5,7 +5,7 @@
   * `sample()` reads the numbers with the standard library only (/proc on Linux, the system call of Windows, `resource` elsewhere); a number that cannot be read is None, never a guess.
   * `Watch` keeps the last sample and decides: `ok`, or `high` when the resident memory is over `selfwatch.rss_warn_mb` or the threads over `selfwatch.threads_warn`. Going high is noted once in the
     counter of swallowed failures (`degraded`) with its numbers, runs the registered relief functions (by default a garbage collection) and shows in `/api/health` as `selfwatch`; going back to ok is noted too.
-  * `selfwatch.enabled` (on by default: reading a few numbers costs nothing), `selfwatch.rss_warn_mb` (1024), `selfwatch.threads_warn` (400), `selfwatch.interval_seconds` (60).
+  * `selfwatch.enabled` (on by default: reading a few numbers costs nothing), `selfwatch.rss_warn_mb` (1024), `selfwatch.threads_warn` (400), `selfwatch.interval_seconds` (60), `selfwatch.swallowed_warns` (off: the failures swallowed on purpose are information and never make the health "degraded").
 Nothing here leaves the machine and nothing is written to disk."""
 import gc
 import os
@@ -13,7 +13,7 @@ import sys
 import threading
 import time
 
-DEFAULTS = {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100}
+DEFAULTS = {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100, "swallowed_warns": False}
 RANGES = {"rss_warn_mb": (64, 262144), "threads_warn": (20, 100000), "interval_seconds": (5, 3600), "repeated_failure_after": (0, 1000000)}
 
 
@@ -24,6 +24,8 @@ def settings(config):
         return out
     if isinstance(block.get("enabled"), bool):
         out["enabled"] = block["enabled"]
+    if isinstance(block.get("swallowed_warns"), bool):
+        out["swallowed_warns"] = block["swallowed_warns"]      # False (default): a failure swallowed on purpose is information, it never makes the monitor "degraded"
     for key, (low, high) in RANGES.items():
         value = block.get(key)
         if isinstance(value, int) and not isinstance(value, bool) and low <= value <= high:

@@ -11,6 +11,18 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Die Warnung, dass nicht alles gelesen wurde, nennt die Repositories**: Kann der Sicherheitswächter eine Quelle wegen fehlender Berechtigung nicht lesen (zum Beispiel Dependabot-Meldungen), listet das Signal die Repositories, die fehlende Berechtigung des Tokens und was zu tun ist (dem Token die Berechtigung geben oder die Quelle abschalten); von selbst ändert es nichts.
+
+- **Eine überlastete Warteschlange ist eine einzige Meldung** (`ci.stuck.congestion_repos`, 5; 0 = aus): Warten Läufe von so vielen Repositories oder mehr gleichzeitig in der Warteschlange, sagen das Panel A1 und die Meldungen einmal, dass GitHub Actions überlastet ist, auf der Stufe Beobachten statt einer echten Meldung je Repository. Die Läufe bleiben in den Daten des Panels.
+
+- **Ein Issue aus einem manuellen Versuch auf einem Nebenzweig ist Information** (`ci.stuck.side_run_issues`, an; `ci.stuck.side_run_window_minutes`, 120): Ein offenes Issue, dessen fehlgeschlagener Lauf von Hand auf einem Zweig gestartet wurde, der nicht der Standardzweig ist (ein Probelauf eines Builds), erscheint mit Begründung auf der Stufe Beobachten, nicht als fehlgeschlagener Build.
+
+- **Serverfehler von GitHub sind vorübergehend**: Die Antworten HTTP 5xx, WinError 10053 und 10054, ECONNRESET und eine unterbrochene Verbindung gehören zur Standardliste der vorübergehenden Muster der Meldungen für KI, sodass ein Watchdog, der scheiterte, weil die API 502 antwortete, keine echte Meldung mehr ist.
+
+- **Ein absichtlich verschluckter Fehler macht den Monitor nicht mehr degradiert** (`selfwatch.swallowed_warns`, aus): Der Doctor und der Zustand führen ihn als Information mit seinem Ursprung auf; an, ist er wie bisher eine Warnung.
+
+- **Ein Repository mit Befund wird früher erneut gelesen** (`sentinel.hygiene_flawed_seconds`, 1800 Sekunden; 0 = dieselbe Zeit wie `sentinel.hygiene_seconds`): Eine Korrektur der Hygiene eines Repositorys (zum Beispiel die Bindung an einen vollen Commit) zeigt sich in Minuten, nicht in Stunden.
+
 - **Code Scanning nach Werkzeug gruppiert** (`sentinels.security.signals.code_scanning.by_tool`, aus): die Meldung nennt die Befunde je Werkzeug, ohne weitere Aufrufe.
 - **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.

@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "0c64d7fab7de26c94f719bac851219ed984f35e94d3417f62670c591f92c5814",
+ "digest": "e9e6110e2518b21e856d113f3bdc7ce0f704c307d9bd9061b559ad48c3048a74",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -42,6 +42,29 @@
     "bounds": [
      0,
      3600
+    ],
+    "default": 120
+   },
+   {
+    "key": "ci.stuck.congestion_repos",
+    "kind": "int",
+    "bounds": [
+     0,
+     1000
+    ],
+    "default": 5
+   },
+   {
+    "key": "ci.stuck.side_run_issues",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "ci.stuck.side_run_window_minutes",
+    "kind": "int",
+    "bounds": [
+     1,
+     10080
     ],
     "default": 120
    },
@@ -953,6 +976,19 @@
      1000000
     ],
     "default": 100
+   },
+   {
+    "key": "selfwatch.swallowed_warns",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "sentinel.hygiene_flawed_seconds",
+    "kind": "int",
+    "bounds": [
+     0,
+     604800
+    ]
    },
    {
     "key": "sentinels.security.signals.code_scanning.by_tool",

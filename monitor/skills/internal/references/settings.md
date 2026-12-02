@@ -242,6 +242,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ci.reusable_out_of_rankings` | `false` | sentinel | Keep reusable workflows out of the failure lists |
 | `ci.stale_result_hours` | `0` | sentinel | Hours until a result is called stale |
 | `ci.stuck.awaiting_stuck` | `true` | sentinel | A run waiting for approval can be stuck |
+| `ci.stuck.congestion_repos` | `5` | sentinel | Repositories with a queue that mean congestion |
 | `ci.stuck.ghost_days` | `7` | sentinel | Days in the queue until a run is a ghost |
 | `ci.stuck.ghost_enabled` | `true` | sentinel | Tell apart runs queued for days |
 | `ci.stuck.learned` | `false` | sentinel | Learn the limit of each workflow |
@@ -253,6 +254,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ci.stuck.percentile` | `95` | sentinel | Percentile of the durations |
 | `ci.stuck.queue_minutes` | `0` | sentinel | Limit for a run waiting for a runner |
 | `ci.stuck.runner_minutes` | `[]` | sentinel | Fixed limits per runner label |
+| `ci.stuck.side_run_issues` | `true` | sentinel | Issues of a manual attempt on a side branch are information |
+| `ci.stuck.side_run_window_minutes` | `120` | sentinel | How long before the issue the attempt may have started |
 | `ci.stuck.workflow_minutes` | `[]` | sentinel | Fixed limits per workflow |
 | `cli.default_format` | `"text"` | general | Default format of the command line |
 | `cli.prefer_v1` | `true` | advanced | The command line asks /api/v1/ first |
@@ -891,6 +894,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `selfwatch.interval_seconds` | `60` | paths | Seconds between two readings |
 | `selfwatch.repeated_failure_after` | `100` | paths | Warn after the same failure |
 | `selfwatch.rss_warn_mb` | `1024` | paths | Warn when its memory is above |
+| `selfwatch.swallowed_warns` | `false` | paths | Failures swallowed on purpose make the monitor degraded |
 | `selfwatch.threads_warn` | `400` | paths | Warn when it runs more threads than |
 | `sentinel.a2_full_sample_unknown` | `-` | sentinel | Unknown when sample is full |
 | `sentinel.a2_resolve_batch_min` | `-` | sentinel | A2 lookups in one request from |
@@ -916,6 +920,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sentinel.hygiene.ruleset_mode` | `-` | sentinel | Branch protection check |
 | `sentinel.hygiene.ruleset_names` | `-` | sentinel | Ruleset names |
 | `sentinel.hygiene.skip` | `-` | sentinel | Hygiene checks to leave out |
+| `sentinel.hygiene_flawed_seconds` | `-` | sentinel | Read again a repository with a finding after |
 | `sentinel.hygiene_seconds` | `-` | sentinel | Hygiene checks |
 | `sentinel.max_calls_per_tick` | `-` | sentinel | API calls per cycle |
 | `sentinel.min_rate_remaining` | `-` | sentinel | Sentinel pauses below |

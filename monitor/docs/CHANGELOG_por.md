@@ -11,6 +11,18 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **O aviso de que nem tudo foi lido nomeia os repositórios**: quando o sentinela de segurança não consegue ler uma fonte por falta de permissão (por exemplo, os alertas do Dependabot), o sinal lista os repositórios, a permissão que falta no token e o que fazer (dar essa permissão ao token ou desativar a fonte); não altera nada por si só.
+
+- **Uma fila saturada é um único aviso** (`ci.stuck.congestion_repos`, 5; 0 = desativado): quando execuções de tantos repositórios ou mais esperam na fila ao mesmo tempo, o painel A1 e os alertas dizem uma só vez que o GitHub Actions está saturado, ao nível de vigiar, em vez de um alerta real por repositório. As execuções continuam nos dados do painel.
+
+- **Uma issue aberta por uma tentativa manual num ramo secundário é informação** (`ci.stuck.side_run_issues`, ativado; `ci.stuck.side_run_window_minutes`, 120): uma issue aberta cuja execução falhada foi iniciada à mão num ramo que não é o predefinido (uma compilação de ensaio) é mostrada ao nível de vigiar com o motivo, e não como uma compilação falhada.
+
+- **Os erros do servidor do GitHub são transitórios**: as respostas HTTP 5xx, WinError 10053 e 10054, ECONNRESET e uma ligação cortada juntam-se à lista predefinida de padrões transitórios dos alertas para IA, pelo que um vigilante que falhou porque a API respondeu 502 deixa de ser um alerta real.
+
+- **Uma falha engolida de propósito já não deixa o monitor degradado** (`selfwatch.swallowed_warns`, desativado): o doctor e o estado listam-na como informação com a sua origem; ativado, é um aviso como antes.
+
+- **Um repositório com um achado volta a ser lido mais cedo** (`sentinel.hygiene_flawed_seconds`, 1800 segundos; 0 = o mesmo tempo de `sentinel.hygiene_seconds`): uma correção da higiene de um repositório (por exemplo, a fixação a um commit completo) vê-se em minutos, não em horas.
+
 - **Code scanning agrupado por ferramenta** (`sentinels.security.signals.code_scanning.by_tool`, desligado): o aviso diz quantos resultados cada ferramenta gerou, sem chamadas novas.
 - **Linter de workflows: definições estritas** (`lint.strict_config.enabled`, desligado): entradas de segurança mal escritas e padrões inválidos ou descontrolados são nomeados em vez de descartados.
 - **Linter de workflows: porque uma execução não arrancou** (`--startup`): as regras de validade, ativas só nessa chamada, indicam o que leva o GitHub a rejeitar um workflow.

@@ -11,6 +11,18 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **L'avviso che non tutto è stato letto nomina i repository**: quando la sentinella di sicurezza non può leggere una fonte per mancanza di permesso (per esempio gli avvisi di Dependabot), il segnale elenca i repository, il permesso che manca al token e cosa fare (dare quel permesso al token o disattivare la fonte); non cambia nulla da solo.
+
+- **Una coda satura è un solo avviso** (`ci.stuck.congestion_repos`, 5; 0 = disattivato): quando esecuzioni di tanti repository o più attendono in coda nello stesso momento, il pannello A1 e gli avvisi dicono una sola volta che GitHub Actions è saturo, al livello da tenere d'occhio, invece di un avviso reale per repository. Le esecuzioni restano nei dati del pannello.
+
+- **Una issue aperta da un tentativo manuale su un ramo secondario è informazione** (`ci.stuck.side_run_issues`, attivo; `ci.stuck.side_run_window_minutes`, 120): una issue aperta la cui esecuzione fallita è stata avviata a mano su un ramo che non è quello predefinito (una prova a vuoto di una build) viene mostrata al livello da tenere d'occhio con il motivo, non come una build fallita.
+
+- **Gli errori del server di GitHub sono transitori**: le risposte HTTP 5xx, WinError 10053 e 10054, ECONNRESET e una connessione interrotta entrano nell'elenco predefinito dei modelli transitori degli avvisi per IA, così un watchdog fallito perché l'API ha risposto 502 non è più un avviso reale.
+
+- **Un errore inghiottito di proposito non rende più il monitor degradato** (`selfwatch.swallowed_warns`, disattivato): il doctor e lo stato lo elencano come informazione con la sua origine; attivo, è un avviso come prima.
+
+- **Un repository con un rilievo viene riletto prima** (`sentinel.hygiene_flawed_seconds`, 1800 secondi; 0 = lo stesso tempo di `sentinel.hygiene_seconds`): una correzione dell'igiene di un repository (per esempio il blocco a un commit completo) si vede in minuti, non in ore.
+
 - **Code scanning raggruppato per strumento** (`sentinels.security.signals.code_scanning.by_tool`, spento): l'avviso dice quante segnalazioni ha ogni strumento, senza chiamate in più.
 - **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.

@@ -12,6 +12,18 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **The warning that not everything was read names the repositories**: when the security sentinel cannot read a source for lack of permission (for example Dependabot alerts), the signal lists the repositories, the permission that is missing on the token and what to do (give the token that permission or switch the source off); it changes nothing by itself.
+
+- **A saturated queue is one notice** (`ci.stuck.congestion_repos`, 5; 0 = off): when runs of that many repositories or more wait in the queue at the same time, the panel A1 and the alerts say once that GitHub Actions is saturated, at the level watch, instead of one real alert per repository. The runs stay in the data of the panel.
+
+- **An issue opened by a manual attempt on a side branch is information** (`ci.stuck.side_run_issues`, on; `ci.stuck.side_run_window_minutes`, 120): an open issue whose failing run was started by hand on a branch that is not the default one (a dry run of a build) is shown at the level watch with its reason, not as a failed build.
+
+- **The server errors of GitHub are transient**: the answers HTTP 5xx, WinError 10053 and 10054, ECONNRESET and a cut connection join the default list of transient patterns of the alerts for AIs, so a watchdog that failed because the API answered 502 is no longer a real alert.
+
+- **A failure swallowed on purpose no longer makes the monitor degraded** (`selfwatch.swallowed_warns`, off): the doctor and the state list it as information with its origin; on, it is a warning as before.
+
+- **A repository with a finding is read again sooner** (`sentinel.hygiene_flawed_seconds`, 1800 seconds; 0 = the same time as `sentinel.hygiene_seconds`): a fix of the hygiene of a repository (for example the pinning to a full commit) shows up in minutes, not in hours.
+
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
