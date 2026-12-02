@@ -11,6 +11,29 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **A sequência de um workflow vermelho conta commits que falham, não execuções** (`ci.streak_by_commit`, ativado): o número depois de um workflow vermelho (x2, x3) conta os commits diferentes que falharam seguidos; repetir a execução do mesmo commit não soma e uma execução iniciada à mão não é contada (o alerta diz quantas ficaram de fora).
+
+- **O resumo pode deixar de fora repositórios** (`ai_alerts.brief_skip_prefixes`, vazio): os repositórios cujo nome começa por uma das palavras ficam fora do resumo dos alertas, que diz quantos; o registo e a página guardam todos. A porta dos clientes de IA não entrega os mesmos alertas a cada mensagem (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).
+
+- **O cartão de higiene da fixação a um commit completo traz a chamada exata** e diz que alterá-la é decisão do dono: o monitor nunca a altera.
+
+- **Um 403 que diz que uma funcionalidade está desativada não é falta de permissão**: quando o GitHub responde que os alertas do Dependabot (ou outra fonte) estão desativados para o repositório, o aviso de cobertura conta-o como desligado e já não pede uma permissão do token.
+
+- **O aviso de que nem tudo foi lido nomeia os repositórios**: quando o sentinela de segurança não consegue ler uma fonte por falta de permissão (por exemplo, os alertas do Dependabot), o sinal lista os repositórios, a permissão que falta no token e o que fazer (dar essa permissão ao token ou desativar a fonte); não altera nada por si só.
+
+- **Uma fila saturada é um único aviso** (`ci.stuck.congestion_repos`, 5; 0 = desativado): quando execuções de tantos repositórios ou mais esperam na fila ao mesmo tempo, o painel A1 e os alertas dizem uma só vez que o GitHub Actions está saturado, ao nível de vigiar, em vez de um alerta real por repositório. As execuções continuam nos dados do painel.
+
+- **Uma issue aberta por uma tentativa manual num ramo secundário é informação** (`ci.stuck.side_run_issues`, ativado; `ci.stuck.side_run_window_minutes`, 120): uma issue aberta cuja execução falhada foi iniciada à mão num ramo que não é o predefinido (uma compilação de ensaio) é mostrada ao nível de vigiar com o motivo, e não como uma compilação falhada.
+
+- **Os erros do servidor do GitHub são transitórios**: as respostas HTTP 5xx, WinError 10053 e 10054, ECONNRESET e uma ligação cortada juntam-se à lista predefinida de padrões transitórios dos alertas para IA, pelo que um vigilante que falhou porque a API respondeu 502 deixa de ser um alerta real.
+
+- **Uma falha engolida de propósito já não deixa o monitor degradado** (`selfwatch.swallowed_warns`, desativado): o doctor e o estado listam-na como informação com a sua origem; ativado, é um aviso como antes.
+
+- **Um repositório com um achado volta a ser lido mais cedo** (`sentinel.hygiene_flawed_seconds`, 1800 segundos; 0 = o mesmo tempo de `sentinel.hygiene_seconds`): uma correção da higiene de um repositório (por exemplo, a fixação a um commit completo) vê-se em minutos, não em horas.
+
+- **Acesso remoto, mais seguro por predefinição:** `listen.allowed_networks` (vazio por predefinição) limita os endereços ou redes que podem chegar ao monitor pela rede; qualquer outro é recusado antes de ver o seu token, e quem está neste computador nunca é recusado. Atrás de um proxy precisa de `listen.trusted_proxy`.
+- **Um pedido recusado fica registado:** um token errado, um endereço bloqueado e um endereço fora da lista deixam cada um uma linha (endereço, rota e tipo, nunca o token), no máximo uma por minuto e por endereço, na auditoria dos acessos.
+- **Veredicto de exposição:** a linha de exposição de `monitor_cli.py doctor` e o aviso ao arrancar dizem `verdict: OK` ou `verdict: RISK` com os códigos `network_no_tls`, `token_short_ignored`, `token_weak`, `lockout_loose`, `query_access_on`, `indexable` e `ip_list_needs_proxy`; o token só é medido, nunca impresso.
 - **Um limite de tamanho para a cache das leituras condicionais** (`cache.etag.max_mb`, 40 MB por omissão, 0 = nenhum): se `etag_cache.json` ficasse maior, as entradas mais antigas são descartadas ao escrevê-lo, além de escrever no máximo a cada `cache.etag.save_every_s` segundos. O custo do limite é medido e visível nas estatísticas da cache: `cap_misses` conta as leituras completas (uma chamada da quota cada uma) que uma entrada descartada teria respondido com um 304.
 - **Saída segura do linter em todos os formatos, com uma ligação para verificar cada achado.** O que diz um ficheiro de workflow (o detalhe, o tipo, o nome do ficheiro) é escrito com os seus carateres de controlo, invisíveis ou que mudam a direção como `\uXXXX` no texto e no modelo, como escapes em JSON e nunca na anotação do GitHub; `--details`, `{link}` e a anotação terminam com a página que explica a regra, para que uma pessoa verifique a afirmação por si. Os testes passam texto hostil por cada formato.
 - **Fuzzing do leitor dos ficheiros de workflows na CI e um exemplo de cada regra.** Um workflow (ClusterFuzzLite, ações fixadas por commit, só leitura) faz fuzzing do leitor do linter em cada alteração sua e uma vez por semana, com os workflows dos testes como sementes; um fixture guarda um workflow por cada regra que assinala só com o texto e, para as outras, diz o que precisam e que teste as executa, de modo que uma regra nova sem nenhuma das duas coisas faz falhar os testes. O adaptador do shellcheck tem testes próprios e mais testes de regressão cobrem os comandos anunciados, a idade das fontes da CI externa, o limite de uma resposta que pinga e uma resposta transitória dentro de um registo.
@@ -47,18 +70,6 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Verificador de workflows: um verde que pode mentir** (`lint.rules.false_green.enabled`, desligada): `|| exit 0` e semelhantes, opções que transformam falhas em êxito, entradas que toleram falhas e um trabalho final que corre sempre sem ler como acabaram os outros.
 - **Quem só consulta não vê os repositórios privados** (`auth.hide_private_from_viewers`, desligado). Um utilizador com a função de leitor nunca vê um repositório privado, nem um cuja visibilidade não foi lida: um único filtro entre cada resposta e o socket retira o nome de listas, alertas, fluxo em direto, ecrãs, relatórios, cabeçalhos e da API versionada, descarta os registos que o mencionam, recusa um pedido que o nomeie (404) e recusa o que não se pode filtrar (um PDF, uma descarga). Quem mantém e quem administra vê tudo.
 - **Uma política estrita de scripts para a página principal** (`listen.script_policy`, desligada por predefinição): a página é servida com uma Content-Security-Policy que só deixa correr os seus próprios scripts; ligue, recarregue a página e verifique, e desligue se algo não funcionar.
-- **O aviso de que nem tudo foi lido nomeia os repositórios**: quando o sentinela de segurança não consegue ler uma fonte por falta de permissão (por exemplo, os alertas do Dependabot), o sinal lista os repositórios, a permissão que falta no token e o que fazer (dar essa permissão ao token ou desativar a fonte); não altera nada por si só.
-
-- **Uma fila saturada é um único aviso** (`ci.stuck.congestion_repos`, 5; 0 = desativado): quando execuções de tantos repositórios ou mais esperam na fila ao mesmo tempo, o painel A1 e os alertas dizem uma só vez que o GitHub Actions está saturado, ao nível de vigiar, em vez de um alerta real por repositório. As execuções continuam nos dados do painel.
-
-- **Uma issue aberta por uma tentativa manual num ramo secundário é informação** (`ci.stuck.side_run_issues`, ativado; `ci.stuck.side_run_window_minutes`, 120): uma issue aberta cuja execução falhada foi iniciada à mão num ramo que não é o predefinido (uma compilação de ensaio) é mostrada ao nível de vigiar com o motivo, e não como uma compilação falhada.
-
-- **Os erros do servidor do GitHub são transitórios**: as respostas HTTP 5xx, WinError 10053 e 10054, ECONNRESET e uma ligação cortada juntam-se à lista predefinida de padrões transitórios dos alertas para IA, pelo que um vigilante que falhou porque a API respondeu 502 deixa de ser um alerta real.
-
-- **Uma falha engolida de propósito já não deixa o monitor degradado** (`selfwatch.swallowed_warns`, desativado): o doctor e o estado listam-na como informação com a sua origem; ativado, é um aviso como antes.
-
-- **Um repositório com um achado volta a ser lido mais cedo** (`sentinel.hygiene_flawed_seconds`, 1800 segundos; 0 = o mesmo tempo de `sentinel.hygiene_seconds`): uma correção da higiene de um repositório (por exemplo, a fixação a um commit completo) vê-se em minutos, não em horas.
-
 - **Code scanning agrupado por ferramenta** (`sentinels.security.signals.code_scanning.by_tool`, desligado): o aviso diz quantos resultados cada ferramenta gerou, sem chamadas novas.
 - **Linter de workflows: definições estritas** (`lint.strict_config.enabled`, desligado): entradas de segurança mal escritas e padrões inválidos ou descontrolados são nomeados em vez de descartados.
 - **Linter de workflows: porque uma execução não arrancou** (`--startup`): as regras de validade, ativas só nessa chamada, indicam o que leva o GitHub a rejeitar um workflow.

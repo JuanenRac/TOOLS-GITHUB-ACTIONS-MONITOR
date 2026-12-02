@@ -34,7 +34,7 @@ def script_policy(nonce):
     return f"frame-ancestors 'none'; script-src 'nonce-{nonce}' 'self'; object-src 'none'; base-uri 'none'"
 
 
-STATE = {"network": False, "host": "127.0.0.1", "token": "", "allowed": set(), "secure": False, "proxy_host": "", "trusted_proxy": False, "behind_proxy": False, "proxy_nets": ()}
+STATE = {"network": False, "host": "127.0.0.1", "token": "", "allowed": set(), "secure": False, "proxy_host": "", "trusted_proxy": False, "behind_proxy": False, "proxy_nets": (), "allowed_nets": ()}
 #: the public name of an HTTPS proxy that forwards `Host` without a port (the proxy on port 443): a plain host name, never an address with a port, a path or a user
 PROXY_HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9.-]{0,98}[a-z0-9])?\Z")
 COOKIE = "monitor_access"
@@ -107,7 +107,7 @@ def proxy_networks(values):
     return tuple(nets[:32])
 
 
-def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, proxy_host="", trusted_proxy=False, behind_proxy=False, trusted_proxies=()):
+def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, proxy_host="", trusted_proxy=False, behind_proxy=False, trusted_proxies=(), allowed_networks=()):
     """Sets the mode of the process. `secure` = the connection is HTTPS (direct TLS or a proxy in front): the cookie then carries Secure. `proxy_host` = the public name of an HTTPS proxy that
     forwards `Host` and `Origin` without a port (a proxy on port 443); it only counts when the session is HTTPS. `behind_proxy` = the owner declared a reverse proxy in front (also
     implied by a public proxy name or by `trusted_proxy`): then a request that arrives over loopback is NOT "this computer", because the proxy sits on loopback and makes every client look
@@ -118,6 +118,7 @@ def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, pro
     STATE["trusted_proxy"] = bool(network and trusted_proxy)      # listen.trusted_proxy: off unless the owner says the proxy in front is theirs (see client_key)
     STATE["behind_proxy"] = bool(network and (behind_proxy or trusted_proxy or proxy_host_clean(proxy_host)))
     STATE["proxy_nets"] = proxy_networks(trusted_proxies) if network and trusted_proxy else ()      # listen.trusted_proxies: the proxy may also be in another container or machine, at these addresses
+    STATE["allowed_nets"] = proxy_networks(allowed_networks) if network else ()      # listen.allowed_networks: empty = any address; else only these (this computer's own door is never asked)
     STATE["host"] = host if network else "127.0.0.1"
     STATE["token"] = token if network else ""
     STATE["allowed"] = {str(a).lower() for a in allowed} | (own_addresses() if network and host == "0.0.0.0" else set())
@@ -353,6 +354,20 @@ def shares_proxy_key(client_address, headers):
     return bool(STATE.get("trusted_proxy") and headers is not None and trusted_peer(client_address) and not client_key(client_address, headers).startswith("fwd:"))
 
 
+def network_allowed(client_address, headers=None):
+    """False when `listen.allowed_networks` lists addresses and the visitor is in none of them. The visitor is the last address a trusted proxy appended (`listen.trusted_proxy`), else the TCP peer;
+    a request whose address cannot be read is refused. With the list empty every address is allowed (the token and the lock-out still apply). The person at this computer is never asked."""
+    nets = STATE.get("allowed_nets") or ()
+    if not nets:
+        return True
+    key = client_key(client_address, headers)
+    try:
+        visitor = ipaddress.ip_address((key[4:] if key.startswith("fwd:") else key).split("%")[0])
+    except ValueError:
+        return False
+    return any(visitor in net for net in nets if net.version == visitor.version)
+
+
 def is_locked_out(client_address, headers=None, token_ok=False):
     """True when the address of this request (client_key) is locked. With `listen.trusted_proxy`, also when the requests of the proxy that carry no address of their visitor have failed too often
     (a proxy that does not ADD `X-Forwarded-For` lets the client choose its own address, and rotating it must not turn the lock into nothing); that common lock ends after the lock time and
@@ -415,4 +430,5 @@ def settings_from(config):
     allowed = [h for h in (cfg.get("allowed_hosts") or []) if isinstance(h, str) and 0 < len(h) <= 100]
     return {"network": network, "host": host if network else "127.0.0.1", "token_env": env or "MONITOR_ACCESS_TOKEN", "allowed_hosts": allowed,
             "proxy_public_host": proxy_host_clean(cfg.get("proxy_public_host")), "trusted_proxy": cfg.get("trusted_proxy") is True, "local_port": door,
+            "allowed_networks": [h for h in (cfg.get("allowed_networks") or []) if isinstance(h, str) and 0 < len(h) <= 60] if isinstance(cfg.get("allowed_networks"), list) else [],
             "trusted_proxies": [h for h in (cfg.get("trusted_proxies") or []) if isinstance(h, str) and 0 < len(h) <= 60] if isinstance(cfg.get("trusted_proxies"), list) else []}
