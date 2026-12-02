@@ -1175,6 +1175,7 @@ class Sentinel:
         self.pins_cache = {"at": 0.0, "value": None}
         self.lint_cache = {"at": 0.0, "value": None, "version": -1}
         self.lint_busy = threading.Lock()      # one scan at a time: the cycle and every request of the AI state ask for it
+        self.read_lock = threading.Lock()      # one reading at a time of the files the picture needs (pins, audits, signed folders); never taken while holding self.lock
         self.action_health = None      # the look-up of archived actions of the rule `archived_action` (lint.maintenance), made on the first scan that needs it
         self.remote = remote_workflows.Reader(lambda endpoint: self._gh("api", endpoint, retries=1), toolconfig.github_owner)      # workflow files read without a clone (lint.source)
         self.sparse = {"running": False, "done": {}, "version": 0}      # repo -> {"at", "ok", "reason"} of the sparse clones of .github
@@ -1315,6 +1316,7 @@ class Sentinel:
                     return self.lint_cache["value"]      # the first one: wait for it instead of reading every clone twice
             try:
                 clones = self._clone_repos(repos)
+                mainsource.warm([GITHUB_DIR / r for r in clones])      # the first scan after a start (or an update) reads every clone: several at a time
                 health = self._action_health(cfg)
                 by_repo = lint_workflows.scan_clones(GITHUB_DIR, clones, cfg["rules"], cfg.get("ignore"), health) if clones else {}
                 sparse = [r for r in repos if r not in clones and (self._sparse_root() / r / ".github" / "workflows").is_dir()] if cfg["source"] == "sparse" else []
@@ -2024,21 +2026,27 @@ class Sentinel:
         now = datetime.now(timezone.utc)
         repos = self.ctx["repos_fn"]()
         runs = {r: list((self.ctx["runs_fn"]().get(r) or {}).get("runs", [])) for r in repos}
-        pins = self._pins(repos, {r: self.ctx["eco_fn"](r) for r in repos})
+        eco = {r: self.ctx["eco_fn"](r) for r in repos}
+        # Everything that reads files, runs git or may call GitHub happens BEFORE self.lock: the lock only protects the copy of what the ticks write. A slow scan inside it held every
+        # request of the page and the refresh cycle behind it until the watchdog restarted the loop.
+        with self.read_lock:
+            pins, audits, local = self._pins(repos, eco), self._audits(), self._local()
+        lint = self._lint(repos)
+        roadmaps, data = self.roadmaps.get(), self.ctx["data_fn"]()
         with self.lock:
             inp = {
-                "now": now, "today": now.strftime("%Y-%m-%d"), "cfg": self.cfg, "repos": repos, "eco": {r: self.ctx["eco_fn"](r) for r in repos},
-                "repo_info": dict(self.repo_info), "alerts": dict(self.alerts), "perms": dict(self.perms), "runs": runs, "data": self.ctx["data_fn"](),
+                "now": now, "today": now.strftime("%Y-%m-%d"), "cfg": self.cfg, "repos": repos, "eco": eco,
+                "repo_info": dict(self.repo_info), "alerts": dict(self.alerts), "perms": dict(self.perms), "runs": runs, "data": data,
                 "history": self.history, "unreleased": dict(self.unreleased), "unreleased_notes": dict(self.unreleased_notes), "targets": self.targets,
-                "scans": dict(self.surface.scans), "surface_raw": dict(self.surface.raw), "surface_glob": dict(self.surface.glob), "audits": self._audits(), "roadmaps": self.roadmaps.get(),
-                "local": self._local(), "sign_probe": dict(self.sign_probe), "finalize_fn": self.finalize_fn, "reduced": not workspace.has_workspace(),
+                "scans": dict(self.surface.scans), "surface_raw": dict(self.surface.raw), "surface_glob": dict(self.surface.glob), "audits": audits, "roadmaps": roadmaps,
+                "local": local, "sign_probe": dict(self.sign_probe), "finalize_fn": self.finalize_fn, "reduced": not workspace.has_workspace(),
                 "errors": dict(self.errors), "loading": self.loading, "ai": sentinel_ai.status(self.ai_cfg, self.ai_store) if self.ai_cfg["provider"] != "none" else
                 {"provider": "none", "enabled": False, "message": i18n.t("ai.off"), "label": i18n.t("ai.label")},
                 "cache_age": round(time.time() - self.saved_at) if (self.saved_at and not self.gql_at) else None,
                 "api": {"calls_last_hour": len([t for t in self.calls if t > time.time() - 3600]), "budget_per_hour": self.cfg["budget_per_hour"]},
                 "sample_caps": self._sample_caps(),
                 "surface_paused": self.surface_paused, "a2_resolved": dict(self.a2_resolved), "a2_pending_reason": self.a2_reason, "failed_jobs": dict(self.failed_jobs), "local_versions": dict(self.local_versions), "unreleased_notes": dict(self.unreleased_notes), "pins": pins,
-                "upstream": dict(self.upstream), "upstream_calls": self._upstream_requests(), "lint": self._lint(repos), "org_files": self.org_files["names"] if self.cfg["hygiene"]["community_fallback"] else None,
+                "upstream": dict(self.upstream), "upstream_calls": self._upstream_requests(), "lint": lint, "org_files": self.org_files["names"] if self.cfg["hygiene"]["community_fallback"] else None,
             }
         snap = compute_snapshot(inp)
         if isinstance(snap, dict):

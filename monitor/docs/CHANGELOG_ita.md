@@ -31,6 +31,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Meno riavvii del controllore**: i file dei cloni, le cartelle firmate e il linter vengono letti prima del blocco del quadro (una scansione lenta tratteneva il ciclo di aggiornamento e tutte le richieste della pagina); la prima scansione dopo un avvio legge più cloni insieme; il tempo in cui il computer era sospeso non conta più come ciclo bloccato; le letture facoltative dopo un ciclo si fermano a un terzo di `watchdog_minutes` e continuano nel successivo; il file degli ecosistemi viene riletto solo quando cambia.
 - **Il linter dei workflow non trattiene più per minuti un ciclo e lo stato per l'IA**: i file di workflow di un clone vengono riletti con git solo quando è cambiato un riferimento del suo origin (su 136 cloni, da circa 1250 processi git e più di due minuti a meno di cinque secondi), e gira una sola scansione alla volta; chi chiede nel frattempo riceve il quadro precedente.
 - **Un tag non viene più detto successivo al manifesto quando il manifesto del branch non si è potuto leggere**: la lettura viene ritentata un'ora dopo e fino ad allora non si giudica nulla a partire dal clone.
 - **Una bozza di release viene pubblicata solo quando le firme dei suoi file sono verificate**, non solo quando ci sono i quattro nomi.
