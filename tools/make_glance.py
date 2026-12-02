@@ -9,8 +9,8 @@
     python tools/make_glance.py            write the block in README.md and its seven translations
     python tools/make_glance.py --check    fail when a README differs from what the repository gives (the CI runs it)
 
-The block lives between `<!-- glance:begin -->` and `<!-- glance:end -->`. What is measured, never typed: the version (monitor/src/github_actions_monitor/tool_version.py), the number of tests (the test methods of
-monitor/tests, counted from the source), the number of settings (the schema of the Settings page), the languages, the systems and Python versions of the CI (.github/workflows/ci.yml) and
+The block lives between `<!-- glance:begin -->` and `<!-- glance:end -->`. What is measured, never typed: the version (monitor/src/github_actions_monitor/tool_version.py), the number of tests (the count of the test runner, kept in docs/test_counts.json and labelled exact; the test methods of
+monitor/tests counted from the source, labelled approx, when there is no record), the number of settings (the schema of the Settings page), the languages, the systems and Python versions of the CI (.github/workflows/ci.yml) and
 the maturity (the project manifest). The lights follow the rule of the ecosystem: only the light in the State column; nothing is green that has not run in the real environment.
 """
 import ast
@@ -26,40 +26,61 @@ SUFFIX = {"en": "", "es": "_spa", "fr": "_fra", "it": "_ita", "de": "_deu", "zh"
 BEGIN, END = "<!-- glance:begin -->", "<!-- glance:end -->"
 
 
+RECORD = ROOT / "docs" / "test_counts.json"
+RECORD_NAME = "TOOLS-GITHUB-ACTIONS-MONITOR"
+
+
+def measured_count():
+    """The count of the test RUNNER (`pytest --collect-only`, kept by `python tools/count_tests.py record`; the CI measures it again in the workflow count-tests.yml): None when there is no record."""
+    try:
+        row = json.loads(RECORD.read_text(encoding="utf-8"))["repos"][RECORD_NAME]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return row["count"] if isinstance(row, dict) and row.get("method") == "exact" and isinstance(row.get("count"), int) and not isinstance(row.get("count"), bool) else None
+
+
+def source_count():
+    """Every `test*` method of every class of the test files, from the source (a class that inherits from a base of its own counts as well); the runner prints a higher number because each subclass runs the methods it inherits too."""
+    total = 0
+    for path in sorted((MON / "tests").glob("test_*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8-sig"))):
+            if isinstance(node, ast.ClassDef):
+                total += sum(1 for f in node.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("test"))
+    return total
+
+
 def facts():
     version = re.search(r'TOOL_VERSION\s*=\s*"([^"]+)"', (MON / "src" / "github_actions_monitor" / "tool_version.py").read_text(encoding="utf-8")).group(1)
-    tests = 0      # every `test*` method of every class of the test files (a class that inherits from a base of its own counts as well); the run prints a higher number because each subclass runs the methods it inherits too
-    for path in sorted((MON / "tests").glob("test_*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ClassDef):
-                tests += sum(1 for f in node.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("test"))
+    tests, method = source_count(), "approx"      # without a record the scan of the source is the number, and it is labelled approx
+    record = measured_count()
+    if record is not None:
+        tests, method = record, "exact"
     from github_actions_monitor.app import settings_api
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     systems = re.search(r"os:\s*\[([^\]]+)\]", ci).group(1)
     pythons = re.search(r"python:\s*\[([^\]]+)\]", ci).group(1)
     manifest = json.loads((ROOT / "electro-hobby-3d.project.json").read_text(encoding="utf-8"))
-    return {"version": version, "tests": tests, "settings": len(settings_api.FIELDS), "systems": ", ".join(s.strip().replace("-latest", "").strip() for s in systems.split(",")),
+    return {"version": version, "tests": tests, "tests_method": method, "settings": len(settings_api.FIELDS), "systems": ", ".join(s.strip().replace("-latest", "").strip() for s in systems.split(",")),
             "pythons": ", ".join(p.strip().strip('"') for p in pythons.split(",")), "maturity": manifest.get("maturity", "functional")}
 
 
 # label of each row, per language: tests, settings, languages, CI, maturity
 L = {
-    "en": dict(h="Measured today", k=("Maturity", "Tests", "Settings", "Languages", "Tested in the CI on"), tests="{n} test methods (`python -m unittest discover -s monitor/tests`)", sets="{n} settings, all with help", langs="8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese)", ci="{s}, Python {p}",
+    "en": dict(h="Measured today", k=("Maturity", "Tests", "Settings", "Languages", "Tested in the CI on"), tests="{n} tests, {how} (`python -m unittest discover -s monitor/tests`)", exact="exact, counted by the test runner", approx="approx, counted from the source", sets="{n} settings, all with help", langs="8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese)", ci="{s}, Python {p}",
                ps="Project status", intro="Each line is one part of this repository and the light says how far it is today: what the tests and the CI can show and what has run for real, not what is planned.", legend="🟢 Done and verified · 🟡 Works, with known limits · 🟠 Partly done or not verified yet · 🔴 Not done or not working", cols=("Area", "State", "What it means here")),
-    "es": dict(h="Medido hoy", k=("Madurez", "Tests", "Ajustes", "Idiomas", "Probado en el CI en"), tests="{n} métodos de test (`python -m unittest discover -s monitor/tests`)", sets="{n} ajustes, todos con ayuda", langs="8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués)", ci="{s}, Python {p}",
+    "es": dict(h="Medido hoy", k=("Madurez", "Tests", "Ajustes", "Idiomas", "Probado en el CI en"), tests="{n} tests, {how} (`python -m unittest discover -s monitor/tests`)", exact="exacto, contado por el ejecutor de tests", approx="aproximado, contado desde el código", sets="{n} ajustes, todos con ayuda", langs="8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués)", ci="{s}, Python {p}",
                ps="Estado del proyecto", intro="Cada línea es una parte de este repositorio y la luz dice hasta dónde llega hoy: lo que pueden mostrar los tests y el CI y lo que se ha ejecutado de verdad, no lo planeado.", legend="🟢 Hecho y verificado · 🟡 Funciona, con límites conocidos · 🟠 Hecho en parte o sin verificar todavía · 🔴 Sin hacer o sin funcionar", cols=("Área", "Estado", "Qué significa aquí")),
-    "fr": dict(h="Mesuré aujourd'hui", k=("Maturité", "Tests", "Réglages", "Langues", "Testé dans le CI sur"), tests="{n} méthodes de test (`python -m unittest discover -s monitor/tests`)", sets="{n} réglages, tous avec aide", langs="8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais)", ci="{s}, Python {p}",
+    "fr": dict(h="Mesuré aujourd'hui", k=("Maturité", "Tests", "Réglages", "Langues", "Testé dans le CI sur"), tests="{n} tests, {how} (`python -m unittest discover -s monitor/tests`)", exact="exact, compté par l'exécuteur de tests", approx="approximatif, compté depuis le code source", sets="{n} réglages, tous avec aide", langs="8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais)", ci="{s}, Python {p}",
                ps="État du projet", intro="Chaque ligne est une partie de ce dépôt et le voyant dit où elle en est aujourd'hui : ce que les tests et le CI peuvent montrer et ce qui a tourné pour de vrai, pas ce qui est prévu.", legend="🟢 Fait et vérifié · 🟡 Fonctionne, avec des limites connues · 🟠 En partie fait ou pas encore vérifié · 🔴 Pas fait ou ne fonctionne pas", cols=("Domaine", "État", "Ce que cela veut dire ici")),
-    "it": dict(h="Misurato oggi", k=("Maturità", "Test", "Impostazioni", "Lingue", "Provato nel CI su"), tests="{n} metodi di test (`python -m unittest discover -s monitor/tests`)", sets="{n} impostazioni, tutte con aiuto", langs="8 (inglese, spagnolo, tedesco, francese, italiano, giapponese, cinese e portoghese)", ci="{s}, Python {p}",
+    "it": dict(h="Misurato oggi", k=("Maturità", "Test", "Impostazioni", "Lingue", "Provato nel CI su"), tests="{n} test, {how} (`python -m unittest discover -s monitor/tests`)", exact="esatto, contato dall'esecutore dei test", approx="approssimato, contato dal codice sorgente", sets="{n} impostazioni, tutte con aiuto", langs="8 (inglese, spagnolo, tedesco, francese, italiano, giapponese, cinese e portoghese)", ci="{s}, Python {p}",
                ps="Stato del progetto", intro="Ogni riga è una parte di questo repository e il semaforo dice a che punto è oggi: ciò che i test e il CI possono mostrare e ciò che è girato davvero, non ciò che è previsto.", legend="🟢 Fatto e verificato · 🟡 Funziona, con limiti noti · 🟠 In parte fatto o non ancora verificato · 🔴 Non fatto o non funzionante", cols=("Area", "Stato", "Cosa significa qui")),
-    "de": dict(h="Heute gemessen", k=("Reifegrad", "Tests", "Einstellungen", "Sprachen", "Im CI getestet auf"), tests="{n} Testmethoden (`python -m unittest discover -s monitor/tests`)", sets="{n} Einstellungen, alle mit Hilfe", langs="8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch)", ci="{s}, Python {p}",
+    "de": dict(h="Heute gemessen", k=("Reifegrad", "Tests", "Einstellungen", "Sprachen", "Im CI getestet auf"), tests="{n} Tests, {how} (`python -m unittest discover -s monitor/tests`)", exact="genau, vom Test-Runner gezählt", approx="ungefähr, aus dem Quelltext gezählt", sets="{n} Einstellungen, alle mit Hilfe", langs="8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch)", ci="{s}, Python {p}",
                ps="Projektstatus", intro="Jede Zeile ist ein Teil dieses Repositories, und die Ampel sagt, wie weit er heute ist: was die Tests und das CI zeigen können und was wirklich gelaufen ist, nicht was geplant ist.", legend="🟢 Fertig und geprüft · 🟡 Funktioniert, mit bekannten Grenzen · 🟠 Teilweise fertig oder noch nicht geprüft · 🔴 Nicht fertig oder funktioniert nicht", cols=("Bereich", "Stand", "Was das hier bedeutet")),
-    "zh": dict(h="今日实测", k=("成熟度", "测试", "设置", "语言", "CI 测试平台"), tests="{n} 个测试方法(`python -m unittest discover -s monitor/tests`)", sets="{n} 个设置,均有帮助", langs="8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语)", ci="{s},Python {p}",
+    "zh": dict(h="今日实测", k=("成熟度", "测试", "设置", "语言", "CI 测试平台"), tests="{n} 个测试,{how}(`python -m unittest discover -s monitor/tests`)", exact="精确,由测试运行器统计", approx="近似,由源码统计", sets="{n} 个设置,均有帮助", langs="8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语)", ci="{s},Python {p}",
                ps="项目状态", intro="每一行是本仓库的一个部分,指示灯表示它今天的进度:测试和 CI 能证明的、以及真正运行过的,而不是计划中的。", legend="🟢 已完成并验证 · 🟡 可用,有已知限制 · 🟠 部分完成或尚未验证 · 🔴 未完成或不能用", cols=("范围", "状态", "含义")),
-    "ja": dict(h="現時点の実測", k=("成熟度", "テスト", "設定", "言語", "CI で検証したシステム"), tests="テストメソッド {n} 件(`python -m unittest discover -s monitor/tests`)", sets="設定 {n} 件、すべてヘルプ付き", langs="8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語)", ci="{s}、Python {p}",
+    "ja": dict(h="現時点の実測", k=("成熟度", "テスト", "設定", "言語", "CI で検証したシステム"), tests="テスト {n} 件、{how}(`python -m unittest discover -s monitor/tests`)", exact="正確(テストランナーが集計)", approx="概算(ソースから集計)", sets="設定 {n} 件、すべてヘルプ付き", langs="8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語)", ci="{s}、Python {p}",
                ps="プロジェクトの状況", intro="各行はこのリポジトリの一部分で、信号は現時点の到達度を示します。テストと CI が示せること、実際に動いたことであり、予定ではありません。", legend="🟢 完了・検証済み · 🟡 動作するが既知の制限あり · 🟠 一部のみ、または未検証 · 🔴 未完了または動作せず", cols=("領域", "状態", "ここでの意味")),
-    "pt": dict(h="Medido hoje", k=("Maturidade", "Testes", "Definições", "Idiomas", "Testado no CI em"), tests="{n} métodos de teste (`python -m unittest discover -s monitor/tests`)", sets="{n} definições, todas com ajuda", langs="8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português)", ci="{s}, Python {p}",
+    "pt": dict(h="Medido hoje", k=("Maturidade", "Testes", "Definições", "Idiomas", "Testado no CI em"), tests="{n} testes, {how} (`python -m unittest discover -s monitor/tests`)", exact="exato, contado pelo executor de testes", approx="aproximado, contado a partir do código", sets="{n} definições, todas com ajuda", langs="8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português)", ci="{s}, Python {p}",
                ps="Estado do projeto", intro="Cada linha é uma parte deste repositório e a luz diz até onde chega hoje: o que os testes e o CI podem mostrar e o que correu de verdade, não o que está planeado.", legend="🟢 Feito e verificado · 🟡 Funciona, com limites conhecidos · 🟠 Feito em parte ou ainda não verificado · 🔴 Por fazer ou a não funcionar", cols=("Área", "Estado", "O que significa aqui")),
 }
 # the rows of the status table: (light, text per language). The lights are written by hand on purpose: they are a judgement about what has run for real.
@@ -100,19 +121,20 @@ ROWS = [
 
 def block(lang, f):
     t = L[lang]
-    rows = [f"| **{t['k'][0]}** | {f['maturity']} |", f"| **{t['k'][1]}** | {t['tests'].format(n=f['tests'])} |", f"| **{t['k'][2]}** | {t['sets'].format(n=f['settings'])} |",
+    rows = [f"| **{t['k'][0]}** | {f['maturity']} |", f"| **{t['k'][1]}** | {t['tests'].format(n=f['tests'], how=t[f['tests_method']])} |", f"| **{t['k'][2]}** | {t['sets'].format(n=f['settings'])} |",
             f"| **{t['k'][3]}** | {t['langs']} |", f"| **{t['k'][4]}** | {t['ci'].format(s=f['systems'], p=f['pythons'])} |"]
     status = "\n".join(f"| {r[1][lang][0]} | {r[0]} | {r[1][lang][1]} |" for r in ROWS)
     return (f"{BEGIN}\n\n**{t['h']}** (v{f['version']})\n\n| | |\n|---|---|\n" + "\n".join(rows) + f"\n\n## {t['ps']}\n\n{t['intro']}\n\n{t['legend']}\n\n| {t['cols'][0]} | {t['cols'][1]} | {t['cols'][2]} |\n|---|---|---|\n{status}\n\n{END}")
 
 
-BADGE_RE = re.compile(r'<img src="https://img\.shields\.io/badge/Tests-[\d,.]+_passing-brightgreen\.svg" alt="[^"]*">')
+BADGE_RE = re.compile(r'<img src="https://img\.shields\.io/badge/Tests-[\d,.]+_(?:passing-brightgreen|approx-yellow)\.svg" alt="[^"]*">')
 LANGUAGES_BADGE_RE = re.compile(r'^([ \t]*)<img src="https://img\.shields\.io/badge/Languages-8-[^\n]*\n', re.M)
 
 
 def tests_badge(f):
     """The badge with the number of tests (the dashboard of the profile reads `Tests-<number>` in the README): the same count as the table, measured and never typed."""
-    return f'<img src="https://img.shields.io/badge/Tests-{f["tests"]}_passing-brightgreen.svg" alt="{f["tests"]} tests">'
+    colour = "passing-brightgreen" if f["tests_method"] == "exact" else "approx-yellow"      # the number stays right after `Tests-` (the dashboard reads it); an estimate says so in the badge
+    return f'<img src="https://img.shields.io/badge/Tests-{f["tests"]}_{colour}.svg" alt="{f["tests"]} tests ({f["tests_method"]})">'
 
 
 def with_badge(text, f):

@@ -29,12 +29,12 @@ class TheTestsBadge(unittest.TestCase):
             self.assertEqual(found, [str(count)], tail)
 
     def test_the_generator_adds_a_missing_badge_and_updates_an_old_one(self):
-        facts = {"tests": 1234}
+        facts = {"tests": 1234, "tests_method": "exact"}
         bare = '  <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">\n  <p>x</p>\n'
         once = make_glance.with_badge(bare, facts)
         self.assertIn("Tests-1234_passing", once)
         self.assertEqual(once.count("Tests-"), 1)
-        self.assertEqual(make_glance.with_badge(once, {"tests": 99}).count("Tests-99_passing"), 1)
+        self.assertEqual(make_glance.with_badge(once, {"tests": 99, "tests_method": "exact"}).count("Tests-99_passing"), 1)
         self.assertEqual(make_glance.with_badge(once, facts), once, "a second pass changes nothing")
 
 
