@@ -106,3 +106,61 @@
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
 オプション（`lint.rules.container_input_name.enabled`、既定はオフ、重大度 `warn`）。コンテナーで動くアクション（`action.yml` の `runs.using: docker`）を持つリポジトリで、ハイフン付き入力の落とし穴を探します。GitHub は `fail-on-findings` をプログラムに `INPUT_FAIL-ON-FINDINGS`（ハイフンのまま）として渡すため、`INPUT_FAIL_ON_FINDINGS` を読むスクリプトは値を受け取れず、警告だけのモードが静かに機能しなくなります。検出結果にはスクリプト、行、入力名が示されます。シェルはハイフンで名前を切るため、シェル形式の `$INPUT_FAIL-ON-FINDINGS` も指摘します。値は `printenv` または使用言語の環境変数から読んでください。
+
+## リンターの安全性
+
+ユーザーの正規表現は、200 文字を超える場合、繰り返しグループを繰り返す場合、選択肢を繰り返す場合、後方参照を使う場合、繰り返しが 5 個を超える場合は拒否されます。`lint.ignore` の誤った項目はモニターが知らせます。解析対象フォルダーの外へのリンクであるワークフローファイルは読みません。
+
+## 感度と信頼度
+
+`--sensitivity auditor`（既定）はすべて表示し、`pedantic` は信頼度の低いものを、`regular` は情報レベルも除きます。`--min-confidence medium` で下限を指定します。ポリシーファイルでは `sensitivity`、`min_confidence` です。
+
+## 無視とフィルター
+
+`--ignore ci.yml:unpinned_uses:6` は 1 か所を、`--exclude-path 'release*'` はファイルを、`--exclude-message 'actions/'` は本文で指摘を除外します。コメント行 `# monitor-lint: ignore-file no_timeout` はファイル全体で規則を無効にします。
+
+## ベースライン
+
+ノイズなしで導入できます。最初に `--write-baseline lint_baseline.json`、以後は `--baseline lint_baseline.json`。他の場所を編集しても指摘は識別されます。
+
+## 安全な除外
+
+ポリシーファイルの `"never_suppress": ["secrets_in_clear"]` は、コメント・除外・フィルターに関係なく規則を表示し続けます。`"exempt_topics"` はトピックの一覧です。先に `--preview-ignore ':release*:*'` で確認できます。
+
+## 規則グループ
+
+グループは `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance` です。例: `--group secrets --breakdown`。
+
+## はじめに
+
+`--list-rules` は全規則を表示し、`--select injection --select pr_target` はそれだけを実行します。`--repos-file repos.txt` は複数リポジトリを読み、`--init lint_policy.json` は最初のポリシーを書き出します。
+
+## 出力形式
+
+ワークフロー内の `--format github` は行に注記します。`--template '{file}:{line} {rule}'` で独自の行を作れます。`--policy-schema > lint_policy.schema.json` はエディターを補助します。
+
+## 要約とプルリクエスト
+
+`--summary` は実行内容を説明します。PR の検査では `--changed-from origin/main`。git が比較できない場合は終了コード 2 で、問題なしにはなりません。
+
+## ファイルの取得元
+
+`--root-aware` でサブフォルダーから実行できます。`--branches main --branches release` はそれらのブランチも読み（ローカル git、ネットワークなし）、指摘に `branches` を示します。アンカー `&name` は自身の行で判定し、`*name` の使用箇所は `alias_lines` に出ます。
+
+## 起動できる者とレポートの差異
+
+分類: `outsider`、`privileged`、`scheduled`、`manual`、`code`。`--trigger-class privileged` はそのイベントで起動するワークフローだけを表示します。`--report today.json` のあと `--explain-diff yesterday.json today.json` で変更点と理由が分かります。
+
+## 独自規則
+
+`lint.policy.enabled` と `lint.rules.custom.enabled` をオンにし、`config/lint_policy.json` に `"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "ランナーイメージを固定"}]` と書きます。パターンは 1 行に対する単純な式で、危険なものは理由付きで拒否されます。AI が規則を解釈することはありません。
+
+## 判定と助言モード
+
+`--decision` は `clear`（警告に達するものなし）、`review`（警告あり）、`block`（重大な指摘あり）、`unknown`（読めなかったものがあり断定しない）のいずれかを出力します。`--advisory` は出力して常に終了コード 0 で終わります。導入時に使えます。
+
+## ワークフロー読み取り部のファズ
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` は毎回同じ奇妙な入力を再生し、最初の失敗のシードとラウンドを示して止まります。カバレッジ誘導ファザーは `fuzz_one(data)` を使い、そのファイルは `.clusterfuzzlite/` にあります。
+
+数千個の空白の行は線形時間で読まれます。ファズにより、`uses:` の検索に数秒かかっていたことが分かりました。

@@ -26,6 +26,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.airgapped` (secure) | `-` | ai | Air-gapped mode of the AI |
 | `ai.allow_private_targets` (secure) | `-` | ai | Allow an AI provider on a private address |
 | `ai.allowed_repos` | `-` | ai | Repositories it may see |
+| `ai.answer_first` | `-` | ai | Answer before the reasoning |
 | `ai.answer_language` | `-` | ai | Language of the answers |
 | `ai.api_key_env` | `-` | ai | Key variable |
 | `ai.assistant.can_propose` (secure) | `false` | ai | The assistant may propose actions |
@@ -444,6 +445,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.context_dump.severity` | `-` | lint | lint.rules.context_dump.severity |
 | `lint.rules.context_unavailable.enabled` | `-` | lint | lint.rules.context_unavailable.enabled |
 | `lint.rules.context_unavailable.severity` | `-` | lint | lint.rules.context_unavailable.severity |
+| `lint.rules.custom.enabled` | `-` | lint | lint.rules.custom.enabled |
+| `lint.rules.custom.severity` | `-` | lint | lint.rules.custom.severity |
 | `lint.rules.debug_access.enabled` | `-` | lint | lint.rules.debug_access.enabled |
 | `lint.rules.debug_access.severity` | `-` | lint | lint.rules.debug_access.severity |
 | `lint.rules.deprecated_runner_syntax.enabled` | `-` | lint | lint.rules.deprecated_runner_syntax.enabled |
