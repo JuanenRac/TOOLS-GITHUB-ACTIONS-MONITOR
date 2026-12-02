@@ -13,6 +13,25 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
+- **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
+- **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
+- **Workflow linter: optional adapters of actionlint, zizmor and shellcheck** (`lint.rules.<tool>.enabled`, off): used only when installed on this computer, offline, on local files.
+- **Workflow linter: your own table of retired actions** (`lint.actions_table.enabled`, off; `config/lint_actions.json`).
+- **Workflow linter: local composite actions** (`lint.local_actions.enabled`, off) are read with the same rules, and files are told apart by their keys.
+- **Workflow linter: record of every action used** (`--uses`): form, ref, how it is pinned and the version note, with the limits written down.
+- **Workflow linter: inputs of actions** (`lint.rules.unknown_with.enabled`, off): `with:` is checked against the action.yml of your local actions; with `--check-with` the command also reads the one of third-party actions (at most 20 calls).
+- **Workflow linter: reusable workflows** (`lint.rules.<rule>.enabled`, off): the caller against what the called file declares, and inputs or secrets read without being declared.
+- **Workflow linter: three questions per job** (`--questions`): who can start it, whose content it takes and whether it runs, each proven, assumed or unknown.
+- **Workflow linter: gates** (`lint.simulate.enabled`, off): the `if:` of each job is worked out for an outsider and findings behind a proven gate only inform.
+- **Workflow linter: attack paths** (`lint.rules.attack_path.enabled`, off): entry, way in and reach in the same job, scored, and marked proven, assumed or unknown.
+- **Workflow linter: unreachable jobs** (`lint.rules.unreachable_job.enabled`, off): a condition that is false for every event, or a job that waits for one that never runs.
+- **Workflow linter: static evaluator** (`lint.evaluate.enabled`, off): conditions and matrix values written in the file remove injection findings that cannot happen.
+- **Workflow linter: contexts and functions per key** (`lint.rules.<rule>.enabled`, off). The tables carry their date: a year later these findings are only information.
+- **Workflow linter: your own action.yml** (`lint.rules.action_metadata.enabled`, off): missing name or description, a retired runtime, a composite run step without shell.
+- **Workflow linter: shape of the file** (`lint.rules.<rule>.enabled`, off): unknown keys, matrices GitHub cannot expand and branch or path filters that cannot match.
+- **Workflow linter: missing action updates** (`lint.rules.no_actions_updates.enabled`, off): a repository that uses actions and has neither a Dependabot entry for github-actions nor Renovate.
+- **Workflow linter: hidden characters in scripts** (`lint.scripts.enabled`, off): the rule `hidden_unicode` also reads the scripts the workflows run.
 - **Workflow linter: a line of thousands of spaces no longer takes seconds.** The search for `uses:` (and for `cron:` in the surface checks) backtracked quadratically; found by the new fuzzing and now linear.
 - **Fuzzing of the workflow reader.** `tools/fuzz_lint.py` feeds the reader odd bytes, deep nesting, huge lines and anchors that point at each other, with a fixed seed (the same numbers, the same inputs) and a time limit, and checks that every finding keeps its shape. It includes the entry point for a coverage-guided fuzzer (`fuzz_one`) and the ClusterFuzzLite files; the workflow that runs it on pull requests is not added yet.
 - **The answer of the AI before its reasoning** (`ai.answer_first`, off). A model that writes its reasoning shows the answer first and the reasoning after it, cut; the verdict of a CodeQL alert is read from the first line only. Every answer carries a `finding_id` made from the question and the cleaned data, never from what the model wrote.

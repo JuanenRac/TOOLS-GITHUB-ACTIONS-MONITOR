@@ -78,6 +78,30 @@
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
+- `lint.scripts.enabled`: `hidden_unicode` がオンのとき、実行されるスクリプトと `.github` 配下のスクリプトも読みます。
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：リポジトリのアクションを最新に保つ仕組みがありません。.github/dependabot.yml に github-actions の項目を追加するか、Renovate を使ってください
+- `unknown_key` (`lint.rules.unknown_key.enabled`)：この場所で GitHub が知らないキーがあります。キーの綴りとインデントを確認してください
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`)：GitHub が展開できない matrix です。各軸に空でないリストを指定し、exclude には存在する軸だけを使ってください
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`)：このままでは一致しないブランチまたはパスのフィルターです。パターンを直してください。フィルターと -ignore 形式を併用せず、否定だけを指定しないでください
+- `action_metadata` (`lint.rules.action_metadata.enabled`)：自分のアクションの action.yml が不完全か古くなっています。name、description、対応する runs.using を指定してください。複合アクションの run ステップには shell が必要です
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`)：このキーでは GitHub が提供しないコンテキストです。コンテキストが使えるキーに値を移すか、env や outputs で渡してください
+- `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub に存在しないか、このキーでは使えない関数です。名前を確認してください。状態関数は if:、hashFiles はステップで使います
+- `lint.evaluate.enabled`: ファイルに書かれた条件と matrix の値により、起こり得ないインジェクション指摘を除きます。
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`)：ワークフローのどのイベントでも開始できないジョブです。if: か依存先のジョブを直すか、削除してください
+- `attack_path` (`lint.rules.attack_path.enabled`)：部外者がトリガーからシークレット、書き込みトークン、ランナーまで到達する経路があります。どこかを断ち切ってください。ジョブに関門を置く、相手の内容を取り込まない、到達先をなくす
+- `lint.simulate.enabled`: 部外者が通れない関門の先の指摘は情報扱いになります。
+- `--questions` はジョブごとに、誰が起動できるか、誰の内容を取り込むか、実行されるかを、証明済み・推定・不明の別で表示します。
+- `reusable_call` (`lint.rules.reusable_call.enabled`)：再利用ワークフローの呼び出しが宣言と一致しません。宣言された入力とシークレットだけを渡し、必須のものを指定し、workflow_call を持つファイルを呼び出してください
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：宣言していない入力やシークレットをワークフローが参照しています。workflow_call か workflow_dispatch で宣言するか、名前を直してください
+- `unknown_with` (`lint.rules.unknown_with.enabled`)：with: がアクションの宣言していない入力を渡しています。そのアクションの action.yml にある入力を使ってください
+- `--uses` は `uses:` ごとに記録（形式、ref、固定方法、バージョン注記）を表示します。行単位で読むため、アンカーやフロー形式で作られた `uses:` は見えません。
+- `lint.local_actions.enabled`: ワークフローが使う複合アクションも有効なルールで読みます。
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`)：actionlint の指摘（このコンピューターにインストール済み）。actionlint のコードの説明に従ってください
+- `zizmor` (`lint.rules.zizmor.enabled`)：zizmor の指摘（このコンピューターにインストール済み）。zizmor のコードの説明に従ってください
+- `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck の指摘（このコンピューターにインストール済み）。shellcheck のコードの説明に従ってください
+- `--startup` は開始しなかった実行（STARTUP_FAILURE）向けで、妥当性ルールだけをすべて実行します。
+- `lint.strict_config.enabled`: 誤記された安全設定や無効・暴走するパターンを黙って捨てず指摘します。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 
