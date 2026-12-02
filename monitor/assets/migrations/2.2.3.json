@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "527777c2f7cab70b749eecca6d9763a4dda9bce499a506788089a934bf0acda5",
+ "digest": "7108b6a5badcd7b4764af6e0eebb7728191d9e897149f9f0ed4cb1d06551fd2a",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -1583,6 +1583,11 @@
    {
     "key": "lint.tag_required",
     "kind": "names"
+   },
+   {
+    "key": "listen.allowed_networks",
+    "kind": "names",
+    "default": []
    },
    {
     "key": "listen.script_policy",

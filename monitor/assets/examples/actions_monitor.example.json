@@ -1431,6 +1431,7 @@
     "host": "127.0.0.1",
     "token_env": "MONITOR_ACCESS_TOKEN",
     "allowed_hosts": [],
+    "allowed_networks": [],
     "tls_cert_file": "",
     "tls_key_file": "",
     "secure_cookie": false,

@@ -33,6 +33,9 @@ when this file and `tool_version.py` disagree.
 
 - **A repository with a finding is read again sooner** (`sentinel.hygiene_flawed_seconds`, 1800 seconds; 0 = the same time as `sentinel.hygiene_seconds`): a fix of the hygiene of a repository (for example the pinning to a full commit) shows up in minutes, not in hours.
 
+- **Remote access, safer by default:** `listen.allowed_networks` (empty by default) limits the addresses or networks that may reach the monitor from the network; any other address is refused before its token is looked at, and the person at this computer is never refused. Behind a proxy it needs `listen.trusted_proxy`.
+- **A refused request is written down:** a wrong token, a locked address and an address outside the list each leave one line (address, route and kind, never the token), at most one a minute per address, in the audit of the accesses.
+- **Exposure verdict:** the exposure line of `monitor_cli.py doctor` and the notice at start say `verdict: OK` or `verdict: RISK` with the codes `network_no_tls`, `token_short_ignored`, `token_weak`, `lockout_loose`, `query_access_on`, `indexable` and `ip_list_needs_proxy`; the token is only measured, never printed.
 - **Workflow linter: property tests with a fixed seed.** Hundreds of broken and hostile files made by cutting, repeating, swapping and breaking lines of real shapes are linted with every rule on: the linter must return in time, with findings that point inside the file, the same ones every time and whatever the line endings.
 - **Alerts that explain more** (`ai_alerts.diagnose.startup_lint` and `ai_alerts.diagnose.executed_refs`, both off, they need the diagnosis): a run that GitHub did not start gets the line of its workflow file that stopped it (the validity rules of the linter, no log needed), and a tag or a branch that ran another commit than the last time is named in the alert (the commit each action really ran is read from the log of the first job and kept per repository).
 - **Failures filed by blocked egress** (`lessons.blocked_egress`, off): a red whose log shows that the egress policy of the runner (for example harden-runner) refused a destination is filed under its own kind, `blocked_egress`, with its lesson, instead of the network or runner one, so that nobody re-runs it hoping it was flaky.
@@ -63,18 +66,6 @@ when this file and `tool_version.py` disagree.
 - **Workflow linter: a green that can lie** (`lint.rules.false_green.enabled`, off): `|| exit 0` and its relatives, flags that turn failures into success, inputs that tolerate failures and a final job that always runs without reading how the others ended.
 - **Viewers do not see the private repositories** (`auth.hide_private_from_viewers`, off). A user with the viewer role never sees a private repository, or one whose visibility was not read: one filter between every answer and the socket takes the name out of lists, alerts, the live flow, screens, reports, headers and the versioned API, drops the records about it, refuses a request that names it (404) and refuses what cannot be filtered (a PDF, a download). Maintainers and administrators see everything.
 - **A strict script policy for the main page** (`listen.script_policy`, off by default): the page is served with a Content-Security-Policy that lets only its own scripts run; turn it on, reload the page and check it, and turn it off again if something does not work.
-- **The warning that not everything was read names the repositories**: when the security sentinel cannot read a source for lack of permission (for example Dependabot alerts), the signal lists the repositories, the permission that is missing on the token and what to do (give the token that permission or switch the source off); it changes nothing by itself.
-
-- **A saturated queue is one notice** (`ci.stuck.congestion_repos`, 5; 0 = off): when runs of that many repositories or more wait in the queue at the same time, the panel A1 and the alerts say once that GitHub Actions is saturated, at the level watch, instead of one real alert per repository. The runs stay in the data of the panel.
-
-- **An issue opened by a manual attempt on a side branch is information** (`ci.stuck.side_run_issues`, on; `ci.stuck.side_run_window_minutes`, 120): an open issue whose failing run was started by hand on a branch that is not the default one (a dry run of a build) is shown at the level watch with its reason, not as a failed build.
-
-- **The server errors of GitHub are transient**: the answers HTTP 5xx, WinError 10053 and 10054, ECONNRESET and a cut connection join the default list of transient patterns of the alerts for AIs, so a watchdog that failed because the API answered 502 is no longer a real alert.
-
-- **A failure swallowed on purpose no longer makes the monitor degraded** (`selfwatch.swallowed_warns`, off): the doctor and the state list it as information with its origin; on, it is a warning as before.
-
-- **A repository with a finding is read again sooner** (`sentinel.hygiene_flawed_seconds`, 1800 seconds; 0 = the same time as `sentinel.hygiene_seconds`): a fix of the hygiene of a repository (for example the pinning to a full commit) shows up in minutes, not in hours.
-
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
