@@ -34,6 +34,16 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 
 `--use-settings`: apply the lint settings of actions_monitor.json (optional rules, lists, ignore); without it the command uses the defaults.
 
+`--log FILE`: read the log of a run (a file, or - for the standard input) with the rules that read logs; needs --use-settings and the rule switched on; repeat it for several logs
+
+`--ledger FILE`: file where the commits of the tags and branches seen in the logs are remembered (the rule mutable_ref_moved needs it); it overrides lint.ledger_file
+
+`--oidc-inventory`: list, as JSON, the jobs of the workflows that take cloud credentials by OIDC, with the subject that the trust policy has to accept (nothing is checked or asked)
+
+`--make-lock PATH`: print the lockfile (.github/workflows.lock.json) of the workflows under PATH: the commit of each action comes from its reference, from the logs given with --log or, with --resolve, from GitHub
+
+`--resolve`: with --make-lock, ask GitHub for the commit and the repository number of the references that nothing else resolves (within the limit of calls; never on an air-gapped computer)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): invisible or bidirectional characters in the file. Delete them: the file must read the same to a person and to the runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): a self-hosted runner runs on pull requests of forks. Use a GitHub-hosted runner for pull requests, or require approval and use throwaway runners.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): a cache key takes text a fork controls. Build the key from the lock files and the system, never from the branch or title of a pull request.
@@ -136,6 +146,40 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `lint.strict_config.enabled`: misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): the digest of an image is that of one platform, not of the index of its tag. Pin the digest of the index (the one of the tag) so that every architecture finds its image.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): the tag of the image points to another image now, or the registry no longer has that digest. Read the digest of the tag again and update the pin, or choose an image that still exists.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): a run downloaded an action by a tag or a branch: the log says which commit it really ran. Pin the action to the commit shown, with the version as a comment, and check that commit once.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): a tag or a branch resolved to another commit than the last time a run was read. Treat it as a possible attack: compare the two commits, pin the one you reviewed and rotate the secrets that those runs could read.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): a run could not find an action: the log says why (a reference that does not exist, a repository that moved or is gone). Name the current owner and repository (the log or GitHub says where it went) and a reference that exists; if it is gone, replace the action.
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): a run could not exchange its OIDC token with the cloud: the log says which provider and what kind of failure. Check three things together: id-token: write in the job, the audience, and the subject of the trust policy (the log shows the one that was sent).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): a job takes cloud credentials by OIDC with a subject that is only a branch or a pull request, not an environment. Give the job an environment with required reviewers and make the trust policy accept only repo:OWNER/REPO:environment:NAME.
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): an action sends data about the run to a service of its maker. Make sure that destination is a choice: read what it sends, and list the actions you accept in lint.phone_home_allowed.
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): the lockfile of the workflows is missing, or it does not match what the workflows use. Make .github/workflows.lock.json with lint-workflows --make-lock, review it in a pull request, and renew it when an action changes.
+  Classes (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; the provider (aws, azure, gcp, octo-sts) and the subject that the run sent come in the detail.
+
+
+## Actions that call home (built-in table of `phone_home_action`)
+
+| Action | Host | What is sent | Licence | Source |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | what the run does on the network and in its files, for the Insights page of the service | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | the coverage reports and the data of the commit | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | the coverage data of the test suite | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | the release and, if asked, the source maps | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | the analysis results, only with `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+The licence is the one that GitHub reports for the repository of the action; the source is its page. The table is a list of known cases, not a scan: an action that is not in it is not said to be clean.
+
+
+## Workflow lockfile (`workflow_lockfile`)
+
+The file is `.github/workflows.lock.json` (JSON, at most 512 KiB). `lint-workflows --make-lock PATH` prints one; keep it in the repository and review it like code.
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` is 1. `locked_at` is the day it was made or renewed. Each key of `actions` is the text of `uses:` as written (lower case; the path of an action in a folder and a reusable workflow included). `sha` is the commit that the reference meant. `repo_id` (optional) is the number of the repository: it survives a rename and changes when the repository is deleted and created again by someone else.
+
+The rule reports: `missing` (there are external actions and no file), `unreadable`, `unlocked` (a `uses:` that is not in the file), `sha_mismatch` (a reference that is a commit says another commit), `bad_entry`, `stale` (older than `lint.lock_max_age_days`), `unowned` (CODEOWNERS does not cover the file) and, asking GitHub within `lint.online.max_calls`, `repo_changed` or `repo_gone` (the number of the repository is not the one in the file).
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

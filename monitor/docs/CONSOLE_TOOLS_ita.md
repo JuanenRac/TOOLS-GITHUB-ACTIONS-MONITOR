@@ -34,6 +34,16 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 
 `--use-settings`: applica le impostazioni lint di actions_monitor.json (regole facoltative, elenchi, esclusioni); senza, il comando usa i valori predefiniti.
 
+`--log FILE`: legge il log di un'esecuzione (un file, o - per lo standard input) con le regole che leggono i log; richiede --use-settings e la regola attiva; ripetilo per più log
+
+`--ledger FILE`: file in cui si ricordano i commit di tag e rami visti nei log (la regola mutable_ref_moved ne ha bisogno); sostituisce lint.ledger_file
+
+`--oidc-inventory`: elenca, in JSON, i job dei workflow che prendono credenziali cloud tramite OIDC, con il soggetto che la policy di fiducia deve accettare (nulla viene controllato o chiesto)
+
+`--make-lock PATH`: stampa il file di blocco (.github/workflows.lock.json) dei workflow sotto PERCORSO: il commit di ogni azione viene dal suo riferimento, dai log dati con --log o, con --resolve, da GitHub
+
+`--resolve`: con --make-lock, chiede a GitHub il commit e il numero del repository dei riferimenti che nient'altro risolve (entro il limite di chiamate; mai su un computer isolato)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caratteri invisibili o bidirezionali nel file. Cancellali: il file deve leggersi allo stesso modo per una persona e per il runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un runner autogestito esegue le pull request dei fork. Usa un runner di GitHub per le pull request, o richiedi l'approvazione e runner usa e getta.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una chiave di cache usa testo controllato da un fork. Componi la chiave con i lockfile e il sistema, mai con il ramo o il titolo di una pull request.
@@ -136,6 +146,40 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `lint.strict_config.enabled`: voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): il digest dell'immagine è quello di una piattaforma, non quello dell'indice della sua etichetta. Fissa il digest dell'indice (quello dell'etichetta) così ogni architettura trova la sua immagine.
 - `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): l'etichetta dell'immagine punta ora a un'altra immagine, oppure il registro non ha più quel digest. Rileggi il digest dell'etichetta e aggiorna il pin, oppure scegli un'immagine che esiste ancora.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): un'esecuzione ha scaricato un'azione tramite tag o ramo: il log dice quale commit è stato davvero eseguito. Fissa l'azione al commit indicato, con la versione come commento, e controlla quel commit una volta.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): un tag o un ramo è stato risolto in un commit diverso da quello dell'ultima esecuzione letta. Trattalo come un possibile attacco: confronta i due commit, fissa quello che hai controllato e ruota i segreti che quelle esecuzioni potevano leggere.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): un'esecuzione non ha trovato un'azione: il log dice perché (un riferimento inesistente, un repository spostato o scomparso). Indica proprietario e repository attuali (il log o GitHub dicono dove è andato) e un riferimento che esista; se è scomparso, sostituisci l'azione.
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): un'esecuzione non ha potuto scambiare il suo token OIDC con il cloud: il log dice quale provider e che tipo di errore. Controlla insieme tre cose: id-token: write nel job, l'audience e il soggetto della policy di fiducia (il log mostra quello inviato).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): un job prende credenziali cloud tramite OIDC con un soggetto che è solo un ramo o una pull request, non un ambiente. Dai al job un ambiente con revisori obbligatori e fai accettare alla policy di fiducia solo repo:PROPRIETARIO/REPO:environment:NOME.
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): un'azione invia dati sull'esecuzione a un servizio del suo autore. Assicurati che quella destinazione sia una tua scelta: leggi cosa invia e indica le azioni che accetti in lint.phone_home_allowed.
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): manca il file di blocco dei workflow, o non corrisponde a ciò che usano i workflow. Crea .github/workflows.lock.json con lint-workflows --make-lock, rivedilo in una pull request e rinnovalo quando cambia un'azione.
+  Classi (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; il provider (aws, azure, gcp, octo-sts) e il soggetto inviato dall'esecuzione sono nel dettaglio.
+
+
+## Azioni che inviano dati (tabella inclusa di `phone_home_action`)
+
+| Azione | Host | Cosa viene inviato | Licenza | Fonte |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | ciò che l'esecuzione fa sulla rete e nei suoi file, per la pagina Insights del servizio | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | i rapporti di copertura e i dati del commit | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | i dati di copertura della suite di test | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | la release e, se richiesto, le source map | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | i risultati dell'analisi, solo con `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+La licenza è quella che GitHub indica per il repository dell'azione; la fonte è la sua pagina. La tabella elenca casi noti, non è un'analisi: un'azione assente non è dichiarata pulita.
+
+
+## File di blocco dei workflow (`workflow_lockfile`)
+
+Il file è `.github/workflows.lock.json` (JSON, al massimo 512 KiB). `lint-workflows --make-lock PERCORSO` ne stampa uno; tienilo nel repository e rivedilo come codice.
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` è 1. `locked_at` è il giorno in cui è stato fatto o rinnovato. Ogni chiave di `actions` è il testo di `uses:` come scritto (minuscolo; con il percorso di un'azione in una cartella e di un workflow riutilizzabile). `sha` è il commit che il riferimento indicava. `repo_id` (facoltativo) è il numero del repository: sopravvive a un cambio di nome e cambia quando qualcun altro elimina il repository e lo ricrea.
+
+La regola segnala: `missing` (azioni esterne e nessun file), `unreadable`, `unlocked` (un `uses:` non presente nel file), `sha_mismatch` (un riferimento che è un commit indica un altro commit), `bad_entry`, `stale` (più vecchio di `lint.lock_max_age_days`), `unowned` (CODEOWNERS non copre il file) e, interrogando GitHub entro `lint.online.max_calls`, `repo_changed` o `repo_gone` (il numero del repository non è quello del file).
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

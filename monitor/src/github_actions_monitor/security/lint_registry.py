@@ -126,6 +126,13 @@ RULES = {      # the order is the one of the settings screen
     "custom": _rule("maintenance", "info", "high", SYNTAX, optional=True),      # the rules written by the person (`custom` of the policy file)
     "image_index_digest": _rule("reliability", "info", "high", HARDENING, optional=True),
     "image_stale_digest": _rule("maintenance", "warn", "medium", HARDENING, optional=True, kinds={"gone": "high"}),
+    "executed_sha": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "mutable_ref_moved": _rule("supply_chain", "bad", "high", HARDENING + "#using-third-party-actions", optional=True),
+    "unresolved_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True, kinds={"ref_not_found": "high", "moved": "high", "no_action_file": "high"}),
+    "oidc_exchange": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"no_token_permission": "high", "token_expired": "high", "provider_missing": "high"}),
+    "oidc_identity": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"pull_request_subject": "high"}),
+    "phone_home_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"listed": "medium"}),
+    "workflow_lockfile": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"stale": "medium", "unowned": "medium", "repo_gone": "medium"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

@@ -749,6 +749,11 @@
       "max_calls": 40,
       "cooldown_days": 14
     },
+    "ledger_file": "",
+    "lock_max_age_days": 90,
+    "immutable_release_ok": false,
+    "phone_home_allowed": [],
+    "phone_home_actions": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -1166,6 +1171,37 @@
       "missing_action": {
         "enabled": false,
         "severity": "warn"
+      },
+      "executed_sha": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "mutable_ref_moved": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "unresolved_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_exchange": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_identity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "phone_home_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "workflow_lockfile": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "archived_action": {
+        "enabled": false
       }
     },
     "maintenance": {

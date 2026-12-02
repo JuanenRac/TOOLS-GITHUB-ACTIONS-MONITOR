@@ -18,6 +18,14 @@
 - **工作流检查器：相似的操作名称** (`typosquat_action`，默认关闭)：除所有者外，还会报告与知名操作只差一个字母的仓库名称（在真实所有者下单独出现，或与相似的所有者一同出现）。
 - **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
 - **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
+- **工作流检查器:工作流的锁文件**(`lint.rules.workflow_lockfile.enabled`,关闭):文件 `.github/workflows.lock.json`(格式见指南)记录仓库所用每个动作的提交,也可记录其仓库编号;该规则报告缺少的、不一致的、超过 `lint.lock_max_age_days` 或未被 CODEOWNERS 覆盖的内容,并在 `lint.online.max_calls` 范围内询问 GitHub,找出编号已变化的仓库;`lint-workflows --make-lock 路径`(加 `--resolve` 可询问 GitHub)可输出一份。
+- **工作流检查器:不可变发布的标签视为已固定**(`lint.immutable_release_ok`,关闭):在命令行使用 `--use-settings` 时,`unpinned_uses` 不再报告对 GitHub 发布不可变的标签的引用;在 `lint.online.max_calls` 的调用上限内询问 GitHub,读取不到的标签仍会被报告。
+- **工作流检查器:会发送数据的动作**(`lint.rules.phone_home_action.enabled`,关闭):内置一张已知动作表,这些动作会把运行数据发送到其作者的服务(主机、发送内容、许可证和来源见指南);用 `lint.phone_home_allowed` 列出你接受的,用 `lint.phone_home_actions` 添加你自己的。不联网。
+- **工作流检查器:通过 OIDC 从云获取的身份**(`lint.rules.oidc_identity.enabled`,关闭):对于拥有 `id-token: write` 且没有 `environment:` 就登录 AWS、Azure、Google Cloud、Vault 或 octo-sts 的作业会给出提示,因为其令牌的主体只是分支或拉取请求;`lint-workflows --oidc-inventory 路径` 会列出这些作业以及信任策略必须接受的主体。不联网。
+- **工作流检查器:OIDC 交换失败的原因**(`lint.rules.oidc_exchange.enabled`,关闭):`lint-workflows --use-settings --log 文件` 对运行日志中与 AWS、Azure、Google Cloud 或 octo-sts 交换令牌时的失败进行分类(无 `id-token` 权限、信任被拒、受众、提供商缺失、权限被拒、令牌过期),并显示运行发送的主体;只读文件,不联网。
+- **工作流检查器:运行找不到动作的原因**(`lint.rules.unresolved_action.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取失败的日志,找出无法解析或下载的动作并说明原因(引用不存在、找不到仓库、没有动作文件、下载被拒);在 `lint.online.max_calls` 的调用上限内,还会询问 GitHub 仓库是否已迁移或消失。
+- **工作流检查器:移动过的标签或分支**(`lint.rules.mutable_ref_moved.enabled`,关闭):`lint-workflows --use-settings --log 文件 --ledger 文件`(或 `lint.ledger_file`)记住每个标签或分支的提交,当之后的日志显示不同提交时报告,并给出之前的提交。
+- **工作流检查器:一次运行实际执行的提交**(`lint.rules.executed_sha.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取运行日志(步骤 "Set up job")中的 "Download action repository" 行,并说明每个标签或分支解析到了哪个提交;只读文件,不联网。
 - **工作流检查:已被入侵及有风险的动作** (`lint.rules.<rule>.enabled`,默认关闭):内置和自定义的被入侵动作列表 (`lint.compromised_actions`);仅在命令行加 `--use-settings` 时,检查已发布公告、刚发布的版本、没有动作的引用或已迁移的仓库、复合动作内部未固定的动作,并限制调用次数 (`lint.online.max_calls`)。
 - **工作流检查:藏在合并提交里的改动** (`lint.rules.evil_merge.enabled`,默认关闭;检查本地文件夹时读取)。
 - **工作流检查:Dependabot 的冷却期** (`lint.rules.dependabot_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。

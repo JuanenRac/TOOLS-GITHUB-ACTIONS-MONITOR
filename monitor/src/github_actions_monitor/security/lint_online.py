@@ -64,6 +64,13 @@ class Online:
         except ValueError:
             return None
 
+    def immutable(self, owner, repo, tag):
+        """True when the release of `tag` is immutable (GitHub itself refuses to move its tag or change its files), False when it is not or there is no such release, None when it could not be read."""
+        state, data = self.get(f"repos/{owner}/{repo}/releases/tags/{tag}")
+        if state == "ok" and isinstance(data, dict):
+            return data.get("immutable") is True
+        return False if state == "missing" else None
+
     def action_text(self, owner, repo, path, ref):
         """("ok", text of action.yml), ("missing", "") when neither name is there, or ("unread", "")."""
         folder = path + "/" if path else ""
@@ -101,6 +108,18 @@ class Online:
                 found.append((match.group(1)[:200], MAX_DEPTH - depth + 1))
                 found += self.nested(*inner, depth=depth - 1, seen=seen)
         return found
+
+
+def accept_immutable(findings, online):
+    """(findings, how many) without the `unpinned_uses` ones whose tag is the tag of an immutable release: that tag cannot be moved, so it is as good as a commit. A tag that cannot be read stays a finding."""
+    kept, accepted = [], 0
+    for item in findings:
+        action = parse(item.get("detail", "")) if item["rule"] == "unpinned_uses" else None
+        if action and not SHA_RE.match(action[3]) and online.immutable(action[0], action[1], action[3]):
+            accepted += 1
+        else:
+            kept.append(item)
+    return kept, accepted
 
 
 def scan(lines, add, on, online):

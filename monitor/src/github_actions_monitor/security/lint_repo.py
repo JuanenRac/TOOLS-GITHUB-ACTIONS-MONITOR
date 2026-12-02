@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository", "dependabot_cooldown", "evil_merge")
+RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository", "dependabot_cooldown", "evil_merge", "workflow_lockfile")
 
 MAX_BYTES = 262144
 OWNER_FILES = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")      # the order GitHub looks for it
@@ -305,8 +305,8 @@ def _merges(root, add):
         add("evil_merge", name, 1, sha, "no_conflict")
 
 
-def scan(root, add, on, lists=None):
-    """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository."""
+def scan(root, add, on, lists=None, online=None, options=None):
+    """`add(rule, file, line, detail, kind)` for every finding; `root` = the folder of the repository. `online` = the reader with a limit of calls (or None), `options` = what `lint` gives some rules."""
     if not on or not (Path(root) / ".github" / "workflows").is_dir():
         return
     if "workflow_owners" in on:
@@ -329,3 +329,6 @@ def scan(root, add, on, lists=None):
         _dependabot(root, add)
     if "evil_merge" in on:
         _merges(root, add)
+    if "workflow_lockfile" in on:
+        from github_actions_monitor.security import lint_lock      # it reads this module too
+        lint_lock.check(root, add, options, online)
