@@ -37,6 +37,10 @@ GitHub 对某个仓库不回应的来源（该功能在那里是关闭的，或�
 
 现在每个哨兵都会给出自己的**生命周期**：`healthy`（正常）、`degraded`（降级：部分读取失败、某个来源无法读取，或尚未完成第一轮）、`paused`（暂停，等待 GitHub 额度）、`error`（出错且尚未读到任何内容）或 `off`（关闭）。只有生命周期为 `healthy` 时，“没有告警”才有意义。
 
+## 立即检查
+
+安全面板有 **立即检查** 按钮：重新读取有未关闭告警的仓库（最久未读的优先，最多 `max_repos_per_tick` 个，且不超过 `deadline_s`），并显示其中最早一次读取的时间。它只读取；当剩余配额低于 `min_rate_remaining`、正在轮询或 30 秒内再次请求时会被拒绝，且只有监视器所在计算机上的管理员可以请求（`POST /api/sentinel/security/check`）。
+
 ## 成本
 
 每轮最多读取 `sentinels.security.max_repos_per_tick` 个仓库（默认 5 个），先读很久没看的，有未处理告警的稍早一些，每 `sentinels.security.refresh_seconds` 秒一个周期（默认 30 分钟）。每个仓库最多七次读取，几乎都是条件读取，所以未变化的仓库不消耗额度；CODEOWNERS 文件在需要时每天最多查找一次。剩余额度低于 `sentinels.security.min_rate_remaining` 时哨兵会暂停。其状态（`security_state.json`）保存未处理的告警，因此重启不会重复通知，第一次查看某个仓库时也不写事件。 一轮在 `sentinels.security.deadline_s` 秒后(默认 30;0 = 无上限)也不再开始新的仓库:没轮到的等待下一轮,状态会把它们按名称列为 `unchecked`(并带有 `round_cut`),而不是算作零告警。

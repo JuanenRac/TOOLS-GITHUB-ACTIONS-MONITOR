@@ -37,6 +37,10 @@ Eine Quelle, die der Tarif des Kontos nicht hat (Branch-Schutz oder Code-Scannin
 
 Jeder Wächter nennt jetzt seinen **Lebenszyklus**: `healthy` (gesund), `degraded` (eingeschränkt: manche Lesevorgänge schlagen fehl, eine Quelle ist nicht lesbar oder der erste Durchgang ist nicht beendet), `paused` (pausiert, wartet auf das GitHub-Kontingent), `error` (schlägt fehl und hat noch nichts gelesen) oder `off` (aus). „Keine Warnungen“ bedeutet nur etwas, wenn der Lebenszyklus `healthy` ist.
 
+## Jetzt prüfen
+
+Das Sicherheitsfeld hat die Schaltfläche **Jetzt prüfen**: Sie liest die Repositorys mit offener Meldung erneut (die am längsten ungelesenen zuerst, höchstens `max_repos_per_tick` und innerhalb von `deadline_s`) und zeigt, wann die älteste dieser Lesungen erfolgte. Es wird nur gelesen; unter `min_rate_remaining`, während einer Runde oder zweimal innerhalb von 30 Sekunden wird abgelehnt, und nur ein Administrator am Rechner des Monitors kann es anfordern (`POST /api/sentinel/security/check`).
+
 ## Kosten
 
 Ein Durchlauf liest höchstens `sentinels.security.max_repos_per_tick` Repositories (standardmäßig 5), zuerst die am längsten nicht angesehenen und etwas früher die mit einer offenen Warnung, mit einem Zyklus alle `sentinels.security.refresh_seconds` (standardmäßig 30 Minuten). Jedes Repository kostet höchstens sieben Lesevorgänge, fast alle bedingt: Ein unverändertes Repository verbraucht kein Kontingent; die CODEOWNERS-Datei wird, wenn verlangt, höchstens einmal am Tag gesucht. Der Wächter pausiert, solange das verbleibende Kontingent unter `sentinels.security.min_rate_remaining` liegt. Sein Zustand (`security_state.json`) hält die offenen Warnungen fest: Ein Neustart meldet nichts erneut, und der erste Blick auf ein Repository schreibt keine Ereignisse. Eine Runde beginnt außerdem nach `sentinels.security.deadline_s` Sekunden keine neuen Repositorys mehr (Standard 30; 0 = kein Limit): Die nicht erreichten warten auf die nächste Runde, und der Status führt sie namentlich als `unchecked` (mit `round_cut`) auf, statt sie als null Alarme zu zählen.

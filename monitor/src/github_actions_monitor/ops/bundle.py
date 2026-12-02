@@ -30,7 +30,7 @@ FORMAT = 2
 LISTS = ("targets.json", "ecosystems.json", "profiles.json")
 GLOBAL_FILES = ("alert_mutes.json",)
 OPTIONAL_FILES = ("proposals.json", "devices.json")      # stores of modules that may be absent: they travel when present and are skipped without error when not
-NAME_RE = re.compile(r"^ghamon-backup-(\d{8}T\d{6}Z)\.zip(\.enc)?\Z")
+NAME_RE = re.compile(r"^ghamon-backup-(?P<stamp>\d{8}T\d{6}Z)(?:-account-(?P<account>[a-z0-9][a-z0-9_-]{0,39}))?\.zip(?:\.enc)?\Z")      # a copy of one account says so in its name: it is another kind of copy
 SECRET_KEY = re.compile(r"secret|token|passw|pubkey|private|credential|api_?key|signing|(?:^|_)key$", re.I)
 SECRET_VALUE = re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\bsk-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}")
 LIST_MAX = 4 * 1024 * 1024
@@ -153,8 +153,8 @@ def stamp(now=None):
     return datetime.fromtimestamp(now if now is not None else datetime.now(timezone.utc).timestamp(), timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def default_name(sealed, now=None):
-    return f"ghamon-backup-{stamp(now)}.zip" + (".enc" if sealed else "")
+def default_name(sealed, now=None, account=None):
+    return f"ghamon-backup-{stamp(now)}" + (f"-account-{account}" if account else "") + ".zip" + (".enc" if sealed else "")
 
 
 def _filter(include_config):
@@ -184,7 +184,7 @@ def create(inst, dest, config=None, folder=None, include_config=None, level=None
             raise OpsError(error.code, key_env if error.code != "library_missing" else "cryptography") from None
     dest = Path(dest)
     if into_dir or dest.is_dir() or str(dest).endswith(("/", "\\")):
-        dest = dest / default_name(encrypt, now)
+        dest = dest / default_name(encrypt, now, account)
     elif encrypt and not dest.name.endswith(".enc"):
         dest = dest.with_name(dest.name + ".enc")
     if not include_files and account is None:
