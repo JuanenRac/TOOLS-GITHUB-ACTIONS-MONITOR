@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6766_passing-brightgreen.svg" alt="6766 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6767_passing-brightgreen.svg" alt="6767 tests (exact)">
 </p>
 
 > Überwacht die Workflows aller deiner Repositories und zeigt dir auf einer lokalen Seite, was rot ist, was hängt und was auf dich wartet.
@@ -142,7 +142,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 | | |
 |---|---|
 | **Reifegrad** | functional |
-| **Tests** | 6766 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
+| **Tests** | 6767 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
 | **Einstellungen** | 1290 Einstellungen, alle mit Hilfe |
 | **Sprachen** | 8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch) |
 | **Im CI getestet auf** | ubuntu, windows, Python 3.11, 3.13 |
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_deu.md`](monitor/docs/API_V1_deu.md): Die Lese-API v1, Schritt für Schritt
 - [`monitor/docs/ASSISTANT_deu.md`](monitor/docs/ASSISTANT_deu.md): Der Assistent: feste, nur lesende Fragen an Ihre KI
 - [`monitor/docs/NOTIFICATIONS_deu.md`](monitor/docs/NOTIFICATIONS_deu.md): Benachrichtigungen und der Adapter-Vertrag
+
+- [`monitor/docs/SKILLS_deu.md`](monitor/docs/SKILLS_deu.md): die zwei Skills für KIs, wie sie entstehen und wie man sie installiert
+- [`monitor/docs/SCREENS_deu.md`](monitor/docs/SCREENS_deu.md): Größen, Ausrichtung und mehrere Bildschirme
+- [`monitor/docs/LESSONS_deu.md`](monitor/docs/LESSONS_deu.md): das Fehlerbuch, die Lektionsbibliothek und die Kurzinfo vor einem Push
 - [`monitor/docs/AI_deu.md`](monitor/docs/AI_deu.md): der KI-Assistent: Anbieter, Sicherheit und Aktionen
 - [`monitor/docs/ANALYTICS_deu.md`](monitor/docs/ANALYTICS_deu.md): Analytik, bedingte Lesungen und verlorene Verbindung
 - [`monitor/docs/CONSOLE_TOOLS_deu.md`](monitor/docs/CONSOLE_TOOLS_deu.md): der Workflow-Linter und die Konsolenansicht

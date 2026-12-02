@@ -88,6 +88,16 @@ class TheGuidesAreWellFormed(unittest.TestCase):
                 lacking += [f"{name}{suffix}.md: {anchor}" for anchor in sorted(wanted - set(re.findall(r"`(#[a-z][a-z0-9-]+)`", read(name, suffix))))]
         self.assertEqual(lacking, [])
 
+    def test_the_list_of_guides_of_the_readme_is_the_same_in_every_language(self):
+        def linked(path):
+            text = path.read_text(encoding="utf-8")
+            names = re.findall(r"\]\(monitor/docs/([A-Za-z0-9_]+\.(?:md|txt))\)", text)
+            return sorted(re.sub(r"_(spa|deu|fra|ita|jpn|por|zho|es|en|de|fr|it|ja|pt|zh)(?=\.)", "", name) for name in names)
+        english = linked(HERE.parent / "README.md")
+        self.assertTrue(english)
+        for suffix in SUFFIXES[1:]:
+            self.assertEqual(linked(HERE.parent / f"README{suffix}.md"), english, suffix)
+
     def test_a_translation_has_as_many_paragraphs_as_the_english_guide(self):
         # the guides are written line by line (a paragraph, a bullet, a row): a translation that merges or drops one has drifted from the guide
         different = []

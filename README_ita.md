@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6766_passing-brightgreen.svg" alt="6766 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6767_passing-brightgreen.svg" alt="6767 tests (exact)">
 </p>
 
 > Controlla i workflow di tutti i tuoi repository e ti dice, su una pagina locale, cosa è rosso, cosa è bloccato e cosa ti aspetta.
@@ -142,7 +142,7 @@ Metodo, ipotesi e come misurarlo nel proprio uso: [`monitor/docs/PRODUCTIVITY_it
 | | |
 |---|---|
 | **Maturità** | functional |
-| **Test** | 6766 test, esatto, contato dall'esecutore dei test (`python -m unittest discover -s monitor/tests`) |
+| **Test** | 6767 test, esatto, contato dall'esecutore dei test (`python -m unittest discover -s monitor/tests`) |
 | **Impostazioni** | 1290 impostazioni, tutte con aiuto |
 | **Lingue** | 8 (inglese, spagnolo, tedesco, francese, italiano, giapponese, cinese e portoghese) |
 | **Provato nel CI su** | ubuntu, windows, Python 3.11, 3.13 |
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_ita.md`](monitor/docs/API_V1_ita.md): L'API di lettura v1, passo dopo passo
 - [`monitor/docs/ASSISTANT_ita.md`](monitor/docs/ASSISTANT_ita.md): L'assistente: domande fisse in sola lettura alla tua IA
 - [`monitor/docs/NOTIFICATIONS_ita.md`](monitor/docs/NOTIFICATIONS_ita.md): notifiche e contratto degli adattatori
+
+- [`monitor/docs/SKILLS_ita.md`](monitor/docs/SKILLS_ita.md): le due skill per le IA, come sono fatte e come installarle
+- [`monitor/docs/SCREENS_ita.md`](monitor/docs/SCREENS_ita.md): dimensioni, orientamento e più schermi
+- [`monitor/docs/LESSONS_ita.md`](monitor/docs/LESSONS_ita.md): il libro dei fallimenti, la libreria delle lezioni e il riepilogo prima di un push
 - [`monitor/docs/AI_ita.md`](monitor/docs/AI_ita.md): l'assistente IA: provider, sicurezza e azioni
 - [`monitor/docs/ANALYTICS_ita.md`](monitor/docs/ANALYTICS_ita.md): analisi, letture condizionali e connessione persa
 - [`monitor/docs/CONSOLE_TOOLS_ita.md`](monitor/docs/CONSOLE_TOOLS_ita.md): il linter dei workflow e la vista console
