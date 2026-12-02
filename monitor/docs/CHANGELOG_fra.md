@@ -125,6 +125,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **`listen.host` accepte les adresses de Tailscale** (100.64.0.0/10) : elles étaient refusées comme non privées, le moniteur retombait sur cet ordinateur seul et un téléphone du réseau privé ne pouvait pas l’atteindre.
 - **Le retour en arrière manuel avec une copie incomplète ne s'arrête plus à mi-chemin** : chaque fichier de la copie est vérifié et préparé avant de rien déplacer, la réponse est un retour échoué avec son motif (jamais une exception), l'historique le dit, l'installation reste comme elle était et le moniteur arrêté pour le retour redémarre.
 - La relance automatique des jobs échoués ne garde plus le verrou de son état pendant qu'elle parle à GitHub : le hook d'un runner auto-hébergé attendait ce verrou et pouvait perdre son événement.
 - Le journal d'une étape dans la vue en direct est réservé à un mainteneur ou à un administrateur (il l'était aux administrateurs sans le dire) : toute autre personne lit désormais un texte clair au lieu de « indisponible ».

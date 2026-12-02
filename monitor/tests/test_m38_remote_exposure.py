@@ -127,6 +127,19 @@ class TheAddressList(unittest.TestCase):
         self.assertEqual(json.loads((HERE / "assets" / "examples" / "actions_monitor.example.json").read_text(encoding="utf-8"))["listen"]["allowed_networks"], [])
 
 
+class TheTailscaleAddress(unittest.TestCase):
+    def test_the_address_of_a_tailscale_device_can_be_the_listen_host(self):
+        for good in ("100.64.0.1", "100.100.1.2", "100.127.255.254"):
+            self.assertTrue(localguard.host_ok(good), good)
+            self.assertIsNotNone(settings_api.LISTEN_HOST_RE.match(good), good)
+            self.assertEqual(localguard.settings_from({"listen": {"network": True, "host": good}})["host"], good)
+        for bad in ("100.63.255.255", "100.128.0.1", "100.0.0.1", "8.8.8.8", "100.64.0.1.5", "100.64.0"):
+            self.assertFalse(localguard.host_ok(bad), bad)
+            self.assertIsNone(settings_api.LISTEN_HOST_RE.match(bad), bad)
+        self.assertEqual(settings_api.check_value("listen.host", "100.101.102.103")[0], True)
+        self.assertEqual(settings_api.check_value("listen.host", "100.128.0.1")[0], False)
+
+
 class TheWrittenRefusals(unittest.TestCase):
     def setUp(self):
         exposure.reset()
