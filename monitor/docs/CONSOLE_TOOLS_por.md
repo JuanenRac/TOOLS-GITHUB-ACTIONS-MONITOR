@@ -72,6 +72,12 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): a chave privada de uma GitHub App está ao alcance de uma execução de pull request. Guarde a chave num ambiente protegido a que os pull requests não cheguem.
 - `sha_without_version` (`lint.rules.sha_without_version.enabled`): uma ação está fixada num commit sem nota de versão. Acrescente a versão como comentário depois do SHA do commit.
 - `broad_trigger` (`lint.rules.broad_trigger.enabled`): o acionador arranca com mais eventos do que precisa. Limite-o com branches ou types.
+- `unknown_needs` (`lint.rules.unknown_needs.enabled`): um trabalho espera ou lê um trabalho que não existe. Indique em needs um trabalho existente e acrescente lá cada trabalho lido.
+- `unknown_step_ref` (`lint.rules.unknown_step_ref.enabled`): uma expressão lê um passo que não está no trabalho. Dê esse id ao passo ou corrija o nome na expressão.
+- `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): dois passos de um trabalho têm o mesmo id. Dê a cada passo o seu próprio id.
+- `invalid_cron` (`lint.rules.invalid_cron.enabled`): um agendamento que o GitHub não consegue cumprir tal como está escrito. Use cinco campos válidos e deixe pelo menos cinco minutos entre execuções.
+- `outdated_action` (`lint.rules.outdated_action.enabled`): uma ação popular numa versão que usa um Node descontinuado. Passe para uma versão principal atual da ação.
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): o proprietário da ação difere numa letra de um conhecido. Verifique o proprietário letra a letra antes de confiar nele.
 
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 

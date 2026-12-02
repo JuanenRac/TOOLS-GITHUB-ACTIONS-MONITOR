@@ -11,6 +11,7 @@ Rule of the count (unchanged): every list line ("- " or "* ") under `## [Unrelea
 import os
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -143,6 +144,32 @@ def workflow_texts(clone):
     if here and here not in ("main", "master"):
         return texts, f"clone on branch {here}, not on main; read from the working tree"
     return texts, "no remote branch known; read from the working tree"
+
+
+WARM_WORKERS = 4      # git processes at a time of warm(): enough to cut the first scan, few enough for a small computer
+
+
+def warm(clones, workers=WARM_WORKERS):
+    """Reads, several at a time, the workflow files of the clones whose kept texts are missing or older than their references, so that the scan that follows finds them in memory. The first scan
+    of a process used to start two or three git processes for each clone, one after the other. A clone without a remote branch is never kept, so it is not read twice here. Never raises."""
+    due = []
+    for clone in map(Path, clones):
+        signature = _remote_signature(clone)
+        kept = _KEPT_TEXTS.get(str(clone))
+        if signature is not None and not (kept and kept[0] == signature):
+            due.append(clone)
+    if len(due) < 2:
+        return 0
+
+    def one(clone):
+        try:
+            workflow_texts(clone)
+        except Exception:   # noqa: BLE001 - the scan reads it again and says what is wrong
+            pass
+
+    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
+        list(pool.map(one, due))
+    return len(due)
 
 
 def read_changelog(clone):

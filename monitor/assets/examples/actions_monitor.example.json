@@ -911,6 +911,30 @@
         "enabled": false,
         "severity": "info"
       },
+      "unknown_needs": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_step_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "duplicate_step_id": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_cron": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "outdated_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "typosquat_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
       "archived_action": {
         "enabled": false
       }

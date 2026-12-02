@@ -145,17 +145,18 @@ def _next(kind, repos, now):
     return None
 
 
-def cycle(config, owner, repos, runs, read, now=None):
+def cycle(config, owner, repos, runs, read, now=None, stop=None):
     """Reads what the enabled reports need, within `reports.max_calls_per_cycle` calls. `read(endpoint)` answers the JSON of a read of the API (or raises). Returns the calls made. Never raises."""
     cfg = settings(config)
     now = time.time() if now is None else now
     repos = [r for r in repos if NAME_RE.match(str(r))]
     budget, spent = cfg["max_calls_per_cycle"], 0
+    stop = stop or (lambda: False)      # True when the time of the cycle is used up: nothing more is read now
     try:
         if cfg["queue"]:
             seen = set(STATE["queue_seen"])
             for run in runs or []:
-                if spent >= budget:
+                if spent >= budget or stop():
                     break
                 if run.get("status") == "completed" and (run.get("queued") or 0) >= 20 and run.get("id") not in seen and run.get("repo") in repos:
                     spent += 1
@@ -164,7 +165,7 @@ def cycle(config, owner, repos, runs, read, now=None):
                     rows = job_waits(read(f"repos/{owner}/{run['repo']}/actions/runs/{int(run['id'])}/jobs?per_page=100"))
                     with LOCK:
                         STATE["queue"] = (STATE["queue"] + rows)[-KEEP:]
-        if cfg["supply_chain"] and repos and spent < budget:
+        if cfg["supply_chain"] and repos and spent < budget and not stop():
             repo = _next("supply", repos, now)
             if repo:
                 spent += 1
@@ -176,7 +177,7 @@ def cycle(config, owner, repos, runs, read, now=None):
                     result = {"at": now, "tag": "", "sbom": False, "checksums": False, "signature": False}
                 with LOCK:
                     STATE["supply"][repo] = result
-        if cfg["workflow_hygiene"] and repos and spent < budget:
+        if cfg["workflow_hygiene"] and repos and spent < budget and not stop():
             repo = _next("hygiene", repos, now)
             if repo:
                 spent += 1
