@@ -74,6 +74,7 @@
     "alerts_hot_seconds": 900,
     "alerts_cold_seconds": 3600,
     "hygiene_seconds": 21600,
+    "hygiene_flawed_seconds": 1800,
     "max_calls_per_tick": 70,
     "budget_per_hour": 600,
     "workers": 8,
