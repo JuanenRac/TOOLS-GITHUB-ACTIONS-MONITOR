@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "e5a86f55d93d37ef5e2c245f36e1cdba54d33c39f9dea5b3e466faac8a1f2743",
+ "digest": "f356becfd8e8aae92bc9b5735c1b2b3c85fb03fe7552c36e6c55e2971a81ebbd",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -29,6 +29,21 @@
     "kind": "bool"
    },
    {
+    "key": "ai_alerts.brief_skip_prefixes",
+    "kind": "names",
+    "bounds": {
+     "re": "^[A-Za-z0-9._-]{1,100}\\Z"
+    }
+   },
+   {
+    "key": "ai_alerts.client_hook.repeat_minutes",
+    "kind": "int",
+    "bounds": [
+     0,
+     1440
+    ]
+   },
+   {
     "key": "analytics.jobs_budget_s",
     "kind": "int",
     "bounds": [
@@ -49,6 +64,11 @@
      3600
     ],
     "default": 120
+   },
+   {
+    "key": "ci.streak_by_commit",
+    "kind": "bool",
+    "default": true
    },
    {
     "key": "ci.stuck.congestion_repos",
@@ -1580,6 +1600,11 @@
    {
     "key": "lint.tag_required",
     "kind": "names"
+   },
+   {
+    "key": "listen.allowed_networks",
+    "kind": "names",
+    "default": []
    },
    {
     "key": "listen.script_policy",

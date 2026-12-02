@@ -37,7 +37,7 @@ AWAITING_DAYS = 14
 DEFAULT_INACTIVE_DAYS = 90
 DEFAULT_RED_AGE_DAYS = 30
 DEFAULT_STALE_RESULT_HOURS = 0      # ci.stale_result_hours: 0 = a result is never called stale
-POLICY = {"events": RED_EVENTS, "fork_runs": False, "automation": False, "inactive_days": DEFAULT_INACTIVE_DAYS, "red_age_days": DEFAULT_RED_AGE_DAYS, "stale_result_hours": DEFAULT_STALE_RESULT_HOURS, "branches": (), "repo_branches": {}, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False}      # replaced by configure(): the whole monitor shares one rule
+POLICY = {"events": RED_EVENTS, "fork_runs": False, "automation": False, "streak_by_commit": True, "inactive_days": DEFAULT_INACTIVE_DAYS, "red_age_days": DEFAULT_RED_AGE_DAYS, "stale_result_hours": DEFAULT_STALE_RESULT_HOURS, "branches": (), "repo_branches": {}, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False}      # replaced by configure(): the whole monitor shares one rule
 
 
 def configure(config):
@@ -48,6 +48,7 @@ def configure(config):
     POLICY["events"] = tuple(e for e in events if isinstance(e, str) and e) if isinstance(events, (list, tuple)) and events else RED_EVENTS
     POLICY["fork_runs"] = block.get("count_fork_runs") is True
     POLICY["automation"] = block.get("automation_counts") is True
+    POLICY["streak_by_commit"] = block.get("streak_by_commit") is not False      # the streak counts failing commits, not runs: re-runs and manual runs do not add to it
     days = block.get("inactive_days")
     POLICY["inactive_days"] = days if isinstance(days, int) and not isinstance(days, bool) and 0 <= days <= 3650 else DEFAULT_INACTIVE_DAYS
     age = block.get("red_age_days")
@@ -280,14 +281,21 @@ def classify(runs, branch, now=None, policy=None):
         kind = workflow_kind(events_of.get(key, ()))
         if kind == "automation" and not policy["automation"]:
             continue
-        streak = 0
+        streak, manual, commits = 0, 0, set()
         for run in reversed(items):
             if run.get("conclusion") in BAD:
-                streak += 1
+                if policy.get("streak_by_commit"):
+                    if run.get("event") == "workflow_dispatch":      # started by hand (a re-run, a test): it says nothing about how many commits broke the workflow
+                        manual += 1
+                    else:
+                        commits.add(run.get("sha") or run.get("id"))      # a re-run of the same commit is the same failure
+                    streak = max(1, len(commits))
+                else:
+                    streak += 1
             else:
                 break
         recent = [r.get("conclusion") in BAD for r in items[-10:]]
-        item = {"run": last, "streak": streak, "lane": where, "kind": kind, "recent": (sum(recent), len(recent)), "class": trigger_class(last.get("event"), where)}
+        item = {"run": last, "streak": streak, "manual": manual, "lane": where, "kind": kind, "recent": (sum(recent), len(recent)), "class": trigger_class(last.get("event"), where)}
         quiet_since = newest_of.get(key) or 0
         failed_at = _epoch(last.get("started")) or 0
         if policy.get("red_age_days") and failed_at and now - failed_at > _age_limit(policy["red_age_days"], items) * 86400 and not any(t > failed_at for t in alive.get((where, key), ())):
@@ -347,7 +355,7 @@ def lane_label(where):
 def row_of(repo, item):
     last = item["run"]
     where = item["lane"]
-    return {"repo": repo, "workflow": (last.get("name") or workflow_key(last)) + lane_label(where), "conclusion": last.get("conclusion"), "since": last.get("started"), "url": last.get("url"), "streak": item["streak"],
+    return {"repo": repo, "workflow": (last.get("name") or workflow_key(last)) + lane_label(where), "conclusion": last.get("conclusion"), "since": last.get("started"), "url": last.get("url"), "streak": item["streak"], "manual_runs": item.get("manual", 0),
             "sha": last.get("sha", ""), "origin": "merge_queue" if where == "queue" else ("maintenance" if where else "branch"), "branch": last.get("branch"), "kind": item["kind"],
             "run_id": last.get("id"), "reusable": list(last.get("reusable") or []), "aged": bool(item.get("aged")), "event": last.get("event") or "", "class": item.get("class") or "other",
             "file": workflow_key(last), "recent_runs": item["recent"][1], "fail_rate": round(100 * item["recent"][0] / item["recent"][1]) if item["recent"][1] else 0}

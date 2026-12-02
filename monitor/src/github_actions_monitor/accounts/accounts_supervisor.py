@@ -32,6 +32,7 @@ from github_actions_monitor.accounts import accounts  # noqa: E402
 from github_actions_monitor.app import codestale  # noqa: E402
 from github_actions_monitor.security import auth_http
 from github_actions_monitor.security import envguard
+from github_actions_monitor.security import exposure
 from github_actions_monitor.security import netguard
 CHILD_PORT_START = 18800          # the children listen on 127.0.0.1 from here; the supervisor asks the system for a free one when it is taken
 HEALTH_EVERY = 5.0
@@ -476,13 +477,20 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if query_token and not localguard.query_token_counts(self.command, self.path, config):
             query_token = ""
         peer = localguard.client_key(self.client_address, self.headers)
+        if not self.this_computer() and not localguard.network_allowed(self.client_address, self.headers):      # listen.allowed_networks: an address outside the list is refused before its token is looked at
+            exposure.refuse("network", peer, self.path)
+            self.json({"error": "forbidden"}, 403)
+            return False
         if not self.this_computer() and localguard.is_locked_out(self.client_address, self.headers, token_ok=localguard.access_ok(self.headers, query_token)):
+            exposure.refuse("locked", peer, self.path)
             self.json({"error": "locked"}, 429)
             return False
         if not localguard.access_ok(self.headers, query_token):
             if localguard.presented(self.headers) or query_token:      # a request that carries NO token is not a guess: it is refused but it does not count against its address
                 localguard.note_failure(peer, localguard.max_failed(config))
                 localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(config))
+                if not self.this_computer():
+                    exposure.refuse("token", peer, self.path)
             self.json({"error": "access"}, 401)
             return False
         if localguard.read_only_device(self.command, self.path.split("?")[0], self.headers, query_token):
@@ -508,6 +516,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             return
         config = self.team_config()
         peer = localguard.client_key(self.client_address, self.headers)
+        if not self.this_computer() and not localguard.network_allowed(self.client_address, self.headers):
+            exposure.refuse("network", peer, self.path)
+            self.json({"error": "forbidden"}, 403)
+            return
         if not self.this_computer() and localguard.is_locked_out(self.client_address, self.headers, token_ok=True):
             self.json({"error": "locked"}, 429)
             return
