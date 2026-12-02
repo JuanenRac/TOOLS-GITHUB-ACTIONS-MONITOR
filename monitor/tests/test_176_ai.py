@@ -436,7 +436,7 @@ class GateScript(Folder):
     def test_the_script_needs_nothing_but_the_standard_library(self):
         tree = (HERE / "src" / "github_actions_monitor" / "integrations" / "ai_hook.py").read_text(encoding="utf-8")
         imports = set(re.findall(r"^(?:import|from) (\w+)", tree, re.M))
-        self.assertTrue(imports <= {"json", "os", "re", "sys", "time", "pathlib"}, imports)
+        self.assertTrue(imports <= {"hashlib", "json", "os", "re", "sys", "time", "pathlib"}, imports)
 
 
 class Installer(Folder):
