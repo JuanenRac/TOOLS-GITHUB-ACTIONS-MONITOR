@@ -772,7 +772,7 @@ def main(argv=None):
             print(lint_output.template(args.template, f))
     elif args.format == "github":
         for f in findings:
-            sys.stdout.write(lint_output.github(f, i18n.t("lint.rule." + f["rule"])) + "\n")      # the annotation carries the rule name and a detail that never holds a secret
+            sys.stdout.write(lint_output.github(f, i18n.t("lint.rule." + lint_output.safe_rule(f))) + "\n")      # the annotation carries the rule name and a detail that never holds a secret
     else:
         for f in findings:
             print(f"{f['file']}:{f['line']}: [{f['severity']}] {i18n.t('lint.rule.' + f['rule'])}" + (f" ({f['detail']}{', ' + f['kind'] if f.get('kind') else ''})" if f["detail"] and f["detail"] != "missing" else ""))

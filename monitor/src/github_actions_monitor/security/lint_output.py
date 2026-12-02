@@ -28,10 +28,21 @@ def _prop(value):
     return _data(value).replace(":", "%3A").replace(",", "%2C")
 
 
+RULE_NAMES = {name: name for name in lint_registry.RULES}      # the only names that can reach an annotation: a finding's own text never does
+QUIET = frozenset(name for name in lint_registry.RULES if "secret" in name or "unicode" in name)      # the rules whose detail names what was found: no detail
+
+
+def safe_rule(finding):
+    """The name of the rule of a finding, taken from the table of known rules ("" when it is not one)."""
+    return RULE_NAMES.get(finding.get("rule"), "")
+
+
 def github(finding, title):
-    """A workflow command that GitHub shows as an annotation on the line."""
-    message = title + (f" ({finding['detail']})" if finding.get("detail") not in ("", "missing", None) else "")
-    return (f"::{LEVELS[finding['severity']]} file={_prop(finding['file'])},line={int(finding['line'])},endLine={int(finding['end_line'])},col={int(finding['col'])},title={_prop(finding['rule'])}::{_data(message)}")
+    """A workflow command that GitHub shows as an annotation on the line. Only the known rule name, the numbers and, for the rules that allow it, the detail are written."""
+    rule = safe_rule(finding)
+    detail = finding.get("detail") if rule not in QUIET else ""
+    message = title + (f" ({detail})" if detail not in ("", "missing", None) else "")
+    return (f"::{LEVELS[finding['severity']]} file={_prop(finding['file'])},line={int(finding['line'])},endLine={int(finding['end_line'])},col={int(finding['col'])},title={_prop(rule)}::{_data(message)}")
 
 
 def policy_schema():
