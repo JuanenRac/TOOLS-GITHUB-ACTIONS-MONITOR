@@ -789,7 +789,7 @@
  "cfg.h.ai.actions.require_approval": "Attivo per impostazione predefinita. Attivo = un'azione proposta dall'IA viene eseguita solo dopo l'approvazione (proposals approve ID da riga di comando), anche se confermi il suo comando. Quelle rifiutate non vengono mai eseguite.",
  "cfg.h.ai.actions.max_per_hour": "Massimo di azioni eseguibili in un'ora.",
  "cfg.h.ai.actions.ttl_seconds": "Una proposta si può confermare solo per questo tempo.",
- "cfg.h.ai.actions.second_person": "other_user (predefinito): approva un utente diverso da chi ha chiesto all'IA; con un solo utente non si può approvare. same_user_again: la stessa persona conferma una seconda volta dopo un'attesa.",
+ "cfg.h.ai.actions.second_person": "auto (predefinito): con un solo amministratore l'impronta digitata approva una proposta, come sempre; con due o più, un utente diverso da chi l'ha chiesta. other_user: sempre un utente diverso da chi l'ha chiesta (con un solo utente non si può approvare nulla). same_user_again: la stessa persona conferma una seconda volta dopo un'attesa.",
  "cfg.h.ai.actions.second_wait_seconds": "Con same_user_again: secondi tra la prima e la seconda conferma.",
  "cfg.h.ai.allowed_repos": "Vuoto = tutti quelli osservati dal monitor; oppure elenca i consentiti.",
  "cfg.h.ai.answer_language": "Vuoto = la lingua della pagina.",

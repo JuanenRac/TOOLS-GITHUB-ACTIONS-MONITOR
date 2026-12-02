@@ -789,7 +789,7 @@
  "cfg.h.ai.actions.require_approval": "Ligado por defeito. Ligado = uma ação proposta pela IA só é executada depois de aprovada (proposals approve ID na linha de comandos), mesmo que confirme o seu comando. As rejeitadas nunca são executadas.",
  "cfg.h.ai.actions.max_per_hour": "Máximo de ações que podem executar numa hora.",
  "cfg.h.ai.actions.ttl_seconds": "Uma proposta só pode ser confirmada durante este tempo.",
- "cfg.h.ai.actions.second_person": "other_user (predefinição): aprova um utilizador diferente de quem pediu a proposta à IA; com um só utilizador não se pode aprovar. same_user_again: a mesma pessoa confirma uma segunda vez após uma espera.",
+ "cfg.h.ai.actions.second_person": "auto (predefinição): com um só administrador, a impressão digital escrita aprova uma proposta, como sempre; com dois ou mais, um utilizador diferente de quem a pediu. other_user: sempre um utilizador diferente de quem a pediu (com um só utilizador não se pode aprovar nada). same_user_again: a mesma pessoa confirma uma segunda vez após uma espera.",
  "cfg.h.ai.actions.second_wait_seconds": "Com same_user_again: segundos entre a primeira e a segunda confirmação.",
  "cfg.h.ai.allowed_repos": "Vazio = todos os que o monitor vigia; ou liste os permitidos.",
  "cfg.h.ai.answer_language": "Vazio = o idioma da página.",

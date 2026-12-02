@@ -90,14 +90,14 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): ein Zeitplan, den GitHub so nicht einhalten kann. Verwenden Sie fünf gültige Felder und lassen Sie mindestens fünf Minuten zwischen den Läufen.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): eine verbreitete Aktion in einer Version mit ausgemustertem Node. Wechseln Sie auf eine aktuelle Hauptversion der Aktion.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): der Besitzer oder der Name der Aktion unterscheidet sich um einen Buchstaben von einem bekannten. Prüfen Sie Besitzer und Namen Buchstabe für Buchstabe, bevor Sie ihnen vertrauen.
-- `forbidden_action` (`lint.rules.forbidden_action.enabled`): eine Action, die deine Listen nicht erlauben. Nutze eine erlaubte Action oder trage sie nach Prüfung in lint.actions.allowed ein. (`lint.actions.allowed`, `lint.actions.forbidden`)
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): eine Action, die Ihre Listen nicht erlauben. Nutzen Sie eine erlaubte Action oder tragen Sie sie nach Prüfung in lint.actions.allowed ein. (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): ein privilegierter oder veröffentlichender Lauf schreibt in den Cache. Dort den Cache nur lesen (cache-mode: read oder lookup-only: true) oder nicht nutzen.
-- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): ein Workflow oder Job ohne Namen. Gib ihm einen Namen, der sagt, was er tut.
-- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): der Name einer Variable entsteht erst zur Laufzeit. Nenne jede gelesene Variable beim Namen, statt vars zu indizieren.
+- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): ein Workflow oder Job ohne Namen. Geben Sie ihm einen Namen, der sagt, was er tut.
+- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): der Name einer Variable entsteht erst zur Laufzeit. Nennen Sie jede gelesene Variable beim Namen, statt vars zu indizieren.
 - `escalation_pair` (`lint.rules.escalation_pair.enabled`): ein von Fremden auslösbares Ereignis mit Schreibzugriff und gespeichertem Secret zugleich. Aufteilen: der offene Teil ohne Secrets und Schreibrecht, der privilegierte Teil hinter einer Freigabe.
-- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot darf Code der aktualisierten Pakete ausführen. Setze insecure-external-code-execution auf deny.
-- `repo_jacking` (`lint.rules.repo_jacking.enabled`): der Besitzer der Action ist weg oder das Repository wurde umbenannt. Prüfe, wer heute unter dem Namen antwortet, und fixiere das echte Repository auf einen Commit.
-- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): der fixierte Commit ist nicht die Version aus dem Kommentar. Fixiere den Commit dieses Tags oder korrigiere den Kommentar.
+- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot darf Code der aktualisierten Pakete ausführen. Setzen Sie insecure-external-code-execution auf deny.
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): der Besitzer der Action ist weg oder das Repository wurde umbenannt. Prüfen Sie, wer heute unter dem Namen antwortet, und fixiere das echte Repository auf einen Commit.
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): der fixierte Commit ist nicht die Version aus dem Kommentar. Fixiere den Commit dieses Tags oder korrigieren Sie den Kommentar.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): der fixierte Commit liegt auf keinem Tag, Branch-Ende oder Hauptzweig. Er könnte nur in einem Fork existieren: fixiere den Commit eines veröffentlichten Tags.
 - `false_green` (`lint.rules.false_green.enabled`): ein Grün, das lügen kann: ein Befehl, eine Option oder ein letzter Job, der den Fehler ignoriert. Lassen Sie den Fehler das Ergebnis des Schritts erreichen oder lesen Sie das Ergebnis der benötigten Jobs.
 - `artifact_retention` (`lint.rules.artifact_retention.enabled`): ein veröffentlichender Workflow behält seine Artefakte für die Standardzeit. Setzen Sie retention-days bei jedem hochgeladenen Artefakt.
@@ -121,27 +121,27 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `fresh_action` (`lint.rules.fresh_action.enabled`): eine erst vor wenigen Tagen veröffentlichte Action-Version. Warten Sie die Karenzzeit ab und fixieren Sie sie per Commit.
 - `missing_action` (`lint.rules.missing_action.enabled`): die Referenz enthält keine Action, oder das Repository der Action ist umgezogen. Nennen Sie Besitzer und Repository von heute und eine Referenz mit action.yml.
 - `lint.scripts.enabled`: mit aktivem `hidden_unicode` werden auch die ausgeführten Skripte und die unter `.github` gelesen.
-- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nichts hält die Actions des Repositorys aktuell. Füge in .github/dependabot.yml einen Eintrag github-actions hinzu oder nutze Renovate.
-- `unknown_key` (`lint.rules.unknown_key.enabled`): ein Schlüssel, den GitHub an dieser Stelle nicht kennt. Prüfe Schreibweise und Einrückung des Schlüssels.
-- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): eine Matrix, die GitHub nicht auflösen kann. Gib jeder Achse eine nicht leere Liste und schließe nur vorhandene Achsen aus.
-- `invalid_glob` (`lint.rules.invalid_glob.enabled`): ein Branch- oder Pfadfilter, der so nicht greifen kann. Korrigiere das Muster; kombiniere einen Filter nicht mit seiner -ignore-Form und nutze nicht nur Verneinungen.
-- `action_metadata` (`lint.rules.action_metadata.enabled`): die action.yml deiner eigenen Action ist unvollständig oder veraltet. Gib ihr name, description und ein unterstütztes runs.using; jeder run-Schritt einer Composite-Action braucht shell.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nichts hält die Actions des Repositorys aktuell. Fügen Sie in .github/dependabot.yml einen Eintrag github-actions hinzu oder nutzen Sie Renovate.
+- `unknown_key` (`lint.rules.unknown_key.enabled`): ein Schlüssel, den GitHub an dieser Stelle nicht kennt. Prüfen Sie Schreibweise und Einrückung des Schlüssels.
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): eine Matrix, die GitHub nicht auflösen kann. Geben Sie jeder Achse eine nicht leere Liste und schließe nur vorhandene Achsen aus.
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`): ein Branch- oder Pfadfilter, der so nicht greifen kann. Korrigieren Sie das Muster; kombiniere einen Filter nicht mit seiner -ignore-Form und nutzen Sie nicht nur Verneinungen.
+- `action_metadata` (`lint.rules.action_metadata.enabled`): die action.yml Ihrer eigenen Action ist unvollständig oder veraltet. Geben Sie ihr name, description und ein unterstütztes runs.using; jeder run-Schritt einer Composite-Action braucht shell.
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`): ein Kontext, den GitHub in diesem Schlüssel nicht bietet. Verlege den Wert in einen Schlüssel mit diesem Kontext oder reiche ihn über env oder outputs weiter.
-- `unknown_function` (`lint.rules.unknown_function.enabled`): eine Funktion, die GitHub nicht oder nicht in diesem Schlüssel kennt. Prüfe den Namen; Statusfunktionen gehören in if: und hashFiles in Schritte.
+- `unknown_function` (`lint.rules.unknown_function.enabled`): eine Funktion, die GitHub nicht oder nicht in diesem Schlüssel kennt. Prüfen Sie den Namen; Statusfunktionen gehören in if: und hashFiles in Schritte.
 - `lint.evaluate.enabled`: in der Datei geschriebene Bedingungen und Matrixwerte entfernen unmögliche Injektionsbefunde.
-- `unreachable_job` (`lint.rules.unreachable_job.enabled`): ein Job, den kein Ereignis des Workflows je starten kann. Korrigiere sein if: oder den Job, auf den er wartet, oder entferne ihn.
-- `attack_path` (`lint.rules.attack_path.enabled`): ein Außenstehender hat einen Weg von einem Auslöser zu Secrets, einem schreibenden Token oder deinem Runner. Unterbrich ein Glied: sichere den Job ab, übernimm keine fremden Inhalte oder lass nichts Erreichbares.
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`): ein Job, den kein Ereignis des Workflows je starten kann. Korrigieren Sie sein if: oder den Job, auf den er wartet, oder entfernen Sie ihn.
+- `attack_path` (`lint.rules.attack_path.enabled`): ein Außenstehender hat einen Weg von einem Auslöser zu Secrets, einem schreibenden Token oder Ihrem Runner. Unterbrich ein Glied: sichere den Job ab, übernimm keine fremden Inhalte oder lass nichts Erreichbares.
 - `lint.simulate.enabled`: Befunde hinter einer für Außenstehende unpassierbaren Schranke informieren nur.
 - `--questions` zeigt je Job, wer ihn starten kann, wessen Inhalt er nimmt und ob er läuft, jeweils belegt, angenommen oder unbekannt.
 - `reusable_call` (`lint.rules.reusable_call.enabled`): ein Aufruf eines wiederverwendbaren Workflows passt nicht zu dessen Deklaration. Übergib nur deklarierte Eingaben und Secrets, alle erforderlichen, und rufe eine Datei mit workflow_call auf.
-- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): ein Workflow liest eine Eingabe oder ein Secret, das er nicht deklariert. Deklariere es unter workflow_call oder workflow_dispatch oder korrigiere den Namen.
-- `unknown_with` (`lint.rules.unknown_with.enabled`): with: übergibt eine Eingabe, die die Action nicht deklariert. Verwende eine in der action.yml dieser Action aufgeführte Eingabe.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): ein Workflow liest eine Eingabe oder ein Secret, das er nicht deklariert. Deklariere es unter workflow_call oder workflow_dispatch oder korrigieren Sie den Namen.
+- `unknown_with` (`lint.rules.unknown_with.enabled`): with: übergibt eine Eingabe, die die Action nicht deklariert. Verwenden Sie eine in der action.yml dieser Action aufgeführte Eingabe.
 - `--uses` gibt je `uses:` einen Datensatz aus (Form, Ref, Fixierung, Versionshinweis). Gelesen wird zeilenweise: ein `uses:` aus Ankern oder Flow-Mappings wird nicht gesehen.
 - `lint.local_actions.enabled`: die von den Workflows genutzten Composite-Actions werden mit den aktiven Regeln gelesen.
 - `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
-- `actionlint` (`lint.rules.actionlint.enabled`): Befund von actionlint (auf diesem Rechner installiert). Folge der Erklärung des actionlint-Codes.
-- `zizmor` (`lint.rules.zizmor.enabled`): Befund von zizmor (auf diesem Rechner installiert). Folge der Erklärung des zizmor-Codes.
-- `shellcheck` (`lint.rules.shellcheck.enabled`): Befund von shellcheck (auf diesem Rechner installiert). Folge der Erklärung des shellcheck-Codes.
+- `actionlint` (`lint.rules.actionlint.enabled`): Befund von actionlint (auf diesem Rechner installiert). Folgen Sie der Erklärung des actionlint-Codes.
+- `zizmor` (`lint.rules.zizmor.enabled`): Befund von zizmor (auf diesem Rechner installiert). Folgen Sie der Erklärung des zizmor-Codes.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): Befund von shellcheck (auf diesem Rechner installiert). Folgen Sie der Erklärung des shellcheck-Codes.
 - `--startup` hilft bei einem nicht gestarteten Lauf (STARTUP_FAILURE): nur die Gültigkeitsregeln laufen, alle an.
 - `lint.strict_config.enabled`: falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - `image_index_digest` (`lint.rules.image_index_digest.enabled`): der Digest des Images gehört zu einer Plattform, nicht zum Index seines Tags. Fixieren Sie den Digest des Index (den des Tags), damit jede Architektur ihr Image findet.

@@ -789,7 +789,7 @@
  "cfg.h.ai.actions.require_approval": "On by default. On = an action the AI proposed runs only after it was approved (proposals approve ID in the command line), even if you confirm its command. Rejected ones never run.",
  "cfg.h.ai.actions.max_per_hour": "Most actions that may run in an hour.",
  "cfg.h.ai.actions.ttl_seconds": "A proposal can only be confirmed for this long.",
- "cfg.h.ai.actions.second_person": "other_user (default): a user other than the one who asked the AI approves; with a single user a proposal cannot be approved. same_user_again: the same person confirms a second time after a wait.",
+ "cfg.h.ai.actions.second_person": "auto (default): with one administrator the typed fingerprint approves a proposal, as it always did; with two or more, a user other than the one who asked. other_user: always a user other than the one who asked (with a single user nothing can be approved). same_user_again: the same person confirms a second time after a wait.",
  "cfg.h.ai.actions.second_wait_seconds": "With same_user_again: seconds between the first and the second confirmation.",
  "cfg.h.ai.allowed_repos": "Empty = every repository the monitor watches; or list the allowed ones.",
  "cfg.h.ai.answer_language": "Empty = the language of the page.",

@@ -11,18 +11,18 @@ Die Vollausgabe auf dem eigenen Rechner ist die übliche Art, den Monitor zu nut
 
 ## Start
 
-- Melde dich einmal mit `gh auth login` bei GitHub an und starte dann `MONITOR_GITHUB_ACTIONS` (`.bat`, `.sh` oder `.command`). Die Seite öffnet sich auf Port 8765 (`ports.complete`).
-- Wähle in den Einstellungen die Repositories und Ökosysteme, die überwacht werden sollen. Die ersten fünf Minuten stehen in [FIRST_STEPS_deu.md](FIRST_STEPS_deu.md).
+- Melden Sie sich einmal mit `gh auth login` bei GitHub an und starten Sie dann `MONITOR_GITHUB_ACTIONS` (`.bat`, `.sh` oder `.command`). Die Seite öffnet sich auf Port 8765 (`ports.complete`).
+- Wählen Sie in den Einstellungen die Repositories und Ökosysteme, die überwacht werden sollen. Die ersten fünf Minuten stehen in [FIRST_STEPS_deu.md](FIRST_STEPS_deu.md).
 
-## Was du bekommst
+## Was Sie bekommen
 
-- Drei Wächter (CI an; Collab und Security aus, bis du sie einschaltest) und eine Liste von Meldungen, die du von deinem Rechner aus stummschalten kannst.
+- Drei Wächter (CI an; Collab und Security aus, bis Sie sie einschalten) und eine Liste von Meldungen, die Sie von Ihrem Rechner aus stummschalten können.
 - Die Bewertung des Kontos, den Zustand jedes Repositorys, geplante Berichte (standardmäßig aus) und ein Protokoll der ausgeführten Aktionen (standardmäßig an, `audit_log.enabled`).
 - Die Arbeitsmodi normal, schnell und Turbo ([MODES_deu.md](MODES_deu.md)) und den Niedrig-Modus, wenn das Kontingent knapp ist ([QUOTA_deu.md](QUOTA_deu.md)).
 
 ## Auf diesem Rechner bleiben
 
-- Mit ausgeschaltetem `auth.enabled` (Standard) gibt es keine Benutzer und nichts zu merken: Schalte den Teammodus nur ein, wenn mehr als eine Person den Monitor nutzt ([COMPLETE_TEAM_deu.md](COMPLETE_TEAM_deu.md)).
+- Mit ausgeschaltetem `auth.enabled` (Standard) gibt es keine Benutzer und nichts zu merken: Schalten Sie den Teammodus nur ein, wenn mehr als eine Person den Monitor nutzt ([COMPLETE_TEAM_deu.md](COMPLETE_TEAM_deu.md)).
 - `listen.network` ist standardmäßig aus: Seite und API antworten nur auf `127.0.0.1`. Für den Dauerbetrieb lies [COMPLETE_SERVICE_deu.md](COMPLETE_SERVICE_deu.md).
 
 ## Im Alltag

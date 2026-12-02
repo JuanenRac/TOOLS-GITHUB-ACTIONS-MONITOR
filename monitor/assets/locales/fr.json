@@ -789,7 +789,7 @@
  "cfg.h.ai.actions.require_approval": "Activé par défaut. Activé = une action proposée par l'IA ne s'exécute qu'après approbation (proposals approve ID en ligne de commande), même si vous confirmez sa commande. Les rejetées ne s'exécutent jamais.",
  "cfg.h.ai.actions.max_per_hour": "Maximum d'actions exécutables en une heure.",
  "cfg.h.ai.actions.ttl_seconds": "Une proposition ne peut être confirmée que pendant ce délai.",
- "cfg.h.ai.actions.second_person": "other_user (par défaut) : un autre utilisateur que celui qui a interrogé l'IA approuve ; avec un seul utilisateur, impossible d'approuver. same_user_again : la même personne confirme une seconde fois après une attente.",
+ "cfg.h.ai.actions.second_person": "auto (par défaut) : avec un seul administrateur, l'empreinte saisie approuve une proposition, comme toujours ; avec deux ou plus, un autre utilisateur que celui qui l'a demandée. other_user : toujours un autre utilisateur que celui qui l'a demandée (avec un seul utilisateur, rien ne peut être approuvé). same_user_again : la même personne confirme une seconde fois après une attente.",
  "cfg.h.ai.actions.second_wait_seconds": "Avec same_user_again : secondes entre la première et la seconde confirmation.",
  "cfg.h.ai.allowed_repos": "Vide = tous ceux que surveille le moniteur ; ou liste les autorisés.",
  "cfg.h.ai.answer_language": "Vide = la langue de la page.",

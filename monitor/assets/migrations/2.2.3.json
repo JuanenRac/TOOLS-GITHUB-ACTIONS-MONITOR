@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "7108b6a5badcd7b4764af6e0eebb7728191d9e897149f9f0ed4cb1d06551fd2a",
+ "digest": "cb178c8b0a9033ef3069a6149c78c117b9346d05b82a4d8cf93d84c01831280a",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -12,6 +12,7 @@
     "key": "ai.actions.second_person",
     "kind": "enum",
     "bounds": [
+     "auto",
      "other_user",
      "same_user_again"
     ]

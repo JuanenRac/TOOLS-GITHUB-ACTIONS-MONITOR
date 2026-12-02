@@ -88,6 +88,24 @@ class TheGuidesAreWellFormed(unittest.TestCase):
                 lacking += [f"{name}{suffix}.md: {anchor}" for anchor in sorted(wanted - set(re.findall(r"`(#[a-z][a-z0-9-]+)`", read(name, suffix))))]
         self.assertEqual(lacking, [])
 
+    def test_german_addresses_the_person_with_sie_never_du(self):
+        import json
+        pronoun = re.compile(r"(?<![-_/\w„“\"«»])(?:[Dd]u|[Dd]ein|[Dd]eine[nmrs]?|[Dd]ich|[Dd]ir)(?![-_/\w“”\"«»])")
+        texts = [("de.json:" + key, value) for key, value in json.loads((HERE / "assets" / "locales" / "de.json").read_text(encoding="utf-8")).items() if isinstance(value, str)]
+        paths = [p for p in DOCS.glob("*_deu.md") if not p.name.startswith(("AI_SETUP_PROMPT", "SETTINGS"))] + list(HERE.parent.glob("*_deu.md")) + list(DOCS.glob("*_de.txt"))
+        for path in paths:
+            fenced = False
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if line.lstrip().startswith("```"):
+                    fenced = not fenced
+                elif not fenced:
+                    texts.append((f"{path.name}:{number}", line))
+        found = []
+        for where, text in texts:
+            plain = re.sub(r"`[^`\n]*`|\{[^}\n]*\}", " ", text)
+            found += [f"{where}: {plain[max(0, m.start() - 20):m.end() + 20]}" for m in pronoun.finditer(plain)]
+        self.assertEqual(found, [])
+
     def test_the_list_of_guides_of_the_readme_is_the_same_in_every_language(self):
         def linked(path):
             text = path.read_text(encoding="utf-8")

@@ -789,7 +789,7 @@
  "cfg.h.ai.actions.require_approval": "默认开启。开启 = AI 提出的操作即使你确认了命令，也要先被批准（命令行 proposals approve ID）才会执行。被拒绝的永远不会执行。",
  "cfg.h.ai.actions.max_per_hour": "每小时最多可执行的操作数。",
  "cfg.h.ai.actions.ttl_seconds": "建议只能在此时间内确认。",
- "cfg.h.ai.actions.second_person": "other_user（默认）：由向 AI 提问者以外的用户批准；只有一个用户时无法批准。same_user_again：同一人在等待一段时间后再次确认。",
+ "cfg.h.ai.actions.second_person": "auto（默认）：只有一名管理员时，输入指纹即可批准提案，与以往一致；有两名或以上时，需由提出者以外的用户批准。other_user：始终需要提出者以外的用户（只有一名用户时无法批准任何提案）。same_user_again：同一个人在等待一段时间后再确认一次。",
  "cfg.h.ai.actions.second_wait_seconds": "same_user_again 时：第一次与第二次确认之间的秒数。",
  "cfg.h.ai.allowed_repos": "留空=监视器监视的所有仓库;或列出允许的仓库。",
  "cfg.h.ai.answer_language": "留空=页面语言。",

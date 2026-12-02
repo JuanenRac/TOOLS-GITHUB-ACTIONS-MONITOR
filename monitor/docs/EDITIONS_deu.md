@@ -7,7 +7,7 @@
 
 # Vollständig und Lite: was in jeder Edition steckt
 
-Zwei Editionen in einem Paket. **Lite** zeigt laufende Läufe, Fehler der letzten 24 Stunden, Verlauf und einfache Diagramme: kein Sentinel, kein Netzwerkmodus, keines der Module unten, und es schreibt nichts nach GitHub. **Vollständig** hat alles Weitere. Eine dritte Edition gibt es nicht: was nach GitHub schreibt oder nach außen greift, steckt in der vollständigen, ausgeschaltet bis du es einschaltest. Die Nutzungsarten (eine Person, Team, Dienst) haben eigene Anleitungen.
+Zwei Editionen in einem Paket. **Lite** zeigt laufende Läufe, Fehler der letzten 24 Stunden, Verlauf und einfache Diagramme: kein Sentinel, kein Netzwerkmodus, keines der Module unten, und es schreibt nichts nach GitHub. **Vollständig** hat alles Weitere. Eine dritte Edition gibt es nicht: was nach GitHub schreibt oder nach außen greift, steckt in der vollständigen, ausgeschaltet bis Sie es einschalten. Die Nutzungsarten (eine Person, Team, Dienst) haben eigene Anleitungen.
 
 [LITE](LITE_deu.md) · [COMPLETE_INDIVIDUAL](COMPLETE_INDIVIDUAL_deu.md) · [COMPLETE_TEAM](COMPLETE_TEAM_deu.md) · [COMPLETE_SERVICE](COMPLETE_SERVICE_deu.md)
 

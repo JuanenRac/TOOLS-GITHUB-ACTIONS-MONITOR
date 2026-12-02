@@ -27,7 +27,7 @@ Es wird nur geschrieben, wenn `github_actions.enabled` an ist, die Aktion in `gi
 
 ## Einen Zeitplan wachhalten
 
-GitHub schaltet die geplanten Workflows eines öffentlichen Repositorys nach 60 Tagen ohne Aktivität ab. Mit `teamwork.keep_alive_days` (0 = aus; zum Beispiel 45) erscheint ein öffentliches Repository ohne Push in dieser Zeit, dessen Workflows nach Zeitplan gelaufen sind, unter den Vorschlägen als `enable_workflow`, mit den verbleibenden Tagen. Es ist ein Vorschlag wie jeder andere: Nichts wird gesendet, bevor du ihn bestätigst. GitHub dokumentiert nicht, dass das Aktivieren eines aktiven Workflows die Zählung neu startet, und dies wurde nicht an einem echten Repository erprobt: Sicher ist ein neuer Commit.
+GitHub schaltet die geplanten Workflows eines öffentlichen Repositorys nach 60 Tagen ohne Aktivität ab. Mit `teamwork.keep_alive_days` (0 = aus; zum Beispiel 45) erscheint ein öffentliches Repository ohne Push in dieser Zeit, dessen Workflows nach Zeitplan gelaufen sind, unter den Vorschlägen als `enable_workflow`, mit den verbleibenden Tagen. Es ist ein Vorschlag wie jeder andere: Nichts wird gesendet, bevor Sie ihn bestätigen. GitHub dokumentiert nicht, dass das Aktivieren eines aktiven Workflows die Zählung neu startet, und dies wurde nicht an einem echten Repository erprobt: Sicher ist ein neuer Commit.
 
 ## Hooks eigener Runner
 

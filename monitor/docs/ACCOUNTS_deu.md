@@ -11,7 +11,7 @@ Die komplette Ausgabe kann mehrere GitHub-Konten (eine Person oder eine Organisa
 
 ## Wenn nichts zu tun ist
 
-Ohne einen Ordner `accounts/` arbeitet der Monitor genau wie bisher: ein Konto, seine Dateien in den Ordnern `config/`, `data/` und `logs/` (siehe LAYOUT). Du liest nur weiter, wenn du mehr als eines willst.
+Ohne einen Ordner `accounts/` arbeitet der Monitor genau wie bisher: ein Konto, seine Dateien in den Ordnern `config/`, `data/` und `logs/` (siehe LAYOUT). Sie liest nur weiter, wenn Sie mehr als eines wollen.
 
 ## Der Ordner der Konten
 
@@ -34,7 +34,7 @@ python bin/actions_monitor.py --migrate-accounts --apply  # kopiert es nach acco
 python bin/actions_monitor.py --accounts                  # listet die Konten
 ```
 
-Die Originale werden nie verschoben oder gelöscht: Du löschst sie selbst, wenn du alles geprüft hast. Ein zweiter Lauf verweigert sich, damit sich zwei Zustände nie mischen. Um ein Konto hinzuzufügen, lege `accounts/<id>/actions_monitor.json` mit seinem `github_owner` an (kopiere die Vorlage `assets/examples/actions_monitor.example.json`).
+Die Originale werden nie verschoben oder gelöscht: Sie löschen sie selbst, wenn Sie alles geprüft haben. Ein zweiter Lauf verweigert sich, damit sich zwei Zustände nie mischen. Um ein Konto hinzuzufügen, legen Sie `accounts/<id>/actions_monitor.json` mit seinem `github_owner` an (kopieren Sie die Vorlage `assets/examples/actions_monitor.example.json`).
 
 ## Ausführen
 
@@ -51,7 +51,7 @@ Die Seite ist die bekannte, mit einer Kontoauswahl oben in der Seitenleiste und 
 | `/?view=now` `alerts` `charts` `repos` `settings` `live` | ein Panel |
 | `/?chrome=0` | ohne Kopfzeilen-Tasten, Tabs und Filter: ein Bildschirm für eine Wand oder einen zweiten Monitor |
 
-Für mehrere Bildschirme öffne ein Fenster pro Ansicht, zum Beispiel `?view=now&chrome=0`, `?view=alerts&chrome=0` und `?view=live&chrome=0`. Ein einziger Monitor bedient alle, sodass du das Kontingent nicht doppelt verbrauchst. Die Ansicht **Live** zeigt die letzten von GitHub gesendeten Ereignisse, den Zustand des Webhook-Empfängers (an oder aus, wie viele Zustellungen angenommen, ignoriert, wiederholt oder abgelehnt wurden, nie das Geheimnis) und eine Auswahl des Arbeitsmodus.
+Für mehrere Bildschirme öffnen Sie ein Fenster pro Ansicht, zum Beispiel `?view=now&chrome=0`, `?view=alerts&chrome=0` und `?view=live&chrome=0`. Ein einziger Monitor bedient alle, sodass Sie das Kontingent nicht doppelt verbrauchen. Die Ansicht **Live** zeigt die letzten von GitHub gesendeten Ereignisse, den Zustand des Webhook-Empfängers (an oder aus, wie viele Zustellungen angenommen, ignoriert, wiederholt oder abgelehnt wurden, nie das Geheimnis) und eine Auswahl des Arbeitsmodus.
 
 ## Die API
 
@@ -63,8 +63,8 @@ Für mehrere Bildschirme öffne ein Fenster pro Ansicht, zum Beispiel `?view=now
 
 ## Grenzen und Ehrlichkeit
 
-- Mehrere Konten sind mehrere Prozesse: Jeder liest GitHub für sich, sodass das Kontingent vom verwendeten Login geteilt wird. Beobachte es in den Karten und senke bei Bedarf `refresh_seconds` oder `max_workers` pro Konto.
-- Die Prüfungen, die einen echten Browser, echte GitHub-Konten und einen echten Webhook-Tunnel brauchen, führst du selbst aus; die Tests nutzen Platzhalter für den Monitor eines Kontos und rufen GitHub nie auf.
+- Mehrere Konten sind mehrere Prozesse: Jeder liest GitHub für sich, sodass das Kontingent vom verwendeten Login geteilt wird. Beobachten Sie es in den Karten und senke bei Bedarf `refresh_seconds` oder `max_workers` pro Konto.
+- Die Prüfungen, die einen echten Browser, echte GitHub-Konten und einen echten Webhook-Tunnel brauchen, führen Sie selbst aus; die Tests nutzen Platzhalter für den Monitor eines Kontos und rufen GitHub nie auf.
 - Eine spätere Version holt die Konten in einen Prozess; Ordneraufbau und API von oben bleiben.
 
 ## Wo ein Konto seinen Zustand speichert

@@ -789,7 +789,7 @@
  "cfg.h.ai.actions.require_approval": "既定ではオン。オン = AI が提案した操作は、コマンドを確認しても、承認（コマンドラインの proposals approve ID）されるまで実行されません。却下されたものは実行されません。",
  "cfg.h.ai.actions.max_per_hour": "1 時間に実行できるアクションの上限。",
  "cfg.h.ai.actions.ttl_seconds": "提案はこの時間内だけ確認できます。",
- "cfg.h.ai.actions.second_person": "other_user（既定）: AI に尋ねた人とは別の利用者が承認します。利用者が1人だけの場合は承認できません。same_user_again: 同じ人が時間をおいてもう一度確認します。",
+ "cfg.h.ai.actions.second_person": "auto(既定):管理者が 1 人のときは、入力したフィンガープリントで提案を承認できます(従来どおり)。2 人以上のときは、依頼した人とは別のユーザーが承認します。other_user:常に依頼した人とは別のユーザー(ユーザーが 1 人だと何も承認できません)。same_user_again:同じ人が待ち時間のあとにもう一度確認します。",
  "cfg.h.ai.actions.second_wait_seconds": "same_user_again の場合: 1回目と2回目の確認の間の秒数。",
  "cfg.h.ai.allowed_repos": "空ならモニターが監視する全リポジトリ。許可するものを列挙も可。",
  "cfg.h.ai.answer_language": "空ならページの言語。",
