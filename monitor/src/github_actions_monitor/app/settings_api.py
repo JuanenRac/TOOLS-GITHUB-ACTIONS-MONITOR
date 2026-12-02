@@ -47,7 +47,7 @@ BACKUPS = 10
 MAX_BODY = 16384
 
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}\Z")
-NET_RE = re.compile(r"^[0-9A-Fa-f:.]{2,45}(?:/[0-9]{1,3})?\Z")      # an address or a block of addresses (listen.trusted_proxies)
+NET_RE = re.compile(r"^[0-9A-Fa-f:.]{2,45}(?:/[0-9]{1,3})?\Z")      # an address or a block of addresses (listen.trusted_proxies, listen.allowed_networks)
 LABEL_RE = re.compile(r"^[\w .:/+-]{1,50}\Z")      # a label of GitHub may hold a colon, a space or a slash ("monitor:ignore", "good first issue")
 PAIR_KEYS = ("ci.stuck.workflow_minutes", "ci.stuck.runner_minutes")
 LABEL_KEYS = ("sentinels.collab.rules.issue_critical_labels", "sentinels.collab.rules.ignore_labels")
@@ -921,6 +921,7 @@ _f("advanced", "network", "listen.query_access", "bool", secure=True)
 _f("advanced", "network", "listen.script_policy", "bool", restart=False, secure=True)
 _f("advanced", "network", "listen.trusted_proxy", "bool", secure=True)
 _f("advanced", "network", "listen.trusted_proxies", "names", secure=True)
+_f("advanced", "network", "listen.allowed_networks", "names", secure=True)
 # --- Team mode: users with roles (off by default; one person alone needs nothing of this)
 _f("advanced", "auth", "auth.enabled", "bool", restart=False, secure=True)
 _f("advanced", "auth", "auth.session_hours", "int", (1, 720), restart=False, secure=True, unit="h")
@@ -1143,7 +1144,7 @@ def check_value(path, value):
             return False, "path"      # the folder of the copies: never empty and a relative one never climbs out of the data folder
         return True, text
     if kind == "names":
-        pattern = BYREPO_BRANCH_RE if path == "ci.branches_by_repo" else WS_TARGET_RE if path == "webhook.ws_targets" else REDELIVER_HOOK_RE if path == "webhook.redeliver.hooks" else USES_RE if path == "sentinels.supply.ignore_uses" else WORKSPACE_RE if path == "workspaces.list" else WORKDAY_RE if path == "compare.workdays" else FLEET_LABEL_RE if path == "fleet.labels" else FLEET_FILTER_RE if path == "fleet.saved_filters" else RUNNER_LABEL_RE if path in RUNNER_LABEL_KEYS else LABEL_RE if path in LABEL_KEYS else (NET_RE if path == "listen.trusted_proxies" else (BRANCH_RE if path == "ci.extra_branches" else (GLOB_RE if path in ("sentinel.hygiene.ruleset_names", "sentinels.delivery.expected_assets") else (PATH_RE if path in PATH_KEYS else (alertflow.SILENCE_RE if path == "alerts.silences" else (alertflow.PATTERN_RE if path == "alerts.service.workflows" else (PAIR_RE if path in PAIR_KEYS else NAME_RE)))))))
+        pattern = BYREPO_BRANCH_RE if path == "ci.branches_by_repo" else WS_TARGET_RE if path == "webhook.ws_targets" else REDELIVER_HOOK_RE if path == "webhook.redeliver.hooks" else USES_RE if path == "sentinels.supply.ignore_uses" else WORKSPACE_RE if path == "workspaces.list" else WORKDAY_RE if path == "compare.workdays" else FLEET_LABEL_RE if path == "fleet.labels" else FLEET_FILTER_RE if path == "fleet.saved_filters" else RUNNER_LABEL_RE if path in RUNNER_LABEL_KEYS else LABEL_RE if path in LABEL_KEYS else (NET_RE if path in ("listen.trusted_proxies", "listen.allowed_networks") else (BRANCH_RE if path == "ci.extra_branches" else (GLOB_RE if path in ("sentinel.hygiene.ruleset_names", "sentinels.delivery.expected_assets") else (PATH_RE if path in PATH_KEYS else (alertflow.SILENCE_RE if path == "alerts.silences" else (alertflow.PATTERN_RE if path == "alerts.service.workflows" else (PAIR_RE if path in PAIR_KEYS else NAME_RE)))))))
         if isinstance(bounds, re.Pattern):      # a list that brings its own shape
             pattern = bounds
         if not isinstance(value, list) or len(value) > 200 or not all(isinstance(v, str) and pattern.match(v) for v in value):

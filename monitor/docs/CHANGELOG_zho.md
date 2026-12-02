@@ -11,6 +11,9 @@
 
 ### 新增
 
+- **远程访问默认更安全:** `listen.allowed_networks`(默认为空)限制可以通过网络访问监控器的地址或网络;其他地址在检查令牌之前就被拒绝,坐在本机前的人永远不会被拒绝。位于代理后面时需要 `listen.trusted_proxy`。
+- **被拒绝的请求会被记录:** 错误的令牌、被锁定的地址和列表之外的地址各在访问审计中留下一行(地址、路由和类型,绝不含令牌),同一地址每分钟最多一行。
+- **暴露结论:** `monitor_cli.py doctor` 的暴露行和启动时的提示会给出 `verdict: OK` 或 `verdict: RISK` 以及代码 `network_no_tls`、`token_short_ignored`、`token_weak`、`lockout_loose`、`query_access_on`、`indexable` 和 `ip_list_needs_proxy`;令牌只被测量,绝不打印。
 - **工作流检查器：固定种子的属性测试。** 通过截断、重复、交换和破坏真实形态的行而生成的数百个损坏且带有恶意的文件，会在开启所有规则的情况下检查：检查器必须按时返回，结果指向文件内部，每次相同，并且与换行符无关。
 - **解释更多的警报** (`ai_alerts.diagnose.startup_lint` 和 `ai_alerts.diagnose.executed_refs`，均默认关闭，需要诊断功能)：GitHub 未能启动的运行会得到其工作流文件中导致停止的那一行（检查器的有效性规则，无需日志），而运行了与上次不同提交的标签或分支会在警报中被指出（每个操作实际运行的提交从第一个作业的日志中读取，并按仓库保存）。
 - **按出站被拦截归类失败** (`lessons.blocked_egress`，默认关闭)：日志显示运行器的出站策略（例如 harden-runner）拒绝了某个目标的红色失败，会归入专属类型 `blocked_egress` 及其教训，而不是网络或运行器类型，避免有人以为是偶发问题而重新运行。
