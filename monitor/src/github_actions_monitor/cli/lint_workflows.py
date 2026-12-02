@@ -305,7 +305,6 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_supply.scan(lines, add, {rule for rule in lint_supply.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
     if rules.get("_exposure"):
         by_exposure(found, lint_attack.triggers(lines))
-    return lint_model.seal(found)
     if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):
         lint_custom.scan(lines, add, rules["_custom"])
     if context:      # only when a report or a trigger class is asked for: the shape of a finding does not change otherwise
