@@ -896,12 +896,6 @@ def main(argv=None):
     if args.anon:
         from github_actions_monitor.app import toolconfig
         config = toolconfig.raw_config()
-    for name in args.remote or []:
-        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules)
-        findings += found
-        unread += 1 if failure else 0
-    if online is not None:      # what was not asked is said: never read as clean
-        print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
     for index, name in enumerate(args.remote or []):
         if args.exempt_topic and index < MAX_TOPIC_READS:      # one read per repository, capped
             topic = lint_exempt.exempt_topic(repo_topics(name), args.exempt_topic)
@@ -909,10 +903,14 @@ def main(argv=None):
                 print(i18n.t("lint.topic_exempt", name=name, topic=topic), file=sys.stderr)
                 skipped.append((name, "topic:" + topic))
                 continue
+        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules)
         findings += [dict(f, repo=name) for f in found]
+        unread += 1 if failure else 0
         if failure:
             skipped.append((name, failure))
         calls += 0 if args.anon else 1
+    if online is not None:      # what was not asked is said: never read as clean
+        print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
     if health is not None:
         _say_maintenance(health.summary())
     if args.trigger_class:      # a file whose events cannot be read is kept, never dropped
