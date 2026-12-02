@@ -12,6 +12,9 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Remote access, safer by default:** `listen.allowed_networks` (empty by default) limits the addresses or networks that may reach the monitor from the network; any other address is refused before its token is looked at, and the person at this computer is never refused. Behind a proxy it needs `listen.trusted_proxy`.
+- **A refused request is written down:** a wrong token, a locked address and an address outside the list each leave one line (address, route and kind, never the token), at most one a minute per address, in the audit of the accesses.
+- **Exposure verdict:** the exposure line of `monitor_cli.py doctor` and the notice at start say `verdict: OK` or `verdict: RISK` with the codes `network_no_tls`, `token_short_ignored`, `token_weak`, `lockout_loose`, `query_access_on`, `indexable` and `ip_list_needs_proxy`; the token is only measured, never printed.
 - **Workflow linter: references, exposure and other branches** (all off): rules `repo_jacking`, `ref_version_mismatch` and `impostor_commit` ask GitHub within the cap of `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` says who can start the workflow and lowers what only the team reaches; `lint.branches.enabled` also reads the workflows of up to `lint.branches.max` branches of the local clone.
 - **Workflow linter: 6 optional rules about what a repository lets in** (`lint.rules.<rule>.enabled`, all off): actions outside your lists (`lint.actions.allowed`, `lint.actions.forbidden`), caches written by privileged runs, definitions without a name, variable names built at run time, outsider events with write access and secrets, and Dependabot running external code.
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.

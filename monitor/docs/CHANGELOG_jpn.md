@@ -11,6 +11,9 @@
 
 ### 追加
 
+- **リモートアクセスを既定でより安全に:** `listen.allowed_networks`（既定は空）で、ネットワークからモニターに接続してよいアドレスまたはネットワークを制限します。それ以外のアドレスはトークンを確認する前に拒否され、このコンピューターの前にいる人は拒否されません。プロキシの背後では `listen.trusted_proxy` が必要です。
+- **拒否したリクエストを記録:** 誤ったトークン、ロックされたアドレス、リストの外のアドレスは、それぞれアクセス監査に1行（アドレス、ルート、種類。トークンは含みません）を残します。同じアドレスにつき1分に1回までです。
+- **公開の判定:** `monitor_cli.py doctor` の公開の行と起動時の通知が、`verdict: OK` または `verdict: RISK` とコード（`network_no_tls`、`token_short_ignored`、`token_weak`、`lockout_loose`、`query_access_on`、`indexable`、`ip_list_needs_proxy`）を示します。トークンは測るだけで、表示しません。
 - **ワークフローリンター: 参照、到達範囲、他のブランチ** (すべてオフ): ルール `repo_jacking`、`ref_version_mismatch`、`impostor_commit` は `lint.maintenance.max_calls_per_tick` の上限内で GitHub に問い合わせます。`lint.exposure.enabled` は誰がワークフローを起動できるかを示し、チームしか届かないものを下げます。`lint.branches.enabled` はローカルクローンの最大 `lint.branches.max` ブランチのワークフローも読みます。
 - **ワークフローリンター: リポジトリが受け入れるものに関する任意ルール 6 件** (`lint.rules.<rule>.enabled`、すべてオフ): リスト外のアクション (`lint.actions.allowed`、`lint.actions.forbidden`)、特権実行が書き込むキャッシュ、名前のない定義、実行時に組み立てる変数名、書き込み権限とシークレットを持つ外部起動イベント、外部コードを実行する Dependabot。
 - **ツール別のコードスキャン集計**（`sentinels.security.signals.code_scanning.by_tool`、オフ）: 追加の呼び出しなしで、ツールごとの件数を示します。

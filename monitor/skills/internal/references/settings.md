@@ -592,6 +592,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.strict_config.enabled` (secure) | `-` | lint | Strict check of the linter settings |
 | `lint.unpinned_own` | `-` | lint | Own actions that are not pinned |
 | `listen.allowed_hosts` (secure) | `[]` | advanced | Names the page may be opened with |
+| `listen.allowed_networks` (secure) | `[]` | advanced | Addresses allowed to reach the monitor |
 | `listen.host` (secure) | `"127.0.0.1"` | advanced | Address to listen on |
 | `listen.local_port` (secure) | `0` | advanced | Local-only port for this computer |
 | `listen.max_failed_attempts` (secure) | `10` | advanced | Wrong access tokens allowed |

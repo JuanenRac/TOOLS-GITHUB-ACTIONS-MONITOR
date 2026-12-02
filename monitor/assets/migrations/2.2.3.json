@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "3f3e01bfa4c6b53202f6cdee2379e2e1749e37a68c55f03797ceccc582ea0e70",
+ "digest": "f9d92b5dcdde4153b27fba48b3266bb6e4da197797a0680dad7d70314469f8b3",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -1080,6 +1080,11 @@
    {
     "key": "lint.strict_config.enabled",
     "kind": "bool"
+   },
+   {
+    "key": "listen.allowed_networks",
+    "kind": "names",
+    "default": []
    },
    {
     "key": "posture.ignore_owner_admin",

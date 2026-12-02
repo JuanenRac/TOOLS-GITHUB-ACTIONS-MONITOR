@@ -41,6 +41,8 @@ def exposure_detail(config, listen):
         parts.append("indexable")
     elif not team:
         parts.append("do not publish: a page open to anyone may be flagged as phishing")
+    from github_actions_monitor.security import exposure
+    parts.append(exposure.summary({"listen": listen}))      # `verdict: OK`, or `verdict: RISK (codes)` (the token is only measured: security/exposure.py)
     return " · ".join(parts)
 
 

@@ -11,6 +11,9 @@
 
 ### 新增
 
+- **远程访问默认更安全:** `listen.allowed_networks`(默认为空)限制可以通过网络访问监控器的地址或网络;其他地址在检查令牌之前就被拒绝,坐在本机前的人永远不会被拒绝。位于代理后面时需要 `listen.trusted_proxy`。
+- **被拒绝的请求会被记录:** 错误的令牌、被锁定的地址和列表之外的地址各在访问审计中留下一行(地址、路由和类型,绝不含令牌),同一地址每分钟最多一行。
+- **暴露结论:** `monitor_cli.py doctor` 的暴露行和启动时的提示会给出 `verdict: OK` 或 `verdict: RISK` 以及代码 `network_no_tls`、`token_short_ignored`、`token_weak`、`lockout_loose`、`query_access_on`、`indexable` 和 `ip_list_needs_proxy`;令牌只被测量,绝不打印。
 - **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
 - **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
 - **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
