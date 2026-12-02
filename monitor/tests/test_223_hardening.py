@@ -184,7 +184,7 @@ class ScriptPolicy(unittest.TestCase):
     def test_every_script_of_the_page_carries_the_nonce_and_nothing_is_inline_in_an_attribute(self):
         import re
         page = am.render_page("N0NCE")
-        tags = re.findall(r"<script[^>]*>", page)
+        tags = re.findall(r"<script[^>]*>", page, re.I)
         self.assertTrue(tags)
         self.assertTrue(all('nonce="N0NCE"' in tag for tag in tags), tags)
         self.assertEqual(re.findall(r"<[a-z][^>]*\s(?:on[a-z]+)=[\"']", page), [], "an attribute handler would be refused by the policy")
