@@ -11,6 +11,7 @@
 
 ### 新增
 
+- **CI 中对工作流文件读取器的模糊测试,以及每条规则的示例。** 一个工作流(`cflite.yml`,ClusterFuzzLite,动作按提交固定,仅读权限)会在 linter 读取器每次变更时以及每周一次,用测试中的工作流作为种子进行模糊测试;一个固定样例为每条仅凭文本即可报告的规则提供一个工作流,对其余规则则写明它们需要什么以及由哪个测试运行,因此缺少这两者的新规则会使测试失败。shellcheck 适配器有了专门的测试,更多回归测试覆盖已宣布的命令、外部 CI 来源的时效、逐点滴漏的响应上限,以及日志中的临时性响应。
 - **按身份交换被拒绝归类失败** (`lessons.oidc_exchange`，默认关闭)：日志显示云、Vault 或 octo-sts 拒绝交换运行的身份令牌的红色失败，会归入专属类型 `oidc_exchange`，并附带指向信任策略及读取它的检查器规则的教训。
 - **解释无法解析的操作** (配合 `ai_alerts.diagnose.executed_refs`，默认关闭)：当红色运行的日志显示 GitHub 无法解析某个操作时，读取一次其仓库即可得知它是被重命名了（以及现在在哪里）还是已经消失。
 - **工作流 linter:较弱的 OIDC 声明与会移动标签的副本**(`lint.rules.oidc_subject.enabled`,默认关闭;`lint.phone_home_mirrors`):`oidc_subject` 基于与 `oidc_identity` 相同的清单,报告在同一文件也会响应外部人员可触发事件(`outsider_event`)或 `id-token: write` 授予整个文件(`workflow_level`)时获取云凭据的作业;`phone_home_action` 还会指出对 `lint.phone_home_mirrors` 所列动作副本的非提交引用(类型 `mirror`)。无需网络。
