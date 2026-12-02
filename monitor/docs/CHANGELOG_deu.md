@@ -44,6 +44,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Weniger Neustarts durch den Wächter**: Die Dateien der Klone, die signierten Ordner und der Linter werden vor der Sperre des Gesamtbilds gelesen (ein langsamer Durchlauf hielt den Aktualisierungszyklus und jede Anfrage der Seite auf); der erste Durchlauf nach einem Start liest mehrere Klone gleichzeitig; die Zeit im Ruhezustand zählt nicht mehr als hängender Zyklus; die optionalen Lesevorgänge nach einem Zyklus enden nach einem Drittel von `watchdog_minutes` und werden im nächsten fortgesetzt; die Ökosystemdatei wird nur nach einer Änderung neu gelesen.
 - **Der Workflow-Linter hält Zyklus und KI-Zustand nicht mehr minutenlang auf**: Die Workflow-Dateien eines Klons werden nur dann erneut mit git gelesen, wenn sich eine Referenz seines origin geändert hat (bei 136 Klonen von rund 1250 git-Prozessen und über zwei Minuten auf unter fünf Sekunden), und es läuft immer nur eine Prüfung; wer währenddessen fragt, bekommt das vorherige Bild.
 - **Ein Tag gilt nicht mehr als neuer als das Manifest, wenn das Manifest des Branches nicht gelesen werden konnte**: Der Lesezugriff wird eine Stunde später wiederholt, und bis dahin wird aus dem Klon nichts beurteilt.
 - **Ein Release-Entwurf wird nur veröffentlicht, wenn die Signaturen seiner Dateien gültig sind**, nicht schon, wenn die vier Namen da sind.

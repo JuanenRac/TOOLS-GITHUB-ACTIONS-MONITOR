@@ -85,6 +85,13 @@ class CycleWatch:
             if self.log_error.startswith(kind + ":"):
                 self.log_error = ""
 
+    def forgive(self, seconds):
+        """The cycle in progress did not run during `seconds` (the computer was asleep): they are taken out of its time, so that waking up is not read as a stuck cycle."""
+        with self.lock:
+            if self.cycle_started and seconds > 0:
+                self.cycle_started += seconds
+                self.phase_since += seconds
+
     def running_seconds(self, now=None):
         """How long the cycle in progress has been running (0 when none is)."""
         with self.lock:
@@ -100,6 +107,20 @@ class CycleWatch:
             return {"phase": self.phase_name, "cycle_started": self.cycle_started or None, "running_seconds": int(running), "last_cycle_ok": self.last_ok or None,
                     "seconds_since_ok": since_ok, "cycles": self.cycles, "restarts": self.restarts, "last_error": self.last_error, "last_error_phase": self.last_error_phase,
                     "log_error": self.log_error, "stuck": bool(limit_seconds and running > limit_seconds), "limit_seconds": int(limit_seconds or 0), "abandoned_calls": abandoned()}
+
+
+SLEEP_GAP_SECONDS = 120      # a look of the watchdog that comes this much later than its pause means the computer slept (or its clock jumped)
+
+
+def forgive_sleep(watch, last, every, now=None):
+    """Called by the watchdog on each look with the time of the previous one: returns the seconds the computer was asleep (0 when none) and takes them out of the cycle in progress. A suspended
+    computer leaves the clock of the wall running: a cycle that was seconds old looked hours old on waking and the loop was restarted for nothing."""
+    now = watch.clock() if now is None else now
+    slept = now - last - every
+    if slept <= SLEEP_GAP_SECONDS:
+        return 0
+    watch.forgive(min(slept, watch.running_seconds(now)))
+    return int(slept)
 
 
 def check(watch, limit_seconds, thread_alive, now=None):
