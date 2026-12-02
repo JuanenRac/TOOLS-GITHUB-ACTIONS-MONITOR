@@ -25,7 +25,7 @@ def _text(value, limit=200):
 
 def _row(repo, text, url="", level="warn", key="", ref=None):
     """`ref` is the stable identity of the repo column when that column is a translated title (the A10 sections): the id of the alert is made from it and never from the words shown."""
-    return {"repo": _text(repo, 120), "text": _text(text), "url": _text(url, 300), "level": level, "key": _text(key or text, 160), "ref": _text(repo if ref is None else ref, 120)}
+    return {"repo": _text(repo, 120), "text": _text(text, 420 if key == "hygiene" else 200), "url": _text(url, 300), "level": level, "key": _text(key or text, 160), "ref": _text(repo if ref is None else ref, 120)}
 
 
 def _gh(owner, repo, tail=""):
@@ -79,7 +79,9 @@ def _a5(s, owner, t):
 
 
 def _a6(s, owner, t):
-    rows = [_row(r.get("repo"), "; ".join(p.get("text", "") for p in r.get("problems") or []), "", "warn", "hygiene") for r in s.get("rows") or [] if r.get("problems")]
+    def fix(r):      # the card of a repository that does not require pinning to a full commit carries the exact call and says that changing it is the decision of the owner
+        return (" - " + t("ui.a6_sha_fix", owner=owner or "OWNER", repo=r.get("repo"))) if any(p.get("code") == "sha" for p in r.get("problems") or []) else ""
+    rows = [_row(r.get("repo"), "; ".join(p.get("text", "") for p in r.get("problems") or []) + fix(r), "", "warn", "hygiene") for r in s.get("rows") or [] if r.get("problems")]
     return rows, t("ui.sc_violations", n=len(rows))
 
 
