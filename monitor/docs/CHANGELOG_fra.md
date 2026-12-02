@@ -50,6 +50,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Moins de redémarrages par le chien de garde** : les fichiers des clones, les dossiers signés et le linter sont lus avant le verrou de l'image (une analyse lente retenait le cycle d'actualisation et toutes les requêtes de la page) ; la première analyse après un démarrage lit plusieurs clones à la fois ; le temps de mise en veille de l'ordinateur ne compte plus comme un cycle bloqué ; les lectures facultatives après un cycle s'arrêtent au tiers de `watchdog_minutes` et reprennent au suivant ; le fichier des écosystèmes n'est relu que lorsqu'il change.
 - **Le linter de workflows ne retient plus un cycle ni l'état destiné à l'IA pendant des minutes** : les fichiers de workflow d'un clone ne sont relus avec git que lorsqu'une référence de son origin a changé (sur 136 clones, d'environ 1250 processus git et plus de deux minutes à moins de cinq secondes), et une seule analyse tourne à la fois ; qui demande entre-temps reçoit l'image précédente.
 - **Une étiquette n'est plus dite postérieure au manifeste quand le manifeste de la branche n'a pas pu être lu** : la lecture est retentée une heure plus tard et, d'ici là, rien n'est jugé à partir du clone.
 - **Un brouillon de release n'est publié que si les signatures de ses fichiers sont vérifiées**, et pas seulement quand les quatre noms sont là.
