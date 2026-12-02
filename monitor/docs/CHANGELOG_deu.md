@@ -11,6 +11,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Die Skills für KIs decken das Neue ab:** Der von Hand geschriebene Teil beider Skills erklärt jetzt, wie die neueren Zahlen und Hinweise zu lesen sind (die Serie nach Commits, eine überlastete Warteschlange, die Zeit der letzten Lesung einer Karte, die Live-Ansicht, versteckte Repositories), das Expositionsurteil des Doctors und die Einstellungen eines von außen erreichten Monitors, den Workflow-Linter als Prüfung vor einem Push sowie was eine KI des Monitors vorschlagen darf und wer es genehmigt. Die externe Skill erhält `references/reading-the-data.md`, `references/lint-before-push.md` und `references/remote-access.md`; die interne `references/judging.md` und `references/proposals.md`.
+
 - **Die Serie eines roten Workflows zählt fehlgeschlagene Commits, nicht Läufe** (`ci.streak_by_commit`, an): Die Zahl hinter einem roten Workflow (x2, x3) zählt die verschiedenen Commits, die nacheinander fehlschlugen; ein erneuter Lauf desselben Commits zählt nicht mit, und ein von Hand gestarteter Lauf wird nicht gezählt (die Meldung sagt, wie viele ausgelassen wurden).
 
 - **Die Zusammenfassung kann Repositories auslassen** (`ai_alerts.brief_skip_prefixes`, leer): Repositories, deren Name mit einem der Wörter beginnt, bleiben aus der Zusammenfassung der Meldungen heraus, die sagt, wie viele; das Protokoll und die Seite behalten alle. Das Tor der KI-Clients gibt nicht bei jeder Nachricht dieselben Meldungen erneut weiter (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = immer).

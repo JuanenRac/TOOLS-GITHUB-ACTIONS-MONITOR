@@ -14,7 +14,8 @@ This skill does not depend on one assistant or one model. A tool that talks to t
 | write a typed client | HTTP | `GET /api/v1/me`, `GET /api/v1/openapi.json` (every frozen route with its keys and types; the same data as `monitor_cli.py api openapi`; `monitor_cli.py api contract-check` verifies the server; the MCP tools `api_me`, `api_openapi` and `api_contract_check` give the same three) | `api.v1_enabled` (`auto` answers when the monitor runs as a service) |
 | speak MCP | MCP | `python bin/mcp_server.py` (read only; `--allow-ack` and `--allow-lessons` for the little it may write) | the MCP configuration of the tool pointing at that command |
 | keep a connection open | stream | `GET /api/ai/stream?only=real` (server-sent events; it ends after `ai_alerts.stream.max_seconds`, arm it again) | `ai_alerts.stream.enabled` |
-| run commands | command line | `python bin/monitor_cli.py alerts`, `lessons brief --repo NAME`, `ai models`, `ai doctor`, and `ai-hook install` to be told at the start of a session | Python on the same computer as the monitor |
+| run commands | command line | `python bin/monitor_cli.py alerts`, `lessons brief --repo NAME`, `ai models`, `ai doctor`, `doctor` (health and the exposure verdict), `python bin/lint_workflows.py --decision` before a push, and `ai-hook install` to be told at the start of a session | Python on the same computer as the monitor |
+| run on another machine | HTTP | the same routes, with the network mode of the monitor and its access token (`references/remote-access.md`); the command line and the files need the computer of the monitor | `listen.network`, the token; never open a port for it yourself |
 
 If your tool can do several, prefer the cheapest for the quota: files or the brief first, the stream second, a command or a request last. Never poll faster than every 60 seconds.
 

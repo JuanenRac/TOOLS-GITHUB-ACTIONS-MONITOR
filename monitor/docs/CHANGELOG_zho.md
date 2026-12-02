@@ -11,6 +11,8 @@
 
 ### 新增
 
+- **面向 AI 的技能包涵盖新内容：** 两份技能包的手写部分现在说明如何阅读较新的数字和通知(按提交计数的连续失败、队列饱和、卡片的最后读取时间、实时视图、被隐藏的仓库)、doctor 的暴露结论和从外部访问监视器的设置、作为推送前检查的工作流检查器，以及监视器的 AI 可以提出什么、由谁批准。外部技能包新增 `references/reading-the-data.md`、`references/lint-before-push.md` 和 `references/remote-access.md`；内部技能包新增 `references/judging.md` 和 `references/proposals.md`。
+
 - **红色工作流的连续次数统计失败的提交，而不是运行** (`ci.streak_by_commit`，开启)：红色工作流后面的数字 (x2、x3) 统计连续失败的不同提交；同一提交的重新运行不会累加，手动启动的运行不计入（警报会说明排除了多少）。
 
 - **摘要可以排除仓库** (`ai_alerts.brief_skip_prefixes`，为空)：名称以其中某个词开头的仓库不会出现在警报摘要中，摘要会说明排除了多少；日志和页面保留全部。面向 AI 客户端的关卡不会在每条消息时重复交付相同的警报 (`ai_alerts.client_hook.repeat_minutes`，30；0 = 总是)。

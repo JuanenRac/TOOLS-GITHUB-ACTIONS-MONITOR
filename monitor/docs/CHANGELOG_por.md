@@ -11,6 +11,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **As skills para IA cobrem as novidades:** a parte escrita à mão das duas skills explica agora como ler os números e avisos mais recentes (a sequência por commits, uma fila saturada, a hora da última leitura de um cartão, a vista em direto, os repositórios ocultos), o veredicto de exposição do doctor e as definições de um monitor acedido a partir de fora, o linter de workflows como verificação antes de um push e o que uma IA do monitor pode propor e quem o aprova. A skill externa passa a ter `references/reading-the-data.md`, `references/lint-before-push.md` e `references/remote-access.md`; a interna, `references/judging.md` e `references/proposals.md`.
+
 - **A sequência de um workflow vermelho conta commits que falham, não execuções** (`ci.streak_by_commit`, ativado): o número depois de um workflow vermelho (x2, x3) conta os commits diferentes que falharam seguidos; repetir a execução do mesmo commit não soma e uma execução iniciada à mão não é contada (o alerta diz quantas ficaram de fora).
 
 - **O resumo pode deixar de fora repositórios** (`ai_alerts.brief_skip_prefixes`, vazio): os repositórios cujo nome começa por uma das palavras ficam fora do resumo dos alertas, que diz quantos; o registo e a página guardam todos. A porta dos clientes de IA não entrega os mesmos alertas a cada mensagem (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).

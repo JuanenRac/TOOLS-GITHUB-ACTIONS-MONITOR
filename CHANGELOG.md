@@ -12,6 +12,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **The skills for AIs cover what is new:** the hand-written part of both skills now says how to read the newer figures and notices (the streak by commits, a saturated queue, the time of the last reading of a card, the live view, hidden repositories), the exposure verdict of the doctor and the settings of a monitor reached from outside, the workflow linter as a check before a push, and what an AI of the monitor may propose and who approves it. The external skill gains `references/reading-the-data.md`, `references/lint-before-push.md` and `references/remote-access.md`; the internal one, `references/judging.md` and `references/proposals.md`.
+
 - **The streak of a red workflow counts failing commits, not runs** (`ci.streak_by_commit`, on): the number after a red workflow (x2, x3) counts the different commits that failed in a row; a re-run of the same commit does not add to it and a run started by hand is not counted (the alert says how many were left out).
 
 - **The brief can leave out repositories** (`ai_alerts.brief_skip_prefixes`, empty): the repositories whose name starts with one of the words are left out of the brief of the alerts, which says how many it left out; the feed and the page keep them all. The gate of the AI clients does not hand over the very same alerts again at every message (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = always).

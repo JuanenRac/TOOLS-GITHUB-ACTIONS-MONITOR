@@ -11,6 +11,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Le skill per IA coprono le novità:** la parte scritta a mano di entrambe le skill spiega ora come leggere le cifre e gli avvisi più recenti (la serie per commit, una coda satura, l'ora dell'ultima lettura di una scheda, la vista in tempo reale, i repository nascosti), il verdetto di esposizione del doctor e le impostazioni di un monitor raggiunto dall'esterno, il linter dei workflow come controllo prima di un push e cosa può proporre un'IA del monitor e chi lo approva. La skill esterna aggiunge `references/reading-the-data.md`, `references/lint-before-push.md` e `references/remote-access.md`; quella interna, `references/judging.md` e `references/proposals.md`.
+
 - **La serie di un workflow rosso conta i commit che falliscono, non le esecuzioni** (`ci.streak_by_commit`, attivo): il numero dopo un workflow rosso (x2, x3) conta i commit diversi falliti di seguito; rilanciare lo stesso commit non aggiunge nulla e un'esecuzione avviata a mano non viene contata (l'avviso dice quante sono rimaste fuori).
 
 - **Il riepilogo può escludere repository** (`ai_alerts.brief_skip_prefixes`, vuoto): i repository il cui nome inizia con una delle parole restano fuori dal riepilogo degli avvisi, che dice quanti; il registro e la pagina li conservano tutti. La porta dei client IA non consegna gli stessi avvisi a ogni messaggio (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).
