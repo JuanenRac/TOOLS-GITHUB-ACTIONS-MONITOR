@@ -1316,6 +1316,8 @@ class Sentinel:
                     return self.lint_cache["value"]      # the first one: wait for it instead of reading every clone twice
             try:
                 clones = self._clone_repos(repos)
+                if cfg["ignore_errors"]:
+                    degraded.note("sentinel.lint_ignore", ValueError("; ".join(cfg["ignore_errors"][:5])))
                 mainsource.warm([GITHUB_DIR / r for r in clones])      # the first scan after a start (or an update) reads every clone: several at a time
                 health = self._action_health(cfg)
                 by_repo = lint_workflows.scan_clones(GITHUB_DIR, clones, cfg["rules"], cfg.get("ignore"), health) if clones else {}

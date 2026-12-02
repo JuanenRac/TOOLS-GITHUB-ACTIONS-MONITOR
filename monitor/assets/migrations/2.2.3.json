@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "26ada9b0704f1955d4654d1e5fb13e7c40e940035456a41b9fbb7044a66faf91",
+ "digest": "a69c79e7c1ba7f0cee6a366999c476fc645cc34139ad7f9db772dd12e71489d0",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -23,6 +23,10 @@
      5,
      1800
     ]
+   },
+   {
+    "key": "ai.answer_first",
+    "kind": "bool"
    },
    {
     "key": "analytics.jobs_budget_s",
@@ -216,6 +220,19 @@
    },
    {
     "key": "lint.rules.context_dump.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.custom.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.custom.severity",
     "kind": "enum",
     "bounds": [
      "info",

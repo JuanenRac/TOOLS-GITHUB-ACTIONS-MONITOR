@@ -82,3 +82,61 @@
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
 可选（`lint.rules.container_input_name.enabled`，默认关闭，严重程度 `warn`）。对于包含在容器中运行的操作（`action.yml` 中的 `runs.using: docker`）的仓库，它会查找带连字符输入的陷阱：GitHub 会把 `fail-on-findings` 以 `INPUT_FAIL-ON-FINDINGS`（保留连字符）传给程序，因此读取 `INPUT_FAIL_ON_FINDINGS` 的脚本永远看不到该值（只警告的模式会悄悄失效）。发现项会指出脚本、行号和输入名；也会指出 shell 形式 `$INPUT_FAIL-ON-FINDINGS`，因为 shell 会在连字符处截断名称。请用 `printenv` 或所用语言的环境变量读取该值。
+
+## 检查器的安全性
+
+您编写的表达式在以下情况会被拒绝：超过 200 个字符、重复已重复的分组、重复分支选择、使用反向引用或包含五个以上的重复。`lint.ignore` 中写错的条目由监视器报告。指向扫描文件夹之外的链接工作流文件不会被读取。
+
+## 敏感度与置信度
+
+`--sensitivity auditor`（默认）显示全部，`pedantic` 略去低置信度，`regular` 还略去信息级。`--min-confidence medium` 设定下限。策略文件中为 `sensitivity`、`min_confidence`。
+
+## 忽略与过滤
+
+`--ignore ci.yml:unpinned_uses:6` 略去一处，`--exclude-path 'release*'` 略去文件，`--exclude-message 'actions/'` 按文本略去结果。注释行 `# monitor-lint: ignore-file no_timeout` 在整个文件中关闭某条规则。
+
+## 基线
+
+无噪声地采用检查器：先运行一次 `--write-baseline lint_baseline.json`，之后使用 `--baseline lint_baseline.json`。文件其他位置被修改后，结果仍能识别。
+
+## 安全豁免
+
+在策略文件中，`"never_suppress": ["secrets_in_clear"]` 使规则无论注释、豁免或过滤如何都保持可见，`"exempt_topics"` 列出主题。先试用：`--preview-ignore ':release*:*'`。
+
+## 规则分组
+
+分组包括 `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance`。示例：`--group secrets --breakdown`。
+
+## 入门
+
+`--list-rules` 显示全部规则；`--select injection --select pr_target` 只运行这些规则；`--repos-file repos.txt` 读取多个仓库；`--init lint_policy.json` 写出初始策略。
+
+## 输出格式
+
+在工作流中使用 `--format github` 会为行添加注释。`--template '{file}:{line} {rule}'` 自定义行格式。`--policy-schema > lint_policy.schema.json` 供编辑器使用。
+
+## 摘要与拉取请求
+
+`--summary` 说明本次运行。在 PR 检查中使用 `--changed-from origin/main`。若 git 无法比较，退出码为 2，绝不视为通过。
+
+## 文件来源
+
+`--root-aware` 允许在子文件夹中运行。`--branches main --branches release` 也会读取这些分支（本地 git，无网络），结果会列出其 `branches`。锚点 `&name` 在自身所在行判定，`*name` 的使用位置出现在 `alias_lines`。
+
+## 谁能启动工作流与报告差异
+
+类别：`outsider`、`privileged`、`scheduled`、`manual`、`code`。`--trigger-class privileged` 仅显示由这类事件启动的工作流。先 `--report today.json`，再 `--explain-diff yesterday.json today.json`，即可知道改变了什么及原因。
+
+## 自定义规则
+
+开启 `lint.policy.enabled` 和 `lint.rules.custom.enabled`，然后在 `config/lint_policy.json` 中写：`"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "请固定运行器镜像。"}]`。模式是针对单行的简单表达式；有风险的会被拒绝并说明原因。规则绝不由 AI 解释。
+
+## 结论与仅建议模式
+
+`--decision` 输出 `clear`（无警告级）、`review`（有警告）、`block`（有严重结果）或 `unknown`（有内容未读取，不作断言）。`--advisory` 输出后始终以 0 退出，适合采用初期。
+
+## 工作流读取器的模糊测试
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` 每次重放相同的怪异输入，并在首次失败时给出种子和轮次后停止。覆盖率引导模糊器使用 `fuzz_one(data)`，其文件位于 `.clusterfuzzlite/`。
+
+含数千个空格的行以线性时间读取：模糊测试发现对 `uses:` 的搜索曾为此耗时数秒。

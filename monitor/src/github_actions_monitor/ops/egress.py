@@ -25,7 +25,7 @@ ROWS = (
     ("otlp", (), "otlp.enabled"),
     ("siem", (), "siem.sinks"),
 ) + tuple((row.id, tuple(row.hosts), row.setting) for row in families.egress())      # the destinations of the parts (families/)
-LINK_ONLY = frozenset({"github.com", "www.python.org", "docs.anthropic.com", "platform.openai.com", "ollama.com", "localai.io", "lmstudio.ai", "jan.ai", "docs.x.ai", "docs.vllm.ai", "docs.together.ai",
+LINK_ONLY = frozenset({"github.com", "json-schema.org", "www.python.org", "docs.anthropic.com", "platform.openai.com", "ollama.com", "localai.io", "lmstudio.ai", "jan.ai", "docs.x.ai", "docs.vllm.ai", "docs.together.ai",
                        "docs.perplexity.ai", "docs.mistral.ai", "docs.fireworks.ai", "docs.cohere.com", "console.groq.com", "api-docs.deepseek.com", "ai.google.dev", "example.invalid", "openrouter.ai", "owasp.org", "scorecard.dev", "www.w3.org", "adaptivecards.io"})
 DYNAMIC_HOSTS = frozenset({"api.anthropic.com", "api.openai.com"})      # hosts of the AI provider rows that are named in the code as the default of a provider
 HOST_RE = re.compile(r"https?://([A-Za-z0-9.-]+\.[a-z]{2,})")
