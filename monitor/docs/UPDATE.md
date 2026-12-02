@@ -89,6 +89,7 @@ Without a command the page opens. The commands answer once (add `--json` for a d
 | `--status-file` | write the progress to this JSON file (the Updates menu reads it) |
 | `--edition` | complete or lite, when it cannot be told |
 | `--allow-downgrade` | permit a lower version |
+| `--allow-unsigned` | install a zip that carries no signature (only versions before 2.2.0; without it nothing unsigned is installed) |
 | `--allow-container` | work inside a container anyway (the image is not replaced) |
 | `--no-gh` | do not use the `gh` program, only the public API |
 | `--backups` | folder of copies (default: update_backups in the installation) |

@@ -89,6 +89,7 @@
 | `--status-file` | 把进度写入此 JSON 文件（“更新”菜单会读取它） |
 | `--edition` | complete 或 lite，无法推断时使用 |
 | `--allow-downgrade` | 允许较低版本 |
+| `--allow-unsigned` | 安装没有签名的 zip（仅限 2.2.0 之前的版本；不加此项不会安装任何未签名内容） |
 | `--allow-container` | 仍然在容器内工作（镜像不会被替换） |
 | `--no-gh` | 不使用 `gh` 程序，只用公开 API |
 | `--backups` | 备份文件夹（默认：安装目录中的 update_backups） |

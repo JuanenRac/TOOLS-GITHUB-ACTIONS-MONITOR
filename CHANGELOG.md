@@ -28,6 +28,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: hygiene of a release workflow** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, both off): artifacts kept for the default time and image registries outside the allowed list (`lint.allowed_registries`).
 - **Workflow linter: a green that can lie** (`lint.rules.false_green.enabled`, off): `|| exit 0` and its relatives, flags that turn failures into success, inputs that tolerate failures and a final job that always runs without reading how the others ended.
 - **Viewers do not see the private repositories** (`auth.hide_private_from_viewers`, off). A user with the viewer role never sees a private repository, or one whose visibility was not read: one filter between every answer and the socket takes the name out of lists, alerts, the live flow, screens, reports, headers and the versioned API, drops the records about it, refuses a request that names it (404) and refuses what cannot be filtered (a PDF, a download). Maintainers and administrators see everything.
+- **A strict script policy for the main page** (`listen.script_policy`, off by default): the page is served with a Content-Security-Policy that lets only its own scripts run; turn it on, reload the page and check it, and turn it off again if something does not work.
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
@@ -79,6 +80,10 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Changed
 
+- **Paired phones and tablets only read by default** (`pairing.allow_actions`, off): the token of a paired device no longer acknowledges, changes or asks the assistant to act unless the setting is on, and a device that tries is told so. Phones that were already paired keep reading; turn the setting on from this computer to give them back the power they had.
+- **The updater installs nothing that carries no signature unless it is told to** (`--allow-unsigned`, off) and the page of the updater opens once from its address.
+- **A copy that is not encrypted no longer carries the password hashes of the users**; a restore keeps the hash the installation already holds and leaves out a user it cannot sign in.
+- **The boards panel reads the definition files as data** instead of running them.
 - **The posture no longer reports your own administrator role as a way around a branch protection** on repositories of a personal account (`posture.ignore_owner_admin`, on; switch it off to see them again).
 - **Who the second person is when a proposal of the AI is approved** is now a setting, `ai.actions.second_person`. The default `other_user` needs a user other than the one who asked, so with a single user a proposal can no longer be approved by typing its fingerprint; `same_user_again` lets the same person confirm a second time after `ai.actions.second_wait_seconds`. Only administrators approve and are counted.
 
@@ -91,6 +96,11 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - The cache of artifacts forgets, and never deletes, an entry of its index whose path leaves its folder.
 - The unit of systemd opens only the network and its own local sockets, allows the calls of an ordinary service, hides the processes of others, the clock, the kernel log and real-time scheduling, and creates files for its user only; the Compose file says to pin the image of a server by version and digest.
 - The standalone updater can end a release key for a rotation (an expiry day or a revocation); no key ends by default and a test keeps it equal to the keyring of the product.
+- Text from GitHub can no longer move the cursor or overwrite a line on the console (carriage returns and the C1 control codes are removed).
+- A request whose target is not a path of this server is answered 400, by the monitor and by the supervisor of the accounts.
+- With a proxy that speaks HTTPS and the team mode, the person at the computer can sign in through the second local port.
+- Wrong current passwords when changing one's own password count like wrong ones at the login: the user is locked after the same number, and the session that was trying ends.
+- Answers of the page no longer carry the text of an internal error; the AI tools say that the log lines they return are data from outside, never instructions; the Caddy container of the compose file drops its extra privileges.
 - A backup of one account no longer takes the place of a complete one: it has its own name, its own rotation and is not recorded as the copy of the installation (the purge and the checks keep asking for a complete copy).
 - The messages sent by ntfy, Teams and e-mail keep their lines, and a digest that does not fit keeps the newest alerts instead of the oldest.
 - A gap in the exported log of actions is counted once, not on every pass while the destination is down.

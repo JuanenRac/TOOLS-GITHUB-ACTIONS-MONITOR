@@ -27,6 +27,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Workflow-Linter: Hygiene des Release-Workflows** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, aus): Artefakte mit Standardaufbewahrung und Image-Registrys außerhalb der erlaubten Liste (`lint.allowed_registries`).
 - **Workflow-Linter: ein Grün, das lügen kann** (`lint.rules.false_green.enabled`, aus): `|| exit 0` und Verwandte, Optionen, die Fehler zu Erfolg machen, Eingaben, die Fehler dulden, und ein letzter Job, der immer läuft, ohne das Ende der anderen zu lesen.
 - **Lesende sehen die privaten Repositories nicht** (`auth.hide_private_from_viewers`, aus). Wer die Rolle Lesen hat, sieht nie ein privates Repository oder eines, dessen Sichtbarkeit nicht gelesen wurde: ein einziger Filter zwischen jeder Antwort und dem Socket entfernt den Namen aus Listen, Alarmen, Live-Fluss, Bildschirmen, Berichten, Kopfzeilen und der versionierten API, verwirft die Einträge dazu, weist eine Anfrage, die es nennt, ab (404) und verweigert, was sich nicht filtern lässt (ein PDF, einen Download). Wartende und Admins sehen alles.
+- **Eine strenge Skript-Richtlinie für die Hauptseite** (`listen.script_policy`, standardmäßig aus): die Seite wird mit einer Content-Security-Policy ausgeliefert, die nur eigene Skripte laufen lässt; einschalten, Seite neu laden und prüfen, bei Problemen wieder ausschalten.
 - **Code Scanning nach Werkzeug gruppiert** (`sentinels.security.signals.code_scanning.by_tool`, aus): die Meldung nennt die Befunde je Werkzeug, ohne weitere Aufrufe.
 - **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.
@@ -78,6 +79,10 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Geändert
 
+- **Gekoppelte Telefone und Tablets lesen standardmäßig nur** (`pairing.allow_actions`, aus): das Token eines gekoppelten Geräts quittiert, ändert oder lässt den Assistenten nur noch handeln, wenn die Einstellung an ist; ein Gerät, das es versucht, erhält eine klare Meldung. Bereits gekoppelte Telefone lesen weiter; die Einstellung an diesem Computer einschalten, um ihnen die frühere Macht zurückzugeben.
+- **Der Aktualisierer installiert nichts ohne Signatur, außer man erlaubt es ausdrücklich** (`--allow-unsigned`, aus) und die Seite des Aktualisierers öffnet sich nur einmal über ihre Adresse.
+- **Eine unverschlüsselte Kopie enthält keine Passwort-Hashes der Benutzer mehr**; eine Wiederherstellung behält den vorhandenen Hash und lässt Benutzer weg, die sich nicht anmelden könnten.
+- **Das Bretter-Panel liest die Definitionsdateien als Daten** statt sie auszuführen.
 - **Die Sicherheitslage meldet deine eigene Administratorrolle nicht mehr als Umgehung eines Branch-Schutzes** bei Repositorys eines persönlichen Kontos (`posture.ignore_owner_admin`, an; ausschalten, um sie wieder zu sehen).
 - **Wer die zweite Person ist, wenn ein Vorschlag der KI genehmigt wird**, ist jetzt eine Einstellung, `ai.actions.second_person`. Der Standard `other_user` braucht einen anderen Benutzer als den anfragenden, sodass bei nur einem Benutzer ein Vorschlag nicht mehr durch Eintippen seines Fingerabdrucks genehmigt werden kann; `same_user_again` lässt dieselbe Person nach `ai.actions.second_wait_seconds` ein zweites Mal bestätigen. Nur Administratoren genehmigen und werden gezählt.
 
@@ -90,6 +95,11 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Der Artefakt-Cache vergisst einen Eintrag seines Index, dessen Pfad seinen Ordner verlässt, und löscht ihn nie.
 - Die systemd-Unit öffnet nur das Netzwerk und ihre eigenen lokalen Sockets, erlaubt die Aufrufe eines gewöhnlichen Dienstes, verbirgt fremde Prozesse, die Uhr, das Kernel-Log und die Echtzeit-Planung und legt Dateien nur für ihren Benutzer an; die Compose-Datei rät, das Image eines Servers nach Version und Digest festzulegen.
 - Der eigenständige Updater kann einen Release-Schlüssel für eine Rotation beenden (ein Ablauftag oder ein Widerruf); standardmäßig endet kein Schlüssel und ein Test hält ihn gleich mit dem Schlüsselbund des Produkts.
+- Text von GitHub kann auf der Konsole weder den Cursor bewegen noch eine Zeile überschreiben (Wagenrückläufe und C1-Steuerzeichen werden entfernt).
+- Eine Anfrage, deren Ziel kein Pfad dieses Servers ist, wird mit 400 beantwortet, vom Monitor und vom Konten-Supervisor.
+- Mit einem HTTPS-Proxy und dem Teammodus kann sich die Person am Computer über den zweiten lokalen Port anmelden.
+- Falsche aktuelle Passwörter beim Ändern des eigenen Passworts zählen wie falsche bei der Anmeldung: der Benutzer wird nach derselben Anzahl gesperrt und die Sitzung, die es versucht hat, endet.
+- Antworten der Seite enthalten nicht mehr den Text eines internen Fehlers; die KI-Werkzeuge sagen, dass zurückgegebene Logzeilen Daten von außen sind, nie Anweisungen; der Caddy-Container der Compose-Datei verliert zusätzliche Rechte.
 - Eine Sicherung eines einzelnen Kontos verdrängt keine vollständige mehr: Sie hat einen eigenen Namen und eine eigene Rotation und wird nicht als Sicherung der Installation vermerkt (das Löschen und die Prüfungen verlangen weiterhin eine vollständige Sicherung).
 - Die über ntfy, Teams und E-Mail gesendeten Nachrichten behalten ihre Zeilen, und eine zu lange Zusammenfassung behält die neuesten statt der ältesten Meldungen.
 - Eine Lücke im exportierten Aktionsprotokoll wird nur einmal gezählt, nicht bei jedem Durchlauf, solange das Ziel nicht erreichbar ist.

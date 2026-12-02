@@ -89,6 +89,7 @@ Sans commande, la page s'ouvre. Les commandes répondent une fois (ajoutez `--js
 | `--status-file` | écrit la progression dans ce fichier JSON (le menu Mises à jour le lit) |
 | `--edition` | complete ou lite, si on ne peut pas la déduire |
 | `--allow-downgrade` | autoriser une version plus basse |
+| `--allow-unsigned` | installer un zip sans signature (seulement les versions antérieures à 2.2.0 ; sans cela rien de non signé n'est installé) |
 | `--allow-container` | travailler quand même dans un conteneur (l'image n'est pas remplacée) |
 | `--no-gh` | ne pas utiliser le programme `gh`, seulement l'API publique |
 | `--backups` | dossier des copies (par défaut, update_backups dans l'installation) |

@@ -649,6 +649,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `listen.noindex` (secure) | `true` | advanced | Keep search engines out |
 | `listen.proxy_public_host` (secure) | `""` | advanced | Public name of the HTTPS proxy (without a port) |
 | `listen.query_access` (secure) | `false` | advanced | Accept the access token in the address (deprecated) |
+| `listen.script_policy` (secure) | `false` | advanced | Strict script policy on the main page |
 | `listen.secure_cookie` (secure) | `false` | advanced | Mark the access cookie as Secure |
 | `listen.tls_cert_file` (secure) | `""` | advanced | Certificate file for HTTPS (PEM) |
 | `listen.tls_key_file` (secure) | `""` | advanced | Private key file for HTTPS (PEM) |
@@ -755,6 +756,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `pagination.cursor_pages` | `3` | polling | Pages followed by cursor (alerts) |
 | `pagination.job_pages` | `2` | polling | Pages of jobs per run |
 | `pagination.workflow_pages` | `3` | polling | Pages of workflows per repository |
+| `pairing.allow_actions` (secure) | `false` | general | Paired phones may act |
 | `pairing.code_minutes` | `5` | general | Minutes a pairing code lasts |
 | `pairing.device_days` | `90` | general | Days a paired device keeps its access |
 | `pairing.enabled` (secure) | `false` | general | Pair phones with a QR code |

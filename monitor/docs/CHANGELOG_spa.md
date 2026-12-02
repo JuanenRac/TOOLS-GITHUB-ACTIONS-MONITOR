@@ -27,6 +27,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Revisor de workflows: higiene del workflow de publicación** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, apagadas): artefactos guardados el tiempo por defecto y registros de imágenes fuera de la lista permitida (`lint.allowed_registries`).
 - **Revisor de workflows: un verde que puede mentir** (`lint.rules.false_green.enabled`, apagada): `|| exit 0` y sus parientes, opciones que convierten fallos en éxito, entradas que toleran fallos y un trabajo final que se ejecuta siempre sin leer cómo acabaron los demás.
 - **Quien solo mira no ve los repositorios privados** (`auth.hide_private_from_viewers`, apagado). Un usuario con el rol de lector nunca ve un repositorio privado, ni uno cuya visibilidad no se leyó: un único filtro entre cada respuesta y el socket quita el nombre de listas, alertas, flujo en vivo, pantallas, informes, cabeceras y la API versionada, descarta los registros que lo mencionan, rechaza una petición que lo nombra (404) y niega lo que no se puede filtrar (un PDF, una descarga). Quien mantiene y quien administra ven todo.
+- **Una política estricta de scripts para la página principal** (`listen.script_policy`, apagada por defecto): la página se sirve con una Content-Security-Policy que solo deja ejecutar sus propios scripts; enciéndala, recargue la página y compruébela, y apáguela si algo no funciona.
 - **Code scanning agrupado por herramienta** (`sentinels.security.signals.code_scanning.by_tool`, apagado): el aviso dice cuántos hallazgos puso cada herramienta, sin llamadas nuevas.
 - **Linter de workflows: ajustes estrictos** (`lint.strict_config.enabled`, apagado): las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
 - **Linter de workflows: por qué no arrancó una ejecución** (`--startup`): las reglas de validez, activadas solo para esa llamada, nombran lo que hace que GitHub rechace un workflow.
@@ -78,6 +79,10 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Cambiado
 
+- **Los móviles y tabletas emparejados solo leen por defecto** (`pairing.allow_actions`, apagado): el token de un dispositivo emparejado ya no reconoce, cambia ni pide al asistente que actúe salvo que el ajuste esté encendido, y el dispositivo que lo intenta lo recibe explicado. Los móviles ya emparejados siguen leyendo; encienda el ajuste desde este equipo para devolverles el poder que tenían.
+- **El actualizador no instala nada sin firma salvo que se le diga** (`--allow-unsigned`, apagado) y la página del actualizador se abre una sola vez desde su dirección.
+- **Una copia sin cifrar ya no lleva los hashes de contraseña de los usuarios**; al restaurar se conserva el hash que la instalación ya tiene y se deja fuera al usuario que no podría entrar.
+- **El panel de tableros lee los ficheros de definición como datos** en vez de ejecutarlos.
 - **La postura ya no señala tu propio papel de administrador como forma de saltarse la protección de una rama** en los repositorios de una cuenta personal (`posture.ignore_owner_admin`, activado; desactívalo para volver a verlo).
 - **Quién es la segunda persona al aprobar una propuesta de la IA** es ahora un ajuste, `ai.actions.second_person`. El valor por defecto `other_user` necesita un usuario distinto del que la pidió, así que con un solo usuario una propuesta ya no se puede aprobar tecleando su huella; `same_user_again` permite que la misma persona confirme una segunda vez tras `ai.actions.second_wait_seconds`. Solo aprueban y cuentan los administradores.
 
@@ -90,6 +95,11 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - La caché de artefactos olvida, y nunca borra, una entrada de su índice cuya ruta sale de su carpeta.
 - La unidad de systemd solo abre la red y sus sockets locales, permite las llamadas de un servicio normal, oculta los procesos ajenos, el reloj, el registro del núcleo y la planificación de tiempo real, y crea ficheros solo para su usuario; el fichero de Compose indica fijar la imagen de un servidor por versión y huella.
 - El actualizador independiente puede terminar una clave de release para una rotación (un día de caducidad o una revocación); ninguna clave termina por defecto y una prueba lo mantiene igual que el llavero del producto.
+- El texto que llega de GitHub ya no puede mover el cursor ni sobrescribir una línea de la consola (se quitan los retornos de carro y los códigos de control C1).
+- Una petición cuyo destino no es una ruta de este servidor recibe 400, tanto del monitor como del supervisor de cuentas.
+- Con un proxy que habla HTTPS y el modo de equipo, la persona que está en el equipo puede iniciar sesión por el segundo puerto local.
+- Las contraseñas actuales erróneas al cambiar la propia cuentan como las erróneas del inicio de sesión: el usuario se bloquea con el mismo número y la sesión que lo intentaba termina.
+- Las respuestas de la página ya no llevan el texto de un error interno; las herramientas de IA dicen que las líneas de log que devuelven son datos de fuera, nunca instrucciones; el contenedor Caddy del fichero compose pierde privilegios extra.
 - Una copia de seguridad de una sola cuenta ya no ocupa el sitio de una completa: tiene su propio nombre y su propia rotación y no queda registrada como la copia de la instalación (la purga y las comprobaciones siguen pidiendo una copia completa).
 - Los mensajes enviados por ntfy, Teams y correo conservan sus líneas, y un resumen que no cabe conserva las alertas más nuevas en lugar de las más antiguas.
 - Un hueco en el registro de acciones exportado se cuenta una sola vez, no en cada pasada mientras el destino está caído.

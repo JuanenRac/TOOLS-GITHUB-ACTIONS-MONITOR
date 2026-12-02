@@ -34,6 +34,7 @@ import json
 import os
 import random
 import re
+import secrets
 import signal
 import ssl
 import subprocess
@@ -135,7 +136,7 @@ DEFAULTS = {
     "expected_red": {"enabled": False, "max_days": 30},      # a workflow known to be red for a while, marked with a reason, an owner and an end (data_pipeline/expected_red.py): listed apart, not alerted until the mark runs out
     "audit_feed": {"clone_alert": {"enabled": False, "threshold": 5, "window_hours": 24, "bot_patterns": ["-bot", "_bot", "deploy", "guardian"], "check_minutes": 30}},      # one person who clones many different repositories (sentinels/clone_anomaly.py)
     "pwa": {"enabled": False, "refresh_on_return": True},      # the monitor as an installable app (surfaces/pwa.py): manifest, service worker (only the offline page and the icons) and a refresh when the app returns to the front
-    "pairing": {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90},      # phones and tablets that join the network mode with a one-use code shown as a QR code (security/devices.py)
+    "pairing": {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90, "allow_actions": False},      # phones and tablets that join the network mode with a one-use code shown as a QR code (security/devices.py)
     "startup": {"resume_max_age_hours": 12},   # the last picture is shown at once after a restart, with its age (lastpicture.py); 0 = off
     "display": {"timezone": "local", "blink_red_tiles": True, "live_throttle_s": 30, "whats_new": True, "density": "normal", "reduce_motion": "auto", "palette": "default"},   # blink_red_tiles: the red tiles and red items of the bar blink softly until the cause is solved; zone of the times written for people (log, reports, command line, notifications): local | utc | an IANA name such as Europe/Madrid
     "report_export": {"txt": True, "pdf": True, "json": False, "name": "monitor-{tab}-{date}", "paper": "a4", "pdf_path": "auto", "limits": True},      # save and print the report of a tab (reporting/tab_report.py): boxes marked at the start, suggested file name, paper of the PDF, way the PDF is made
@@ -163,7 +164,7 @@ DEFAULTS = {
     "session_guard": True,         # the page asks for a one-use token before it changes a setting or confirms an action
     "discovery": {"events": True, "suggest_groups": True, "auto_frequency": False, "hide": [], "skip_archived": True, "fork_policy": "show", "fork_ci_days": 90, "fork_checks_per_pass": 30},
     "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10, "hide_private_from_viewers": False},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
-    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False},     # OFF: only this computer. On: a private address, with an access token for every request
+    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False},     # OFF: only this computer. On: a private address, with an access token for every request
     "github_token": {"enabled": False, "store": "auto"},       # OFF: the monitor uses your own `gh login`. On: a token kept in the store of the system (secretstore.py)
     "github_actions": {"enabled": False, "allowed": ["rerun_failed", "cancel"], "merge_method": "squash", "require_reason": True, "operator": "", "comment_on_target": False, "preflight": True, "writer_lock": True},      # OFF: actions on GitHub, each one confirmed on its own (ghactions.py)
     "act": {"enabled": False, "allowed": [], "timeout_seconds": 900, "allow_symlinks": False},
@@ -278,6 +279,15 @@ def _device_token_ok(token):
 
 
 localguard.DEVICE_CHECK["fn"] = _device_token_ok
+
+
+def _devices_may_act():
+    """`pairing.allow_actions`: off by default, a paired phone or tablet only reads."""
+    from github_actions_monitor.security import devices
+    return devices.settings(LIVE_CONFIG or toolconfig.raw_config())["allow_actions"]
+
+
+localguard.DEVICE_ACTIONS["fn"] = _devices_may_act
 AUTOSAVE = None                           # report_history.AutoSaver, created in main()
 ETAG = {"cache": None}                    # etagcache.EtagCache (None = plain reads)
 LINK = resilience.Link()                  # the connection: offline since..., back online
@@ -3150,8 +3160,8 @@ def github_host():
     return host if HOST_RE.match(host) else "github.com"
 
 
-def render_page():
-    """actions_monitor.html with the catalogues of the interface (keys "ui.*") for the 8 languages and the default language inlined."""
+def render_page(nonce=""):
+    """actions_monitor.html with the catalogues of the interface (keys "ui.*") for the 8 languages and the default language inlined. With a `nonce` every script of the page carries it (listen.script_policy)."""
     page = (paths.STATIC / "actions_monitor.html").read_text(encoding="utf-8")
     data = {"default": i18n.language(), "langs": list(i18n.LANGS), "names": i18n.NATIVE_NAMES, "html": i18n.HTML_LANG, "locale": i18n.BROWSER_LOCALE, "catalogues": i18n.ui_catalogues(),
             "ecosystems": {**{"other": i18n.t("ui.eco_other")}, **{key: item["label"] for key, item in toolconfig.ecosystems().items()}}, "owner": toolconfig.github_owner(), "tz": tzdisplay.setting(), "screens": {k: v for k, v in (toolconfig.raw_config().get("ui") or {}).items() if k in DEFAULTS["ui"] and k != "theme"}, "kiosk": ({} if LITE["on"] else __import__("github_actions_monitor.surfaces.kiosk", fromlist=["_"]).public(toolconfig.raw_config())), "theme": screens.global_theme(toolconfig.raw_config()), "screen_menu": {k: v for k, v in screenmenu.menu_settings(toolconfig.raw_config()).items() if k in ("menu", "menu_target", "menu_max_windows")}, "blink": (toolconfig.raw_config().get("display") or {}).get("blink_red_tiles", True) is not False, "sound": {k: v for k, v in __import__("github_actions_monitor.integrations.soundalert", fromlist=["_"]).settings(toolconfig.raw_config()).items() if k != "server_beep"}, "host": github_host(), "lite": LITE["on"], "network": localguard.public_state(), "version": TOOL_VERSION, "author": AUTHOR, "license": LICENSE_ID}
@@ -3172,7 +3182,8 @@ def render_page():
         extras += "\n" + pwa.REGISTER_JS
     page = page.replace("/*EXTRAS_JS*/", extras, 1)
     page = page.replace("/*I18N_DATA*/null", blob, 1)
-    return page if LITE["on"] else families.inject_page(page)
+    page = page if LITE["on"] else families.inject_page(page)
+    return re.sub(r"<script(?=[\s>])", f'<script nonce="{nonce}"', page) if nonce else page
 
 
 def render_screen(kind, query):
@@ -3323,8 +3334,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
 
     def end_headers(self):
         """Every answer: the page cannot be put in a frame of another site (clickjacking) and the browser does not guess a type."""
+        sent = {line.split(b":", 1)[0].decode("latin-1").lower() for line in getattr(self, "_headers_buffer", []) if b":" in line}
         for name, value in localguard.SECURITY_HEADERS:
-            self.send_header(name, value)
+            if name.lower() not in sent:      # the policy of the page (listen.script_policy) already says frame-ancestors too
+                self.send_header(name, value)
         if getattr(self, "deprecated_access", False):
             self.send_header("Deprecation", "true")      # the ?access= address is deprecated: POST /api/access keeps the token out of the address bar
         if noindex_on(LIVE_CONFIG or DEFAULTS):      # no search engine indexes a monitor, whatever it is behind (`listen.noindex`, on by default)
@@ -3333,10 +3346,12 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             self.send_header(api_v1.VERSION_HEADER, api_v1.API_VERSION)
         super().end_headers()
 
-    def reply(self, body, kind):
+    def reply(self, body, kind, policy=""):
         payload = body.encode("utf-8")
         try:
             self.send_response(200)
+            if policy:
+                self.send_header("Content-Security-Policy", policy)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Cache-Control", "no-store")
@@ -3560,7 +3575,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             if not self.guard() or not self.this_computer():
                 return True
             cfg = devices.settings(raw)
-            self.json_reply({"enabled": cfg["enabled"], "network": bool(localguard.STATE["network"]), "open": devices.is_open(), "max_devices": cfg["max_devices"], "code_minutes": cfg["code_minutes"],
+            self.json_reply({"enabled": cfg["enabled"], "network": bool(localguard.STATE["network"]), "open": devices.is_open(), "max_devices": cfg["max_devices"], "code_minutes": cfg["code_minutes"], "read_only": not cfg["allow_actions"],
                              "devices": devices.list_devices() if cfg["enabled"] else []})
             return True
         cfg = pwa.settings(raw)
@@ -3685,6 +3700,9 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 localguard.note_failure(peer, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
                 localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
             self.json_reply({"error": "access"}, 401)
+            return False
+        if localguard.read_only_device(self.command, self.path.split("?")[0], self.headers, query_token):
+            self.json_reply({"ok": False, "code": "read_only_device", "error": i18n.t("mon.device_read_only")}, 403)
             return False
         self.deprecated_access = bool(query_token) and not localguard.presented(self.headers)      # the token came in the address: every answer says that way is deprecated
         # the token of the ADDRESS must be right by itself: a request that is let in by its cookie or header must not put whatever the address says into the cookie
@@ -3977,7 +3995,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     return
                 self.json_reply({"ok": True, "hot_only": set_hot_only(request["on"], LIVE_CONFIG or DEFAULTS)})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.hot", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path == "/api/webhook":   # off unless configured; no Host check (a tunnel changes it), but every request must carry a valid HMAC
             from github_actions_monitor.security import webhook
@@ -4068,7 +4087,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 request = request if isinstance(request, dict) else {}
                 self.json_reply(handle_action_post(path, request, auth_http.acting_user(self)), 200)
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.action", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path in THIS_COMPUTER_ADVANCED:
             if not self.guard() or not self.this_computer():
@@ -4130,7 +4150,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 done = SENTINEL["obj"].refresh_repos(names) if SENTINEL["obj"] is not None else []
                 self.json_reply({"ok": True, "repos": done})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.refresh", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path != "/api/sentinel/ai" or not self.guard():
             if path != "/api/sentinel/ai":
@@ -4153,7 +4174,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 return
             self.json_reply(sentinel.ai_explain(request) if sentinel else {"ok": False, "error": i18n.t("mon.sentinel_unavailable")})
         except Exception as error:
-            self.json_reply({"ok": False, "error": str(error)[:200]})
+            degraded.note("api.explain", error)      # the detail stays here: it may name folders of this computer
+            self.json_reply({"ok": False, "error": "failed"})
 
     def do_GET(self):
         self.reply_status = 0
@@ -4687,7 +4709,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 panels = panel_list(lang)
                 self.json_reply({"data": {"panels": panels, "act": sum(1 for p in panels if p["level"] == "bad"), "watch": sum(1 for p in panels if p["level"] == "warn")}, "error": None})
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": str(error)[:200]})
+                degraded.note("api.panels", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": "failed"})
         elif path == "/api/runners/model":      # the model of the runners (kinds, queue and cost by kind, runaway workflows, self-hosted queues), read only; {"enabled": false} while it is off
             if not self.guard():
                 return
@@ -4898,7 +4921,11 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         elif path in ("/", "/index.html") or re.fullmatch(r"/screen/[1-3]/?", path):
             if not self.guard():      # the page checks the Host like the API does (a rebinding page gets a 403, not the monitor)
                 return
-            self.reply(render_page(), "text/html; charset=utf-8")
+            if localguard.script_policy_on(LIVE_CONFIG or toolconfig.raw_config()):
+                nonce = secrets.token_urlsafe(18)
+                self.reply(render_page(nonce), "text/html; charset=utf-8", localguard.script_policy(nonce))
+            else:
+                self.reply(render_page(), "text/html; charset=utf-8")
         else:
             self.send_response(404)
             self.end_headers()

@@ -97,7 +97,7 @@ class Wire(base.Base):
         PLAN["sums"] = (sums if sums is not None else f"{hashlib.sha256(data).hexdigest()}  {mu.ZIP_NAME}\n").encode()
 
     def updater(self, version="2.0.8", **kw):
-        return mu.Updater(self.root, WireSource(self.url, version), backups=self.tmp / "copies", env={}, probe=base.NO_MONITOR, **kw)
+        return mu.Updater(self.root, WireSource(self.url, version), backups=self.tmp / "copies", env={}, probe=base.NO_MONITOR, allow_unsigned=True, **kw)
 
     def bad_zip(self, name, link=False):
         path = self.tmp / "bad.zip"
@@ -239,7 +239,7 @@ class EveryPhase(base.Base):
             self.assertEqual(base.tree_hash(self.root), self.before)
 
     def updater(self, root):
-        return mu.Updater(root, base.FakeSource({"2.0.8": base.build_zip(self.tmp / "z.zip", "2.0.8")}), backups=self.tmp / "copies", env={}, probe=base.NO_MONITOR)
+        return mu.Updater(root, base.FakeSource({"2.0.8": base.build_zip(self.tmp / "z.zip", "2.0.8")}), backups=self.tmp / "copies", env={}, probe=base.NO_MONITOR, allow_unsigned=True)
 
 
 if __name__ == "__main__":

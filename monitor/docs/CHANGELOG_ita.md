@@ -27,6 +27,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Controllo dei workflow: igiene del workflow di rilascio** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, spente): artefatti conservati per il tempo predefinito e registri di immagini fuori dall'elenco consentito (`lint.allowed_registries`).
 - **Controllo dei workflow: un verde che può mentire** (`lint.rules.false_green.enabled`, spenta): `|| exit 0` e simili, opzioni che trasformano gli errori in successo, input che tollerano gli errori e un job finale sempre eseguito senza leggere come sono finiti gli altri.
 - **Chi guarda soltanto non vede i repository privati** (`auth.hide_private_from_viewers`, spento). Un utente con il ruolo di lettore non vede mai un repository privato, né uno la cui visibilità non è stata letta: un solo filtro tra ogni risposta e il socket toglie il nome da elenchi, avvisi, flusso in diretta, schermi, rapporti, intestazioni e API con versione, scarta i record che lo riguardano, rifiuta una richiesta che lo nomina (404) e nega ciò che non si può filtrare (un PDF, un download). Chi mantiene e chi amministra vede tutto.
+- **Una politica rigorosa degli script per la pagina principale** (`listen.script_policy`, disattivata di default): la pagina viene servita con una Content-Security-Policy che consente solo i propri script; attivala, ricarica la pagina e verifica, poi disattivala se qualcosa non funziona.
 - **Code scanning raggruppato per strumento** (`sentinels.security.signals.code_scanning.by_tool`, spento): l'avviso dice quante segnalazioni ha ogni strumento, senza chiamate in più.
 - **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.
@@ -78,6 +79,10 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Modificato
 
+- **I telefoni e tablet abbinati solo leggono di default** (`pairing.allow_actions`, disattivato): il token di un dispositivo abbinato non conferma, modifica né chiede all'assistente di agire se l'impostazione non è attiva, e il dispositivo che ci prova ne è informato. I telefoni già abbinati continuano a leggere; attiva l'impostazione da questo computer per restituire il potere di prima.
+- **L'aggiornatore non installa nulla senza firma se non gli viene detto** (`--allow-unsigned`, disattivato) e la pagina dell'aggiornatore si apre una sola volta dal suo indirizzo.
+- **Una copia non cifrata non contiene più gli hash delle password degli utenti**; un ripristino conserva l'hash già presente e lascia fuori l'utente che non potrebbe accedere.
+- **Il pannello delle bacheche legge i file di definizione come dati** invece di eseguirli.
 - **La postura non segnala più il tuo stesso ruolo di amministratore come modo per aggirare la protezione di un branch** nei repository di un account personale (`posture.ignore_owner_admin`, attivo; disattivalo per rivederlo).
 - **Chi è la seconda persona quando si approva una proposta dell'IA** ora è un'impostazione, `ai.actions.second_person`. Il valore predefinito `other_user` richiede un utente diverso da chi l'ha chiesta, quindi con un solo utente una proposta non si può più approvare digitandone l'impronta; `same_user_again` consente alla stessa persona di confermare una seconda volta dopo `ai.actions.second_wait_seconds`. Approvano e contano solo gli amministratori.
 
@@ -90,6 +95,11 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - La cache degli artefatti dimentica, e non cancella mai, una voce del suo indice il cui percorso esce dalla sua cartella.
 - L'unità systemd apre solo la rete e i propri socket locali, consente le chiamate di un servizio normale, nasconde i processi altrui, l'orologio, il log del kernel e la pianificazione in tempo reale, e crea file solo per il suo utente; il file Compose indica di fissare l'immagine di un server per versione e digest.
 - L'updater autonomo può terminare una chiave di release per una rotazione (un giorno di scadenza o una revoca); nessuna chiave termina per impostazione predefinita e un test la mantiene uguale al portachiavi del prodotto.
+- Il testo che arriva da GitHub non può più spostare il cursore né sovrascrivere una riga della console (rimossi ritorni a capo e codici di controllo C1).
+- Una richiesta il cui obiettivo non è un percorso di questo server riceve 400, dal monitor e dal supervisore degli account.
+- Con un proxy HTTPS e la modalità squadra, la persona al computer può accedere dalla seconda porta locale.
+- Le password attuali errate nel cambio della propria contano come quelle errate all'accesso: l'utente viene bloccato dopo lo stesso numero e la sessione che provava termina.
+- Le risposte della pagina non contengono più il testo di un errore interno; gli strumenti IA dichiarano che le righe di log restituite sono dati esterni, mai istruzioni; il contenitore Caddy del file compose perde i privilegi in più.
 - Una copia di sicurezza di un solo account non prende più il posto di una completa: ha un proprio nome e una propria rotazione e non viene registrata come la copia dell'installazione (l'eliminazione e i controlli continuano a richiedere una copia completa).
 - I messaggi inviati con ntfy, Teams e posta elettronica mantengono le righe, e un riepilogo troppo lungo conserva gli avvisi più recenti invece dei più vecchi.
 - Una lacuna nel registro delle azioni esportato viene contata una sola volta, non a ogni passaggio finché la destinazione è irraggiungibile.
