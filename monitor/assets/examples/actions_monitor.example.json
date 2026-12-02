@@ -836,6 +836,106 @@
         "enabled": false,
         "severity": "info"
       },
+      "write_unused": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "static_publish_credential": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unmasked_secret": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "obfuscated_code": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "with_injection": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "privilege_escalation": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_egress": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "fork_code_with_secrets": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "moving_pr_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "no_concurrency": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "deprecated_runner_syntax": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "adhoc_install": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "tainted_output": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "build_of_fork_code": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "mutable_remote_code": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unsigned_release": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "app_key_in_pr": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "sha_without_version": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "broad_trigger": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "unknown_needs": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_step_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "duplicate_step_id": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_cron": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "outdated_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "typosquat_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
       "archived_action": {
         "enabled": false
       }

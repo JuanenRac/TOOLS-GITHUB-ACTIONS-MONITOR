@@ -53,6 +53,31 @@
 - `unpinned_image` (`lint.rules.unpinned_image.enabled`): コンテナーイメージがダイジェストで固定されていない. タグが移動しても変わらないよう、name@sha256:... の形で指定してください。
 - `unlocked_install` (`lint.rules.unlocked_install.enabled`): ロックファイルに従わないインストール. ロックファイルからインストールし、依存はコミットに固定して、インストールスクリプトは省いてください。
 - `masked_failure` (`lint.rules.masked_failure.enabled`): 失敗が隠れて実行が緑のままになる. continue-on-error や || true を外すか、後のステップで結果を確認してください。
+- `write_unused` (`lint.rules.write_unused.enabled`): ジョブが書き込み権限を要求しているが、ステップは読み取りだけです. ジョブは読み取り権限のみにするか、書き込むステップを移してください。
+- `static_publish_credential` (`lint.rules.static_publish_credential.enabled`): 保存した認証情報でパッケージを公開しています. id-token: write の信頼できる公開を使い、保存した認証情報を削除してください。
+- `unmasked_secret` (`lint.rules.unmasked_secret.enabled`): シークレットを項目ごとに読み出すため、各部分がマスクされません. 値ごとに別のシークレットにするか、使う前にマスクしてください。
+- `obfuscated_code` (`lint.rules.obfuscated_code.enabled`): エンコードされた文字列を復号して実行しています. スクリプトは読める形でリポジトリに置き、そのファイルを実行してください。
+- `with_injection` (`lint.rules.with_injection.enabled`): アクションが実行する入力に外部テキストが埋め込まれています. 値は env: で渡し、変数を引用符で囲んでください。
+- `privilege_escalation` (`lint.rules.privilege_escalation.enabled`): ステップがマシン上で必要以上のアクセスを開いています. --privileged、Docker ソケット、モード 777、パスワードなしの sudo を避けてください。
+- `secret_egress` (`lint.rules.secret_egress.enabled`): シークレットを持つステップが別のホストへデータを送っています. 想定したホストか確認し、そのようなステップにシークレットを渡さないでください。
+- `fork_code_with_secrets` (`lint.rules.fork_code_with_secrets.enabled`): 権限付きの実行が、シークレットのあるジョブにプルリクエストを取得します. 作業を分け、シークレットなしでビルドして別のジョブで使ってください。
+- `moving_pr_ref` (`lint.rules.moving_pr_ref.enabled`): 承認後に移動し得るプルリクエスト参照をチェックアウトしています. レビューしたコミットの SHA を指定して取得してください。
+- `no_concurrency` (`lint.rules.no_concurrency.enabled`): 公開するワークフローに同時実行グループがありません. 公開が重ならないように concurrency グループを追加してください。
+- `deprecated_runner_syntax` (`lint.rules.deprecated_runner_syntax.enabled`): 廃止された、または危険なワークフローコマンドを使っています. GITHUB_OUTPUT、GITHUB_STATE、GITHUB_ENV、GITHUB_PATH に書き込んでください。
+- `adhoc_install` (`lint.rules.adhoc_install.enabled`): バージョンもマニフェストもなく名前だけでパッケージを入れています. 固定バージョンでマニフェストに記載するか、バージョンを指定してください。
+- `tainted_output` (`lint.rules.tainted_output.enabled`): 外部テキストを含む出力をスクリプトで使っています. 出力は env: で渡し、変数を引用符で囲んでください。
+- `build_of_fork_code` (`lint.rules.build_of_fork_code.enabled`): プルリクエストのコードを権限付きでビルドまたは実行しています. シークレットのない pull_request 実行でビルドしてください。
+- `mutable_remote_code` (`lint.rules.mutable_remote_code.enabled`): スクリプトがブランチや最新リリースのファイルを読んでいます. コミットやバージョンの URL を使い、ダイジェストを確認してください。
+- `unsigned_release` (`lint.rules.unsigned_release.enabled`): 署名も証明もなくリリースを公開しています. ファイルに署名するか、ビルドの証明を追加してください。
+- `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): GitHub App の秘密鍵がプルリクエスト実行から届きます. プルリクエストが届かない保護された環境に鍵を置いてください。
+- `sha_without_version` (`lint.rules.sha_without_version.enabled`): バージョン注記なしでアクションがコミットに固定されています. コミット SHA の後ろにバージョンをコメントで書いてください。
+- `broad_trigger` (`lint.rules.broad_trigger.enabled`): トリガーが必要以上のイベントで起動します. branches か types で絞ってください。
+- `unknown_needs` (`lint.rules.unknown_needs.enabled`): ジョブが存在しないジョブを待つか参照しています. needs には実在するジョブを書き、参照するジョブはすべて needs に追加してください。
+- `unknown_step_ref` (`lint.rules.unknown_step_ref.enabled`): 式がジョブにないステップを参照しています. そのステップに id を付けるか、式の名前を直してください。
+- `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): ジョブ内の 2 つのステップが同じ id を持っています. ステップごとに別の id を付けてください。
+- `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
+- `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

@@ -53,6 +53,31 @@
 - `unpinned_image` (`lint.rules.unpinned_image.enabled`): 容器镜像未按摘要固定. 写成 name@sha256:...，使标签移动也不会改变镜像。
 - `unlocked_install` (`lint.rules.unlocked_install.enabled`): 安装未遵循锁文件. 按锁文件安装，把依赖固定到提交，并跳过安装脚本。
 - `masked_failure` (`lint.rules.masked_failure.enabled`): 失败被掩盖，运行仍显示绿色. 去掉 continue-on-error 或 || true，或在后续步骤中检查结果。
+- `write_unused` (`lint.rules.write_unused.enabled`): 某个作业请求写权限，但其步骤只读取. 只给该作业读权限，或把写入步骤移到需要它的作业。
+- `static_publish_credential` (`lint.rules.static_publish_credential.enabled`): 使用保存的凭据发布软件包. 改用带 id-token: write 的可信发布，并删除保存的凭据。
+- `unmasked_secret` (`lint.rules.unmasked_secret.enabled`): 机密被逐字段读取，各部分不会被屏蔽. 把每个值单独保存为机密，或在使用前屏蔽它。
+- `obfuscated_code` (`lint.rules.obfuscated_code.enabled`): 编码文本被解码后执行. 把可读的脚本放在仓库中并执行该文件。
+- `with_injection` (`lint.rules.with_injection.enabled`): 外部文本被拼接进会被该操作执行的输入. 通过 env: 传值，并给变量加引号。
+- `privilege_escalation` (`lint.rules.privilege_escalation.enabled`): 某个步骤在机器上开放了超出需要的访问. 避免 --privileged、Docker 套接字、777 权限和免密码 sudo。
+- `secret_egress` (`lint.rules.secret_egress.enabled`): 持有机密的步骤向其他主机发送数据. 确认该主机符合预期；不要把机密交给这类步骤。
+- `fork_code_with_secrets` (`lint.rules.fork_code_with_secrets.enabled`): 带权限的运行在含机密的作业中检出拉取请求. 拆分工作：不带机密地构建，在另一个作业中使用机密。
+- `moving_pr_ref` (`lint.rules.moving_pr_ref.enabled`): 检出跟随的拉取请求引用在批准后仍可移动. 检出经过审查的确切提交 SHA。
+- `no_concurrency` (`lint.rules.no_concurrency.enabled`): 发布工作流没有并发组. 添加并发组，避免两次发布重叠。
+- `deprecated_runner_syntax` (`lint.rules.deprecated_runner_syntax.enabled`): 使用了已移除或不安全的工作流命令. 改为写入 GITHUB_OUTPUT、GITHUB_STATE、GITHUB_ENV 或 GITHUB_PATH。
+- `adhoc_install` (`lint.rules.adhoc_install.enabled`): 只按名称安装软件包，没有版本也没有清单. 在清单中以锁定版本声明，或固定版本号。
+- `tainted_output` (`lint.rules.tainted_output.enabled`): 脚本使用了携带外部文本的输出. 通过 env: 传递该输出，并给变量加引号。
+- `build_of_fork_code` (`lint.rules.build_of_fork_code.enabled`): 拉取请求的代码在带权限的情况下被构建或运行. 在没有机密的 pull_request 运行中构建它。
+- `mutable_remote_code` (`lint.rules.mutable_remote_code.enabled`): 脚本从分支或最新版本读取文件. 使用某个提交或版本的 URL 并校验其摘要。
+- `unsigned_release` (`lint.rules.unsigned_release.enabled`): 发布版本时没有签名或证明. 给文件签名或添加构建证明。
+- `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): 拉取请求运行可以取得 GitHub App 的私钥. 把密钥放在拉取请求无法访问的受保护环境中。
+- `sha_without_version` (`lint.rules.sha_without_version.enabled`): 操作固定到提交但没有版本注释. 在提交 SHA 后以注释写明版本。
+- `broad_trigger` (`lint.rules.broad_trigger.enabled`): 触发器响应的事件超出需要. 用 branches 或 types 加以限制。
+- `unknown_needs` (`lint.rules.unknown_needs.enabled`): 作业等待或读取了不存在的作业. 在 needs 中填写存在的作业，并把读取到的每个作业加入 needs。
+- `unknown_step_ref` (`lint.rules.unknown_step_ref.enabled`): 表达式读取了作业中没有的步骤. 给该步骤设置这个 id，或改正表达式中的名称。
+- `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): 同一作业的两个步骤使用相同的 id. 为每个步骤设置各自的 id。
+- `invalid_cron` (`lint.rules.invalid_cron.enabled`): 按当前写法 GitHub 无法执行的计划. 使用五个有效字段，两次运行至少间隔五分钟。
+- `outdated_action` (`lint.rules.outdated_action.enabled`): 常用操作的版本仍在使用已停用的 Node. 升级到该操作的当前主版本。
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
