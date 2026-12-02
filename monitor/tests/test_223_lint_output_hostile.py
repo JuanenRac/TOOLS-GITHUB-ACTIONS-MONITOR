@@ -5,9 +5,9 @@ line and no lone surrogate reaches the output, and the link to check a finding c
 import contextlib
 import io
 import json
-import re
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -21,7 +21,11 @@ from github_actions_monitor.security import lint_output, lint_registry  # noqa: 
 
 HOSTILE = "v1\x1b[2J\x1b]0;owned\x07\u202e\u200b\u2028\u0085\ufeff::error::boom%0A"
 FLOW = "on: [push]\njobs:\n  t:\n    runs-on: x\n    steps:\n      - uses: a/b@" + HOSTILE + "\n"
-BAD_CHARS = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]")
+
+
+def hidden(text):
+    """The first control, invisible, direction-changing or separator character of the text that is not a line feed or a tab, or None."""
+    return next((c for c in text if c not in "\n\t" and unicodedata.category(c) in ("Cc", "Cf", "Cs", "Zl", "Zp")), None)
 
 
 def run(*argv):
@@ -69,7 +73,7 @@ class EveryFormat(unittest.TestCase):
         self.path = self.tmp.name
 
     def clean(self, text, where):
-        self.assertIsNone(BAD_CHARS.search(text), where)
+        self.assertIsNone(hidden(text), where)
         text.encode("utf-8")      # a lone surrogate would raise here
 
     def test_text(self):
@@ -105,7 +109,7 @@ class EveryFormat(unittest.TestCase):
         self.assertTrue(lines and all(line.startswith(("::warning ", "::error ", "::notice ")) for line in lines), lines)
         self.assertNotIn("boom", out)
         self.assertNotIn("owned", out)
-        self.assertTrue(all("docs.github.com" in line for line in lines if "unpinned_uses" in line))
+        self.assertTrue(all(line.split()[-1].startswith("https://docs.github.com/") for line in lines if "unpinned_uses" in line))
 
 
 class Direct(unittest.TestCase):
@@ -113,14 +117,14 @@ class Direct(unittest.TestCase):
 
     def test_text_line_has_no_hidden_character_and_one_line(self):
         line = lint_output.text_line(self.FINDING, "title")
-        self.assertIsNone(BAD_CHARS.search(line))
+        self.assertIsNone(hidden(line))
         self.assertNotIn("\n", line)
         self.assertTrue(line.startswith("a\\u001b[31m,b:c\\u202e.yml:3: [warn] title ("))
 
     def test_the_annotation_escapes_the_name_of_the_file_and_has_one_line(self):
         line = lint_output.github(self.FINDING, "t")
         self.assertNotIn("\n", line)
-        self.assertIsNone(BAD_CHARS.search(line))
+        self.assertIsNone(hidden(line))
         self.assertIn("file=a\\u001b[31m%2Cb%3Ac\\u202e.yml", line)
         self.assertNotIn("::error::x", line)
         self.assertTrue(line.endswith("#using-third-party-actions"))

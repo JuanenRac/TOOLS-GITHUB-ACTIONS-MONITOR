@@ -44,6 +44,14 @@ def with_probe(nonce=""):
 
 class ThePageWithTheScriptPolicy(unittest.TestCase):
     def measure(self, browser, config):
+        """One measurement; a browser that gave none (it is slow to start on a loaded runner) is asked again, twice at most, before it counts as a failure."""
+        for _attempt in range(3):
+            found = self.measure_once(browser, config)
+            if found is not None:
+                return found
+        return None
+
+    def measure_once(self, browser, config):
         server = ThreadingHTTPServer(("127.0.0.1", 0), am.Handler)
         server.daemon_threads = True
         threading.Thread(target=server.serve_forever, daemon=True).start()

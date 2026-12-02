@@ -1,6 +1,6 @@
-# Coverage-guided fuzzing of the reader of workflow files (ClusterFuzzLite). The target is monitor/tools/fuzz_lint_atheris.py, built by .clusterfuzzlite/build.sh; its seeds are the corpus of the
-# linter tests and one example of each rule. A pull request that touches the reader runs a short fuzz of the changed code; a weekly run and a manual one run longer, with no change to compare with.
-# Both actions are pinned by their full commit SHA and the job has read access to the contents only.
+# Coverage-guided fuzzing of the reader of workflow files (atheris, the engine of ClusterFuzzLite). The target is monitor/tools/fuzz_lint_atheris.py; its seeds are the corpus of the linter tests
+# and one example of each rule. A pull request that touches the reader runs a short fuzz; a weekly run and a manual one run longer. Only actions that this repository allows are used
+# (checkout and setup-python, pinned by their full commit); the job has read access to the contents only. `.clusterfuzzlite/` holds the same target for ClusterFuzzLite itself, should its action be allowed.
 
 name: cflite
 
@@ -24,26 +24,28 @@ concurrency:
   group: cflite-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
 jobs:
   fuzz:
     name: Fuzzing of the reader of workflow files
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - name: Build the fuzz target
-        id: build
-        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          language: python
-          sanitizer: address
-
-      - name: Run the fuzzer
-        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          fuzz-seconds: ${{ github.event_name == 'pull_request' && 180 || 600 }}
-          mode: ${{ github.event_name == 'pull_request' && 'code-change' || 'batch' }}
-          sanitizer: address
-          report-unreproducible-crashes: false
+          python-version: "3.11"
+      - name: The fuzzing engine
+        run: python -m pip install atheris==2.3.0
+      - name: The seeds
+        run: python monitor/tools/fuzz_lint_atheris.py --write-seeds "$RUNNER_TEMP/seeds"
+      - name: Fuzz
+        env:
+          SECONDS_TO_RUN: ${{ github.event_name == 'pull_request' && '180' || '600' }}
+        run: python monitor/tools/fuzz_lint_atheris.py -max_total_time="$SECONDS_TO_RUN" -timeout=10 -rss_limit_mb=2048 "$RUNNER_TEMP/seeds"
