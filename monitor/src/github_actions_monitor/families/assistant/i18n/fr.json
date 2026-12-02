@@ -3,7 +3,7 @@
  "_license": "GPL-3.0-or-later - see LICENSE",
  "ui.cfg_b_ai_extras": "Propositions, discussion, recherche et rapport",
  "cfg.f.ai.assistant.can_propose": "L'assistant peut proposer des actions",
- "cfg.h.ai.assistant.can_propose": "Désactivé par défaut. Une proposition ne s'exécute jamais seule : à plusieurs il faut deux personnes ; seul, vous saisissez le code de la proposition.",
+ "cfg.h.ai.assistant.can_propose": "Désactivé par défaut. Une proposition ne s'exécute jamais seule : une personne l'approuve. Avec ai.actions.second_person = other_user (par défaut), il faut un autre utilisateur que celui qui a demandé : avec un seul utilisateur, impossible d'approuver ; avec same_user_again, la même personne confirme une seconde fois après une attente (et, seul utilisateur, saisit le code de la proposition).",
  "cfg.f.ai.chat.enabled": "Discussion libre avec l'IA",
  "cfg.h.ai.chat.enabled": "L'IA ne peut que lire, avec les outils de l'assistant. Même budget et même nettoyage que tout usage de l'IA.",
  "cfg.f.ai.rag.enabled": "Alertes similaires par un modèle d'embedding local",

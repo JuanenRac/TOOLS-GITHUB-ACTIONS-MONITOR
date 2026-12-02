@@ -34,7 +34,7 @@ Ab Version 2.2.0 ist jedes Release signiert: SHA256SUMS hat eine separate Ed2551
 
 Neben dem Zip enthält ein Release `monitor_updater.py`, zwei Stücklisten (`github_actions_monitor.cdx.json` in CycloneDX und `github_actions_monitor.spdx.json` in SPDX), eine Signatur zu jeder Datei und die Attestierungen von GitHub über den Build, prüfbar mit `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR --signer-workflow JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml --source-ref refs/heads/main`. Die Signatur belegt, wer den Schlüssel besitzt; die Attestierung belegt, welcher Workflow die Datei gebaut hat. Es sind zwei getrennte Prüfungen.
 
-**Schlüsselwechsel.** Ein neuer Schlüssel kommt mit einem Release, das während einer Überlappung den alten und den neuen trägt; ein nicht mehr vertrauter Schlüssel wird in einem späteren Release entfernt (oder als widerrufen markiert). Das Cosign-Bündel (`github_actions_monitor.zip.cosign.bundle`) hält die schlüssellose Signatur des Workflows fest; prüfen mit `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.
+**Schlüsselwechsel.** Ein neuer Schlüssel kommt mit einem Release, das während einer Überlappung den alten und den neuen trägt; ein nicht mehr vertrauter Schlüssel wird in einem späteren Release entfernt (oder als widerrufen markiert). Das Cosign-Bündel (`github_actions_monitor.zip. Auch der eigenständige `monitor_updater.py` kann einen Schlüssel beenden: seine Tabelle `RELEASE_KEY_LIMITS` enthält für einen öffentlichen Schlüssel einen Tag `expires` (der ganze Tag zählt) oder `revoked`, geschrieben von der Release, die ihn abzieht; ein Schlüssel, der nicht in der Tabelle steht, endet nie, und ein Test hält die Tabelle gleich mit dem Schlüsselbund des Produkts.cosign.bundle`) hält die schlüssellose Signatur des Workflows fest; prüfen mit `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.
 
 ## Der Hinweis auf eine neue Version und die Befehle
 
@@ -89,6 +89,7 @@ Ohne Befehl öffnet sich die Seite. Die Befehle antworten einmal (mit `--json` a
 | `--status-file` | schreibt den Fortschritt in diese JSON-Datei (das Menü Updates liest sie) |
 | `--edition` | complete oder lite, wenn sie sich nicht ableiten lässt |
 | `--allow-downgrade` | eine niedrigere Version erlauben |
+| `--allow-unsigned` | ein Zip ohne Signatur installieren (nur Versionen vor 2.2.0; ohne diese Option wird nichts Unsigniertes installiert) |
 | `--allow-container` | trotzdem in einem Container arbeiten (das Image wird nicht ersetzt) |
 | `--no-gh` | das Programm `gh` nicht verwenden, nur die öffentliche API |
 | `--backups` | Ordner der Kopien (Standard: update_backups in der Installation) |

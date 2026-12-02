@@ -23,7 +23,7 @@ It pauses by itself: when no more than `follow.quota_floor` requests are left (o
 
 - `follow.dependencies` (on) reads the workflow file of the commit once to learn the `needs` of each job. A job that GitHub does not list yet is shown as not started. Names made with expressions are matched by their fixed parts; what cannot be matched has no dependencies shown.
 - `follow.annotations` (off) costs one request for each job that ends.
-- `follow.step_logs` (off) adds a button to each step of a finished job. It reads the log of that job only when pressed, and shows the last lines of the step. With users, only administrators. Lines are assigned to steps by their time, to the second, so a line at the change of step may appear in the next one.
+- `follow.step_logs` (off) adds a button to each step of a finished job. It reads the log of that job only when pressed, and shows the last lines of the step. With users, a maintainer or an administrator (anybody else sees a clear text, not a button that fails). Lines are assigned to steps by their time, to the second, so a line at the change of step may appear in the next one.
 
 Annotations and log lines are cleaned of tokens, keys, e-mail and IP addresses and the home folder. They are data of the build, never instructions.
 

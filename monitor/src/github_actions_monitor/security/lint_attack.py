@@ -15,11 +15,14 @@ MAX_DEPTH, MAX_STEP = 32, 200
 HIDDEN_RE = re.compile("[­᠎​-‏‪-‮⁠-⁤⁦-⁩﻿\U000e0000-\U000e007f]")
 KEY_RE = re.compile(r"^( *)(- +)?([A-Za-z0-9_.-]+|\"on\"|'on')\s*:(?:\s+(.*))?\Z")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*\Z")
+USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")      # no two neighbouring `\s*`: on a line of thousands of spaces they took seconds
 BLOCK_SCALAR_RE = re.compile(r"^[|>][+-]?\d?\Z")
 UNTRUSTED_RE = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|event\.pull_request\.head\.(?:ref|label)|head_ref)\b[^}]{0,80}\}\}")
 INPUT_RE = re.compile(r"\$\{\{\s*(?:github\.event\.)?inputs\.[A-Za-z0-9_-]{1,100}[^}]{0,80}\}\}")
-FORK_REF_RE = re.compile(r"github\.head_ref|github\.event\.pull_request\.(?:head\.|title|body|number)")
+INPUT_NAME_RE = re.compile(r"inputs\.([A-Za-z0-9_-]{1,100})")
+TYPED_INPUTS = ("boolean", "number", "choice", "environment")
+FORK_REF_RE = re.compile(r"github\.head_ref|github\.event\.pull_request\.(?:head\.|title|body)")
 SECRET_USE_RE = re.compile(r"\$\{\{\s*secrets\.([A-Za-z0-9_]{1,100})")
 DUMP_RE = re.compile(r"(?i)\btoJSON\(\s{0,8}(secrets|github)\s{0,8}\)")
 DYNAMIC_RE = re.compile(r"\bsecrets\[\s{0,8}(?![\s'\"])")
@@ -31,13 +34,15 @@ REVERSE_SHELL_RE = re.compile(r"/dev/tcp/|\b(?:nc|ncat)\s+(?:-[A-Za-z]+\s+){0,4}
 DEBUG_ACTIONS = ("mxschmitt/action-tmate", "lhotari/action-upterm", "csexton/debugger-action", "owenthereal/action-upterm")
 DEBUG_ENV_RE = re.compile(r"^\s*(ACTIONS_(?:STEP|RUNNER)_DEBUG)\s*:\s*['\"]?(?:true|1)['\"]?\s*(?:#.*)?\Z", re.IGNORECASE)
 ENV_FILE_RE = re.compile(r"\$\{?(?:env:)?(GITHUB_ENV|GITHUB_PATH)\}?")
-AGENT_FILE_RE = re.compile(r"(?:>>?|\btee\b|\bcp\b|\bmv\b)[^;&|]{0,200}?(\.claude/|\.vscode/(?:tasks|settings)\.json|\.cursor/|CLAUDE\.md|\.mcp\.json)")
+AGENT_PATH_RE = re.compile(r"(\.claude/|\.vscode/(?:tasks|settings)\.json|\.cursor/|CLAUDE\.md|\.mcp\.json)")
+AGENT_FILE_RE = re.compile(r"(?:>>?|\btee\b)[^;&|]{0,200}?(\.claude/|\.vscode/(?:tasks|settings)\.json|\.cursor/|CLAUDE\.md|\.mcp\.json)")
 AGENT_ACTIONS = ("anthropics/claude-code-action", "anthropics/claude-code-base-action", "google-github-actions/run-gemini-cli", "openai/codex-action", "actions/ai-inference")
 PUBLISH_RE = re.compile(r"(?:^|[\s;&(])(?:npm publish|pnpm publish|yarn (?:npm )?publish|twine upload|cargo publish|gem push|docker push|dotnet nuget push|gh release (?:create|upload)|poetry publish|helm push)\b")
+PUBLISH_PUSH_ACTIONS = ("docker/build-push-action",)
 PUBLISH_ACTIONS = ("pypa/gh-action-pypi-publish", "softprops/action-gh-release", "js-devtools/npm-publish", "actions/deploy-pages", "ncipollo/release-action")
 BUILD_RE = re.compile(r"(?:^|[\s;&(])(?:npm (?:run build|ci|install)|pip install|python -m build|cargo build|docker build|make\s|mvn\s|gradle\w*\s|go build|dotnet build)")
 NPM_INSTALL_RE = re.compile(r"(?:^|[\s;&(])npm\s+(?:install|i)((?:\s+-[^\s;&|]+)*)\s*(?:\Z|[;&|])")
-LOCK_RE = re.compile(r"(?:^|[\s;&(])(yarn(?:\s+install)?|pnpm\s+(?:install|i))((?:\s+-[^\s;&|]+)*)\s*(?:\Z|[;&|])")
+LOCK_RE = re.compile(r"(?:(?:^|[\s;&(])(?=yarn\s+install|pnpm\s)|(?:^|[;&(|])\s*(?=yarn))(yarn(?:\s+install)?|pnpm\s+(?:install|i))((?:\s+-[^\s;&|]+)*)\s*(?:\Z|[;&|])")
 NPM_SCRIPTS_RE = re.compile(r"(?:^|[\s;&(])(?:npm\s+(?:ci|install|i)|pnpm\s+(?:install|i)|yarn\s+install)\b")
 BRANCH_DEP_RE = re.compile(r"(?:git\+(?:https|ssh)://[^\s'\"@]{1,200}(?:@[^\s'\"#/]{1,100})?|github:[A-Za-z0-9_.-]{1,80}/[A-Za-z0-9_.-]{1,100}(?:#[^\s'\"]{1,100})?)")
 FULL_SHA_RE = re.compile(r"[@#][0-9a-f]{40}")
@@ -47,6 +52,42 @@ INSTALLER_RE = re.compile(r"(?:^|[\s;&(])(?:pip3?|npm|pnpm|yarn)\s+(?:install|ad
 def code(line):
     """The line without its trailing comment."""
     return COMMENT_RE.sub("", line)
+
+
+def shell_code(text):
+    """The text of a line of a shell script without its comment: a `#` that follows a space (or starts the text) outside quotes. A line of a `run:` block is not YAML, so the YAML rule
+    (any ` #` starts a comment) does not apply to it."""
+    quote, skip = "", False
+    for at, char in enumerate(text):
+        if skip:
+            skip = False
+        elif char == "\\" and quote != "'":
+            skip = True
+        elif quote:
+            quote = "" if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif char == "#" and (at == 0 or text[at - 1].isspace()):
+            return text[:at]
+    return text
+
+
+def written_agent_file(text):
+    """The agent file that a `cp` or `mv` writes (its last argument, or the one of `-t`), or None: reading one of them is not a way in."""
+    for segment in re.split(r"[;&|]", text):
+        found = re.match(r"\s*(?:sudo\s+)?(?:cp|mv)\s+(.*)\Z", segment)
+        if not found:
+            continue
+        words = []
+        for word in found.group(1).split():
+            if re.match(r"\d?>", word):
+                break
+            words.append(word.strip("\"')"))
+        target = next((words[i + 1] for i, word in enumerate(words[:-1]) if word in ("-t", "--target-directory")), words[-1] if words else "")
+        match = AGENT_PATH_RE.search(target + ("/" if target.endswith(".claude") else ""))
+        if match:
+            return match.group(1)
+    return None
 
 
 def parents(lines):
@@ -59,12 +100,32 @@ def parents(lines):
             out.append(())
             continue
         indent = len(line) - len(stripped) + (2 if match and match.group(2) else 0)
-        while stack and stack[-1][0] >= indent:
+        item = (stripped.startswith("- ") or stripped == "-") and not match      # "- value" under a key written at the same column
+        while stack and (stack[-1][0] > indent if item else stack[-1][0] >= indent):
             stack.pop()
         out.append(tuple(key for _indent, key in stack))
         if match and len(stack) < MAX_DEPTH:
             stack.append((indent, match.group(3).strip("\"'")))
     return out
+
+
+def typed_inputs(lines, above):
+    """The names of the inputs of the file that can only hold a boolean, a number, one of the options of a list or an environment, in every place that declares them."""
+    safe, free = set(), set()
+    for index, line in enumerate(lines):
+        keys = above[index]
+        if len(keys) == 4 and keys[0] in ("on", "true") and keys[2] == "inputs":
+            match = KEY_RE.match(code(line))
+            if match and match.group(3) == "type":
+                (safe if (match.group(4) or "").strip().strip("\"'") in TYPED_INPUTS else free).add(keys[3])
+    declared = set()
+    for index, line in enumerate(lines):
+        keys = above[index]
+        if len(keys) == 3 and keys[0] in ("on", "true") and keys[2] == "inputs":
+            match = KEY_RE.match(code(line))
+            if match:
+                declared.add(match.group(3).strip("\"'"))
+    return frozenset((safe - free) & declared)
 
 
 def triggers(lines):
@@ -196,15 +257,17 @@ def scan(lines, add, on):
     privileged = bool(events & {"pull_request_target", "workflow_run", "issue_comment"})
     has_secrets = any("secrets." in line for line in lines)
     reads_status = any("$?" in line or "PIPESTATUS" in line or "LASTEXITCODE" in line for line in lines)
+    safe_inputs = typed_inputs(lines, above)
 
     for index, raw in enumerate(lines):
         stripped = raw.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        number, line, keys = index + 1, code(raw), above[index]
+        kind, column = program.get(index, ("", 0))
+        literal = bool(kind) and not (KEY_RE.match(raw) and KEY_RE.match(raw).start(4) == column and not raw[column:column + 1] in "'\"")      # a line of a block: nothing in it is a YAML comment
+        number, line, keys = index + 1, raw if literal else code(raw), above[index]
         match = KEY_RE.match(line)
         key, value = (match.group(3), (match.group(4) or "").strip()) if match else ("", "")
-        kind, column = program.get(index, ("", 0))
 
         uses = USES_RE.match(line)
         if uses:
@@ -214,7 +277,7 @@ def scan(lines, add, on):
             job = keys[1] if len(keys) > 1 and keys[0] == "jobs" else ""
             add("self_hosted_fork", number, job)
         if key in ("key", "restore-keys") and "with" in keys or "restore-keys" in keys:
-            ref = FORK_REF_RE.search(line)
+            ref = FORK_REF_RE.search(line) if from_fork or "workflow_call" in events else None
             if ref:
                 add("cache_poisoning", number, ref.group(0), span=ref.span())
         if key == "allow-unsafe-pr-checkout" and value.strip("\"'").lower() == "true":
@@ -238,11 +301,11 @@ def scan(lines, add, on):
         if key == "continue-on-error" and value.lower() == "true":
             add("masked_failure", number, "continue-on-error: true", kind="continue_on_error")
 
-        if "container" in keys or "services" in keys or key == "container":
-            if (key == "image" and ("container" in keys or "services" in keys)) or (key == "container" and value):
-                level = _image(value)
-                if level:
-                    add("unpinned_image", number, value.strip("\"'")[:200], kind=level, severity=None if level == "latest" else "info")
+        in_job = len(keys) >= 2 and keys[0] == "jobs"      # `container:` and `services:` of a JOB, not any key with that name
+        if (key == "image" and in_job and (keys[2:] == ("container",) or (len(keys) == 4 and keys[2] == "services"))) or (key == "container" and value and in_job and len(keys) == 2):
+            level = _image(value)
+            if level:
+                add("unpinned_image", number, value.strip("\"'")[:200], kind=level, severity=None if level == "latest" else "info")
 
         if key == "build-args" or "build-args" in keys:
             secret = SECRET_USE_RE.search(line)
@@ -250,7 +313,7 @@ def scan(lines, add, on):
                 add("secret_build_arg", number, secret.group(1), span=secret.span())
 
         if kind:
-            _command(line, number, column, kind, add, privileged, has_secrets, reads_status)
+            _command(line, number, column, kind, add, privileged, has_secrets, reads_status, safe_inputs)
 
     if "publish_job" in on:
         _publishing(lines, program, add)
@@ -288,9 +351,18 @@ def _uses(lines, index, uses, add, events):
             add("agent_surface", number, name, kind="agent_input", span=span)
 
 
-def _command(line, number, column, kind, add, privileged, has_secrets, reads_status):
-    text = line[column:]
-    value = INPUT_RE.search(text)
+def _expression(text, safe):
+    """The first expression of `text` that reads an input whose text is free (a boolean, a number, a choice and an environment are not)."""
+    for found in INPUT_RE.finditer(text):
+        if not all(name in safe for name in INPUT_NAME_RE.findall(found.group(0))):
+            return found
+    return None
+
+
+def _command(line, number, column, kind, add, privileged, has_secrets, reads_status, safe_inputs=frozenset()):
+    full = line[column:]
+    value = _expression(full, safe_inputs)
+    text = shell_code(full) if kind == "run" else full
     untrusted = UNTRUSTED_RE.search(text)
     if value:
         add("input_injection", number, value.group(0)[:200], kind=kind, span=(column + value.start(), column + value.end()))
@@ -300,8 +372,9 @@ def _command(line, number, column, kind, add, privileged, has_secrets, reads_sta
     if written and re.search(r">|\btee\b|Out-File|Add-Content", text) and (untrusted or value or privileged):
         add("env_file_write", number, written.group(1), kind="untrusted" if untrusted or value else "privileged", severity=None if untrusted or value else "info")
     agent = AGENT_FILE_RE.search(text)
+    agent = agent.group(1) if agent else written_agent_file(text)
     if agent:
-        add("agent_surface", number, agent.group(1), kind="agent_config")
+        add("agent_surface", number, agent, kind="agent_config")
     secret = SECRET_USE_RE.search(text)
     if secret and kind == "run":
         add("secret_in_command", number, secret.group(1), span=(column + secret.start(), column + secret.end()))
@@ -318,6 +391,7 @@ def _command(line, number, column, kind, add, privileged, has_secrets, reads_sta
         add("masked_failure", number, "|| echo", kind="ignored_exit")
     elif not reads_status and re.match(r"\s*set\s+\+e\b", text):
         add("masked_failure", number, "set +e", kind="ignored_exit")
+    text = re.sub(r"\bcorepack\s[^;&|]*", "", text)
     npm = NPM_INSTALL_RE.search(text)
     lock = LOCK_RE.search(text)
     dependency = BRANCH_DEP_RE.search(text) if INSTALLER_RE.search(text) else None
@@ -335,16 +409,22 @@ def _publishing(lines, program, add):
     for start, end, name in jobs(lines):
         publishes, builds, environment, secrets, level = 0, False, False, False, None
         for index in range(start + 1, end):
-            line = code(lines[index])
+            raw = lines[index]
+            running = program.get(index, ("",))[0] == "run"
+            line = shell_code(raw) if running and not (KEY_RE.match(raw) and KEY_RE.match(raw).start(4) == program[index][1]) else code(raw)
+            if level is None and line.strip():
+                level = len(raw) - len(raw.lstrip())      # the column of what the job holds: an `environment:` further in is a key of something else
             match = KEY_RE.match(line)
             if match and match.group(3) == "environment":
-                level = len(match.group(1)) if level is None else level
-                environment = environment or len(match.group(1)) <= level
+                environment = environment or len(match.group(1)) == level
             secrets = secrets or "secrets." in line
             uses = USES_RE.match(line)
-            found = bool(uses and uses.group(1).split("@", 1)[0].lower() in PUBLISH_ACTIONS)
-            if program.get(index, ("",))[0] == "run":
-                found = found or bool(PUBLISH_RE.search(line))
+            name_of = uses.group(1).split("@", 1)[0].lower() if uses else ""
+            found = name_of in PUBLISH_ACTIONS
+            if name_of in PUBLISH_PUSH_ACTIONS:
+                found = any(re.match(r"\s*push\s*:\s*['\"]?(?:true|\$\{\{)", item) for item in step_of(lines, index))
+            if running:
+                found = found or any(PUBLISH_RE.search(part) and "--dry-run" not in part for part in re.split(r"[;&|]", line))
                 builds = builds or bool(BUILD_RE.search(line))
             if found and not publishes:
                 publishes = index + 1

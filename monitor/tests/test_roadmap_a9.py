@@ -1,8 +1,11 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """Offline tests of A9 (the GitHub Roadmap boards and whether they are alive). Run:  py -3 -m unittest discover -s tests -v"""
+import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 import _testenv  # noqa: F401
 from datetime import datetime, timezone
 from pathlib import Path
@@ -142,6 +145,55 @@ class Definitions(unittest.TestCase):
         defs, error = rm.defs_summary(Path("Z:/nowhere"))
         self.assertEqual(defs, {})
         self.assertIn("roadmap_defs.py", error)
+
+
+class DefinitionsAreData(unittest.TestCase):
+    DEFS = """
+import os
+def _status(status, blocked_by="None"):
+    return {"status": status, "blocked_by": blocked_by}
+def _item(title, status="Backlog"):
+    \"\"\"A card.\"\"\"
+    return {"title": title, "status": status}
+ITEMS = (_item("a"), _item("b", status="Done")) + (_item("c"),)
+UPDATES = {"a": _status("Done")}
+ROADMAPS: dict = {"urtc": {"title": "URTC Roadmap", "items": ITEMS, "status_updates": UPDATES}}
+open(os.environ["A9_MARK"], "w").close()
+"""
+    SEED = """
+def _item(title, status="Backlog"):
+    return {"title": title, "status": status}
+SEED_ITEMS = (_item("x"), _item("y"))
+def apply_status_updates(items, updates):
+    for item in items:
+        pass
+SEED_ITEMS = apply_status_updates(SEED_ITEMS, {"x": {"status": "Done"}})
+open(os.environ["A9_MARK"], "w").close()
+"""
+
+    def test_the_definitions_are_read_without_running_them(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tools = Path(folder) / "tools"
+            tools.mkdir()
+            (tools / "roadmap_defs.py").write_text(self.DEFS, encoding="utf-8")
+            (tools / "seed_ecosystem_roadmap.py").write_text(self.SEED, encoding="utf-8")
+            mark = Path(folder) / "ran"
+            with mock.patch.dict(os.environ, {"A9_MARK": str(mark)}):
+                found, error = rm.defs_summary(folder)
+            self.assertFalse(mark.exists(), "nothing of the files runs")
+            self.assertIsNone(error)
+            self.assertEqual(found["urtc"], {"title": "URTC Roadmap", "cards": 3, "status": {"Done": 2, "Backlog": 1}})
+            self.assertEqual(found["hydra-umc"]["status"], {"Done": 1, "Backlog": 1})
+
+    def test_a_definition_that_is_not_data_is_said(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tools = Path(folder) / "tools"
+            tools.mkdir()
+            (tools / "roadmap_defs.py").write_text("ROADMAPS = __import__('os').environ\n", encoding="utf-8")
+            (tools / "seed_ecosystem_roadmap.py").write_text("SEED_ITEMS = ()\n", encoding="utf-8")
+            found, error = rm.defs_summary(folder)
+            self.assertEqual(found, {})
+            self.assertTrue(error)
 
 
 if __name__ == "__main__":

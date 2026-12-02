@@ -32,6 +32,18 @@ Dos herramientas de línea de comandos, opcionales. El monitor no necesita ning�
 
 Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes en la pestaña Ajustes (subpestaña del linter de workflows) o con `lint.rules.<rule>.enabled`. Solo leen el texto de los ficheros de workflow: no llaman a nada ni escriben nada. Enciende las que te importen y calla un hallazgo concreto con `# monitor-lint: ignore <rule>`.
 
+`--use-settings`: aplica los ajustes de lint de actions_monitor.json (reglas opcionales, listas, exclusiones); sin ella la orden usa los valores por defecto.
+
+`--log FILE`: lee el registro de una ejecución (un fichero, o - para la entrada estándar) con las reglas que leen registros; necesita --use-settings y la regla activada; repítela para varios registros
+
+`--ledger FILE`: fichero donde se recuerdan los commits de las etiquetas y ramas vistas en los registros (la regla mutable_ref_moved lo necesita); sustituye a lint.ledger_file
+
+`--oidc-inventory`: lista, en JSON, los trabajos de los workflows que toman credenciales de la nube por OIDC, con el sujeto que debe aceptar la política de confianza (no se comprueba ni se pregunta nada)
+
+`--make-lock PATH`: imprime el fichero de bloqueo (.github/workflows.lock.json) de los workflows de RUTA: el commit de cada acción sale de su referencia, de los registros dados con --log o, con --resolve, de GitHub
+
+`--resolve`: con --make-lock, pregunta a GitHub el commit y el número de repositorio de las referencias que nada más resuelve (dentro del tope de llamadas; nunca en un equipo aislado)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caracteres invisibles o bidireccionales en el fichero. Bórralos: el fichero debe leerse igual para una persona que para el corredor.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un corredor autoalojado ejecuta pull requests de forks. Usa un corredor de GitHub para las pull requests, o exige aprobación y usa corredores desechables.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una clave de caché usa texto que controla un fork. Forma la clave con los ficheros de bloqueo y el sistema, nunca con la rama o el título de una pull request.
@@ -77,7 +89,7 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): dos pasos de un trabajo tienen el mismo id. Da a cada paso su propio id.
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): una programación que GitHub no puede cumplir tal como está escrita. Usa cinco campos válidos y deja al menos cinco minutos entre ejecuciones.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): una acción popular en una versión que usa un Node retirado. Pasa a una versión mayor actual de la acción.
-- `typosquat_action` (`lint.rules.typosquat_action.enabled`): el propietario de la acción se diferencia en una letra de uno popular. Comprueba el propietario letra a letra antes de fiarte.
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): el propietario o el nombre de la acción se diferencia en una letra de uno popular. Comprueba el propietario y el nombre letra a letra antes de fiarte.
 - `forbidden_action` (`lint.rules.forbidden_action.enabled`): una acción que tus listas no permiten. Usa una acción permitida o añádela a lint.actions.allowed tras revisarla. (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): una ejecución con privilegios o que publica escribe en la caché. Ahí solo lee la caché (cache-mode: read o lookup-only: true), o no la uses.
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): un workflow o un trabajo sin nombre. Ponle un nombre que diga lo que hace.
@@ -87,6 +99,27 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): el propietario de la acción ya no existe o el repositorio cambió de nombre. Comprueba quién responde hoy con ese nombre y fija el repositorio real a un commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): el commit fijado no es la versión que dice su comentario. Fija el commit de esa etiqueta o corrige el comentario.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): el commit fijado no está en una etiqueta, punta de rama ni en la rama principal. Puede existir solo en un fork: fija el commit de una etiqueta publicada.
+- `false_green` (`lint.rules.false_green.enabled`): un verde que puede mentir: una orden, una opción o un trabajo final que ignora el fallo. Deja que el fallo llegue al resultado del paso, o lee el resultado de los trabajos que necesita.
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): un workflow que publica guarda sus artefactos el tiempo por defecto. Pon retention-days en cada artefacto que subas.
+- `image_registry` (`lint.rules.image_registry.enabled`): un workflow que publica envía o inicia sesión en un registro de imágenes no permitido. Usa un registro permitido o añade este a lint.allowed_registries.
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): ningún propietario de código revisa los cambios de los workflows. Da un propietario a .github/ en CODEOWNERS y exige su revisión.
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): un workflow fusiona las PR de un bot sin esperar las comprobaciones ni limitar la actualización. Usa auto-merge con comprobaciones obligatorias, nunca --admin, y limítalo por tipo de actualización.
+- `moving_tag` (`lint.rules.moving_tag.enabled`): una acción se nombra con una etiqueta o rama que se mueve por diseño. Fíjala a un commit o, al menos, a una versión publicada.
+- `tag_pin` (`lint.rules.tag_pin.enabled`): todo por digest: una acción no está fijada a un commit. Fíjala a un commit; apunta en lint.tag_required las acciones que exigen etiqueta.
+- `package_registry` (`lint.rules.package_registry.enabled`): un gestor de paquetes del repositorio tiene un ajuste de registro inseguro. Usa https, toma los tokens del entorno y un solo índice.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): un fichero del repositorio ejecuta código al instalar los paquetes. Revisa qué ejecuta e instala sin scripts donde puedas.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): el gestor de paquetes toma una versión nada más publicarse. Pon una antigüedad mínima de publicación en su configuración.
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): falta un fichero de bloqueo o un paquete suyo no tiene suma de comprobación. Guarda un lockfile con suma para cada paquete, descargado por https.
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): hay un binario compilado guardado en el repositorio. Compílalo en CI o apúntalo en lint.allowed_binaries con su sha256.
+- `sts_policy` (`lint.rules.sts_policy.enabled`): una política de octo-sts es demasiado amplia, concede escritura o falta para un workflow que la pide. Pon un subject exacto, concede lo justo y guarda una política por cada identidad usada.
+- `self_repository` (`lint.rules.self_repository.enabled`): un workflow llama a su propio repositorio por nombre completo y referencia. Usa la forma local ./ruta para ejecutar el mismo commit.
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot propone versiones nada más publicarse. Añade un cooldown a cada ecosistema de dependabot.yml.
+- `evil_merge` (`lint.rules.evil_merge.enabled`): un commit de fusión cambia un fichero en el que no había conflicto. Mira qué añadió la fusión y lleva los cambios reales a un commit revisado.
+- `compromised_action` (`lint.rules.compromised_action.enabled`): una acción que se sabe que fue comprometida. Fíjala a un commit revisado por ti o sustitúyela, y rota los secretos que sus ejecuciones pudieron leer.
+- `advisory_action` (`lint.rules.advisory_action.enabled`): la versión de una acción tiene un aviso de seguridad publicado. Pasa a la versión corregida que indica el aviso y rota los secretos si lo pide.
+- `composite_action` (`lint.rules.composite_action.enabled`): una acción compuesta usa, por dentro, una acción sin fijar. Elige una acción que fije lo que usa o pídeselo a su autor.
+- `fresh_action` (`lint.rules.fresh_action.enabled`): una versión de una acción publicada hace pocos días. Espera a que pase el periodo de enfriamiento y fíjala por commit.
+- `missing_action` (`lint.rules.missing_action.enabled`): la referencia no contiene ninguna acción, o el repositorio de la acción se movió. Pon el propietario y repositorio actuales y una referencia que tenga action.yml.
 - `lint.scripts.enabled`: con `hidden_unicode` activa, se leen también los scripts que ejecutan los workflows y los de `.github`.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nada mantiene al día las actions del repositorio. Añade una entrada github-actions en .github/dependabot.yml, o usa Renovate.
 - `unknown_key` (`lint.rules.unknown_key.enabled`): una clave que GitHub no conoce en ese sitio. Revisa la ortografía y la sangría de la clave.
@@ -111,6 +144,42 @@ Reglas opcionales sobre ataques reales, todas apagadas hasta que las enciendes e
 - `shellcheck` (`lint.rules.shellcheck.enabled`): hallazgo de shellcheck (instalado en este equipo). Sigue la explicación del código de shellcheck.
 - `--startup` ayuda con una ejecución que no arrancó (STARTUP_FAILURE): corren solo las reglas de validez, todas activas.
 - `lint.strict_config.enabled`: las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): el digest de la imagen es el de una plataforma, no el del índice de su etiqueta. Fija el digest del índice (el de la etiqueta) para que cada arquitectura encuentre su imagen.
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): la etiqueta de la imagen apunta ahora a otra imagen, o el registro ya no tiene ese digest. Vuelve a leer el digest de la etiqueta y actualiza la fijación, o elige una imagen que siga existiendo.
+- `executed_sha` (`lint.rules.executed_sha.enabled`): una ejecución descargó una acción por etiqueta o rama: el registro dice qué commit ejecutó de verdad. Fija la acción al commit indicado, con la versión como comentario, y revisa ese commit una vez.
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): una etiqueta o rama se resolvió a otro commit distinto del de la última vez que se leyó una ejecución. Trátalo como un posible ataque: compara los dos commits, fija el que revisaste y rota los secretos que esas ejecuciones pudieron leer.
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): una ejecución no encontró una acción: el registro dice por qué (una referencia que no existe, un repositorio que se movió o desapareció). Pon el propietario y repositorio actuales (el registro o GitHub dicen adónde fue) y una referencia que exista; si desapareció, sustituye la acción.
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): una ejecución no pudo canjear su token OIDC con la nube: el registro dice qué proveedor y qué tipo de fallo. Revisa tres cosas a la vez: id-token: write en el trabajo, la audiencia y el sujeto de la política de confianza (el registro muestra el que se envió).
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): un trabajo toma credenciales de la nube por OIDC con un sujeto que es solo una rama o una pull request, no un entorno. Dale al trabajo un entorno con revisores obligatorios y haz que la política de confianza acepte solo repo:PROPIETARIO/REPO:environment:NOMBRE.
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): una acción envía datos de la ejecución a un servicio de su autor. Asegúrate de que ese destino sea una decisión tuya: lee qué envía y anota las acciones que aceptas en lint.phone_home_allowed.
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): falta el fichero de bloqueo de los workflows, o no coincide con lo que usan los workflows. Crea .github/workflows.lock.json con lint-workflows --make-lock, revísalo en una pull request y renuévalo cuando cambie una acción.
+  Clases (`kind`): `no_token_permission`, `trust_denied`, `provider_missing`, `audience_mismatch`, `permission_denied`, `token_expired`; el proveedor (aws, azure, gcp, octo-sts) y el sujeto que envió la ejecución van en el detalle.
+
+
+## Acciones que envían datos (tabla incluida de `phone_home_action`)
+
+| Acción | Host | Qué se envía | Licencia | Fuente |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | lo que la ejecución hace en la red y en sus ficheros, para la página Insights del servicio | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | los informes de cobertura y los datos del commit | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | los datos de cobertura de las pruebas | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | la versión y, si se pide, los mapas de código fuente | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | los resultados del análisis, solo con `publish_results: true` | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+La licencia es la que GitHub indica para el repositorio de la acción; la fuente es su página. La tabla es una lista de casos conocidos, no un análisis: de una acción que no está no se dice que sea limpia.
+
+
+## Fichero de bloqueo de workflows (`workflow_lockfile`)
+
+El fichero es `.github/workflows.lock.json` (JSON, como máximo 512 KiB). `lint-workflows --make-lock RUTA` imprime uno; guárdalo en el repositorio y revísalo como código. El formato de este fichero es provisional y propio hasta que exista uno oficial.
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` es 1. `locked_at` es el día en que se hizo o renovó. Cada clave de `actions` es el texto de `uses:` tal como está escrito (en minúsculas; con la ruta de una acción en una carpeta y de un workflow reutilizable). `sha` es el commit que significaba la referencia. `repo_id` (opcional) es el número del repositorio: sobrevive a un cambio de nombre y cambia cuando otra persona borra el repositorio y lo vuelve a crear.
+
+La regla señala: `missing` (hay acciones externas y no hay fichero), `unreadable`, `unlocked` (un `uses:` que no está en el fichero), `sha_mismatch` (una referencia que es un commit dice otro commit), `bad_entry`, `stale` (más antiguo que `lint.lock_max_age_days`), `unowned` (CODEOWNERS no cubre el fichero) y, preguntando a GitHub dentro de `lint.online.max_calls`, `repo_changed` o `repo_gone` (el número del repositorio no es el del fichero).
 
 ## Regla `container_input_name`: entradas con guion en una acción de contenedor
 

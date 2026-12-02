@@ -33,8 +33,11 @@ def _gh(owner, repo, tail=""):
 
 
 def _a1(s, owner, t):
-    rows = [_row(r.get("repo"), f"{r.get('name')} {r.get('status')} {int(r.get('seconds') or 0) // 60} min", r.get("url"), "bad", f"stuck:{r.get('name')}") for r in s.get("stuck") or []]
-    rows += [_row(i.get("repo"), f"#{i.get('number')} {i.get('title')}", i.get("url"), "bad", f"issue:{i.get('number')}") for i in s.get("issues") or []]
+    rows = [_row(r.get("repo"), f"{r.get('name')} {r.get('status')} {int(r.get('seconds') or 0) // 60} min", r.get("url"), "bad", f"stuck:{r.get('name')}") for r in s.get("stuck") or [] if not r.get("congested")]
+    jam = s.get("congestion")
+    if jam:      # one row for the whole queue, at the level "watch": GitHub Actions is saturated, it is not a build that failed
+        rows.append(_row("GitHub Actions", t("ui.a1_congestion", runs=jam.get("runs"), repos=jam.get("repos"), minutes=jam.get("oldest_minutes")), "", "warn", "congestion", ref="congestion"))
+    rows += [_row(i.get("repo"), f"#{i.get('number')} {i.get('title')}" + (" - " + t("ui.a1_side_run") if i.get("side_run") else ""), i.get("url"), "warn" if i.get("side_run") else "bad", f"issue:{i.get('number')}") for i in s.get("issues") or []]
     return rows, t("ui.sc_findings", n=len(rows)) if rows else t("ui.sc_none")
 
 

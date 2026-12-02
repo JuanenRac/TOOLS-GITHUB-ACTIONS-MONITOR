@@ -122,4 +122,5 @@ OpenTelemetry 导出的两个开关（`otlp.*`，默认均关闭）让 trace 在
 - **权限诊断**（`github_actions.preflight`，开启）：规划前以无副作用的方式询问凭据能否执行（有写权限，且未被排除在可推送到该分支的名单之外）；不能则带着原因拒绝。
 - **只有一个写入者**（`github_actions.writer_lock`，开启）：本机上第一个执行操作的监视器获得锁；其余监视器以及用 `--profile qa` 启动的监视器都是拒绝一切操作的观察者。 该配置还会监听另一个端口（常规端口加 100，除非给出 `--port`；设置 `MONITOR_PROFILE=qa` 后命令行也会遵循），并把 ETag 缓存放在结束时删除的临时文件中。
 - **流随会话结束**：实时流每隔 `auth.stream_revalidate_min` 分钟（10）重新检查其会话，会话被撤销或过期、用户被删除或角色不再允许时即结束。
+- **只读用户与私有仓库**（`auth.hide_private_from_viewers`，关闭）：启用团队模式后，viewer 角色的用户永远看不到私有仓库，也看不到可见性未读取的仓库。每个响应与套接字之间的一个过滤器对所有路由生效（数据、流量、哨兵、实时流、屏幕、报告、带版本的 API 和数据流）：名称被替换为 `private-` 加六个字母，该仓库的记录被丢弃，指名它的请求返回 404，无法过滤的 PDF 或下载会被拒绝。维护者和管理员始终看到全部。
 - **不被收录**（`listen.noindex`，开启）：每个响应都带有 `X-Robots-Tag: noindex, nofollow`，且 `/robots.txt` 禁止一切。doctor 的暴露检查会说明网络模式是否有 TLS 和登录，并提醒对任何人开放的页面可能被标记为钓鱼：请勿公开。在 Caddy 或 Cloudflare Tunnel 之后请设置 `listen.proxy_public_host`：在 HTTPS 下该不带端口的名称是唯一额外接受的主机。

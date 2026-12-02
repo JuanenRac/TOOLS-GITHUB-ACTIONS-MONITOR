@@ -38,19 +38,44 @@ def _without_sessions(records):
     return {kind: rows for kind, rows in (records or {}).items() if kind not in NOT_KEPT}
 
 
-def _dump_lines(storage, payload_filter=None, only_account=None):
+def _without_password_hashes(records):
+    """The records with no password hash in the users: what a copy that is not encrypted carries."""
+    users = records.get("users")
+    if not users:
+        return records
+    return {**records, "users": {name: {**row, "data": {k: v for k, v in row["data"].items() if k != "hash"}} for name, row in users.items()}}
+
+
+def _with_held_hashes(records, storage):
+    """For a restore: a user that comes without its hash keeps the one the storage already holds; with none, it is left out (a user nobody can sign in as would close the creation of the first administrator)."""
+    users = records.get("users")
+    if not users:
+        return records
+    kept = {}
+    for name, row in users.items():
+        if not row["data"].get("hash"):
+            held = storage.get_record("users", name)
+            if not (held and held.get("hash")):
+                continue
+            row = {**row, "data": {**row["data"], "hash": held["hash"]}}
+        kept[name] = row
+    return {**records, "users": kept}
+
+
+def _dump_lines(storage, payload_filter=None, only_account=None, password_hashes=False):
     for account_id in storage.list_accounts():
         if only_account is not None and account_id != only_account:
             continue
         payload = storage.export_account(account_id)
         yield json.dumps({"account": account_id, "payload": payload_filter(account_id, payload) if payload_filter else payload}, ensure_ascii=False, sort_keys=True)
-    yield json.dumps({"records": {} if only_account is not None else _without_sessions(storage.export_records())}, ensure_ascii=False, sort_keys=True)      # a package of one account carries no users
+    records = {} if only_account is not None else _without_sessions(storage.export_records())      # a package of one account carries no users
+    yield json.dumps({"records": records if password_hashes else _without_password_hashes(records)}, ensure_ascii=False, sort_keys=True)
 
 
-def write_package(storage, dest, fmt=FORMAT, payload_filter=None, extra_members=None, level=6, info=None, only_account=None):
+def write_package(storage, dest, fmt=FORMAT, payload_filter=None, extra_members=None, level=6, info=None, only_account=None, password_hashes=False):
     """Writes the package of `storage` to the file `dest` (a .zip, replaced atomically) and returns its manifest. `payload_filter(account_id, payload)` may clean the payload of every account before
     it is written; `extra_members` ({name: bytes}) are written next to the dump (format 2) and `info` is merged into the manifest. With `only_account` the package holds that account alone
-    and no global record (no user), and the manifest says `scope: account`."""
+    and no global record (no user), and the manifest says `scope: account`. The password hashes of the users travel only with `password_hashes`, which is for a package that is going to be encrypted."""
     if only_account is not None:
         base.check_account(only_account)
         if only_account not in storage.list_accounts():
@@ -62,7 +87,7 @@ def write_package(storage, dest, fmt=FORMAT, payload_filter=None, extra_members=
     try:
         with zipfile.ZipFile(tmp, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=level) as bundle:
             with bundle.open(DUMP, mode="w", force_zip64=True) as member:
-                for line in _dump_lines(storage, payload_filter, only_account):
+                for line in _dump_lines(storage, payload_filter, only_account, password_hashes):
                     data = (line + "\n").encode("utf-8")
                     member.write(data)
                     digest.update(data)
@@ -254,5 +279,5 @@ def restore_backup(path, storage, force=False, only_account=None, payload_filter
                     restored["events"] += len(parsed["payload"].get("events") or [])
                     restored["ids"].append(parsed["account"])
                 elif only_account is None:
-                    storage.import_records(_without_sessions(parsed["records"]))      # also for a backup made before sessions were left out
+                    storage.import_records(_with_held_hashes(_without_sessions(parsed["records"]), storage))      # also for a backup made before sessions were left out
     return restored

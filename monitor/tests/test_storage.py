@@ -207,7 +207,7 @@ class Contract:
         self.assertEqual(target.list_accounts(), ["alpha", "beta"])
         for name in ("alpha", "beta"):
             self.assertEqual(target.export_account(name), self.storage.export_account(name))
-        kept = {kind: rows for kind, rows in self.storage.export_records().items() if kind != "sessions"}
+        kept = {kind: ({n: r for n, r in rows.items() if (r.get("data") or {}).get("hash")} if kind == "users" else rows) for kind, rows in self.storage.export_records().items() if kind != "sessions"}      # a user without a hash is not restored: nobody could sign in as it
         self.assertEqual({kind: rows for kind, rows in target.export_records().items() if kind != "sessions"}, kept)
         self.assertEqual(target.export_records()["sessions"], {}, "the sessions are not in a backup")
         with self.assertRaises(base.StorageError):      # not over data that is already there

@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "Nascondi log",
  "ui.follow.log_empty": "Questo passaggio non ha righe.",
  "ui.follow.log_unavailable": "Il log non è leggibile ora.",
+ "ui.follow.log_denied": "Solo un maintainer o un amministratore può leggere il log di un passaggio.",
  "ui.follow.reading": "Lettura…",
  "ui.follow.read_at": "Dati letti alle {time}",
  "ui.follow.resume_at": "rilegge alle {time}",

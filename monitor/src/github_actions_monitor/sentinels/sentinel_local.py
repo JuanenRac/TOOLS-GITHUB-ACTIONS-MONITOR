@@ -42,6 +42,8 @@ from github_actions_monitor.sentinels import readiness
 from github_actions_monitor.delivery import mainsource
 from github_actions_monitor.data_pipeline import paging
 from github_actions_monitor.data_pipeline import redrule
+from github_actions_monitor.data_pipeline import alert_noise
+from github_actions_monitor.data_pipeline import stuckrule
 from github_actions_monitor.data_pipeline import fork_ci
 from github_actions_monitor.data_pipeline import trend_day
 from github_actions_monitor.data_pipeline import upstream
@@ -82,7 +84,7 @@ SCHEDULE_DISABLE_DAYS = 60      # GitHub switches the scheduled workflows of a P
 DEFAULTS = {
     "audit_files": dict(DEFAULT_AUDIT_FILES),
     "enabled": True, "refresh_seconds": 900, "alerts_hot_seconds": 900, "alerts_cold_seconds": 3600,
-    "hygiene_seconds": 21600, "max_calls_per_tick": 70, "budget_per_hour": 600, "workers": 8, "deadline_s": 30,
+    "hygiene_seconds": 21600, "hygiene_flawed_seconds": 1800, "max_calls_per_tick": 70, "budget_per_hour": 600, "workers": 8, "deadline_s": 30,
     "trend_green_pct": 90, "trend_health": 70, "trend_quota_pct": 80,      # the lines of the daily trend: share of green workflows and health below which the line is crossed, share of the API quota above which it is
     "candidate_days": 2.0, "schedule_countdown_after_days": 45, "pending_sign_hours": 24, "notify_command": [], "candidate_min_entries": 5, "stale_pr_days": 7, "hot_hours": 3,
     "required_files": [["README.md"], ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-APACHE", "LICENSE-MIT", "COPYING"], ["CHANGELOG.md"], ["SECURITY.md"]],
@@ -124,6 +126,12 @@ DEFAULTS = {
 }
 
 
+def perms_flawed(perms):
+    """True when the last reading of the permissions of a repository shows something to fix (the pinning to a full commit not required, or workflows disabled)."""
+    p = perms or {}
+    return p.get("sha_pinning_required") is False or bool(p.get("wf_disabled") or p.get("wf_manual"))
+
+
 def sentinel_config(config):
     merged = dict(DEFAULTS)
     value = (config or {}).get("sentinel")
@@ -135,10 +143,14 @@ def sentinel_config(config):
     days = merged.get("schedule_countdown_after_days")
     if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days < SCHEDULE_DISABLE_DAYS:
         merged["schedule_countdown_after_days"] = DEFAULTS["schedule_countdown_after_days"]      # days without a push before the countdown of the scheduled workflows is shown
+    flawed = merged.get("hygiene_flawed_seconds")
+    if not isinstance(flawed, int) or isinstance(flawed, bool) or not 0 <= flawed <= 604800:
+        merged["hygiene_flawed_seconds"] = DEFAULTS["hygiene_flawed_seconds"]      # 0 = the same time for every repository
     merged["surface"] = surface.settings(config)   # merged key by key: a partial block keeps the defaults of the rest
     merged["hygiene"] = hygiene_settings(config)
     merged["readiness"] = readiness.settings(config)
     merged["upstream"] = upstream.settings(config)      # follow the original repository of each fork (off by default)
+    merged["noise"] = stuckrule.settings(config)      # ci.stuck: the grouping of a saturated queue and the issues of a manual attempt on a side branch
     merged["ci_scope"] = workflow_scope.settings(config)      # reusable workflows out of the failure lists and the list of orphans (both off by default)
     return merged
 
@@ -945,6 +957,12 @@ def compute_snapshot(inp):
     rate = data.get("rate")
     stuck = [{"repo": r["repo"], "name": r["name"], "seconds": r["seconds"], "url": r["url"], "status": r["status"], "reason": r.get("stuck_reason") or "build", "limit_minutes": r.get("stuck_limit")} for r in data.get("active", []) if r.get("stuck")]
     issues = [{"repo": i["repo"], "number": i["number"], "title": i["title"][:120], "url": i["url"], "labels": i["labels"], "created": i.get("created")} for i in data.get("issues", [])]
+    noise = cfg.get("noise") or stuckrule.settings({})
+    jam = alert_noise.congestion(stuck, noise["congestion_repos"])      # many repositories wait in the queue at once: GitHub Actions is saturated, one notice and not one alert per repository
+    stuck = alert_noise.mark_congested(stuck, jam)
+    side = alert_noise.side_run_issues(issues, runs_by_repo, branches, noise["side_run_window_minutes"], surface.workflow_in_title, surface.ISSUE_RUN) if noise["side_run_issues"] else set()
+    for issue in issues:
+        issue["side_run"] = (issue["repo"], issue["number"]) in side
     ttl = float(cfg.get("a2_resolve_ttl_seconds") or 0)
     resolved = inp.get("a2_resolved") or {}
     extra = a2_resolved_runs(resolved, branches, now.timestamp(), ttl)
@@ -1039,7 +1057,7 @@ def compute_snapshot(inp):
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "enabled": True, "loading": inp.get("loading", ""),
         "cache_age_seconds": inp.get("cache_age"), "reduced": reduced, "language": i18n.language(), "repos": len(repos), "ecosystems": {r: eco.get(r, "other") for r in repos},
         "rate": rate, "min_rate": cfg["min_rate_remaining"], "errors": errors, "ai": inp.get("ai"),
-        "a1": {"stuck": stuck, "issues": issues, "stuck_minutes": data.get("stuck_minutes"), "ghosts": list(data.get("ghosts") or [])[:200],
+        "a1": {"stuck": stuck, "issues": issues, "congestion": jam, "stuck_minutes": data.get("stuck_minutes"), "ghosts": list(data.get("ghosts") or [])[:200],
                "ghost_days": ((data.get("figures") or {}).get("ghost_days"))},
         "a2": {"red": red, "disabled_by_hand": [{"repo": r["repo"], "workflow": r["workflow"]} for r in disabled_apart][:200], "groups": causes.groups(red), "workflows_checked": sum(1 for r in repos for _ in {workflow_key(x) for x in runs_by_repo.get(r, []) if not redrule.is_dynamic(x)}),
                "services": redrule.service_rows([x for r in repos for x in runs_by_repo.get(r, [])])[:200],
@@ -1075,7 +1093,9 @@ def compute_snapshot(inp):
     att = (inp.get("surface_glob") or {}).get("attestation") or {}
     for q in queue:   # existence of the build attestation (no signature check): True | False | "unknown" | None = not looked up
         q["attestation"] = att.get(f"{q['repo']}|{q.get('run_id')}")
-    s["a1"]["level"] = "bad" if (stuck or issues) else "ok"
+    real_stuck = [r for r in stuck if not r.get("congested")]
+    real_issues = [i for i in issues if not i.get("side_run")]
+    s["a1"]["level"] = "bad" if (real_stuck or real_issues) else ("warn" if (stuck or issues) else "ok")      # a saturated queue and a side-branch attempt are watched, not failures
     # unknown is not green: a repository with no run data at all could not be checked
     s["a2"]["level"] = "bad" if red else ("unknown" if (s["a2"]["unchecked"] or (cfg.get("a2_full_sample_unknown", True) and s["a2"]["inconclusive"])) else "ok")
     s["a3"]["level"] = "bad" if (s["a3"]["secret_total"] or s["a3"]["high_repos"]) else ("warn" if (s["a3"]["codeql_total"] or s["a3"]["dependabot_total"]) else "ok")
@@ -1341,7 +1361,7 @@ class Sentinel:
     def _action_health(self, cfg):
         """The look-up of archived and unmaintained actions for this scan of the linter (rule `archived_action`, information only), or None when the rule is off. Reading costs calls of the shared allowance:
         the reads of a scan are capped by `lint.maintenance.max_calls_per_tick`, by the hourly budget of the Sentinel and by the same gate of the allowance as A10; without budget only what is already known is used."""
-        if not any((cfg["rules"].get(r) or {}).get("enabled") for r in ("archived_action", "repo_jacking", "ref_version_mismatch", "impostor_commit")):
+        if not any((cfg["rules"].get(r) or {}).get("enabled") for r in ("archived_action", "repo_jacking", "ref_version_mismatch", "impostor_commit", "image_index_digest", "image_stale_digest")):
             return None
         mine = cfg["maintenance"]
         if self.action_health is None:
@@ -1470,7 +1490,8 @@ class Sentinel:
 
     def _perms_due(self):
         now = time.time()
-        due = [r for r in self.repo_info if now - (self.perms.get(r) or {}).get("at", 0) > self.cfg["hygiene_seconds"]]
+        flawed = self.cfg.get("hygiene_flawed_seconds") or self.cfg["hygiene_seconds"]      # a repository with a finding is read again sooner: the fix shows up in minutes, not hours
+        due = [r for r in self.repo_info if now - (self.perms.get(r) or {}).get("at", 0) > (flawed if perms_flawed(self.perms.get(r)) else self.cfg["hygiene_seconds"])]
         return sorted(due, key=lambda r: (self.perms.get(r) or {}).get("at", 0))      # the ones never read first, then the oldest: a repository that fails does not keep its place at the head of the batch
 
     def _fetch_perms(self, repo):

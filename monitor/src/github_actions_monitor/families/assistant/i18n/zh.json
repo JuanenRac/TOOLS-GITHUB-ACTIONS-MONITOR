@@ -3,7 +3,7 @@
  "_license": "GPL-3.0-or-later - see LICENSE",
  "ui.cfg_b_ai_extras": "提议、聊天、检索与报告",
  "cfg.f.ai.assistant.can_propose": "助手可以提议操作",
- "cfg.h.ai.assistant.can_propose": "默认关闭。提议绝不会自行执行：两个及以上用户时需要两人；单人时需输入提议的代码。",
+ "cfg.h.ai.assistant.can_propose": "默认关闭。提议绝不会自行执行，须由人批准。ai.actions.second_person = other_user（默认）时需要提问者以外的用户，因此只有一个用户时无法批准；same_user_again 时同一人在等待一段时间后再次确认（若是唯一用户，还需输入提议的代码）。",
  "cfg.f.ai.chat.enabled": "与 AI 自由聊天",
  "cfg.h.ai.chat.enabled": "AI 只能用助手的工具读取。预算与脱敏与其他 AI 用途相同。",
  "cfg.f.ai.rag.enabled": "用本地嵌入模型查找相似告警",

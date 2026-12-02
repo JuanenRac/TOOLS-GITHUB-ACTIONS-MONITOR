@@ -185,7 +185,8 @@ def auto_rerun(config, owner, runs, run_gh, now=None, account=""):
         return []
     now = time.time() if now is None else now
     tried = []
-    with LOCK, locks.os_lock(state_file(account)):
+    chosen = []
+    with LOCK, locks.os_lock(state_file(account)):      # first the decision and the note "sending", fast and without the network
         data = load(account)
         done = data["rerun"]
         room = AUTO_PER_HOUR - sum(1 for v in done.values() if now - v.get("at", 0) < 3600)
@@ -194,13 +195,21 @@ def auto_rerun(config, owner, runs, run_gh, now=None, account=""):
             if not save(data, account):      # what cannot be remembered is not sent: the next cycle would send it again, and again
                 del done[str(run["id"])]
                 break
-            item, why = ghactions.plan(config, owner, "rerun_failed", run.get("repo"), run.get("id"), reason="automatic single re-run of an infrastructure failure (teamwork.auto_rerun)",
-                                       operator="monitor (automatic)", run_gh=run_gh)
-            result = ghactions.execute(config, item["id"], run_gh) if item else {"ok": False, "status": why}
-            done[str(run["id"])] = {"at": now, "repo": run.get("repo"), "workflow": run.get("name"), "status": result["status"]}      # whatever happened, this run is never tried again
-            tried.append(run["id"])
-        data["rerun"] = dict(sorted(done.items(), key=lambda kv: kv[1].get("at", 0))[-500:])
-        save(data, account)
+            chosen.append(run)
+    results = {}
+    for run in chosen:      # then the calls to GitHub, outside the lock: the hook of a runner waits for that lock and must not wait for the network
+        item, why = ghactions.plan(config, owner, "rerun_failed", run.get("repo"), run.get("id"), reason="automatic single re-run of an infrastructure failure (teamwork.auto_rerun)",
+                                   operator="monitor (automatic)", run_gh=run_gh)
+        results[run["id"]] = ghactions.execute(config, item["id"], run_gh) if item else {"ok": False, "status": why}
+        tried.append(run["id"])
+    if chosen:
+        with LOCK, locks.os_lock(state_file(account)):
+            data = load(account)
+            done = data["rerun"]
+            for run in chosen:      # whatever happened, this run is never tried again
+                done[str(run["id"])] = {"at": now, "repo": run.get("repo"), "workflow": run.get("name"), "status": results[run["id"]]["status"]}
+            data["rerun"] = dict(sorted(done.items(), key=lambda kv: kv[1].get("at", 0))[-500:])
+            save(data, account)
     return tried
 
 

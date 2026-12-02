@@ -136,7 +136,7 @@ class UnsignedRelease(signing.base.Base):
     def test_an_unsigned_release_with_an_older_number_cannot_carry_a_signed_version(self):
         root = signing.base.make_install(self.tmp / "i", "2.0.4", signing.base.config_from_defaults("2.0.8"))
         before = signing.base.tree_hash(root)
-        up = mu.Updater(root, signing.SignedSource({"2.1.9": self.zip_of("2.2.0")}, seed=None), backups=self.tmp / "copies", env={}, probe=signing.base.NO_MONITOR, keys=(signing.PUBLIC,))
+        up = mu.Updater(root, signing.SignedSource({"2.1.9": self.zip_of("2.2.0")}, seed=None), backups=self.tmp / "copies", env={}, probe=signing.base.NO_MONITOR, keys=(signing.PUBLIC,), allow_unsigned=True)
         plan = up.plan("2.1.9", {})
         self.assertEqual(({c["code"]: c["severity"] for c in plan["checks"]}.get("sig_missing"), plan["blocked"]), ("block", True))
         self.assertFalse(up.apply("2.1.9", {})["ok"])

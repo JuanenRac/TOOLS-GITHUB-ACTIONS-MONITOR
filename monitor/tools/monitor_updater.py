@@ -60,6 +60,21 @@ SIG_NAME = "SHA256SUMS.ed25519.sig"      # the detached Ed25519 signature of SHA
 SIGNED_FROM = "2.2.0"
 #: the public keys of the project that sign a release (raw Ed25519, hex). The same values as security/keyring.py; a test keeps them equal.
 RELEASE_KEYS = ("380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272",)
+#: the end of a key, for a rotation: {public key: {"expires": "YYYY-MM-DD" or "", "revoked": False}}. A key that is not here (or whose entry is empty) never ends. Written by the release that retires
+#: the key, next to the new key added to RELEASE_KEYS; a test keeps it equal to the `expires` and `revoked` fields of security/keyring.py.
+RELEASE_KEY_LIMITS = {}
+
+
+def release_keys(today=None):
+    """The keys of RELEASE_KEYS that still count: not revoked and not past their `expires` day (the whole day counts)."""
+    today = (today or datetime.now(timezone.utc).date()).isoformat()
+    out = []
+    for key in RELEASE_KEYS:
+        limit = RELEASE_KEY_LIMITS.get(key) or {}
+        if limit.get("revoked") is True or (limit.get("expires") and str(limit["expires"]) < today):
+            continue
+        out.append(key)
+    return tuple(out)
 TOP = "github_actions_monitor"
 BACKUPS_NAME = "update_backups"
 HISTORY_NAME = "update_history.jsonl"
@@ -173,6 +188,7 @@ _add("c.unverified", "This zip cannot be checked against a published SHA-256 (lo
 _add("c.sig_ok", "The release is signed by the project: the Ed25519 signature of SHA256SUMS is valid and names this zip.", "La release está firmada por el proyecto: la firma Ed25519 de SHA256SUMS es válida y nombra este zip.", "Das Release ist vom Projekt signiert: die Ed25519-Signatur von SHA256SUMS ist gültig und nennt dieses Zip.", "La version est signée par le projet : la signature Ed25519 de SHA256SUMS est valide et désigne ce zip.", "La release è firmata dal progetto: la firma Ed25519 di SHA256SUMS è valida e indica questo zip.", "このリリースはプロジェクトが署名しています。SHA256SUMS の Ed25519 署名は有効で、この zip を指しています。", "该发布由项目签名：SHA256SUMS 的 Ed25519 签名有效且指向此 zip。", "A versão está assinada pelo projeto: a assinatura Ed25519 de SHA256SUMS é válida e indica este zip.")
 _add("c.sig_bad", "The signature of the release is NOT valid for this zip: nothing was changed.", "La firma de la release NO es válida para este zip: no se cambió nada.", "Die Signatur des Releases ist für dieses Zip NICHT gültig: nichts wurde geändert.", "La signature de la version n'est PAS valide pour ce zip : rien n'a été modifié.", "La firma della release NON è valida per questo zip: nulla è stato modificato.", "リリースの署名はこの zip に対して無効です。何も変更していません。", "发布签名对此 zip 无效：未做任何更改。", "A assinatura da versão NÃO é válida para este zip: nada foi alterado.")
 _add("c.sig_missing", "Version {version} must be signed and no signature was found (SHA256SUMS.ed25519.sig next to SHA256SUMS): nothing was changed.", "La versión {version} debe estar firmada y no se encontró la firma (SHA256SUMS.ed25519.sig junto a SHA256SUMS): no se cambió nada.", "Version {version} muss signiert sein, aber es wurde keine Signatur gefunden (SHA256SUMS.ed25519.sig neben SHA256SUMS): nichts wurde geändert.", "La version {version} doit être signée et aucune signature n'a été trouvée (SHA256SUMS.ed25519.sig à côté de SHA256SUMS) : rien n'a été modifié.", "La versione {version} deve essere firmata e la firma non è stata trovata (SHA256SUMS.ed25519.sig accanto a SHA256SUMS): nulla è stato modificato.", "バージョン {version} には署名が必須ですが、見つかりません（SHA256SUMS と同じ場所の SHA256SUMS.ed25519.sig）。何も変更していません。", "版本 {version} 必须带签名，但未找到签名（与 SHA256SUMS 同目录的 SHA256SUMS.ed25519.sig）：未做任何更改。", "A versão {version} tem de estar assinada e não foi encontrada a assinatura (SHA256SUMS.ed25519.sig junto de SHA256SUMS): nada foi alterado.")
+_add("c.sig_refused", "Version {version} carries no signature: nothing was changed. To install it anyway, run the updater with --allow-unsigned.", "La versión {version} no lleva firma: no se ha cambiado nada. Para instalarla de todos modos, ejecute el actualizador con --allow-unsigned.", "Version {version} hat keine Signatur: nichts wurde geändert. Um sie trotzdem zu installieren, den Aktualisierer mit --allow-unsigned starten.", "La version {version} n'a pas de signature : rien n'a été modifié. Pour l'installer quand même, lancez la mise à jour avec --allow-unsigned.", "La versione {version} non ha firma: nulla è stato modificato. Per installarla comunque, avvia l'aggiornatore con --allow-unsigned.", "バージョン {version} には署名がありません。何も変更していません。それでもインストールする場合は --allow-unsigned を付けてアップデーターを実行してください。", "版本 {version} 没有签名：未做任何更改。如仍要安装，请使用 --allow-unsigned 运行更新器。", "A versão {version} não tem assinatura: nada foi alterado. Para a instalar mesmo assim, execute o atualizador com --allow-unsigned.")
 _add("c.sig_unsigned", "Version {version} was published without a signature: only the SHA-256 is checked. From that version on the updater checks no signatures: to come back to 2.2.0 or later use the monitor_updater.py published with that release.", "La versión {version} se publicó sin firma: solo se comprueba el SHA-256. Desde esa versión el actualizador no comprueba firmas: para volver a la 2.2.0 o posterior use el monitor_updater.py publicado con esa versión.", "Version {version} wurde ohne Signatur veröffentlicht: nur der SHA-256 wird geprüft. Ab dieser Version prüft der Aktualisierer keine Signaturen: für die Rückkehr zu 2.2.0 oder neuer die mit jenem Release veröffentlichte monitor_updater.py verwenden.", "La version {version} a été publiée sans signature : seul le SHA-256 est vérifié. À partir de cette version, la mise à jour ne vérifie plus de signatures : pour revenir à la 2.2.0 ou plus récente, utilisez le monitor_updater.py publié avec cette version.", "La versione {version} è stata pubblicata senza firma: viene controllato solo lo SHA-256. Da quella versione l'aggiornatore non controlla firme: per tornare alla 2.2.0 o successiva usa il monitor_updater.py pubblicato con quella versione.", "バージョン {version} は署名なしで公開されています。SHA-256 のみを確認します。 そのバージョンのアップデーターは署名を確認しません。2.2.0 以降に戻るには、そのリリースで公開された monitor_updater.py を使ってください。", "版本 {version} 发布时没有签名：仅校验 SHA-256。该版本的更新器不校验签名：要回到 2.2.0 或更高版本，请使用随该版本发布的 monitor_updater.py。", "A versão {version} foi publicada sem assinatura: só é verificado o SHA-256. A partir dessa versão o atualizador não verifica assinaturas: para voltar à 2.2.0 ou posterior use o monitor_updater.py publicado com essa versão.")
 _add("c.sig_version", "The signed zip holds version {found}, not {version}: nothing was changed.", "El zip firmado contiene la versión {found}, no la {version}: no se cambió nada.", "Das signierte Zip enthält Version {found}, nicht {version}: nichts wurde geändert.", "Le zip signé contient la version {found}, pas la {version} : rien n'a été modifié.", "Lo zip firmato contiene la versione {found}, non la {version}: nulla è stato modificato.", "署名済み zip の中身は {version} ではなくバージョン {found} です。何も変更していません。", "已签名的 zip 内是版本 {found} 而非 {version}：未做任何更改。", "O zip assinado contém a versão {found}, não a {version}: nada foi alterado.")
 _add("c.disk", "Not enough free space: {need} MB needed, {free} MB free in {where}.", "No hay espacio libre suficiente: hacen falta {need} MB y quedan {free} MB en {where}.", "Zu wenig freier Platz: {need} MB nötig, {free} MB frei in {where}.", "Espace libre insuffisant : {need} Mo nécessaires, {free} Mo libres dans {where}.", "Spazio libero insufficiente: servono {need} MB, ne restano {free} MB in {where}.", "空き容量が不足: {where} に {need} MB 必要ですが {free} MB しかありません。", "可用空间不足：{where} 需要 {need} MB，仅剩 {free} MB。", "Sem espaço livre suficiente: são precisos {need} MB e restam {free} MB em {where}.")
@@ -238,6 +254,9 @@ _add("btn.discard", "Discard copy", "Descartar copia", "Kopie verwerfen", "Écar
 _add("btn.copies", "Copies", "Copias", "Kopien", "Copies", "Copie", "コピー", "副本", "Cópias")
 _add("btn.log", "Process log", "Registro del proceso", "Prozessprotokoll", "Journal du processus", "Registro del processo", "プロセスのログ", "进程日志", "Registo do processo")
 _add("web.confirm_discard", "Delete this copy? Only that copy is deleted, never the installation or the data.", "¿Borrar esta copia? Solo se borra esa copia, nunca la instalación ni los datos.", "Diese Kopie löschen? Es wird nur diese Kopie gelöscht, nie die Installation oder die Daten.", "Supprimer cette copie ? Seule cette copie est supprimée, jamais l'installation ni les données.", "Eliminare questa copia? Viene eliminata solo quella copia, mai l'installazione né i dati.", "このコピーを削除しますか？ 削除されるのはそのコピーだけで、インストールやデータには触れません。", "删除这个副本吗？只删除该副本，绝不会动安装和数据。", "Apagar esta cópia? Só essa cópia é apagada, nunca a instalação nem os dados.")
+_add("r.copy_incomplete", "The copy of the previous version is incomplete: {count} file(s) are missing or unreadable (the first is {first}). Nothing was changed.", "La copia de la versión anterior está incompleta: faltan o no se pueden leer {count} fichero(s) (el primero es {first}). No se cambió nada.", "Die Kopie der vorherigen Version ist unvollständig: {count} Datei(en) fehlen oder sind nicht lesbar (die erste ist {first}). Nichts wurde geändert.", "La copie de la version précédente est incomplète : {count} fichier(s) manquent ou sont illisibles (le premier est {first}). Rien n'a été modifié.", "La copia della versione precedente è incompleta: {count} file mancano o non sono leggibili (il primo è {first}). Nulla è stato modificato.", "前のバージョンのコピーが不完全です。{count} 個のファイルが無い、または読めません（最初は {first}）。何も変更していません。", "上一版本的副本不完整：有 {count} 个文件缺失或无法读取（第一个是 {first}）。未做任何更改。", "A cópia da versão anterior está incompleta: faltam ou não se conseguem ler {count} ficheiro(s) (o primeiro é {first}). Nada foi alterado.")
+_add("r.copy_incomplete_why", "The copy of the previous version could not be prepared: {why}. Nothing was changed.", "No se pudo preparar la copia de la versión anterior: {why}. No se cambió nada.", "Die Kopie der vorherigen Version konnte nicht vorbereitet werden: {why}. Nichts wurde geändert.", "La copie de la version précédente n'a pas pu être préparée : {why}. Rien n'a été modifié.", "Non è stato possibile preparare la copia della versione precedente: {why}. Nulla è stato modificato.", "前のバージョンのコピーを準備できませんでした: {why}。何も変更していません。", "无法准备上一版本的副本：{why}。未做任何更改。", "Não foi possível preparar a cópia da versão anterior: {why}. Nada foi alterado.")
+_add("r.back_failed", "Going back failed: {error} The copy is {backup}. The monitor was started again in the version that is installed.", "La vuelta atrás falló: {error} La copia es {backup}. El monitor se volvió a arrancar en la versión instalada.", "Die Rückkehr ist fehlgeschlagen: {error} Die Kopie ist {backup}. Der Monitor wurde in der installierten Version neu gestartet.", "Le retour en arrière a échoué : {error} La copie est {backup}. Le moniteur a été relancé dans la version installée.", "Il ritorno è fallito: {error} La copia è {backup}. Il monitor è stato riavviato nella versione installata.", "元に戻せませんでした: {error} コピーは {backup} です。モニターはインストール済みのバージョンで再起動しました。", "回退失败：{error} 副本为 {backup}。监视器已按已安装的版本重新启动。", "O regresso falhou: {error} A cópia é {backup}. O monitor foi iniciado de novo na versão instalada.")
 _add("r.no_previous", "There is no earlier update to go back to.", "No hay ninguna actualización anterior a la que volver.", "Es gibt kein früheres Update, zu dem man zurückkehren könnte.", "Il n'y a aucune mise à jour antérieure à laquelle revenir.", "Non c'è alcun aggiornamento precedente a cui tornare.", "戻れる以前の更新がありません。", "没有可回到的更早更新。", "Não há nenhuma atualização anterior a que voltar.")
 _add("r.no_network", "No connection to GitHub and no zip was given: use a zip you already have.", "Sin conexión con GitHub y sin zip indicado: usa un zip que ya tengas.", "Keine Verbindung zu GitHub und kein Zip angegeben: nutze ein vorhandenes Zip.", "Pas de connexion à GitHub et aucun zip indiqué : utilisez un zip que vous avez déjà.", "Nessuna connessione a GitHub e nessuno zip indicato: usa uno zip che hai già.", "GitHub に接続できず、zip も指定されていません。手元の zip を使ってください。", "无法连接 GitHub 且未指定 zip：请使用你已有的 zip。", "Sem ligação ao GitHub e sem zip indicado: use um zip que já tenha.")
 _add("p.confirm", "Apply this update? Type yes: ", "¿Aplicar esta actualización? Escribe sí: ", "Dieses Update anwenden? Gib ja ein: ", "Appliquer cette mise à jour ? Tapez oui : ", "Applicare questo aggiornamento? Scrivi sì: ", "この更新を適用しますか？ yes と入力: ", "应用此更新？请输入 yes：", "Aplicar esta atualização? Escreva sim: ")
@@ -754,7 +773,7 @@ def release_signature(folder, zip_sha, keys=None):
         signature = base64.b64decode(sig.read_bytes().strip(), validate=True)
     except (OSError, ValueError):
         return "invalid"
-    if not any(ed25519_verify(bytes.fromhex(key), data, signature) for key in (RELEASE_KEYS if keys is None else keys)):
+    if not any(ed25519_verify(bytes.fromhex(key), data, signature) for key in (release_keys() if keys is None else keys)):
         return "invalid"
     return "valid" if parse_sums(data.decode("utf-8", "replace")) == zip_sha else "invalid"
 
@@ -1442,8 +1461,9 @@ def resolve_launchers(read_old, product, registry, installed_version):
 
 
 class Updater:
-    def __init__(self, root, source=None, backups=None, env=None, emit=None, probe=None, lang=None, keys=None):
-        self.keys = tuple(RELEASE_KEYS if keys is None else keys)      # the keys that may sign a release; only the tests give others
+    def __init__(self, root, source=None, backups=None, env=None, emit=None, probe=None, lang=None, keys=None, allow_unsigned=False):
+        self.allow_unsigned = allow_unsigned is True      # the express permission to install a zip with no signature (--allow-unsigned); never for a version that must be signed
+        self.keys = tuple(release_keys() if keys is None else keys)      # the keys that may sign a release; only the tests give others
         self.root = Path(root).resolve()
         self.source = source or GitHubSource()
         self.env = dict(os.environ if env is None else env)
@@ -1583,6 +1603,8 @@ class Updater:
             add("sig_bad", "block")
         elif signature == "absent" and signature_required(to):
             add("sig_missing", "block", version=to)
+        elif signature == "absent" and not self.allow_unsigned:
+            add("sig_refused", "block", version=to)
         else:
             if signature == "valid":
                 add("sig_ok", "info")
@@ -1764,6 +1786,9 @@ class Updater:
         signature = prep["signature"]      # the files were downloaded again: they are judged again
         if signature == "invalid" or (signature == "absent" and signature_required(plan["target"])):
             report.update(code=FETCH_FAILED, error=tr("c.sig_bad") if signature == "invalid" else tr("c.sig_missing", version=plan["target"]))
+            return report
+        if signature != "valid" and not self.allow_unsigned:
+            report.update(code=FETCH_FAILED, error=tr("c.sig_refused", version=plan["target"]))
             return report
         folders = self.folders()
         installed, to = plan["installed"], plan["target"]
@@ -2027,13 +2052,49 @@ class Updater:
         folders = {k: Path(v) for k, v in manifest["folders"].items()}
         areas = {"product", "config", "rootuser"} | ({"data", "ai"} if restore_data else set())
         wanted = {key: meta for key, meta in manifest["files"].items() if meta["area"] in areas}
+        broken = [key for key, meta in wanted.items() if not self._source_usable(bk, meta)]
+        if broken:      # an incomplete or unreadable copy is found BEFORE anything is moved: the installation stays as it is
+            raise UpdaterError(ROLLBACK_FAILED, tr("r.copy_incomplete", count=len(broken), first=broken[0]))
         current = {f"{a}/{r}": p for a, r, p in inventory(self.root, folders) if a in areas}
+        staged = []
+        try:      # every file of the copy is put next to its place first: a full disk or a file that cannot be read stops here, before one file of the installation is touched
+            for key, meta in wanted.items():
+                target = base_of(meta["area"], self.root, folders) / meta["rel"]
+                target.parent.mkdir(parents=True, exist_ok=True)
+                temp = target.with_name(f".{target.name}.upd{secrets.token_hex(3)}")
+                source = bk / "files" / meta["area"] / meta["rel"]
+                shutil.copyfile(str(source), str(temp))
+                shutil.copystat(str(source), str(temp))
+                staged.append((temp, target))
+        except BaseException as error:
+            for temp, _ in staged:
+                with contextlib.suppress(OSError):
+                    temp.unlink()
+            raise UpdaterError(ROLLBACK_FAILED, tr("r.copy_incomplete_why", why=str(error)[:150])) from error
         for key, path in current.items():
             if key not in wanted and not key.startswith("rootuser/"):
                 move_aside(path, bk / "rolled_back", key)
-        for key, meta in wanted.items():
-            copy_file(bk / "files" / meta["area"] / meta["rel"], base_of(meta["area"], self.root, folders) / meta["rel"])
+        try:
+            for temp, target in staged:
+                os.replace(str(temp), str(target))
+        finally:
+            for temp, _ in staged:
+                if temp.exists():
+                    with contextlib.suppress(OSError):
+                        temp.unlink()
         return {"restored": len(wanted), "data": restore_data}
+
+    @staticmethod
+    def _source_usable(bk, meta):
+        """True when the file of the copy is there, is a plain file, can be read and has the size it had when it was copied."""
+        source = bk / "files" / meta["area"] / meta["rel"]
+        try:
+            if source.is_symlink() or not source.is_file() or not os.access(str(source), os.R_OK):
+                return False
+            size = meta.get("size")
+            return not isinstance(size, int) or source.stat().st_size == size
+        except OSError:
+            return False
 
     def history(self):
         path = self.folders()["data"] / HISTORY_NAME
@@ -2182,7 +2243,19 @@ class Updater:
             registry = load_registry(None, self.root)
             want = (registry.docs.get(entry["from"]) or {}).get("data_schema")
             restore_data = bool(want and data_schema_of(folders) > want)
-        self.restore(bk, restore_data=restore_data)
+        try:
+            self.restore(bk, restore_data=restore_data)
+        except BaseException as error:      # noqa: B902 - whatever stops the return is told, written in the history, and the monitor that was stopped for it starts again
+            if isinstance(error, (KeyboardInterrupt, SystemExit)):
+                raise
+            message = str(error)[:300]
+            report.update(ok=False, code=ROLLBACK_FAILED, reason="back_failed", error=message, backup=str(bk))
+            with contextlib.suppress(BaseException):
+                self._history({"result": "rollback_failed", "from": entry["to"], "to": entry["from"], "backup": entry["backup"], "error": message}, folders)
+            if handover or systemd_unit:
+                with contextlib.suppress(BaseException):      # the installation is what it was (a copy that fails its check moves nothing): the monitor comes back in the version that is installed
+                    self._start({"editions": self.detect(probing=False)["editions"]}, entry["to"], {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})
+            return report
         self._history({"result": "manual_rollback", "from": entry["to"], "to": entry["from"], "undid": entry["backup"], "backup": entry["backup"]}, folders)
         report.update(ok=True, to=entry["from"], backup=str(bk), data=restore_data)
         if handover or systemd_unit:
@@ -2297,6 +2370,8 @@ def render_result(report, steps=True):
         lines.append(tr("r.ok", to=report.get("target"), backup=report.get("backup")))
     elif report.get("rolled_back"):
         lines.append(tr("r.rolled", error=report.get("error"), backup=report.get("backup")))
+    elif report.get("code") == ROLLBACK_FAILED and report.get("reason") == "back_failed":
+        lines.append(tr("r.back_failed", error=report.get("error"), backup=report.get("backup")))
     elif report.get("code") == ROLLBACK_FAILED:
         lines.append(tr("r.rollback_failed", error=report.get("error"), error2=report.get("error2"), backup=report.get("backup")))
     elif report.get("error"):
@@ -2409,11 +2484,20 @@ class WebApp:
         self.make_updater = make_updater
         self.updater = make_updater(None)
         self.token = token or secrets.token_urlsafe(24)
+        self.ticket = secrets.token_urlsafe(24)      # what the address carries: it is spent by the first load of the page
         self.lang = lang
         self.port = 0
         self.job = {"running": False, "events": [], "text": "", "report": None}
         self.lock = threading.Lock()
         self.stop = threading.Event()
+
+    def redeem(self, supplied):
+        """True once, for the ticket of the address."""
+        with self.lock:
+            if not self.ticket or not supplied or not hmac.compare_digest(str(supplied).encode(), self.ticket.encode()):
+                return False
+            self.ticket = ""
+            return True
 
     def catalog(self, lang):
         merged = dict(_CAT["en"])
@@ -2550,7 +2634,7 @@ def make_handler(app):
             if not self._host_ok():
                 return self._json(403, {"error": "host"})
             if url.path == "/":
-                if not self._token_ok((query.get("t") or [""])[0]):
+                if not app.redeem((query.get("t") or [""])[0]):
                     return self._json(403, {"error": "token"})
                 nonce = secrets.token_urlsafe(12)
                 page = PAGE.replace("@@NONCE@@", nonce).replace("@@TOKEN@@", app.token)
@@ -2595,7 +2679,7 @@ def serve_web(make_updater, port=0, open_browser=True, lang="en", out=None, read
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
     server.daemon_threads = True
     app.port = server.server_address[1]
-    url = f"http://127.0.0.1:{app.port}/?t={app.token}"
+    url = f"http://127.0.0.1:{app.port}/?t={app.ticket}"      # the address (seen in the command line of the browser and in its history) opens the page once; the token of the page is another
     print(tr("web.listening", url=url), file=out)
     print(tr("web.stop"), file=out)
     if ready:
@@ -2834,6 +2918,7 @@ def build_parser():
     parser.add_argument("--status-file", help="write the progress of apply/rollback to this JSON file (the page of the monitor reads it)")
     parser.add_argument("--edition", choices=("complete", "lite"))
     parser.add_argument("--allow-downgrade", action="store_true")
+    parser.add_argument("--allow-unsigned", action="store_true", help="install a zip that carries no signature (versions before 2.2.0 only; without this nothing unsigned is installed)")
     parser.add_argument("--allow-container", action="store_true", help="work inside a container anyway (the image is not replaced by this)")
     parser.add_argument("--no-gh", action="store_true", help="do not use the gh tool")
     parser.add_argument("--backups", help="folder of copies")
@@ -2893,7 +2978,7 @@ def main(argv=None, out=None, inp=input):
         return GitHubSource(prefer_gh=not args.no_gh)
 
     def make_updater(local=None):
-        return Updater(root, make_source(local), backups=args.backups, lang=args.lang)
+        return Updater(root, make_source(local), backups=args.backups, lang=args.lang, allow_unsigned=args.allow_unsigned)
 
     command = args.command or ("tk" if args.tk else "console" if args.console else "web")
     say = lambda text="": print(text, file=out)        # noqa: E731
