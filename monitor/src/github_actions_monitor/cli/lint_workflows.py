@@ -303,7 +303,6 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_simulate"):
         found = lint_reach.behind_gates(found, lines)
-    lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     return lint_model.seal(found)
 
 

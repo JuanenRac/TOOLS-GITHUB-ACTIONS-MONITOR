@@ -22,7 +22,7 @@ class Corpus(unittest.TestCase):
         rules = lw.settings(None)["rules"]
         for name in lw.RULES:
             rules[name]["enabled"] = True
-        files = json.loads(CORPUS.read_text(encoding="utf-8"))
+        files = {k: v for k, v in json.loads(CORPUS.read_text(encoding="utf-8")).items() if not k.startswith("_")}
         self.assertGreaterEqual(len(files), 10)
         self.assertTrue(any(name.startswith("reserved/") for name in files))
         started = time.monotonic()

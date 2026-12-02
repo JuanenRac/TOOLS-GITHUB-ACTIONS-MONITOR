@@ -7,6 +7,7 @@ import base64
 import hashlib
 import re
 
+from github_actions_monitor.security import private_io
 from github_actions_monitor.util import paths
 
 MAX_CALLS, MAX_BYTES = 20, 262144
@@ -45,7 +46,7 @@ class Reader:
             if kept is not None:
                 try:
                     kept.parent.mkdir(parents=True, exist_ok=True)
-                    kept.write_text(text, encoding="utf-8")
+                    private_io.write_private(kept, text)
                 except OSError:
                     pass
             return text

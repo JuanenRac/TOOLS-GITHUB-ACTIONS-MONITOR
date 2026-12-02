@@ -53,7 +53,7 @@ SEVERITIES = ("low", "medium", "high", "critical")
 SIGNALS = ("dependabot", "code_scanning", "secret", "branch", "workflow", "codeowners", "runs_deleted")
 DEFAULTS = {
     "enabled": False, "refresh_seconds": 1800, "max_repos_per_tick": 5, "deadline_s": 30, "min_rate_remaining": 1500, "repos": "all", "plan_na": True,
-    "signals": {"dependabot": {"enabled": True, "min_severity": "high"}, "code_scanning": {"enabled": True, "min_severity": "high"}, "secret": {"enabled": True},
+    "signals": {"dependabot": {"enabled": True, "min_severity": "high"}, "code_scanning": {"enabled": True, "min_severity": "high", "by_tool": False}, "secret": {"enabled": True},
                 "branch": {"enabled": True, "require": []}, "workflow": {"enabled": True}, "codeowners": {"enabled": False},
                 "runs_deleted": {"enabled": False, "check_window_days": deleted_runs.WINDOW_DAYS, "max_checks": deleted_runs.MAX_CHECKS}},
     "penalty": {"critical": 25, "high": 10, "medium": 3, "low": 1, "branch": 5, "workflow": 3, "codeowners": 1, "runs_deleted": 10},
