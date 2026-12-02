@@ -638,6 +638,20 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                         row[key] = row.get(key, 0) + 1
         return out
 
+    def unavailable_repos(self, limit=20):
+        """{reason: {signal: [repositories]}} like `unavailable_why`, with the names (at most `limit` for each signal): the coverage warning says WHICH repositories GitHub did not let us read."""
+        out = {}
+        with self.lock:
+            for name, record in sorted(self.state["per_repo"].items()):
+                why = record.get("unavailable_why") or {}
+                for key in (record.get("unavailable") or {}):
+                    if key in SIGNALS:
+                        reason = why.get(key) if why.get(key) in ("plan", "permission", "off") else "off"
+                        names = out.setdefault(reason, {}).setdefault(key, [])
+                        if len(names) < limit:
+                            names.append(name)
+        return out
+
     def source_coverage(self):
         """(readable, total): over the repositories already looked at, how many of their (repository, source) pairs for the sources that weigh in the penalty (Dependabot, code scanning, secrets; the
         ones switched on) answered. A repository that GitHub did not let us read counts as seen only for what it said, never as a clean one. Archived repositories have nothing to ask and are left out."""
@@ -686,7 +700,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         if level == "ok" and ((total and readable / total < self.min_source_coverage()) or (na_plan and not total)):
             level = "unknown"      # nothing open because most of what weighs could not be read (or the plan has none of it): not a clean bill of health
         return {"sources_readable": readable, "sources_total": total, "sources_na_plan": na_plan, "unavailable_why": self.unavailable_why(), "enabled": True, "level": level, "loading": "" if checked or not repos else "starting", "errors": [{"section": r, "at": e["at"], "message": e.get("message", ""), "kind": e.get("kind") or error_kind(e.get("message"))} for r, e in sorted(self.errors.items())], "error_kinds": error_counts(self.errors),
-                "refresh_seconds": self.refresh_seconds, "alerts_read_at": self.alerts_read_at(), "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused, "unavailable": self.unavailable(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
+                "refresh_seconds": self.refresh_seconds, "alerts_read_at": self.alerts_read_at(), "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused, "unavailable": self.unavailable(), "unavailable_repos": self.unavailable_repos(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
 
     def get_metrics(self):
         if not self.enabled:

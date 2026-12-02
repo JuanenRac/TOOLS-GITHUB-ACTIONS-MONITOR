@@ -28,6 +28,18 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Vérificateur de workflows : un vert qui peut mentir** (`lint.rules.false_green.enabled`, désactivée) : `|| exit 0` et ses proches, des options qui changent un échec en succès, des entrées qui tolèrent les échecs et un dernier job toujours exécuté sans lire la fin des autres.
 - **Un simple lecteur ne voit pas les dépôts privés** (`auth.hide_private_from_viewers`, désactivé). Un utilisateur au rôle lecteur ne voit jamais un dépôt privé, ni un dépôt dont la visibilité n'a pas été lue : un seul filtre entre chaque réponse et le socket retire le nom des listes, alertes, flux en direct, écrans, rapports, en-têtes et de l'API versionnée, écarte les enregistrements qui le concernent, refuse une requête qui le nomme (404) et refuse ce qui ne peut pas être filtré (un PDF, un téléchargement). Les mainteneurs et les administrateurs voient tout.
 - **Une politique stricte de scripts pour la page principale** (`listen.script_policy`, désactivée par défaut) : la page est servie avec une Content-Security-Policy qui n'autorise que ses propres scripts ; activez-la, rechargez la page et vérifiez, puis désactivez-la si quelque chose ne marche pas.
+- **L'avertissement que tout n'a pas été lu nomme les dépôts** : quand la sentinelle de sécurité ne peut pas lire une source faute de permission (par exemple les alertes Dependabot), le signal liste les dépôts, la permission qui manque au jeton et la marche à suivre (donner cette permission au jeton ou désactiver la source) ; il ne change rien de lui-même.
+
+- **Une file saturée est un seul avis** (`ci.stuck.congestion_repos`, 5 ; 0 = désactivé) : quand des exécutions d'autant de dépôts ou plus attendent en file en même temps, le panneau A1 et les alertes disent une seule fois que GitHub Actions est saturé, au niveau surveiller, au lieu d'une alerte réelle par dépôt. Les exécutions restent dans les données du panneau.
+
+- **Un ticket ouvert par un essai manuel sur une branche secondaire est une information** (`ci.stuck.side_run_issues`, activé ; `ci.stuck.side_run_window_minutes`, 120) : un ticket ouvert dont l'exécution en échec a été lancée à la main sur une branche qui n'est pas la branche par défaut (un essai à blanc d'une compilation) s'affiche au niveau surveiller avec sa raison, et non comme une compilation en échec.
+
+- **Les erreurs du serveur de GitHub sont transitoires** : les réponses HTTP 5xx, WinError 10053 et 10054, ECONNRESET et une connexion coupée rejoignent la liste par défaut des motifs transitoires des alertes pour IA, si bien qu'un chien de garde en échec parce que l'API a répondu 502 n'est plus une alerte réelle.
+
+- **Un échec avalé volontairement ne rend plus le moniteur dégradé** (`selfwatch.swallowed_warns`, désactivé) : le doctor et l'état le listent comme information avec son origine ; activé, c'est un avertissement comme avant.
+
+- **Un dépôt avec un constat est relu plus tôt** (`sentinel.hygiene_flawed_seconds`, 1800 secondes ; 0 = le même délai que `sentinel.hygiene_seconds`) : une correction de l'hygiène d'un dépôt (par exemple l'épinglage à un commit complet) apparaît en minutes, pas en heures.
+
 - **Code scanning groupé par outil** (`sentinels.security.signals.code_scanning.by_tool`, désactivé) : l'alerte indique le nombre de résultats par outil, sans appel supplémentaire.
 - **Linter de workflows : réglages stricts** (`lint.strict_config.enabled`, désactivé) : les entrées de sécurité mal écrites et les motifs invalides ou explosifs sont nommés au lieu d'être écartés.
 - **Linter de workflows : pourquoi une exécution n'a pas démarré** (`--startup`) : les règles de validité, activées pour cet appel, nomment ce qui fait rejeter un workflow.

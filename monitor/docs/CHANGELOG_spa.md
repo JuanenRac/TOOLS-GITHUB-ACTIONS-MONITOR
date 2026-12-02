@@ -28,6 +28,18 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Revisor de workflows: un verde que puede mentir** (`lint.rules.false_green.enabled`, apagada): `|| exit 0` y sus parientes, opciones que convierten fallos en éxito, entradas que toleran fallos y un trabajo final que se ejecuta siempre sin leer cómo acabaron los demás.
 - **Quien solo mira no ve los repositorios privados** (`auth.hide_private_from_viewers`, apagado). Un usuario con el rol de lector nunca ve un repositorio privado, ni uno cuya visibilidad no se leyó: un único filtro entre cada respuesta y el socket quita el nombre de listas, alertas, flujo en vivo, pantallas, informes, cabeceras y la API versionada, descarta los registros que lo mencionan, rechaza una petición que lo nombra (404) y niega lo que no se puede filtrar (un PDF, una descarga). Quien mantiene y quien administra ven todo.
 - **Una política estricta de scripts para la página principal** (`listen.script_policy`, apagada por defecto): la página se sirve con una Content-Security-Policy que solo deja ejecutar sus propios scripts; enciéndala, recargue la página y compruébela, y apáguela si algo no funciona.
+- **El aviso de que no se leyó todo nombra los repositorios**: cuando el centinela de seguridad no puede leer una fuente por falta de permiso (por ejemplo las alertas de Dependabot), la señal enumera los repositorios, el permiso que falta en el token y qué hacer (dar ese permiso al token o desactivar la fuente); no cambia nada por sí solo.
+
+- **Una cola saturada es un único aviso** (`ci.stuck.congestion_repos`, 5; 0 = desactivado): cuando ejecuciones de tantos repositorios o más esperan en cola a la vez, el panel A1 y las alertas dicen una sola vez que GitHub Actions está saturado, con nivel vigilar, en lugar de una alerta real por repositorio. Las ejecuciones siguen en los datos del panel.
+
+- **Una incidencia abierta por un intento manual en una rama secundaria es información** (`ci.stuck.side_run_issues`, activado; `ci.stuck.side_run_window_minutes`, 120): una incidencia abierta cuya ejecución fallida se lanzó a mano en una rama que no es la principal (una compilación de prueba) se muestra con nivel vigilar y su motivo, no como una compilación fallida.
+
+- **Los errores del servidor de GitHub son transitorios**: las respuestas HTTP 5xx, WinError 10053 y 10054, ECONNRESET y una conexión cortada se suman a la lista por defecto de patrones transitorios de las alertas para IA, así que un vigilante que falló porque la API respondió 502 ya no es una alerta real.
+
+- **Un fallo tragado a propósito ya no deja el monitor degradado** (`selfwatch.swallowed_warns`, desactivado): el doctor y el estado lo muestran como información con su origen; activado, es un aviso como antes.
+
+- **Un repositorio con un hallazgo se vuelve a leer antes** (`sentinel.hygiene_flawed_seconds`, 1800 segundos; 0 = el mismo tiempo que `sentinel.hygiene_seconds`): un arreglo de la higiene de un repositorio (por ejemplo, el anclaje a un commit completo) se ve en minutos, no en horas.
+
 - **Code scanning agrupado por herramienta** (`sentinels.security.signals.code_scanning.by_tool`, apagado): el aviso dice cuántos hallazgos puso cada herramienta, sin llamadas nuevas.
 - **Linter de workflows: ajustes estrictos** (`lint.strict_config.enabled`, apagado): las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
 - **Linter de workflows: por qué no arrancó una ejecución** (`--startup`): las reglas de validez, activadas solo para esa llamada, nombran lo que hace que GitHub rechace un workflow.

@@ -29,6 +29,18 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: a green that can lie** (`lint.rules.false_green.enabled`, off): `|| exit 0` and its relatives, flags that turn failures into success, inputs that tolerate failures and a final job that always runs without reading how the others ended.
 - **Viewers do not see the private repositories** (`auth.hide_private_from_viewers`, off). A user with the viewer role never sees a private repository, or one whose visibility was not read: one filter between every answer and the socket takes the name out of lists, alerts, the live flow, screens, reports, headers and the versioned API, drops the records about it, refuses a request that names it (404) and refuses what cannot be filtered (a PDF, a download). Maintainers and administrators see everything.
 - **A strict script policy for the main page** (`listen.script_policy`, off by default): the page is served with a Content-Security-Policy that lets only its own scripts run; turn it on, reload the page and check it, and turn it off again if something does not work.
+- **The warning that not everything was read names the repositories**: when the security sentinel cannot read a source for lack of permission (for example Dependabot alerts), the signal lists the repositories, the permission that is missing on the token and what to do (give the token that permission or switch the source off); it changes nothing by itself.
+
+- **A saturated queue is one notice** (`ci.stuck.congestion_repos`, 5; 0 = off): when runs of that many repositories or more wait in the queue at the same time, the panel A1 and the alerts say once that GitHub Actions is saturated, at the level watch, instead of one real alert per repository. The runs stay in the data of the panel.
+
+- **An issue opened by a manual attempt on a side branch is information** (`ci.stuck.side_run_issues`, on; `ci.stuck.side_run_window_minutes`, 120): an open issue whose failing run was started by hand on a branch that is not the default one (a dry run of a build) is shown at the level watch with its reason, not as a failed build.
+
+- **The server errors of GitHub are transient**: the answers HTTP 5xx, WinError 10053 and 10054, ECONNRESET and a cut connection join the default list of transient patterns of the alerts for AIs, so a watchdog that failed because the API answered 502 is no longer a real alert.
+
+- **A failure swallowed on purpose no longer makes the monitor degraded** (`selfwatch.swallowed_warns`, off): the doctor and the state list it as information with its origin; on, it is a warning as before.
+
+- **A repository with a finding is read again sooner** (`sentinel.hygiene_flawed_seconds`, 1800 seconds; 0 = the same time as `sentinel.hygiene_seconds`): a fix of the hygiene of a repository (for example the pinning to a full commit) shows up in minutes, not in hours.
+
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
