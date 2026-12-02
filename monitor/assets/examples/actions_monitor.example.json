@@ -719,6 +719,17 @@
     "policy": {
       "enabled": false
     },
+    "actions": {
+      "allowed": [],
+      "forbidden": []
+    },
+    "exposure": {
+      "enabled": false
+    },
+    "branches": {
+      "enabled": false,
+      "max": 5
+    },
     "api": {
       "refresh_seconds": 21600,
       "max_calls_per_tick": 20,
@@ -952,6 +963,42 @@
         "severity": "info"
       },
       "typosquat_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "forbidden_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "cache_write_privileged": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unnamed_definition": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dynamic_vars": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "escalation_pair": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "dependabot_exec": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "repo_jacking": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "ref_version_mismatch": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "impostor_commit": {
         "enabled": false,
         "severity": "bad"
       },

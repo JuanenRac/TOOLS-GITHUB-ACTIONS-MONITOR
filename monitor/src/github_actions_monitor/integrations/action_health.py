@@ -62,6 +62,8 @@ class Health:
         self.inactive, self.inactive_years, self.refresh_seconds = inactive, inactive_years, refresh_seconds
         self.cache = {}      # "owner/repo" (lower case) -> (time of the read, {"state": ok|archived|inactive|absent|failed, "years": float|None})
         self.lock = threading.RLock()
+        from github_actions_monitor.integrations import action_refs
+        self.refs = action_refs.Refs(self)      # the rules about what a reference says (same cap of calls)
         self.begin(0)
 
     def configure(self, inactive, inactive_years, refresh_seconds):

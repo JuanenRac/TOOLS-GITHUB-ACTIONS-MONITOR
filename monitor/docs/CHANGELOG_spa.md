@@ -11,6 +11,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Linter de workflows: referencias, exposición y otras ramas** (todo apagado): las reglas `repo_jacking`, `ref_version_mismatch` e `impostor_commit` preguntan a GitHub dentro del tope `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` dice quién puede lanzar el workflow y rebaja lo que solo alcanza el equipo; `lint.branches.enabled` lee además los workflows de hasta `lint.branches.max` ramas del clon local.
+- **Linter de workflows: 6 reglas opcionales sobre lo que un repositorio deja entrar** (`lint.rules.<rule>.enabled`, todas apagadas): acciones fuera de tus listas (`lint.actions.allowed`, `lint.actions.forbidden`), cachés escritas por ejecuciones con privilegios, definiciones sin nombre, nombres de variables construidos al ejecutar, eventos abiertos a cualquiera con escritura y secretos, y Dependabot ejecutando código externo.
 - **Code scanning agrupado por herramienta** (`sentinels.security.signals.code_scanning.by_tool`, apagado): el aviso dice cuántos hallazgos puso cada herramienta, sin llamadas nuevas.
 - **Linter de workflows: ajustes estrictos** (`lint.strict_config.enabled`, apagado): las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
 - **Linter de workflows: por qué no arrancó una ejecución** (`--startup`): las reglas de validez, activadas solo para esa llamada, nombran lo que hace que GitHub rechace un workflow.

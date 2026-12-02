@@ -11,6 +11,8 @@
 
 ### 追加
 
+- **ワークフローリンター: 参照、到達範囲、他のブランチ** (すべてオフ): ルール `repo_jacking`、`ref_version_mismatch`、`impostor_commit` は `lint.maintenance.max_calls_per_tick` の上限内で GitHub に問い合わせます。`lint.exposure.enabled` は誰がワークフローを起動できるかを示し、チームしか届かないものを下げます。`lint.branches.enabled` はローカルクローンの最大 `lint.branches.max` ブランチのワークフローも読みます。
+- **ワークフローリンター: リポジトリが受け入れるものに関する任意ルール 6 件** (`lint.rules.<rule>.enabled`、すべてオフ): リスト外のアクション (`lint.actions.allowed`、`lint.actions.forbidden`)、特権実行が書き込むキャッシュ、名前のない定義、実行時に組み立てる変数名、書き込み権限とシークレットを持つ外部起動イベント、外部コードを実行する Dependabot。
 - **ツール別のコードスキャン集計**（`sentinels.security.signals.code_scanning.by_tool`、オフ）: 追加の呼び出しなしで、ツールごとの件数を示します。
 - **ワークフローのリンター: 厳格な設定**（`lint.strict_config.enabled`、オフ）: 誤記された安全設定や無効・暴走するパターンを黙って捨てず指摘します。
 - **ワークフローのリンター: 実行が始まらない理由**（`--startup`）: その呼び出しだけ有効にした妥当性ルールが、GitHub が拒否する原因を示します。

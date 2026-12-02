@@ -78,6 +78,15 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): ein Zeitplan, den GitHub so nicht einhalten kann. Verwenden Sie fünf gültige Felder und lassen Sie mindestens fünf Minuten zwischen den Läufen.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): eine verbreitete Aktion in einer Version mit ausgemustertem Node. Wechseln Sie auf eine aktuelle Hauptversion der Aktion.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): der Besitzer der Aktion unterscheidet sich um einen Buchstaben von einem bekannten. Prüfen Sie den Besitzer Buchstabe für Buchstabe, bevor Sie ihm vertrauen.
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): eine Action, die deine Listen nicht erlauben. Nutze eine erlaubte Action oder trage sie nach Prüfung in lint.actions.allowed ein. (`lint.actions.allowed`, `lint.actions.forbidden`)
+- `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): ein privilegierter oder veröffentlichender Lauf schreibt in den Cache. Dort den Cache nur lesen (cache-mode: read oder lookup-only: true) oder nicht nutzen.
+- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): ein Workflow oder Job ohne Namen. Gib ihm einen Namen, der sagt, was er tut.
+- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): der Name einer Variable entsteht erst zur Laufzeit. Nenne jede gelesene Variable beim Namen, statt vars zu indizieren.
+- `escalation_pair` (`lint.rules.escalation_pair.enabled`): ein von Fremden auslösbares Ereignis mit Schreibzugriff und gespeichertem Secret zugleich. Aufteilen: der offene Teil ohne Secrets und Schreibrecht, der privilegierte Teil hinter einer Freigabe.
+- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot darf Code der aktualisierten Pakete ausführen. Setze insecure-external-code-execution auf deny.
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): der Besitzer der Action ist weg oder das Repository wurde umbenannt. Prüfe, wer heute unter dem Namen antwortet, und fixiere das echte Repository auf einen Commit.
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): der fixierte Commit ist nicht die Version aus dem Kommentar. Fixiere den Commit dieses Tags oder korrigiere den Kommentar.
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): der fixierte Commit liegt auf keinem Tag, Branch-Ende oder Hauptzweig. Er könnte nur in einem Fork existieren: fixiere den Commit eines veröffentlichten Tags.
 - `lint.scripts.enabled`: mit aktivem `hidden_unicode` werden auch die ausgeführten Skripte und die unter `.github` gelesen.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nichts hält die Actions des Repositorys aktuell. Füge in .github/dependabot.yml einen Eintrag github-actions hinzu oder nutze Renovate.
 - `unknown_key` (`lint.rules.unknown_key.enabled`): ein Schlüssel, den GitHub an dieser Stelle nicht kennt. Prüfe Schreibweise und Einrückung des Schlüssels.

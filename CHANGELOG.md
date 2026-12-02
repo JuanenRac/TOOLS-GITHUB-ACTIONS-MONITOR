@@ -12,6 +12,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Workflow linter: references, exposure and other branches** (all off): rules `repo_jacking`, `ref_version_mismatch` and `impostor_commit` ask GitHub within the cap of `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` says who can start the workflow and lowers what only the team reaches; `lint.branches.enabled` also reads the workflows of up to `lint.branches.max` branches of the local clone.
+- **Workflow linter: 6 optional rules about what a repository lets in** (`lint.rules.<rule>.enabled`, all off): actions outside your lists (`lint.actions.allowed`, `lint.actions.forbidden`), caches written by privileged runs, definitions without a name, variable names built at run time, outsider events with write access and secrets, and Dependabot running external code.
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.

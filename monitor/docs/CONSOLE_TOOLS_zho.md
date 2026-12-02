@@ -78,6 +78,15 @@
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): 按当前写法 GitHub 无法执行的计划. 使用五个有效字段，两次运行至少间隔五分钟。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): 常用操作的版本仍在使用已停用的 Node. 升级到该操作的当前主版本。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): 操作的所有者与知名所有者只差一个字母. 在信任之前逐个字母核对所有者。
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): 清单不允许使用的 action. 改用允许的 action，或在审查后将其加入 lint.actions.allowed。 (`lint.actions.allowed`, `lint.actions.forbidden`)
+- `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): 特权或发布运行会写入缓存. 在这些运行中只读缓存（cache-mode: read 或 lookup-only: true），或不使用缓存。
+- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): 没有名称的工作流或作业. 给它起一个说明用途的名称。
+- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): 变量名称在运行时拼接. 逐个写出要读取的变量名，不要对 vars 做动态索引。
+- `escalation_pair` (`lint.rules.escalation_pair.enabled`): 外部人员可触发的事件同时拥有写权限和已保存的机密. 拆分：对外部分不给机密和写权限，特权部分放在审批之后。
+- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot 可以执行其所更新软件包的代码. 将 insecure-external-code-execution 设为 deny。
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): action 的所有者已不存在或仓库已改名. 确认现在该名称由谁持有，并将真正的仓库固定到某个提交。
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定的提交与注释所写版本不一致. 固定该标签对应的提交，或更正注释。
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定的提交不在任何标签、分支顶端或默认分支上. 它可能只存在于某个 fork：请固定已发布标签的提交。
 - `lint.scripts.enabled`: 启用 `hidden_unicode` 时，也读取被运行的脚本和 `.github` 下的脚本。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：没有任何机制让仓库的 action 保持最新。在 .github/dependabot.yml 中添加 github-actions 条目，或使用 Renovate
 - `unknown_key` (`lint.rules.unknown_key.enabled`)：此位置存在 GitHub 不认识的键。检查该键的拼写和缩进

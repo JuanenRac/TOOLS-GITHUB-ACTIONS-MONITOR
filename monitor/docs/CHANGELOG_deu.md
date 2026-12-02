@@ -11,6 +11,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Workflow-Linter: Referenzen, Erreichbarkeit und andere Branches** (alles aus): die Regeln `repo_jacking`, `ref_version_mismatch` und `impostor_commit` fragen GitHub innerhalb von `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` nennt, wer den Workflow starten kann, und senkt, was nur das Team erreicht; `lint.branches.enabled` liest zusätzlich die Workflows von bis zu `lint.branches.max` Branches des lokalen Klons.
+- **Workflow-Linter: 6 optionale Regeln dazu, was ein Repository hereinlässt** (`lint.rules.<rule>.enabled`, alle aus): Actions außerhalb deiner Listen (`lint.actions.allowed`, `lint.actions.forbidden`), von privilegierten Läufen beschriebene Caches, Definitionen ohne Namen, zur Laufzeit gebaute Variablennamen, fremd auslösbare Ereignisse mit Schreibzugriff und Secrets sowie Dependabot, das externen Code ausführt.
 - **Code Scanning nach Werkzeug gruppiert** (`sentinels.security.signals.code_scanning.by_tool`, aus): die Meldung nennt die Befunde je Werkzeug, ohne weitere Aufrufe.
 - **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.
