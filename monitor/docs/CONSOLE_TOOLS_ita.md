@@ -78,6 +78,30 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): una pianificazione che GitHub non può rispettare così com'è scritta. Usa cinque campi validi e lascia almeno cinque minuti tra le esecuzioni.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): un'azione diffusa in una versione che usa un Node ritirato. Passa a una versione principale attuale dell'azione.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): il proprietario dell'azione differisce di una lettera da uno noto. Controlla il proprietario lettera per lettera prima di fidarti.
+- `lint.scripts.enabled`: con `hidden_unicode` attiva si leggono anche gli script eseguiti e quelli sotto `.github`.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nulla mantiene aggiornate le action del repository. Aggiungi una voce github-actions in .github/dependabot.yml, o usa Renovate.
+- `unknown_key` (`lint.rules.unknown_key.enabled`): una chiave che GitHub non conosce in quel punto. Controlla l'ortografia e il rientro della chiave.
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): una matrice che GitHub non può espandere. Dai a ogni asse un elenco non vuoto ed escludi solo assi esistenti.
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`): un filtro di ramo o percorso che così non può corrispondere. Correggi il modello; non combinare un filtro con la forma -ignore e non usare solo negazioni.
+- `action_metadata` (`lint.rules.action_metadata.enabled`): l'action.yml della tua action è incompleto o superato. Aggiungi name, description e un runs.using supportato; ogni passo run di un'action composita richiede shell.
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`): un contesto che GitHub non offre in questa chiave. Sposta il valore in una chiave dove il contesto esiste, o passalo tramite env o outputs.
+- `unknown_function` (`lint.rules.unknown_function.enabled`): una funzione che GitHub non ha, o non in questa chiave. Controlla il nome; le funzioni di stato vanno in if: e hashFiles nei passi.
+- `lint.evaluate.enabled`: condizioni e valori di matrice scritti nel file eliminano le iniezioni impossibili.
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`): un job che nessun evento del workflow può avviare. Correggi il suo if: o il job che attende, oppure rimuovilo.
+- `attack_path` (`lint.rules.attack_path.enabled`): un estraneo ha un percorso da un trigger a segreti, un token con scrittura o il tuo runner. Spezza un anello: metti un controllo al job, non prendere i suoi contenuti o non lasciare nulla da raggiungere.
+- `lint.simulate.enabled`: le segnalazioni dietro uno sbarramento invalicabile per un estraneo sono solo informative.
+- `--questions` mostra per ogni job chi può avviarlo, di chi prende il contenuto e se gira, marcando provato, presunto o ignoto.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): la chiamata a un workflow riutilizzabile non corrisponde a ciò che dichiara. Passa solo input e segreti dichiarati, passa quelli obbligatori e chiama un file con workflow_call.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): un workflow legge un input o un segreto che non dichiara. Dichiaralo in workflow_call o workflow_dispatch, oppure correggi il nome.
+- `unknown_with` (`lint.rules.unknown_with.enabled`): with: passa un input che l'action non dichiara. Usa un input elencato nell'action.yml di quell'action.
+- `--uses` mostra un record per ogni `uses:` (forma, ref, come è fissato, nota di versione). Legge per righe: un `uses:` costruito con ancore o mappe in linea non si vede.
+- `lint.local_actions.enabled`: le action composite usate dai workflow si leggono con le regole attive.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): segnalazione di actionlint (installato su questo computer). Segui la spiegazione del codice di actionlint.
+- `zizmor` (`lint.rules.zizmor.enabled`): segnalazione di zizmor (installato su questo computer). Segui la spiegazione del codice di zizmor.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): segnalazione di shellcheck (installato su questo computer). Segui la spiegazione del codice di shellcheck.
+- `--startup` aiuta con un'esecuzione non partita (STARTUP_FAILURE): girano solo le regole di validità, tutte attive.
+- `lint.strict_config.enabled`: voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

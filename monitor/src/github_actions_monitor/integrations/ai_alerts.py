@@ -114,7 +114,7 @@ def classify(conclusion, text="", patterns=None):
         except re.error:
             continue
     if conclusion == "startup_failure":
-        return "transient", "the run did not start (GitHub or the runner)"
+        return "transient", "the run did not start (GitHub or the runner; lint_workflows --startup checks the file)"
     if conclusion == "timed_out":
         return "transient", "the run hit its time limit (look at the log: it may be a hang)"
     if conclusion == "action_required":

@@ -12,6 +12,25 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 ### Añadido
 
 - **Quien solo mira no ve los repositorios privados** (`auth.hide_private_from_viewers`, apagado). Un usuario con el rol de lector nunca ve un repositorio privado, ni uno cuya visibilidad no se leyó: un único filtro entre cada respuesta y el socket quita el nombre de listas, alertas, flujo en vivo, pantallas, informes, cabeceras y la API versionada, descarta los registros que lo mencionan, rechaza una petición que lo nombra (404) y niega lo que no se puede filtrar (un PDF, una descarga). Quien mantiene y quien administra ven todo.
+- **Code scanning agrupado por herramienta** (`sentinels.security.signals.code_scanning.by_tool`, apagado): el aviso dice cuántos hallazgos puso cada herramienta, sin llamadas nuevas.
+- **Linter de workflows: ajustes estrictos** (`lint.strict_config.enabled`, apagado): las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
+- **Linter de workflows: por qué no arrancó una ejecución** (`--startup`): las reglas de validez, activadas solo para esa llamada, nombran lo que hace que GitHub rechace un workflow.
+- **Linter de workflows: adaptadores opcionales de actionlint, zizmor y shellcheck** (`lint.rules.<tool>.enabled`, apagado): solo si están instalados en el equipo, sin red, sobre ficheros locales.
+- **Linter de workflows: tabla propia de actions obsoletas** (`lint.actions_table.enabled`, apagado; `config/lint_actions.json`).
+- **Linter de workflows: actions compuestas locales** (`lint.local_actions.enabled`, apagado): se leen con las mismas reglas, y los ficheros se distinguen por sus claves.
+- **Linter de workflows: registro de cada action usada** (`--uses`): forma, ref, cómo está fijada y nota de versión, con las limitaciones escritas.
+- **Linter de workflows: entradas de actions** (`lint.rules.unknown_with.enabled`, apagado): `with:` se comprueba contra el action.yml de tus actions locales; con `--check-with` la orden lee además el de actions de terceros (como mucho 20 llamadas).
+- **Linter de workflows: workflows reutilizables** (`lint.rules.<rule>.enabled`, apagado): el llamante contra lo que declara el llamado, y entradas o secretos leídos sin declarar.
+- **Linter de workflows: tres preguntas por job** (`--questions`): quién puede arrancarlo, de quién toma contenido y si corre, cada una probada, supuesta o desconocida.
+- **Linter de workflows: puertas** (`lint.simulate.enabled`, apagado): se calcula el `if:` de cada job para alguien de fuera y los avisos tras una puerta probada solo informan.
+- **Linter de workflows: rutas de ataque** (`lint.rules.attack_path.enabled`, apagado): entrada, recorrido y alcance en el mismo job, puntuados y marcados como probado, supuesto o desconocido.
+- **Linter de workflows: jobs inalcanzables** (`lint.rules.unreachable_job.enabled`, apagado): una condición falsa para todos los eventos, o un job que espera a otro que nunca corre.
+- **Linter de workflows: evaluador estático** (`lint.evaluate.enabled`, apagado): las condiciones y valores de matrix escritos en el fichero quitan avisos de inyección imposibles.
+- **Linter de workflows: contextos y funciones por clave** (`lint.rules.<rule>.enabled`, apagado). Las tablas llevan fecha: un año después estos avisos solo informan.
+- **Linter de workflows: tu propio action.yml** (`lint.rules.action_metadata.enabled`, apagado): falta name o description, un runtime retirado o un paso run compuesto sin shell.
+- **Linter de workflows: forma del fichero** (`lint.rules.<rule>.enabled`, apagado): claves desconocidas, matrices que GitHub no puede expandir y filtros de rama o ruta que no pueden casar.
+- **Linter de workflows: actions sin actualizar** (`lint.rules.no_actions_updates.enabled`, apagado): un repositorio que usa actions y no tiene entrada de Dependabot para github-actions ni Renovate.
+- **Linter de workflows: caracteres ocultos en scripts** (`lint.scripts.enabled`, apagado): la regla `hidden_unicode` lee además los scripts que ejecutan los workflows.
 - **Linter de workflows: una línea de miles de espacios ya no tarda segundos.** La búsqueda de `uses:` (y de `cron:` en las comprobaciones de superficie) retrocedía de forma cuadrática; la encontró el nuevo fuzzing y ahora es lineal.
 - **Fuzzing del lector de workflows.** `tools/fuzz_lint.py` da al lector bytes raros, anidación profunda, líneas enormes y anclas que se apuntan entre sí, con semilla fija (los mismos números, las mismas entradas) y un límite de tiempo, y comprueba que cada hallazgo conserva su forma. Incluye el punto de entrada para un fuzzer guiado por cobertura (`fuzz_one`) y los ficheros de ClusterFuzzLite; el workflow que lo ejecuta en los pull requests aún no se añade.
 - **La respuesta de la IA antes de su razonamiento** (`ai.answer_first`, apagado). Un modelo que escribe su razonamiento muestra primero la respuesta y después el razonamiento, recortado; el veredicto de una alerta de CodeQL se lee solo de la primera línea. Cada respuesta lleva un `finding_id` hecho con la pregunta y los datos limpios, nunca con lo que escribió el modelo.

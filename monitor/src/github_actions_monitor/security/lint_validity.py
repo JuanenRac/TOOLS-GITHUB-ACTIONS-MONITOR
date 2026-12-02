@@ -4,6 +4,7 @@
 """The rules of the workflow linter about a file that cannot do what it says (a job or a step that is not there, a schedule GitHub will not follow) and about which action it names.
 Pure text, no I/O, no YAML parser; every rule is optional (off until `lint.rules.<rule>.enabled`). `scan` has the same contract as `lint_attack.scan`. Where the text cannot be read with certainty
 (a quoted job name, a merge key, a job written in one line) the rule says nothing."""
+import json
 import re
 
 from github_actions_monitor.security.lint_attack import USES_RE, code, jobs, triggers
@@ -228,7 +229,25 @@ def one_edit(first, second):
     return short[at:] == long[at + 1:]
 
 
-def _actions(lines, add):
+def user_table(path):
+    """{owner/name: oldest supported major} of the person's `config/lint_actions.json`, or {} when it is missing or has any mistake."""
+    try:
+        with open(path, "rb") as handle:
+            data = json.loads(handle.read(65537).decode("utf-8-sig"))
+        table = data["oldest_major"] if data.get("version") == 1 else None
+        if not isinstance(table, dict) or len(table) > 500:
+            return {}
+        out = {}
+        for name, major in table.items():
+            if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", name) or not isinstance(major, int) or isinstance(major, bool) or not 0 <= major <= 9999:
+                return {}
+            out[name.lower()] = major
+        return out
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return {}
+
+
+def _actions(lines, add, table=None):
     for index, raw in enumerate(lines):
         match = USES_RE.match(raw)
         if not match:
@@ -239,6 +258,7 @@ def _actions(lines, add):
         if len(parts) < 2 or path.startswith((".", "docker:")):
             continue
         action = parts[0] + "/" + parts[1]
+        mine = (table or {}).get(action)
         if action not in POPULAR:
             # only the owner can be somebody else's: a wrong name under the real owner is a run that fails, not a trap
             for known in POPULAR:
@@ -246,7 +266,7 @@ def _actions(lines, add):
                 if name == parts[1] and one_edit(parts[0], owner):
                     add("typosquat_action", index + 1, spec[:200], kind=known, span=match.span(1))
                     break
-        oldest = OLDEST_MAJOR.get(action)
+        oldest = OLDEST_MAJOR.get(action) if mine is None else mine
         if oldest is None:
             continue
         version = VERSION_RE.match(ref) or (NOTE_RE.search(raw) if SHA_RE.match(ref) else None)
@@ -254,7 +274,7 @@ def _actions(lines, add):
             add("outdated_action", index + 1, spec[:200], kind="v%d" % oldest, span=match.span(1))
 
 
-def scan(lines, add, on):
+def scan(lines, add, on, table=None):
     if not on:
         return
     blocks = jobs(lines)
@@ -264,4 +284,4 @@ def scan(lines, add, on):
         _job_steps(lines, add, start, end)
     if "schedule" in triggers(lines):
         _schedules(lines, add)
-    _actions(lines, add)
+    _actions(lines, add, table)
