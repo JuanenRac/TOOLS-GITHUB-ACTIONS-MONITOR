@@ -32,6 +32,8 @@ Due strumenti a riga di comando, facoltativi. Il monitor in sé non richiede alc
 
 Regole facoltative su attacchi reali, tutte spente finché non le accendi nella scheda Impostazioni (sottoscheda del linter dei workflow) o con `lint.rules.<rule>.enabled`. Leggono solo il testo dei file di workflow: non chiamano nulla e non scrivono nulla. Accendi quelle che ti interessano e zittisci un singolo risultato con `# monitor-lint: ignore <rule>`.
 
+`--use-settings`: applica le impostazioni lint di actions_monitor.json (regole facoltative, elenchi, esclusioni); senza, il comando usa i valori predefiniti.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): caratteri invisibili o bidirezionali nel file. Cancellali: il file deve leggersi allo stesso modo per una persona e per il runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): un runner autogestito esegue le pull request dei fork. Usa un runner di GitHub per le pull request, o richiedi l'approvazione e runner usa e getta.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): una chiave di cache usa testo controllato da un fork. Componi la chiave con i lockfile e il sistema, mai con il ramo o il titolo di una pull request.
@@ -87,6 +89,27 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): il proprietario dell'azione non esiste più o il repository è stato rinominato. Controlla chi risponde oggi con quel nome e fissa il repository reale a un commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): il commit fissato non è la versione indicata nel commento. Fissa il commit di quel tag o correggi il commento.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): il commit fissato non è su un tag, una punta di ramo o il ramo principale. Potrebbe esistere solo in un fork: fissa il commit di un tag pubblicato.
+- `false_green` (`lint.rules.false_green.enabled`): un verde che può mentire: un comando, un'opzione o un job finale che ignora l'errore. Lascia che l'errore arrivi al risultato del passo, o leggi il risultato dei job richiesti.
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): un workflow che pubblica conserva gli artefatti per il tempo predefinito. Imposta retention-days su ogni artefatto caricato.
+- `image_registry` (`lint.rules.image_registry.enabled`): un workflow che pubblica usa un registro di immagini non consentito. Usa un registro consentito o aggiungi questo a lint.allowed_registries.
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): nessun proprietario del codice rivede le modifiche ai workflow. Assegna un proprietario a .github/ in CODEOWNERS e richiedi la sua revisione.
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): un workflow unisce le PR di un bot senza attendere i controlli né limitare l'aggiornamento. Usa l'unione automatica con controlli obbligatori, mai --admin, e limitala per tipo di aggiornamento.
+- `moving_tag` (`lint.rules.moving_tag.enabled`): un'azione è indicata con un tag o un ramo che si sposta per sua natura. Fissala a un commit, o almeno a una versione pubblicata.
+- `tag_pin` (`lint.rules.tag_pin.enabled`): tutto per digest: un'azione non è fissata a un commit. Fissala a un commit; elenca in lint.tag_required le azioni che richiedono un tag.
+- `package_registry` (`lint.rules.package_registry.enabled`): un gestore di pacchetti del repository ha un'impostazione di registro non sicura. Usa https, prendi i token dall'ambiente e un solo indice.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): un file del repository esegue codice quando si installano i pacchetti. Controlla cosa esegue e installa senza script dove puoi.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): il gestore di pacchetti prende una versione appena pubblicata. Imposta un'età minima di pubblicazione nella sua configurazione.
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): manca un lockfile o un suo pacchetto non ha la somma di controllo. Tieni un lockfile con una somma per ogni pacchetto, scaricato via https.
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): un binario compilato è conservato nel repository. Compilalo in CI, o elencalo in lint.allowed_binaries con il suo sha256.
+- `sts_policy` (`lint.rules.sts_policy.enabled`): una politica octo-sts è troppo ampia, concede scrittura o manca per un workflow che la chiede. Indica un subject esatto, concedi solo il necessario e tieni una politica per ogni identità.
+- `self_repository` (`lint.rules.self_repository.enabled`): un workflow richiama il proprio repository con nome completo e riferimento. Usa la forma locale ./percorso per eseguire lo stesso commit.
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot propone le versioni appena pubblicate. Aggiungi un cooldown a ogni ecosistema di dependabot.yml.
+- `evil_merge` (`lint.rules.evil_merge.enabled`): un commit di unione modifica un file senza conflitto. Guarda cosa ha aggiunto l'unione e sposta le modifiche vere in un commit rivisto.
+- `compromised_action` (`lint.rules.compromised_action.enabled`): un'azione nota per essere stata compromessa. Fissala a un commit controllato o sostituiscila, e ruota i segreti che le sue esecuzioni potevano leggere.
+- `advisory_action` (`lint.rules.advisory_action.enabled`): la versione di un'azione ha un avviso di sicurezza pubblicato. Passa alla versione corretta indicata dall'avviso e ruota i segreti se lo chiede.
+- `composite_action` (`lint.rules.composite_action.enabled`): un'azione composita usa, più in basso, un'azione non fissata. Scegli un'azione che fissa ciò che usa, o chiedilo al suo autore.
+- `fresh_action` (`lint.rules.fresh_action.enabled`): una versione di un'azione pubblicata da pochi giorni. Attendi il periodo di attesa prima di usarla e fissala per commit.
+- `missing_action` (`lint.rules.missing_action.enabled`): il riferimento non contiene un'azione, oppure il repository dell'azione si è spostato. Indica proprietario e repository attuali e un riferimento con action.yml.
 - `lint.scripts.enabled`: con `hidden_unicode` attiva si leggono anche gli script eseguiti e quelli sotto `.github`.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nulla mantiene aggiornate le action del repository. Aggiungi una voce github-actions in .github/dependabot.yml, o usa Renovate.
 - `unknown_key` (`lint.rules.unknown_key.enabled`): una chiave che GitHub non conosce in quel punto. Controlla l'ortografia e il rientro della chiave.

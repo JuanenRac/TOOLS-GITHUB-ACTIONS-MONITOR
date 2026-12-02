@@ -32,6 +32,8 @@
 
 针对真实攻击的可选规则，在设置标签页（工作流检查器子页）或用 `lint.rules.<rule>.enabled` 打开之前全部关闭。它们只读取工作流文件的文本：不发起任何调用，也不写入任何内容。打开你关心的规则，用 `# monitor-lint: ignore <rule>` 让单条结果静默。
 
+`--use-settings`: 应用 actions_monitor.json 中的 lint 设置(可选规则、列表、忽略项);不加此项时使用默认值.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): 文件中有不可见或双向控制字符. 请删除：文件在人眼和运行器看来必须一致。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): 自托管运行器会运行派生仓库的拉取请求. 拉取请求请使用 GitHub 托管的运行器，或要求审批并使用一次性运行器。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): 缓存键使用了派生仓库可控制的文本. 缓存键应由锁文件和系统生成，绝不要用拉取请求的分支名或标题。
@@ -87,6 +89,27 @@
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): action 的所有者已不存在或仓库已改名. 确认现在该名称由谁持有，并将真正的仓库固定到某个提交。
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定的提交与注释所写版本不一致. 固定该标签对应的提交，或更正注释。
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定的提交不在任何标签、分支顶端或默认分支上. 它可能只存在于某个 fork：请固定已发布标签的提交。
+- `false_green` (`lint.rules.false_green.enabled`): 可能说谎的绿色结果:某个命令、选项或最后的作业忽略了失败. 让失败体现在步骤结果中,或读取所依赖作业的结果。
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): 发布工作流按默认时长保留构建产物. 为每个上传的产物设置 retention-days。
+- `image_registry` (`lint.rules.image_registry.enabled`): 发布工作流使用了未被允许的镜像仓库. 改用允许的仓库,或将其加入 lint.allowed_registries。
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): 没有代码所有者审查工作流的改动. 在 CODEOWNERS 中为 .github/ 指定所有者,并要求其审查。
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): 工作流在不等待检查、也不限制更新类型的情况下合并机器人的拉取请求. 使用带必需检查的自动合并,绝不使用 --admin,并按更新类型加以限制。
+- `moving_tag` (`lint.rules.moving_tag.enabled`): 某个动作使用按设计会移动的标签或分支引用. 固定到提交,至少固定到已发布的版本。
+- `tag_pin` (`lint.rules.tag_pin.enabled`): 一律按摘要固定:某个动作未固定到提交. 固定到提交;必须用标签引用的动作请列入 lint.tag_required。
+- `package_registry` (`lint.rules.package_registry.enabled`): 仓库的包管理器有不安全的仓库源设置. 使用 https,从环境变量读取令牌,并只用一个索引源。
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): 仓库中有文件会在安装软件包时执行代码. 检查它执行什么,并尽可能关闭脚本安装。
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): 包管理器在版本一发布就立即采用. 在其配置中设置版本最小发布天数。
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): 缺少锁定文件,或其中某个软件包没有校验和. 保留为每个软件包记录校验和、并经 https 获取的锁定文件。
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): 仓库中保存了已编译的二进制文件. 在 CI 中构建,或连同 sha256 列入 lint.allowed_binaries。
+- `sts_policy` (`lint.rules.sts_policy.enabled`): octo-sts 信任策略过宽、授予写权限,或缺少工作流所请求的策略. 指定精确的 subject,只授予所需权限,并为每个使用的身份保留策略。
+- `self_repository` (`lint.rules.self_repository.enabled`): 工作流用完整名称和引用调用自己的仓库. 使用本地写法 ./路径,以运行同一个提交。
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot 在版本刚发布时就提议升级. 为 dependabot.yml 的每个生态添加 cooldown。
+- `evil_merge` (`lint.rules.evil_merge.enabled`): 合并提交修改了没有冲突的文件. 查看合并新增了什么,把真正的改动放到经过审查的提交中。
+- `compromised_action` (`lint.rules.compromised_action.enabled`): 某个已知曾被入侵的动作. 固定到你检查过的提交或替换它,并轮换其运行可读取的机密。
+- `advisory_action` (`lint.rules.advisory_action.enabled`): 某动作的该版本有已发布的安全公告. 升级到公告指明的修复版本,如公告要求则轮换机密。
+- `composite_action` (`lint.rules.composite_action.enabled`): 复合动作在内部使用了未固定的动作. 选择固定其依赖的动作,或请作者这样做。
+- `fresh_action` (`lint.rules.fresh_action.enabled`): 某动作版本仅发布了几天. 过了冷却期再采用,并按提交固定。
+- `missing_action` (`lint.rules.missing_action.enabled`): 该引用中没有动作,或动作仓库已迁移. 使用当前的所有者和仓库,以及包含 action.yml 的引用。
 - `lint.scripts.enabled`: 启用 `hidden_unicode` 时，也读取被运行的脚本和 `.github` 下的脚本。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：没有任何机制让仓库的 action 保持最新。在 .github/dependabot.yml 中添加 github-actions 条目，或使用 Renovate
 - `unknown_key` (`lint.rules.unknown_key.enabled`)：此位置存在 GitHub 不认识的键。检查该键的拼写和缩进

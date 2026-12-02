@@ -13,6 +13,19 @@
 
 - **ワークフローリンター: 参照、到達範囲、他のブランチ** (すべてオフ): ルール `repo_jacking`、`ref_version_mismatch`、`impostor_commit` は `lint.maintenance.max_calls_per_tick` の上限内で GitHub に問い合わせます。`lint.exposure.enabled` は誰がワークフローを起動できるかを示し、チームしか届かないものを下げます。`lint.branches.enabled` はローカルクローンの最大 `lint.branches.max` ブランチのワークフローも読みます。
 - **ワークフローリンター: リポジトリが受け入れるものに関する任意ルール 6 件** (`lint.rules.<rule>.enabled`、すべてオフ): リスト外のアクション (`lint.actions.allowed`、`lint.actions.forbidden`)、特権実行が書き込むキャッシュ、名前のない定義、実行時に組み立てる変数名、書き込み権限とシークレットを持つ外部起動イベント、外部コードを実行する Dependabot。
+- **ワークフロー検査: 侵害されたアクションとリスクのあるアクション** (`lint.rules.<rule>.enabled`、初期値オフ): 組み込みと独自の侵害アクション一覧 (`lint.compromised_actions`)。`--use-settings` を付けたコマンドラインでのみ、公開勧告、公開直後のバージョン、アクションのない参照や移動したリポジトリ、複合アクション内の未固定アクションを調べ、呼び出し回数を制限します (`lint.online.max_calls`)。
+- **ワークフロー検査: マージに隠れた変更** (`lint.rules.evil_merge.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: Dependabot の待機期間** (`lint.rules.dependabot_cooldown.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: 自リポジトリの呼び出し** (`lint.rules.self_repository.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: octo-sts の信頼ポリシー** (`lint.rules.sts_policy.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: リポジトリ内のバイナリ** (`lint.rules.versioned_binary.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: ロックファイルの完全性** (`lint.rules.lockfile_integrity.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: リポジトリのパッケージマネージャー** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`、初期値オフ。ローカルフォルダーの検査時に読み取ります)。
+- **ワークフロー検査: 移動タグ、ダイジェスト固定、固定できないアクション** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`、初期値オフ): 移動タグの独自リスト (`lint.moving_tags`) とタグ指定が必要なアクション (`lint.tag_required`) に対応します。
+- **ワークフロー検査: 他のツールのバージョンコメントを認識** (`lint.rules.sha_without_version.enabled`): コミット SHA の横の `# ratchet:owner/action@v3`、`# pin@v3`、`# tag=v3`、`# frizbee: main` をバージョン注記として扱います。
+- **ワークフロー検査: オーナーと自動マージ** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`、初期値オフ): `.github/` のコードオーナー不在 (ローカルフォルダー検査時) と、チェックなしでボットの PR をマージするワークフローを指摘します。
+- **ワークフロー検査: 公開ワークフローの衛生** (`lint.rules.artifact_retention.enabled`、`lint.rules.image_registry.enabled`、初期値オフ): 既定の期間のまま保存される成果物と、許可リスト (`lint.allowed_registries`) 外のイメージレジストリを指摘します。
+- **ワークフロー検査: 嘘をつく可能性のある成功表示** (`lint.rules.false_green.enabled`、初期値オフ): `|| exit 0` などの記述、失敗を成功に変えるオプション、失敗を許容する入力、他の結果を読まずに常に実行される最後のジョブを指摘します。
 - **ツール別のコードスキャン集計**（`sentinels.security.signals.code_scanning.by_tool`、オフ）: 追加の呼び出しなしで、ツールごとの件数を示します。
 - **ワークフローのリンター: 厳格な設定**（`lint.strict_config.enabled`、オフ）: 誤記された安全設定や無効・暴走するパターンを黙って捨てず指摘します。
 - **ワークフローのリンター: 実行が始まらない理由**（`--startup`）: その呼び出しだけ有効にした妥当性ルールが、GitHub が拒否する原因を示します。

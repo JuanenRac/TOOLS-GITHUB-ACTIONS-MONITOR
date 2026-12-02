@@ -32,6 +32,8 @@ Two optional command line tools. The monitor itself needs no package; the termin
 
 Optional rules about real attacks, all off until you switch them on in the Settings tab (sub-tab Workflow linter) or with `lint.rules.<rule>.enabled`. They only read the text of the workflow files: they call nothing and write nothing. Switch on the ones you care about and silence a single finding with `# monitor-lint: ignore <rule>`.
 
+`--use-settings`: apply the lint settings of actions_monitor.json (optional rules, lists, ignore); without it the command uses the defaults.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): invisible or bidirectional characters in the file. Delete them: the file must read the same to a person and to the runner.
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): a self-hosted runner runs on pull requests of forks. Use a GitHub-hosted runner for pull requests, or require approval and use throwaway runners.
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): a cache key takes text a fork controls. Build the key from the lock files and the system, never from the branch or title of a pull request.
@@ -87,6 +89,27 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): the owner of the action is gone or the repository was renamed. Check who answers under that name now and pin the real repository to a commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): the pinned commit is not the version its comment names. Pin the commit of that tag, or correct the comment.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): the pinned commit is not on a tag, a branch tip or the default branch. It may exist only in a fork: pin a commit of a published tag.
+- `false_green` (`lint.rules.false_green.enabled`): a green that can lie: a command, a flag or a final job that ignores the failure. Let the failure reach the result of the step, or read the result of the jobs it needs.
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): a publishing workflow keeps its artifacts for the default time. Set retention-days on every uploaded artifact.
+- `image_registry` (`lint.rules.image_registry.enabled`): a publishing workflow sends or signs in to an image registry that is not allowed. Use an allowed registry, or add this one to lint.allowed_registries.
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): no code owner reviews the changes to the workflows. Give .github/ an owner in CODEOWNERS and require their review.
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): a workflow merges the pull requests of a bot without waiting for the checks or limiting the update. Use auto-merge with required checks, never --admin, and limit it by the kind of update.
+- `moving_tag` (`lint.rules.moving_tag.enabled`): an action is named by a tag or branch that moves by design. Pin it to a commit, or at least to a released version.
+- `tag_pin` (`lint.rules.tag_pin.enabled`): everything by digest: an action is not pinned to a commit. Pin it to a commit; list in lint.tag_required the actions that must be named by tag.
+- `package_registry` (`lint.rules.package_registry.enabled`): a package manager of the repository reads from an unsafe registry setting. Use https, take tokens from the environment and one index only.
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): a file of the repository runs code when the packages are installed. Check what it runs, and install with scripts off where you can.
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): the package manager takes a version as soon as it is published. Set a minimum release age in its configuration.
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): a lockfile is missing or a package in it has no checksum. Keep a lockfile with a checksum for every package, fetched over https.
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): a compiled binary is stored in the repository. Build it in CI, or list it in lint.allowed_binaries with its sha256.
+- `sts_policy` (`lint.rules.sts_policy.enabled`): an octo-sts trust policy is too wide, grants write access or is missing for a workflow that asks for it. Name an exact subject, grant only what is needed and keep a policy for every identity used.
+- `self_repository` (`lint.rules.self_repository.enabled`): a workflow calls its own repository by full name and reference. Use the local form ./path so the same commit is run.
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot proposes versions as soon as they are published. Add a cooldown to each ecosystem of dependabot.yml.
+- `evil_merge` (`lint.rules.evil_merge.enabled`): a merge commit changes a file where there was no conflict. Look at what the merge added and move real changes to a reviewed commit.
+- `compromised_action` (`lint.rules.compromised_action.enabled`): an action known to have been compromised. Pin it to a commit checked by you or replace it, and rotate the secrets its runs could read.
+- `advisory_action` (`lint.rules.advisory_action.enabled`): the version of an action has a published security advisory. Move to the fixed version named by the advisory and rotate the secrets if it says so.
+- `composite_action` (`lint.rules.composite_action.enabled`): a composite action uses, further down, an action that is not pinned. Choose an action that pins what it uses, or ask its author to.
+- `fresh_action` (`lint.rules.fresh_action.enabled`): an action version published only a few days ago. Wait out the cooldown before taking it, and pin it by commit.
+- `missing_action` (`lint.rules.missing_action.enabled`): the reference has no action in it, or the repository of the action moved. Name the current owner and repository, and a reference that holds action.yml.
 - `lint.scripts.enabled`: with `hidden_unicode` on, the scripts the workflows run and the ones under `.github` are read too.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nothing keeps the actions of the repository up to date. Add a github-actions entry to .github/dependabot.yml, or use Renovate.
 - `unknown_key` (`lint.rules.unknown_key.enabled`): a key that GitHub does not know in this place. Check the spelling and the indentation of the key.

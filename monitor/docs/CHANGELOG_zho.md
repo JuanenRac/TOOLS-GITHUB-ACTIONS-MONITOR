@@ -13,6 +13,19 @@
 
 - **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
 - **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
+- **工作流检查:已被入侵及有风险的动作** (`lint.rules.<rule>.enabled`,默认关闭):内置和自定义的被入侵动作列表 (`lint.compromised_actions`);仅在命令行加 `--use-settings` 时,检查已发布公告、刚发布的版本、没有动作的引用或已迁移的仓库、复合动作内部未固定的动作,并限制调用次数 (`lint.online.max_calls`)。
+- **工作流检查:藏在合并提交里的改动** (`lint.rules.evil_merge.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:Dependabot 的冷却期** (`lint.rules.dependabot_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:对自身仓库的调用** (`lint.rules.self_repository.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:octo-sts 信任策略** (`lint.rules.sts_policy.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:仓库中的二进制文件** (`lint.rules.versioned_binary.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:锁定文件的完整性** (`lint.rules.lockfile_integrity.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:仓库的包管理器** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:移动标签、一律按摘要固定、无法固定的动作** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`,默认关闭):可自定义移动标签 (`lint.moving_tags`) 与必须用标签引用的动作 (`lint.tag_required`)。
+- **工作流检查:认可其他工具的版本注释** (`lint.rules.sha_without_version.enabled`):提交 SHA 旁的 `# ratchet:owner/action@v3`、`# pin@v3`、`# tag=v3`、`# frizbee: main` 视为版本说明。
+- **工作流检查:所有者与自动合并** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`,默认关闭):`.github/` 没有代码所有者(检查本地文件夹时),以及不经检查就合并机器人拉取请求的工作流。
+- **工作流检查:发布工作流的规范** (`lint.rules.artifact_retention.enabled`、`lint.rules.image_registry.enabled`,默认关闭):按默认时长保留的产物,以及允许列表 (`lint.allowed_registries`) 之外的镜像仓库。
+- **工作流检查:可能说谎的绿色结果** (`lint.rules.false_green.enabled`,默认关闭):`|| exit 0` 及类似写法、把失败变成成功的选项、容忍失败的输入,以及不读取其他作业结果却总是运行的最后作业。
 - **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
 - **工作流检查器：严格设置**（`lint.strict_config.enabled`，关闭）：写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 - **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。

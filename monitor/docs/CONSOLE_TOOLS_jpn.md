@@ -32,6 +32,8 @@
 
 実際の攻撃に関する任意のルールです。設定タブ（ワークフローリンターのサブタブ）か `lint.rules.<rule>.enabled` で有効にするまで、すべてオフです。ワークフローファイルの文章を読むだけで、何も呼び出さず、何も書き込みません。必要なものだけを有効にし、個々の検出は `# monitor-lint: ignore <rule>` で黙らせます。
 
+`--use-settings`: actions_monitor.json の lint 設定 (任意ルール、リスト、除外) を適用します。指定しない場合は既定値を使います.
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
@@ -87,6 +89,27 @@
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): アクションの所有者が存在しないか、リポジトリ名が変わっています. 現在その名前を持つのが誰かを確認し、本来のリポジトリをコミットで固定してください。
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定したコミットがコメントのバージョンと一致しません. そのタグのコミットを固定するか、コメントを直してください。
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定したコミットがタグ・ブランチ先端・既定ブランチのいずれにもありません. フォークにしか存在しない可能性があります。公開されたタグのコミットを固定してください。
+- `false_green` (`lint.rules.false_green.enabled`): 嘘をつく可能性のある成功表示です。失敗を無視するコマンド、オプション、または最後のジョブがあります. 失敗がステップの結果に反映されるようにするか、依存するジョブの結果を読み取ってください。
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): 公開を行うワークフローが成果物を既定の期間のまま保存しています. アップロードするすべての成果物に retention-days を指定してください。
+- `image_registry` (`lint.rules.image_registry.enabled`): 公開を行うワークフローが許可されていないイメージレジストリを使っています. 許可されたレジストリを使うか、lint.allowed_registries に追加してください。
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): ワークフローの変更を確認するコードオーナーがいません. CODEOWNERS で .github/ にオーナーを割り当て、レビューを必須にしてください。
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): ワークフローが、チェックを待たず更新の種類も限定せずにボットのプルリクエストをマージします. 必須チェック付きの自動マージを使い、--admin は使わず、更新の種類で限定してください。
+- `moving_tag` (`lint.rules.moving_tag.enabled`): アクションが、設計上移動するタグやブランチで指定されています. コミット、少なくとも公開済みのバージョンに固定してください。
+- `tag_pin` (`lint.rules.tag_pin.enabled`): すべてダイジェスト固定: アクションがコミットに固定されていません. コミットに固定してください。タグ指定が必要なアクションは lint.tag_required に登録します。
+- `package_registry` (`lint.rules.package_registry.enabled`): リポジトリのパッケージマネージャーに安全でないレジストリ設定があります. https を使い、トークンは環境から渡し、インデックスは一つにしてください。
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): パッケージのインストール時にコードを実行するファイルがリポジトリにあります. 実行内容を確認し、可能な場合はスクリプトを無効にしてインストールしてください。
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): パッケージマネージャーが公開直後のバージョンをそのまま取り込みます. 設定でリリースの最小経過日数を指定してください。
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ロックファイルがないか、その中のパッケージにチェックサムがありません. すべてのパッケージにチェックサムがあるロックファイルを https で取得して保持してください。
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): コンパイル済みバイナリがリポジトリに保存されています. CI でビルドするか、sha256 を付けて lint.allowed_binaries に登録してください。
+- `sts_policy` (`lint.rules.sts_policy.enabled`): octo-sts の信頼ポリシーが広すぎる、書き込みを許可している、または利用するワークフロー用が存在しません. subject を正確に指定し、必要な権限だけを与え、使う ID ごとにポリシーを用意してください。
+- `self_repository` (`lint.rules.self_repository.enabled`): ワークフローが自分のリポジトリを完全名と参照で呼び出しています. 同じコミットが実行されるように ./パス の形式を使ってください。
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot が公開直後のバージョンを提案します. dependabot.yml の各エコシステムに cooldown を追加してください。
+- `evil_merge` (`lint.rules.evil_merge.enabled`): マージコミットが競合のないファイルを変更しています. マージが追加した内容を確認し、実際の変更はレビュー済みのコミットに移してください。
+- `compromised_action` (`lint.rules.compromised_action.enabled`): 侵害されたことが知られているアクションです. 自分で確認したコミットに固定するか置き換え、実行で読めたシークレットを更新してください。
+- `advisory_action` (`lint.rules.advisory_action.enabled`): アクションのこのバージョンにはセキュリティ勧告が公開されています. 勧告が示す修正版に移行し、指示があればシークレットを更新してください。
+- `composite_action` (`lint.rules.composite_action.enabled`): 複合アクションが内部で固定されていないアクションを使っています. 内部の参照を固定しているアクションを選ぶか、作者に依頼してください。
+- `fresh_action` (`lint.rules.fresh_action.enabled`): 数日前に公開されたばかりのアクションのバージョンです. 待機期間を過ぎてから採用し、コミットで固定してください。
+- `missing_action` (`lint.rules.missing_action.enabled`): 参照先にアクションがないか、アクションのリポジトリが移動しています. 現在の所有者とリポジトリ、action.yml を含む参照を指定してください。
 - `lint.scripts.enabled`: `hidden_unicode` がオンのとき、実行されるスクリプトと `.github` 配下のスクリプトも読みます。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：リポジトリのアクションを最新に保つ仕組みがありません。.github/dependabot.yml に github-actions の項目を追加するか、Renovate を使ってください
 - `unknown_key` (`lint.rules.unknown_key.enabled`)：この場所で GitHub が知らないキーがあります。キーの綴りとインデントを確認してください

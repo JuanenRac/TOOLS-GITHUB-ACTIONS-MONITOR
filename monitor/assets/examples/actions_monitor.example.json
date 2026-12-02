@@ -739,6 +739,15 @@
       "refresh_seconds": 21600,
       "max_repos_per_tick": 2
     },
+    "allowed_registries": [],
+    "moving_tags": [],
+    "tag_required": [],
+    "allowed_binaries": [],
+    "compromised_actions": [],
+    "online": {
+      "max_calls": 40,
+      "cooldown_days": 14
+    },
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -1068,6 +1077,90 @@
       },
       "archived_action": {
         "enabled": false
+      },
+      "false_green": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "artifact_retention": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "workflow_owners": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "bot_automerge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "moving_tag": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "tag_pin": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "package_lifecycle": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "lockfile_integrity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "versioned_binary": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "sts_policy": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "self_repository": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dependabot_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "evil_merge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "compromised_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "advisory_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "composite_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fresh_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "missing_action": {
+        "enabled": false,
+        "severity": "warn"
       }
     },
     "maintenance": {
