@@ -34,7 +34,9 @@
     let out;
     try{
       const t=await (await fetch("/api/session-token")).json();
-      out=await (await fetch("/api/follow/log",{method:"POST",headers:{"Content-Type":"application/json","X-Monitor-Token":t.token||""},body:JSON.stringify(body)})).json();
+      const r=await fetch("/api/follow/log",{method:"POST",headers:{"Content-Type":"application/json","X-Monitor-Token":t.token||""},body:JSON.stringify(body)});
+      out=await r.json();
+      if(r.status===403)out={ok:false,error:"denied"};
     }catch(e){out={ok:false,error:"unavailable"}}
     logs.set(key,out.ok?{state:"ok",lines:out.lines}:{state:"error",error:out.error||"unavailable"});render();
   }
@@ -50,7 +52,7 @@
       line.append(b);
       if(kept){
         if(kept.state==="ok"){const pre=el("pre",kept.lines.length?kept.lines.join("\n"):T("ui.follow.log_empty"),"follow-log");pre.tabIndex=0;li.append(pre)}
-        else li.append(el("p",T(kept.state==="reading"?"ui.follow.reading":"ui.follow.log_unavailable"),"follow-note"));
+        else li.append(el("p",T(kept.state==="reading"?"ui.follow.reading":kept.error==="denied"?"ui.follow.log_denied":"ui.follow.log_unavailable"),"follow-note"));
       }
     }
     return li;

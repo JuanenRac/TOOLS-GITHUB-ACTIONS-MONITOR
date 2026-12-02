@@ -31,6 +31,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- La repetición automática de trabajos fallidos ya no retiene el candado de su estado mientras habla con GitHub: el gancho de un runner autoalojado esperaba ese candado y podía perder su evento.
+- El registro de un paso en la vista en tiempo real es para un mantenedor o un administrador (antes era solo de administradores sin decirlo): cualquier otra persona lee ahora un texto claro en vez de «no disponible».
+- Una línea muy larga de blancos ya no bloquea la lectura de las líneas `uses:`, `run:` y `cron:` (20 000 blancos tardaban unos dos segundos; ahora un milisegundo).
+- La caché de artefactos olvida, y nunca borra, una entrada de su índice cuya ruta sale de su carpeta.
+- La unidad de systemd solo abre la red y sus sockets locales, permite las llamadas de un servicio normal, oculta los procesos ajenos, el reloj, el registro del núcleo y la planificación de tiempo real, y crea ficheros solo para su usuario; el fichero de Compose indica fijar la imagen de un servidor por versión y huella.
+- El actualizador independiente puede terminar una clave de release para una rotación (un día de caducidad o una revocación); ninguna clave termina por defecto y una prueba lo mantiene igual que el llavero del producto.
 - **Menos reinicios del vigilante**: los archivos de los clones, las carpetas firmadas y el linter se leen antes del candado de la imagen (un escaneo lento retenía detrás el ciclo de actualización y todas las peticiones de la página); el primer escaneo tras arrancar lee varios clones a la vez; el tiempo que el equipo estuvo suspendido ya no cuenta como ciclo atascado; las lecturas opcionales tras un ciclo paran a un tercio de `watchdog_minutes` y siguen en el siguiente; el archivo de ecosistemas solo se vuelve a leer cuando cambia.
 - **El linter de workflows ya no retiene un ciclo ni el estado para la IA durante minutos**: los ficheros de workflow de un clon se vuelven a leer con git solo cuando cambió una referencia de su origin (en 136 clones, de unos 1250 procesos de git y más de dos minutos a menos de cinco segundos), y solo corre un análisis a la vez; quien pregunta mientras tanto recibe la imagen anterior.
 - **Ya no se dice que una etiqueta es posterior al manifiesto cuando no se pudo leer el manifiesto de la rama**: la lectura se reintenta una hora después y, hasta entonces, no se juzga nada a partir del clon.

@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "Ocultar registo",
  "ui.follow.log_empty": "Este passo não tem linhas.",
  "ui.follow.log_unavailable": "Não é possível ler o registo agora.",
+ "ui.follow.log_denied": "Só um responsável ou um administrador pode ler o registo de um passo.",
  "ui.follow.reading": "A ler…",
  "ui.follow.read_at": "Dados lidos às {time}",
  "ui.follow.resume_at": "volta a ler às {time}",

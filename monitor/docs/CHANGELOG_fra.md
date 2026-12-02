@@ -31,6 +31,12 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- La relance automatique des jobs échoués ne garde plus le verrou de son état pendant qu'elle parle à GitHub : le hook d'un runner auto-hébergé attendait ce verrou et pouvait perdre son événement.
+- Le journal d'une étape dans la vue en direct est réservé à un mainteneur ou à un administrateur (il l'était aux administrateurs sans le dire) : toute autre personne lit désormais un texte clair au lieu de « indisponible ».
+- Une très longue ligne de blancs ne bloque plus la lecture des lignes `uses:`, `run:` et `cron:` (20 000 blancs prenaient environ deux secondes ; désormais une milliseconde).
+- Le cache d'artefacts oublie, et ne supprime jamais, une entrée de son index dont le chemin sort de son dossier.
+- L'unité systemd n'ouvre que le réseau et ses sockets locaux, autorise les appels d'un service ordinaire, masque les processus des autres, l'horloge, le journal du noyau et l'ordonnancement temps réel, et ne crée de fichiers que pour son utilisateur ; le fichier Compose indique de figer l'image d'un serveur par version et empreinte.
+- L'outil de mise à jour autonome peut terminer une clé de version pour une rotation (un jour d'expiration ou une révocation) ; aucune clé ne se termine par défaut et un test la garde identique au trousseau du produit.
 - **Moins de redémarrages par le chien de garde** : les fichiers des clones, les dossiers signés et le linter sont lus avant le verrou de l'image (une analyse lente retenait le cycle d'actualisation et toutes les requêtes de la page) ; la première analyse après un démarrage lit plusieurs clones à la fois ; le temps de mise en veille de l'ordinateur ne compte plus comme un cycle bloqué ; les lectures facultatives après un cycle s'arrêtent au tiers de `watchdog_minutes` et reprennent au suivant ; le fichier des écosystèmes n'est relu que lorsqu'il change.
 - **Le linter de workflows ne retient plus un cycle ni l'état destiné à l'IA pendant des minutes** : les fichiers de workflow d'un clone ne sont relus avec git que lorsqu'une référence de son origin a changé (sur 136 clones, d'environ 1250 processus git et plus de deux minutes à moins de cinq secondes), et une seule analyse tourne à la fois ; qui demande entre-temps reçoit l'image précédente.
 - **Une étiquette n'est plus dite postérieure au manifeste quand le manifeste de la branche n'a pas pu être lu** : la lecture est retentée une heure plus tard et, d'ici là, rien n'est jugé à partir du clone.

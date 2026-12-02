@@ -31,6 +31,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- Die automatische Wiederholung fehlgeschlagener Jobs hält die Sperre ihres Zustands nicht mehr, während sie mit GitHub spricht: der Hook eines selbst gehosteten Runners wartete auf diese Sperre und konnte sein Ereignis verlieren.
+- Das Protokoll eines Schritts in der Live-Ansicht ist für Maintainer oder Administratoren (es war ohne Hinweis nur für Administratoren): alle anderen lesen jetzt einen klaren Text statt „nicht verfügbar“.
+- Eine sehr lange Zeile aus Leerzeichen bremst das Lesen der Zeilen `uses:`, `run:` und `cron:` nicht mehr aus (20.000 Leerzeichen brauchten etwa zwei Sekunden, jetzt eine Millisekunde).
+- Der Artefakt-Cache vergisst einen Eintrag seines Index, dessen Pfad seinen Ordner verlässt, und löscht ihn nie.
+- Die systemd-Unit öffnet nur das Netzwerk und ihre eigenen lokalen Sockets, erlaubt die Aufrufe eines gewöhnlichen Dienstes, verbirgt fremde Prozesse, die Uhr, das Kernel-Log und die Echtzeit-Planung und legt Dateien nur für ihren Benutzer an; die Compose-Datei rät, das Image eines Servers nach Version und Digest festzulegen.
+- Der eigenständige Updater kann einen Release-Schlüssel für eine Rotation beenden (ein Ablauftag oder ein Widerruf); standardmäßig endet kein Schlüssel und ein Test hält ihn gleich mit dem Schlüsselbund des Produkts.
 - **Weniger Neustarts durch den Wächter**: Die Dateien der Klone, die signierten Ordner und der Linter werden vor der Sperre des Gesamtbilds gelesen (ein langsamer Durchlauf hielt den Aktualisierungszyklus und jede Anfrage der Seite auf); der erste Durchlauf nach einem Start liest mehrere Klone gleichzeitig; die Zeit im Ruhezustand zählt nicht mehr als hängender Zyklus; die optionalen Lesevorgänge nach einem Zyklus enden nach einem Drittel von `watchdog_minutes` und werden im nächsten fortgesetzt; die Ökosystemdatei wird nur nach einer Änderung neu gelesen.
 - **Der Workflow-Linter hält Zyklus und KI-Zustand nicht mehr minutenlang auf**: Die Workflow-Dateien eines Klons werden nur dann erneut mit git gelesen, wenn sich eine Referenz seines origin geändert hat (bei 136 Klonen von rund 1250 git-Prozessen und über zwei Minuten auf unter fünf Sekunden), und es läuft immer nur eine Prüfung; wer währenddessen fragt, bekommt das vorherige Bild.
 - **Ein Tag gilt nicht mehr als neuer als das Manifest, wenn das Manifest des Branches nicht gelesen werden konnte**: Der Lesezugriff wird eine Stunde später wiederholt, und bis dahin wird aus dem Klon nichts beurteilt.

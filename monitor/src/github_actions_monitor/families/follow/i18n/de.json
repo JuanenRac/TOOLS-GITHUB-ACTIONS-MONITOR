@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "Protokoll ausblenden",
  "ui.follow.log_empty": "Dieser Schritt hat keine Zeilen.",
  "ui.follow.log_unavailable": "Das Protokoll kann jetzt nicht gelesen werden.",
+ "ui.follow.log_denied": "Nur ein Maintainer oder Administrator kann das Protokoll eines Schritts lesen.",
  "ui.follow.reading": "Wird gelesen…",
  "ui.follow.read_at": "Daten gelesen um {time}",
  "ui.follow.resume_at": "liest wieder um {time}",

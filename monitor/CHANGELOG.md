@@ -33,6 +33,12 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- The automatic re-run of failed jobs no longer holds the lock of its state while it talks to GitHub: the hook of a self-hosted runner waited for that lock and could lose its event.
+- The log of a step in the live view is for a maintainer or an administrator (it was for administrators only without saying so): anybody else now reads a clear text instead of "not available".
+- A very long line of blanks no longer stalls the reading of `uses:`, `run:` and `cron:` lines (20,000 blanks took about two seconds; now a millisecond).
+- The cache of artifacts forgets, and never deletes, an entry of its index whose path leaves its folder.
+- The unit of systemd opens only the network and its own local sockets, allows the calls of an ordinary service, hides the processes of others, the clock, the kernel log and real-time scheduling, and creates files for its user only; the Compose file says to pin the image of a server by version and digest.
+- The standalone updater can end a release key for a rotation (an expiry day or a revocation); no key ends by default and a test keeps it equal to the keyring of the product.
 - **Fewer restarts of the watchdog**: the files of the clones, the signed folders and the linter are read before the lock of the picture (a slow scan held the refresh cycle and every request of the page behind it); the first scan after a start reads several clones at a time; the time the computer was asleep no longer counts as a stuck cycle; the optional reads after a cycle stop after a third of `watchdog_minutes` and go on in the next one; the ecosystem file is read again only when it changes.
 - **The workflow linter no longer holds a cycle and the state for the AI for minutes**: the workflow files of a clone are read with git again only when a reference of its origin changed (on 136 clones, from about 1250 git processes and over two minutes to under five seconds), and only one scan runs at a time; whoever asks meanwhile gets the previous picture.
 - **A tag is no longer called later than the manifest when the manifest of the branch could not be read**: the read is tried again an hour later, and until then nothing is judged from the clone.

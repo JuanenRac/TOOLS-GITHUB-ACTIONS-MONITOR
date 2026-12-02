@@ -94,7 +94,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/fleet/columns` | GET | viewer | the fleet with one column per role of workflow and the worst state of each group |
 | `/api/fleet/group` | GET | viewer | the repositories of one group, worst first (the screen /g/<slug> shows it); ?slug= |
 | `/api/follow` | GET | viewer | the runs in progress as the follower holds them: jobs, steps, what each job waits for, runner, annotations; it makes the follower go on while somebody asks |
-| `/api/follow/log` | POST | admin | the last lines, cleaned, of one step of a job that has ended; body {repo, run, job, step} (follow.step_logs) |
+| `/api/follow/log` | POST | maintainer | the last lines, cleaned, of one step of a job that has ended; body {repo, run, job, step} (follow.step_logs) |
 | `/api/follow/now` | POST | maintainer | read the followed runs now, without waiting for the next turn (at most once every 5 seconds) |
 | `/api/gh-action` | POST | admin | prefix of the actions on GitHub (plan and confirm, see below) |
 | `/api/gh-action/confirm` | POST | admin | confirm an action on GitHub (this computer only) |

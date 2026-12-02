@@ -61,7 +61,7 @@ Tras el proxy el monitor debe conocer su nombre público y que la sesión es HTT
 
 ## Una instalación clásica con systemd
 
-`deploy/github-actions-monitor.service` y `deploy/github-actions-monitor.env` ejecutan la versión descomprimida como el usuario `monitor` con el endurecimiento de systemd (nada escribible salvo su carpeta, sin nuevos privilegios), la reinician si falla, comprueban la salud profunda tras el arranque y releen los archivos de credencial con `systemctl reload`.
+`deploy/github-actions-monitor.service` y `deploy/github-actions-monitor.env` ejecutan la versión descomprimida como el usuario `monitor` con el endurecimiento de systemd (nada escribible salvo su carpeta, sin nuevos privilegios), la reinician si falla, comprueban la salud profunda tras el arranque y releen los archivos de credencial con `systemctl reload`. La unidad también abre solo la red y sus sockets locales, permite las llamadas al sistema de un servicio normal, oculta los procesos de otros usuarios, el reloj, el registro del núcleo y la planificación de tiempo real, y crea ficheros solo para su usuario (`UMask=0077`). Se escribió para un servicio normal y no se ha ejecutado en todas las distribuciones: si se rechaza una llamada de su sistema, el diario dice cuál y un fichero drop-in puede relajar esa línea. Para un servidor, fije la imagen de Compose en `deploy/.env`: `MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<versión>@sha256:<huella>` (`latest` sigue cada release).
 
 ```sh
 useradd --system --home-dir /var/lib/github-actions-monitor --create-home --shell /usr/sbin/nologin monitor

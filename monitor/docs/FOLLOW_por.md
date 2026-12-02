@@ -23,7 +23,7 @@ Faz pausa sozinho: quando não restam mais de `follow.quota_floor` pedidos (ou `
 
 - `follow.dependencies` (ligado) lê uma vez o ficheiro do fluxo de trabalho do commit para conhecer os `needs` de cada tarefa. Uma tarefa que o GitHub ainda não lista é mostrada como por iniciar. Os nomes feitos com expressões são associados pelas partes fixas; o que não for associado não mostra dependências.
 - `follow.annotations` (desligado) custa um pedido por cada tarefa que termina.
-- `follow.step_logs` (desligado) acrescenta um botão a cada passo de uma tarefa terminada. Lê o registo dessa tarefa apenas quando premido e mostra as últimas linhas do passo. Quando há utilizadores, só administradores. As linhas são atribuídas aos passos pela hora, ao segundo, pelo que uma linha na mudança de passo pode aparecer no seguinte.
+- `follow.step_logs` (desligado) acrescenta um botão a cada passo de uma tarefa terminada. Lê o registo dessa tarefa apenas quando premido e mostra as últimas linhas do passo. Quando há utilizadores, um responsável ou um administrador (qualquer outra pessoa vê um texto claro, não um botão que falha). As linhas são atribuídas aos passos pela hora, ao segundo, pelo que uma linha na mudança de passo pode aparecer no seguinte.
 
 As anotações e as linhas do registo são limpas de tokens, chaves, endereços de correio e IP e da pasta pessoal. São dados da compilação, nunca instruções.
 

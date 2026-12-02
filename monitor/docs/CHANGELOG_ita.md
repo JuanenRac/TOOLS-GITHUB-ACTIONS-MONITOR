@@ -31,6 +31,12 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- La riesecuzione automatica dei job falliti non trattiene più il blocco del suo stato mentre parla con GitHub: l'hook di un runner self-hosted aspettava quel blocco e poteva perdere il suo evento.
+- Il log di un passaggio nella vista in tempo reale è per un maintainer o un amministratore (prima era solo per gli amministratori senza dirlo): chiunque altro legge ora un testo chiaro invece di «non disponibile».
+- Una riga molto lunga di spazi non blocca più la lettura delle righe `uses:`, `run:` e `cron:` (20.000 spazi richiedevano circa due secondi; ora un millisecondo).
+- La cache degli artefatti dimentica, e non cancella mai, una voce del suo indice il cui percorso esce dalla sua cartella.
+- L'unità systemd apre solo la rete e i propri socket locali, consente le chiamate di un servizio normale, nasconde i processi altrui, l'orologio, il log del kernel e la pianificazione in tempo reale, e crea file solo per il suo utente; il file Compose indica di fissare l'immagine di un server per versione e digest.
+- L'updater autonomo può terminare una chiave di release per una rotazione (un giorno di scadenza o una revoca); nessuna chiave termina per impostazione predefinita e un test la mantiene uguale al portachiavi del prodotto.
 - **Meno riavvii del controllore**: i file dei cloni, le cartelle firmate e il linter vengono letti prima del blocco del quadro (una scansione lenta tratteneva il ciclo di aggiornamento e tutte le richieste della pagina); la prima scansione dopo un avvio legge più cloni insieme; il tempo in cui il computer era sospeso non conta più come ciclo bloccato; le letture facoltative dopo un ciclo si fermano a un terzo di `watchdog_minutes` e continuano nel successivo; il file degli ecosistemi viene riletto solo quando cambia.
 - **Il linter dei workflow non trattiene più per minuti un ciclo e lo stato per l'IA**: i file di workflow di un clone vengono riletti con git solo quando è cambiato un riferimento del suo origin (su 136 cloni, da circa 1250 processi git e più di due minuti a meno di cinque secondi), e gira una sola scansione alla volta; chi chiede nel frattempo riceve il quadro precedente.
 - **Un tag non viene più detto successivo al manifesto quando il manifesto del branch non si è potuto leggere**: la lettura viene ritentata un'ora dopo e fino ad allora non si giudica nulla a partire dal clone.

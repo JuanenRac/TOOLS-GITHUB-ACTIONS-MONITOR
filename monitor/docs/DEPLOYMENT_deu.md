@@ -61,7 +61,7 @@ Hinter dem Proxy muss der Monitor seinen öffentlichen Namen kennen und wissen, 
 
 ## Eine klassische Installation mit systemd
 
-`deploy/github-actions-monitor.service` und `deploy/github-actions-monitor.env` betreiben das entpackte Release als Benutzer `monitor` mit der Härtung von systemd (nichts beschreibbar außer dem eigenen Ordner, keine neuen Privilegien), starten es bei Fehlern neu, prüfen nach dem Start die tiefe Gesundheit und lesen die Credential-Dateien bei `systemctl reload` neu.
+`deploy/github-actions-monitor.service` und `deploy/github-actions-monitor.env` betreiben das entpackte Release als Benutzer `monitor` mit der Härtung von systemd (nichts beschreibbar außer dem eigenen Ordner, keine neuen Privilegien), starten es bei Fehlern neu, prüfen nach dem Start die tiefe Gesundheit und lesen die Credential-Dateien bei `systemctl reload` neu. Die Unit öffnet außerdem nur das Netzwerk und ihre eigenen lokalen Sockets, erlaubt die Systemaufrufe eines gewöhnlichen Dienstes, verbirgt die Prozesse anderer Benutzer, die Uhr, das Kernel-Log und die Echtzeit-Planung und legt Dateien nur für ihren Benutzer an (`UMask=0077`). Sie wurde für einen normalen Dienst geschrieben und nicht auf jeder Distribution ausgeführt: wird ein Aufruf Ihres Systems abgelehnt, nennt ihn das Journal, und eine Drop-in-Datei kann diese eine Zeile lockern. Legen Sie für einen Server das Compose-Image in `deploy/.env` fest: `MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<Version>@sha256:<Digest>` (`latest` folgt jeder Release).
 
 ```sh
 useradd --system --home-dir /var/lib/github-actions-monitor --create-home --shell /usr/sbin/nologin monitor

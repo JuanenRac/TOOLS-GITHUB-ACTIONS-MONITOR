@@ -69,7 +69,7 @@ from github_actions_monitor.integrations import action_health  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_flow, lint_model, lint_policy, lint_registry, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
-USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
+USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")
 SEVERITIES = ("info", "warn", "bad")
 EXIT_NOT_READ = 2      # `--remote` could not read a repository (or its name is not OWNER/REPO): never "clean"
 RULES, DEFAULT_SEVERITY, OPTIONAL = lint_registry.NAMES, lint_registry.DEFAULT_SEVERITY, lint_registry.OPTIONAL      # the registry (security/lint_registry.py) is the one source of truth
@@ -252,7 +252,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                     add("secrets_in_clear", number, assign.group(1), severity="warn", kind="unknown_value", span=assign.span(1))
                 elif kind == "filler":
                     add("secrets_in_clear", number, assign.group(1), severity="info", kind="filler", span=assign.span(1))
-        run = re.match(r"^(\s*)-?\s*run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
+        run = re.match(r"^(\s*)(?:-\s*)?run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
         if run:
             in_run = True
             run_indent = len(run.group(1))

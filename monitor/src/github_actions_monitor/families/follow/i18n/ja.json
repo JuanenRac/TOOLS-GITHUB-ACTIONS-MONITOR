@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "ログを隠す",
  "ui.follow.log_empty": "このステップに行はありません。",
  "ui.follow.log_unavailable": "現在ログを読み取れません。",
+ "ui.follow.log_denied": "ステップのログを読めるのはメンテナーまたは管理者だけです。",
  "ui.follow.reading": "読み取り中…",
  "ui.follow.read_at": "{time} に読み取ったデータ",
  "ui.follow.resume_at": "{time} に再開します",
