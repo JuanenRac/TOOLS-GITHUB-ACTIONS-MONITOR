@@ -24,6 +24,25 @@
 - **工作流检查:所有者与自动合并** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`,默认关闭):`.github/` 没有代码所有者(检查本地文件夹时),以及不经检查就合并机器人拉取请求的工作流。
 - **工作流检查:发布工作流的规范** (`lint.rules.artifact_retention.enabled`、`lint.rules.image_registry.enabled`,默认关闭):按默认时长保留的产物,以及允许列表 (`lint.allowed_registries`) 之外的镜像仓库。
 - **工作流检查:可能说谎的绿色结果** (`lint.rules.false_green.enabled`,默认关闭):`|| exit 0` 及类似写法、把失败变成成功的选项、容忍失败的输入,以及不读取其他作业结果却总是运行的最后作业。
+- **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
+- **工作流检查器：严格设置**（`lint.strict_config.enabled`，关闭）：写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
+- **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。
+- **工作流检查器：可选的 actionlint、zizmor、shellcheck 适配器**（`lint.rules.<tool>.enabled`，关闭）：仅在本机已安装时离线用于本地文件。
+- **工作流检查器：自定义过时 action 表**（`lint.actions_table.enabled`，关闭；`config/lint_actions.json`）。
+- **工作流检查器：本地复合 action**（`lint.local_actions.enabled`，关闭）用同一套规则读取，并按顶层键区分文件类型。
+- **工作流检查器：每个 action 引用的记录**（`--uses`）：形式、ref、固定方式和版本注释，并写明局限。
+- **工作流检查器：action 输入**（`lint.rules.unknown_with.enabled`，关闭）：按本地 action 的 action.yml 校验 `with:`；使用 `--check-with` 时命令还会读取第三方 action 的定义（最多 20 次调用）。
+- **工作流检查器：可复用工作流**（`lint.rules.<rule>.enabled`，关闭）：调用方与被调用文件声明的比对，以及未声明即读取的输入或机密。
+- **工作流检查器：每个作业的三个问题**（`--questions`）：谁能启动、引入谁的内容、是否运行，分别标注已证实、推定或未知。
+- **工作流检查器：门槛**（`lint.simulate.enabled`，关闭）：按外部人员计算每个作业的 `if:`，位于已证实门槛之后的告警仅作提示。
+- **工作流检查器：攻击路径**（`lint.rules.attack_path.enabled`，关闭）：同一作业中的入口、途径和可达目标，给出评分并标注已证实、推定或未知。
+- **工作流检查器：不可达作业**（`lint.rules.unreachable_job.enabled`，关闭）：对所有事件都为假的条件，或等待永不运行作业的作业。
+- **工作流检查器：静态求值**（`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
+- **工作流检查器：按键区分的上下文和函数**（`lint.rules.<rule>.enabled`，关闭）。表格带有日期：一年后这些结果仅作提示。
+- **工作流检查器：自有 action.yml**（`lint.rules.action_metadata.enabled`，关闭）：缺少 name 或 description、已停用的运行时、复合 run 步骤缺少 shell。
+- **工作流检查器：文件结构**（`lint.rules.<rule>.enabled`，关闭）：未知的键、无法展开的矩阵，以及无法匹配的分支或路径过滤器。
+- **工作流检查器：缺少 action 更新**（`lint.rules.no_actions_updates.enabled`，关闭）：使用了 action，却既没有针对 github-actions 的 Dependabot 条目，也没有 Renovate 的仓库。
+- **工作流检查器：脚本中的隐藏字符**（`lint.scripts.enabled`，关闭）：`hidden_unicode` 规则也会读取工作流运行的脚本。
 - **工作流检查器：含数千个空格的行不再耗时数秒。** 对 `uses:`（以及界面检查中的 `cron:`）的搜索曾出现二次回溯；由新的模糊测试发现，现为线性。
 - **工作流读取器的模糊测试。** `tools/fuzz_lint.py` 以固定种子（相同数字、相同输入）和时间上限，向读取器输入怪异字节、深层嵌套、超长行和相互指向的锚点，并检查每条结果保持原有形状。包含覆盖率引导模糊器的入口（`fuzz_one`）及 ClusterFuzzLite 文件；在拉取请求中运行它的工作流尚未添加。
 - **AI 的答案先于推理**（`ai.answer_first`，默认关闭）。会写出推理的模型先显示答案，再显示被截短的推理；CodeQL 警报的结论只读取第一行。每个答案的 `finding_id` 由问题和清理后的数据生成，绝不取自模型写的文字。

@@ -399,6 +399,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
 | `limits.warn_percent` | `80` | polling | Warn at this share of a limit |
+| `lint.actions_table.enabled` (secure) | `-` | lint | Your table of retired actions |
 | `lint.allowed_binaries` | `-` | lint | Binaries that are allowed in a repository |
 | `lint.allowed_registries` | `-` | lint | Image registries that are allowed |
 | `lint.anonymous_public` (secure) | `-` | lint | Read public repositories without any credential |
@@ -407,8 +408,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
 | `lint.compromised_actions` | `-` | lint | Compromised actions of your own list |
 | `lint.enabled` | `-` | lint | Linter on |
+| `lint.evaluate.enabled` | `-` | lint | Evaluate expressions and matrices |
 | `lint.ignore` | `-` | lint | Ignored findings |
 | `lint.in_report` | `-` | lint | Warn in the report |
+| `lint.local_actions.enabled` | `-` | lint | Also lint your composite actions |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |
 | `lint.maintenance.inactive_years` | `-` | lint | Years without activity |
 | `lint.maintenance.max_calls_per_tick` | `-` | lint | Reads of actions per scan |
@@ -419,6 +422,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
 | `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
 | `lint.refresh_seconds` | `-` | lint | Scan every |
+| `lint.rules.action_metadata.enabled` | `-` | lint | lint.rules.action_metadata.enabled |
+| `lint.rules.action_metadata.severity` | `-` | lint | lint.rules.action_metadata.severity |
+| `lint.rules.actionlint.enabled` | `-` | lint | lint.rules.actionlint.enabled |
+| `lint.rules.actionlint.severity` | `-` | lint | lint.rules.actionlint.severity |
 | `lint.rules.adhoc_install.enabled` | `-` | lint | lint.rules.adhoc_install.enabled |
 | `lint.rules.adhoc_install.severity` | `-` | lint | lint.rules.adhoc_install.severity |
 | `lint.rules.advisory_action.enabled` | `-` | lint | lint.rules.advisory_action.enabled |
@@ -430,6 +437,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.archived_action.enabled` | `-` | lint | lint.rules.archived_action.enabled |
 | `lint.rules.artifact_retention.enabled` | `-` | lint | lint.rules.artifact_retention.enabled |
 | `lint.rules.artifact_retention.severity` | `-` | lint | lint.rules.artifact_retention.severity |
+| `lint.rules.attack_path.enabled` | `-` | lint | lint.rules.attack_path.enabled |
+| `lint.rules.attack_path.severity` | `-` | lint | lint.rules.attack_path.severity |
 | `lint.rules.bot_automerge.enabled` | `-` | lint | lint.rules.bot_automerge.enabled |
 | `lint.rules.bot_automerge.severity` | `-` | lint | lint.rules.bot_automerge.severity |
 | `lint.rules.bot_condition.enabled` | `-` | lint | lint.rules.bot_condition.enabled |
@@ -450,6 +459,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.container_input_name.severity` | `-` | lint | lint.rules.container_input_name.severity |
 | `lint.rules.context_dump.enabled` | `-` | lint | lint.rules.context_dump.enabled |
 | `lint.rules.context_dump.severity` | `-` | lint | lint.rules.context_dump.severity |
+| `lint.rules.context_unavailable.enabled` | `-` | lint | lint.rules.context_unavailable.enabled |
+| `lint.rules.context_unavailable.severity` | `-` | lint | lint.rules.context_unavailable.severity |
 | `lint.rules.custom.enabled` | `-` | lint | lint.rules.custom.enabled |
 | `lint.rules.custom.severity` | `-` | lint | lint.rules.custom.severity |
 | `lint.rules.debug_access.enabled` | `-` | lint | lint.rules.debug_access.enabled |
@@ -484,6 +495,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.input_injection.severity` | `-` | lint | lint.rules.input_injection.severity |
 | `lint.rules.invalid_cron.enabled` | `-` | lint | lint.rules.invalid_cron.enabled |
 | `lint.rules.invalid_cron.severity` | `-` | lint | lint.rules.invalid_cron.severity |
+| `lint.rules.invalid_glob.enabled` | `-` | lint | lint.rules.invalid_glob.enabled |
+| `lint.rules.invalid_glob.severity` | `-` | lint | lint.rules.invalid_glob.severity |
+| `lint.rules.invalid_matrix.enabled` | `-` | lint | lint.rules.invalid_matrix.enabled |
+| `lint.rules.invalid_matrix.severity` | `-` | lint | lint.rules.invalid_matrix.severity |
 | `lint.rules.lockfile_integrity.enabled` | `-` | lint | lint.rules.lockfile_integrity.enabled |
 | `lint.rules.lockfile_integrity.severity` | `-` | lint | lint.rules.lockfile_integrity.severity |
 | `lint.rules.masked_failure.enabled` | `-` | lint | lint.rules.masked_failure.enabled |
@@ -496,6 +511,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.moving_tag.severity` | `-` | lint | lint.rules.moving_tag.severity |
 | `lint.rules.mutable_remote_code.enabled` | `-` | lint | lint.rules.mutable_remote_code.enabled |
 | `lint.rules.mutable_remote_code.severity` | `-` | lint | lint.rules.mutable_remote_code.severity |
+| `lint.rules.no_actions_updates.enabled` | `-` | lint | lint.rules.no_actions_updates.enabled |
+| `lint.rules.no_actions_updates.severity` | `-` | lint | lint.rules.no_actions_updates.severity |
 | `lint.rules.no_concurrency.enabled` | `-` | lint | lint.rules.no_concurrency.enabled |
 | `lint.rules.no_concurrency.severity` | `-` | lint | lint.rules.no_concurrency.severity |
 | `lint.rules.no_timeout.enabled` | `-` | lint | lint.rules.no_timeout.enabled |
@@ -524,6 +541,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.privilege_escalation.severity` | `-` | lint | lint.rules.privilege_escalation.severity |
 | `lint.rules.publish_job.enabled` | `-` | lint | lint.rules.publish_job.enabled |
 | `lint.rules.publish_job.severity` | `-` | lint | lint.rules.publish_job.severity |
+| `lint.rules.reusable_call.enabled` | `-` | lint | lint.rules.reusable_call.enabled |
+| `lint.rules.reusable_call.severity` | `-` | lint | lint.rules.reusable_call.severity |
 | `lint.rules.secret_build_arg.enabled` | `-` | lint | lint.rules.secret_build_arg.enabled |
 | `lint.rules.secret_build_arg.severity` | `-` | lint | lint.rules.secret_build_arg.severity |
 | `lint.rules.secret_egress.enabled` | `-` | lint | lint.rules.secret_egress.enabled |
@@ -540,6 +559,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.self_repository.severity` | `-` | lint | lint.rules.self_repository.severity |
 | `lint.rules.sha_without_version.enabled` | `-` | lint | lint.rules.sha_without_version.enabled |
 | `lint.rules.sha_without_version.severity` | `-` | lint | lint.rules.sha_without_version.severity |
+| `lint.rules.shellcheck.enabled` | `-` | lint | lint.rules.shellcheck.enabled |
+| `lint.rules.shellcheck.severity` | `-` | lint | lint.rules.shellcheck.severity |
 | `lint.rules.static_cloud_key.enabled` | `-` | lint | lint.rules.static_cloud_key.enabled |
 | `lint.rules.static_cloud_key.severity` | `-` | lint | lint.rules.static_cloud_key.severity |
 | `lint.rules.static_publish_credential.enabled` | `-` | lint | lint.rules.static_publish_credential.enabled |
@@ -552,10 +573,18 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.tainted_output.severity` | `-` | lint | lint.rules.tainted_output.severity |
 | `lint.rules.typosquat_action.enabled` | `-` | lint | lint.rules.typosquat_action.enabled |
 | `lint.rules.typosquat_action.severity` | `-` | lint | lint.rules.typosquat_action.severity |
+| `lint.rules.undeclared_reference.enabled` | `-` | lint | lint.rules.undeclared_reference.enabled |
+| `lint.rules.undeclared_reference.severity` | `-` | lint | lint.rules.undeclared_reference.severity |
+| `lint.rules.unknown_function.enabled` | `-` | lint | lint.rules.unknown_function.enabled |
+| `lint.rules.unknown_function.severity` | `-` | lint | lint.rules.unknown_function.severity |
+| `lint.rules.unknown_key.enabled` | `-` | lint | lint.rules.unknown_key.enabled |
+| `lint.rules.unknown_key.severity` | `-` | lint | lint.rules.unknown_key.severity |
 | `lint.rules.unknown_needs.enabled` | `-` | lint | lint.rules.unknown_needs.enabled |
 | `lint.rules.unknown_needs.severity` | `-` | lint | lint.rules.unknown_needs.severity |
 | `lint.rules.unknown_step_ref.enabled` | `-` | lint | lint.rules.unknown_step_ref.enabled |
 | `lint.rules.unknown_step_ref.severity` | `-` | lint | lint.rules.unknown_step_ref.severity |
+| `lint.rules.unknown_with.enabled` | `-` | lint | lint.rules.unknown_with.enabled |
+| `lint.rules.unknown_with.severity` | `-` | lint | lint.rules.unknown_with.severity |
 | `lint.rules.unlocked_install.enabled` | `-` | lint | lint.rules.unlocked_install.enabled |
 | `lint.rules.unlocked_install.severity` | `-` | lint | lint.rules.unlocked_install.severity |
 | `lint.rules.unmasked_secret.enabled` | `-` | lint | lint.rules.unmasked_secret.enabled |
@@ -564,6 +593,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.unpinned_image.severity` | `-` | lint | lint.rules.unpinned_image.severity |
 | `lint.rules.unpinned_uses.enabled` | `-` | lint | lint.rules.unpinned_uses.enabled |
 | `lint.rules.unpinned_uses.severity` | `-` | lint | lint.rules.unpinned_uses.severity |
+| `lint.rules.unreachable_job.enabled` | `-` | lint | lint.rules.unreachable_job.enabled |
+| `lint.rules.unreachable_job.severity` | `-` | lint | lint.rules.unreachable_job.severity |
 | `lint.rules.unsafe_pr_checkout.enabled` | `-` | lint | lint.rules.unsafe_pr_checkout.enabled |
 | `lint.rules.unsafe_pr_checkout.severity` | `-` | lint | lint.rules.unsafe_pr_checkout.severity |
 | `lint.rules.unsigned_release.enabled` | `-` | lint | lint.rules.unsigned_release.enabled |
@@ -576,9 +607,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.workflow_owners.severity` | `-` | lint | lint.rules.workflow_owners.severity |
 | `lint.rules.write_unused.enabled` | `-` | lint | lint.rules.write_unused.enabled |
 | `lint.rules.write_unused.severity` | `-` | lint | lint.rules.write_unused.severity |
+| `lint.rules.zizmor.enabled` | `-` | lint | lint.rules.zizmor.enabled |
+| `lint.rules.zizmor.severity` | `-` | lint | lint.rules.zizmor.severity |
+| `lint.scripts.enabled` (secure) | `-` | lint | Also read the scripts |
+| `lint.simulate.enabled` | `-` | lint | Simulate the if: of outsiders |
 | `lint.source` | `-` | lint | Where the workflow files are read |
 | `lint.sparse.max_repos_per_tick` | `-` | lint | Sparse clones per cycle |
 | `lint.sparse.refresh_seconds` | `-` | lint | Refresh a sparse clone after |
+| `lint.strict_config.enabled` (secure) | `-` | lint | Strict check of the linter settings |
 | `lint.tag_required` | `-` | lint | Actions that must be named by tag |
 | `lint.unpinned_own` | `-` | lint | Own actions that are not pinned |
 | `listen.allowed_hosts` (secure) | `[]` | advanced | Names the page may be opened with |
@@ -1062,6 +1098,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sentinels.security.refresh_seconds` | `-` | sentinel | Security cycle |
 | `sentinels.security.repos` | `-` | sentinel | Repositories watched for security |
 | `sentinels.security.signals.branch.enabled` | `-` | sentinel | Branch protection |
+| `sentinels.security.signals.code_scanning.by_tool` | `-` | sentinel | Code scanning by tool |
 | `sentinels.security.signals.code_scanning.enabled` | `-` | sentinel | Code scanning alerts |
 | `sentinels.security.signals.code_scanning.min_severity` | `-` | sentinel | Code scanning: least severity |
 | `sentinels.security.signals.codeowners.enabled` | `-` | sentinel | CODEOWNERS file |
