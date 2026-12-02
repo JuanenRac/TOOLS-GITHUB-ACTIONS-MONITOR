@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "b31efe5f3e8c814d57970185d6edf815be7c7b69dea0030f4b1c90ebce298b8a",
+ "digest": "b431672b3716ccbec5462672ddfb1e30168b27d799e5cdfb8e7011ed240371c5",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -194,6 +194,10 @@
      1,
      20
     ]
+   },
+   {
+    "key": "lint.cloud_trust_owners",
+    "kind": "names"
    },
    {
     "key": "lint.compromised_actions",
@@ -1010,6 +1014,19 @@
    },
    {
     "key": "lint.rules.oidc_subject.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.oidc_untrusted_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_untrusted_action.severity",
     "kind": "enum",
     "bounds": [
      "info",

@@ -760,6 +760,7 @@
     "phone_home_allowed": [],
     "phone_home_actions": [],
     "phone_home_mirrors": [],
+    "cloud_trust_owners": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -1203,6 +1204,10 @@
         "severity": "warn"
       },
       "oidc_subject": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_untrusted_action": {
         "enabled": false,
         "severity": "warn"
       },

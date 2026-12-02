@@ -452,6 +452,12 @@
    "write_unused"
   ]
  },
+ "oidc_untrusted_action": {
+  "text": "on: push\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    permissions:\n      id-token: write\n    steps:\n      - uses: someone/deploy-tool@v2\n",
+  "expect": [
+   "oidc_untrusted_action"
+  ]
+ },
  "_context": {
   "own_action_main": {
    "needs": "lists",

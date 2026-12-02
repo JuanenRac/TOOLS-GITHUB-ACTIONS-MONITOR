@@ -2,6 +2,8 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The rules `oidc_identity` and `oidc_subject` of the workflow linter and the inventory of the identities that a workflow takes from a cloud by OIDC. Optional (off until `lint.rules.<rule>.enabled`), no network, no YAML parser.
+`oidc_untrusted_action` is the trust policy of the cloud, with a conservative default: in a job that can ask for the identity token, a third-party action is trusted only when it is named by its full commit AND
+its owner is one that you listed in `lint.cloud_trust_owners` (empty by default: nothing is trusted yet); anything else is reported (`not_pinned`, `owner_not_listed`), never blocked.
 `oidc_subject` says when the claim that the cloud sees is weak for another reason than the missing environment: the file also runs on an event that outsiders start, or the token permission is given to the whole file.
 
 A job that has `id-token: write` and signs in with a known action (AWS, Azure, Google Cloud, Vault, octo-sts) gets credentials in the name of the SUBJECT that GitHub puts in the token. Without an `environment:`
@@ -12,7 +14,7 @@ import re
 
 from github_actions_monitor.security.lint_attack import KEY_RE, USES_RE, code, jobs, triggers
 
-RULES = ("oidc_identity", "oidc_subject")
+RULES = ("oidc_identity", "oidc_subject", "oidc_untrusted_action")
 
 # events that people outside the repository can start: the claim that the cloud sees then says little about who runs
 OUTSIDERS = ("pull_request_target", "issue_comment", "issues", "discussion", "discussion_comment", "workflow_run", "fork")
@@ -73,12 +75,42 @@ def inventory(lines):
     return out
 
 
-def scan(lines, add, on):
+SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
+
+
+def untrusted(lines, owners=()):
+    """[(line, spec, kind)] of the third-party steps (and reusable workflows) of the jobs that can ask for the identity token (`id-token: write` in the job or in the whole file) that the policy does not trust:
+    `not_pinned` (the reference is not a full commit) or `owner_not_listed` (pinned, but its owner is not in `owners`). Local paths and images are not third-party actions."""
+    listed = {str(owner).lower() for owner in owners}
+    blocks = jobs(lines)
+    top = _writes_id_token(lines, 0, blocks[0][0] if blocks else len(lines))
+    out = []
+    for first, last, _name in blocks:
+        if not (top or _writes_id_token(lines, first, last)):
+            continue
+        for index in range(first, last):
+            match = USES_RE.match(lines[index])
+            if not match:
+                continue
+            path, _at, ref = match.group(1).partition("@")
+            if path.startswith(("./", "docker://")) or "/" not in path:
+                continue
+            if not SHA_RE.match(ref):
+                out.append((index + 1, match.group(1)[:200], "not_pinned"))
+            elif path.split("/", 1)[0].lower() not in listed:
+                out.append((index + 1, match.group(1)[:200], "owner_not_listed"))
+    return out
+
+
+def scan(lines, add, on, lists=None):
     """`add(rule, line, detail, kind=)`: `oidc_identity` for each job that signs in with a subject that is no environment; `oidc_subject` for each job whose claim says little about who runs
     (`outsider_event`: the file also runs on an event that outsiders start; `workflow_level`: `id-token: write` is given to every job of the file, not to this one). One reading of the file serves both."""
     if not set(on).intersection(RULES):
         return
-    for item in inventory(lines):
+    if "oidc_untrusted_action" in on:
+        for number, spec, kind in untrusted(lines, (lists or {}).get("cloud_trust_owners", ())):
+            add("oidc_untrusted_action", number, spec, kind=kind)
+    for item in inventory(lines) if on.intersection(("oidc_identity", "oidc_subject")) else ():
         if "oidc_identity" in on and not item["environment"]:
             add("oidc_identity", item["line"], item["provider"], kind="pull_request_subject" if item["pull_request"] else "no_environment")
         if "oidc_subject" in on:

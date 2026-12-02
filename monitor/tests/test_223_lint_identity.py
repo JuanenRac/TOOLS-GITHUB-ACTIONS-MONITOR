@@ -74,6 +74,7 @@ class Identity(unittest.TestCase):
             self.assertIn("`lint.rules.oidc_identity.enabled`", text, suffix)
             self.assertIn("`--oidc-inventory`", text, suffix)
             self.assertIn("`lint.rules.oidc_subject.enabled`", text, suffix)
+            self.assertIn("`lint.rules.oidc_untrusted_action.enabled`", text, suffix)
 
 
 class Subject(unittest.TestCase):
@@ -100,6 +101,53 @@ class Subject(unittest.TestCase):
         self.assertEqual(self.found(workflow(AWS)), [])      # no environment: that is oidc_identity's to say
         self.assertEqual(self.found(workflow(AWS, "issue_comment"), "oidc_identity"), [("no_environment", "aws")])
 
+
+SHA = "a" * 40
+
+
+class Trust(unittest.TestCase):
+    """`oidc_untrusted_action`: the trust policy of the cloud. A third-party action in a job that can ask for the identity token is trusted only when it is pinned by commit and its owner is listed."""
+
+    def found(self, text, owners=None):
+        rules = rules_on("oidc_untrusted_action")
+        if owners is not None:
+            rules["_lists"] = {"cloud_trust_owners": owners}
+        return [(f["kind"], f["detail"]) for f in lw.lint_text(text, "d.yml", rules)]
+
+    def job(self, *steps, token=True):
+        head = "    permissions:\n      id-token: write\n" if token else ""
+        return workflow(head + "    steps:\n" + "".join(f"      - uses: {s}\n" for s in steps))
+
+    def test_it_is_off_by_default_and_the_default_trusts_nobody(self):
+        self.assertFalse(lw.settings(None)["rules"]["oidc_untrusted_action"]["enabled"])
+        self.assertEqual(self.found(self.job("aws-actions/configure-aws-credentials@" + SHA)), [("owner_not_listed", "aws-actions/configure-aws-credentials@" + SHA)])
+
+    def test_a_pinned_action_of_a_listed_owner_is_trusted_and_the_rest_is_reported(self):
+        listed = ["Aws-Actions"]
+        self.assertEqual(self.found(self.job("aws-actions/configure-aws-credentials@" + SHA), listed), [])
+        self.assertEqual(self.found(self.job("aws-actions/configure-aws-credentials@v4"), listed), [("not_pinned", "aws-actions/configure-aws-credentials@v4")])
+        self.assertEqual(self.found(self.job("other/tool@" + SHA), listed), [("owner_not_listed", "other/tool@" + SHA)])
+        self.assertEqual(self.found(self.job("other/tool@v1"), listed), [("not_pinned", "other/tool@v1")])
+
+    def test_only_jobs_that_can_ask_for_the_token_count_and_local_things_are_not_third_party(self):
+        self.assertEqual(self.found(self.job("other/tool@v1", token=False)), [])
+        self.assertEqual(self.found(self.job("./local", "docker://alpine:3", "plain@v1")), [])
+        top = "name: x\non: push\npermissions:\n  id-token: write\njobs:\n  d:\n    runs-on: x\n    steps:\n      - uses: other/tool@v1\n"
+        self.assertEqual(self.found(top), [("not_pinned", "other/tool@v1")])
+
+    def test_it_only_reports_and_the_list_is_read_from_the_settings(self):
+        cfg = lw.settings({"lint": {"cloud_trust_owners": ["me", 5, "x" * 400], "rules": {"oidc_untrusted_action": {"enabled": True}}}})
+        self.assertEqual(cfg["rules"]["_lists"]["cloud_trust_owners"], ["me"])
+        found = lw.lint_text(self.job("me/tool@" + SHA), "d.yml", cfg["rules"])
+        self.assertEqual([f for f in found if f["rule"] == "oidc_untrusted_action"], [])
+        self.assertIn(lint_identity.untrusted(self.job("x/y@v1").split("\n"), [])[0][2], ("not_pinned",))
+
+    def test_a_hostile_file_does_not_hold_the_linter(self):
+        import time
+        text = "on: push\njobs:\n" + "".join(f"  j{i}:\n    permissions:\n      id-token: write\n    steps:\n" + "".join(f"      - uses: o{n}/a@v{n}\n" for n in range(20)) for i in range(150))
+        started = time.monotonic()
+        lw.lint_text(text, "d.yml", rules_on("oidc_untrusted_action"))
+        self.assertLess(time.monotonic() - started, 30)
 
 
 if __name__ == "__main__":

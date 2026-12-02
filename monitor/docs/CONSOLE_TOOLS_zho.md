@@ -151,6 +151,7 @@
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 运行找不到某个动作:日志说明了原因(引用不存在、仓库已迁移或已消失). 请填写当前的所有者和仓库(日志或 GitHub 会说明它迁到了哪里)以及存在的引用;如果已消失,请替换该动作。
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 运行无法与云交换其 OIDC 令牌:日志说明了提供商和失败类型. 请一并检查三件事:作业中的 id-token: write、受众,以及信任策略的主体(日志会显示实际发送的主体)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): 作业通过 OIDC 获取云凭据,但主体只是分支或拉取请求,而不是环境. 为作业设置带必需审查者的环境,并让信任策略只接受 repo:OWNER/REPO:environment:NAME。
+- `oidc_untrusted_action` (`lint.rules.oidc_untrusted_action.enabled`): 第三方动作在可请求云身份令牌的作业中运行,但未按提交固定,或其所有者不在你信任的名单中. 用完整提交指定该动作,并在审查后把其所有者写入 lint.cloud_trust_owners;不会阻止任何内容,其余只会报告。
 - `oidc_subject` (`lint.rules.oidc_subject.enabled`): 作业通过 OIDC 获取云凭据,但同一文件也会在外部人员可触发的事件上运行,或令牌权限被授予了整个文件. 只给需要的作业授予 id-token: write,让该作业位于环境之后,并让获取云凭据的文件不再响应外部人员可触发的事件。
 - `phone_home_action` (`lint.rules.phone_home_action.enabled`): 某个动作会把运行数据发送到其作者的服务. 确保该去向是你的选择:阅读它发送的内容,并把接受的动作写入 lint.phone_home_allowed。 通过移动标签与原件保持同步的动作副本写入 `lint.phone_home_mirrors`:对其引用如果不是提交,会以类型 `mirror` 报告。
 - `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): 缺少工作流的锁文件,或其内容与工作流使用的不一致. 用 lint-workflows --make-lock 生成 .github/workflows.lock.json,在拉取请求中审查,并在动作变化时更新。

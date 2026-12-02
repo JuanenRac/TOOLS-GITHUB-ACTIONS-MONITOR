@@ -419,6 +419,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
 | `lint.branches.enabled` | `-` | lint | Also read the other branches |
 | `lint.branches.max` | `-` | lint | Branches to read |
+| `lint.cloud_trust_owners` | `-` | lint | Owners you trust in jobs with a cloud identity |
 | `lint.compromised_actions` | `-` | lint | Compromised actions of your own list |
 | `lint.enabled` | `-` | lint | Linter on |
 | `lint.evaluate.enabled` | `-` | lint | Evaluate expressions and matrices |
@@ -565,6 +566,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
 | `lint.rules.oidc_subject.enabled` | `-` | lint | lint.rules.oidc_subject.enabled |
 | `lint.rules.oidc_subject.severity` | `-` | lint | lint.rules.oidc_subject.severity |
+| `lint.rules.oidc_untrusted_action.enabled` | `-` | lint | lint.rules.oidc_untrusted_action.enabled |
+| `lint.rules.oidc_untrusted_action.severity` | `-` | lint | lint.rules.oidc_untrusted_action.severity |
 | `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
 | `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |
