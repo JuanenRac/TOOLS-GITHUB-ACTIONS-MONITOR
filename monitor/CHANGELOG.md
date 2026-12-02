@@ -119,6 +119,8 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- Listening on the address of a private network (VPN) now works: `listen.host` accepts the range `100.64.0.0/10`, which Tailscale and other VPNs give the computer (it was refused, and the monitor listened on this computer only, so the way the remote access guide recommends first did not work). The Settings page, the doctor and the start accept it; public addresses stay refused.
+- The guides follow the code again: the options of the batch dispatcher (`--only`, `--ecosystem`, `--go`, `--real`, `--min-rate`, `--no-canary`, `--write-candidates`), the release candidates tool, four options of the workflow linter and `--systemd-unit` of the updater are written down; translations that still described the old Team tab, had a broken sentence or still said that the `?access=` address works are brought back to the English guide, and a test keeps the options, the backticks, the paragraphs and the tab addresses of every guide in step.
 - **Going back by hand with an incomplete copy no longer stops half way**: every file of the copy is checked and prepared before anything is moved, the answer is a failed return with its reason (never an exception), the history says so, the installation stays as it was and the monitor that was stopped for the return starts again.
 - The automatic re-run of failed jobs no longer holds the lock of its state while it talks to GitHub: the hook of a self-hosted runner waited for that lock and could lose its event.
 - The log of a step in the live view is for a maintainer or an administrator (it was for administrators only without saying so): anybody else now reads a clear text instead of "not available".

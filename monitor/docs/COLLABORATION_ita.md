@@ -23,7 +23,7 @@ Non si scrive nulla se `github_actions.enabled` non è attivo, l'azione non è i
 
 ## L'unica azione automatica
 
-`teamwork.auto_rerun` (spento) rilancia una volta i job falliti di un'esecuzione non partita o scaduta, con gli stessi controlli. Mai una seconda volta; se fallisce di nuovo viene generato un avviso.
+`teamwork.auto_rerun` (spento) rilancia una volta i job falliti di un'esecuzione non partita o scaduta, con gli stessi controlli (non fa nulla finché le azioni sono spente o `rerun_failed` non è consentito). Mai una seconda volta; se fallisce di nuovo viene generato un avviso.
 
 ## Tenere viva una pianificazione
 

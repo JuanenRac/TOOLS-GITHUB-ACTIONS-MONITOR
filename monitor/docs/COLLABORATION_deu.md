@@ -23,7 +23,7 @@ Es wird nur geschrieben, wenn `github_actions.enabled` an ist, die Aktion in `gi
 
 ## Die einzige automatische Aktion
 
-`teamwork.auto_rerun` (aus) startet die fehlgeschlagenen Jobs eines nicht gestarteten oder abgelaufenen Laufs einmal neu, mit denselben Prüfungen. Nie ein zweites Mal; schlägt er erneut fehl, wird gewarnt.
+`teamwork.auto_rerun` (aus) startet die fehlgeschlagenen Jobs eines nicht gestarteten oder abgelaufenen Laufs einmal neu, mit denselben Prüfungen (sie tut nichts, solange die Aktionen aus sind oder `rerun_failed` nicht erlaubt ist). Nie ein zweites Mal; schlägt er erneut fehl, wird gewarnt.
 
 ## Einen Zeitplan wachhalten
 

@@ -209,6 +209,8 @@ In the policy file, `"never_suppress": ["secrets_in_clear"]` keeps a rule visibl
 
 The groups are `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` and `maintenance`. Example: `--group secrets --breakdown`.
 
+More options of `lint_workflows.py`: `--check-with` (checks the `with:` of each step against the `action.yml` of the action; those of third parties are read through `gh`, at most 20 calls); `--never-suppress RULE` (a rule that no filter or baseline can hide); `--exempt-topic TOPIC` (with --remote: skip repositories that have this topic); `--skip-group GROUP` (leave out this group of rules).
+
 ## Getting started
 
 `--list-rules` shows every rule; `--select injection --select pr_target` runs only those; `--repos-file repos.txt` reads several repositories; `--init lint_policy.json` writes a first policy.

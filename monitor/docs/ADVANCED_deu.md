@@ -9,7 +9,7 @@ Alles auf dieser Seite ist **aus, bis du es einschaltest** unter *Einstellungen 
 
 ## Im Netzwerk lauschen
 
-Standardmäßig antwortet die Seite nur auf `127.0.0.1`. Mit `listen.network` an (Neustart nötig) lauscht sie auch auf `listen.host`: eine private Adresse dieses Rechners oder `0.0.0.0` für alle Schnittstellen. Eine öffentliche Adresse wird abgelehnt.
+Standardmäßig antwortet die Seite nur auf `127.0.0.1`. Mit `listen.network` an (Neustart nötig) lauscht sie auch auf `listen.host`: eine private Adresse dieses Rechners (auch eine aus dem Bereich `100.64.0.0/10`, den ein VPN wie Tailscale vergibt) oder `0.0.0.0` für alle Schnittstellen. Eine öffentliche Adresse wird abgelehnt.
 
 - **Jede Anfrage braucht das Zugriffstoken** (Cookie, Header `X-Monitor-Access` oder `Authorization: Bearer`). Das Token ist der Wert der in `listen.token_env` genannten Umgebungsvariable (mindestens 16 Zeichen); ohne sie entsteht bei jedem Start ein Zufallstoken, das einmal in der Konsole erscheint. Öffne die dort ausgegebene Adresse einmal: Sie setzt das Cookie und führt zur sauberen Adresse.
 - Das Einmal-Token der Seite ist erzwungen, die Seite zeigt auf jedem Tab eine rote Leiste, solange der Modus an ist, und die Schlüssel von `listen.*`, `github_token.*`, `act.*` und `github_actions.*` lassen sich nur vom Rechner selbst ändern.
