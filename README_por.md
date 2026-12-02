@@ -52,6 +52,7 @@ Como ler: tudo é **só da Complete**, salvo onde diz *ambas as edições*. **De
 
 - **CI** (ligada): as verificações de execuções e workflows, alertas de segurança, higiene, versões prontas a publicar e compilações à espera de assinatura.
 - **Collab, Security, cadeia de fornecimento e Delivery** (cada uma desligada): issues e pull requests que precisam de uma pessoa; Dependabot, análise de código e de segredos e regras de ramos ([guia](monitor/docs/SENTINEL_SECURITY_por.md)); ações não fixadas e permissões amplas ([guia](monitor/docs/SENTINEL_SUPPLY_por.md)); releases e etiquetas. O que não foi possível ler é nomeado, nunca contado como correto.
+- **Analisador de workflows**: versões fixadas e permissões, mais regras opcionais sobre ataques reais, cada uma desligada até a ativar; uma ocorrência pode ser silenciada no próprio ficheiro ([guia](monitor/docs/CONSOLE_TOOLS_por.md)).
 - **Uma lista de alertas** com filtro por origem e silêncios que terminam sozinhos.
 - **CI externa** (desligada, só leitura): Buildbot, GitLab CI, Jenkins e Azure Pipelines. Testada apenas com servidores simulados; Jenkins e Azure são experimentais e têm interruptor próprio ([guia](monitor/docs/EXTERNAL_CI_por.md)).
 - **Postura** (desligada, só leitura): como estão protegidos os repositórios e a organização, relacionado com OWASP e CIS. Não é uma certificação; as verificações de organização só foram testadas com respostas inventadas ([guia](monitor/docs/POSTURE_por.md)).
