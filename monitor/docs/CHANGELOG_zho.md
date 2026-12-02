@@ -11,6 +11,29 @@
 
 ### 新增
 
+- **红色工作流的连续次数统计失败的提交，而不是运行** (`ci.streak_by_commit`，开启)：红色工作流后面的数字 (x2、x3) 统计连续失败的不同提交；同一提交的重新运行不会累加，手动启动的运行不计入（警报会说明排除了多少）。
+
+- **摘要可以排除仓库** (`ai_alerts.brief_skip_prefixes`，为空)：名称以其中某个词开头的仓库不会出现在警报摘要中，摘要会说明排除了多少；日志和页面保留全部。面向 AI 客户端的关卡不会在每条消息时重复交付相同的警报 (`ai_alerts.client_hook.repeat_minutes`，30；0 = 总是)。
+
+- **固定到完整提交的卫生卡片附带确切的调用**，并说明更改它由所有者决定：监视器绝不会更改。
+
+- **说明功能已禁用的 403 不是缺少权限**：当 GitHub 回答仓库已禁用 Dependabot 警报（或其他来源）时，覆盖率警告将其计为关闭，不再要求令牌权限。
+
+- **“并非全部读取”的警告会列出仓库名**：当安全哨兵因缺少权限而无法读取某个来源（例如 Dependabot 警报）时，该信号会列出这些仓库、令牌缺少的权限以及处理办法（为令牌授予该权限或关闭该来源）；它自身不会更改任何内容。
+
+- **拥堵的队列只提示一次** (`ci.stuck.congestion_repos`，5；0 = 关闭)：当至少这么多仓库的运行同时在队列中等待时，面板 A1 和警报只以“关注”级别提示一次 GitHub Actions 已饱和，而不是每个仓库一条真实警报。这些运行仍保留在面板数据中。
+
+- **旁支分支手动尝试创建的 Issue 仅作信息** (`ci.stuck.side_run_issues`，开启；`ci.stuck.side_run_window_minutes`，120)：失败的运行是在非默认分支上手动启动的（构建的试运行）且仍未关闭的 Issue，以“关注”级别并附原因显示，而不是显示为构建失败。
+
+- **GitHub 的服务器错误视为暂时性错误**：HTTP 5xx 响应、WinError 10053 和 10054、ECONNRESET 以及连接中断，加入面向 AI 的警报的暂时性模式默认列表，因此因 API 返回 502 而失败的看门狗不再是真实警报。
+
+- **有意吞掉的故障不再使监视器降级** (`selfwatch.swallowed_warns`，关闭)：doctor 和状态将其作为带来源的信息列出；开启后与以前一样是警告。
+
+- **有问题的仓库会更早重新读取** (`sentinel.hygiene_flawed_seconds`，1800 秒；0 = 与 `sentinel.hygiene_seconds` 相同)：仓库卫生问题的修复（例如固定到完整提交）会在几分钟而不是几小时内显现。
+
+- **远程访问默认更安全:** `listen.allowed_networks`(默认为空)限制可以通过网络访问监控器的地址或网络;其他地址在检查令牌之前就被拒绝,坐在本机前的人永远不会被拒绝。位于代理后面时需要 `listen.trusted_proxy`。
+- **被拒绝的请求会被记录:** 错误的令牌、被锁定的地址和列表之外的地址各在访问审计中留下一行(地址、路由和类型,绝不含令牌),同一地址每分钟最多一行。
+- **暴露结论:** `monitor_cli.py doctor` 的暴露行和启动时的提示会给出 `verdict: OK` 或 `verdict: RISK` 以及代码 `network_no_tls`、`token_short_ignored`、`token_weak`、`lockout_loose`、`query_access_on`、`indexable` 和 `ip_list_needs_proxy`;令牌只被测量,绝不打印。
 - **按身份交换被拒绝归类失败** (`lessons.oidc_exchange`，默认关闭)：日志显示云、Vault 或 octo-sts 拒绝交换运行的身份令牌的红色失败，会归入专属类型 `oidc_exchange`，并附带指向信任策略及读取它的检查器规则的教训。
 - **解释无法解析的操作** (配合 `ai_alerts.diagnose.executed_refs`，默认关闭)：当红色运行的日志显示 GitHub 无法解析某个操作时，读取一次其仓库即可得知它是被重命名了（以及现在在哪里）还是已经消失。
 - **工作流 linter:较弱的 OIDC 声明与会移动标签的副本**(`lint.rules.oidc_subject.enabled`,默认关闭;`lint.phone_home_mirrors`):`oidc_subject` 基于与 `oidc_identity` 相同的清单,报告在同一文件也会响应外部人员可触发事件(`outsider_event`)或 `id-token: write` 授予整个文件(`workflow_level`)时获取云凭据的作业;`phone_home_action` 还会指出对 `lint.phone_home_mirrors` 所列动作副本的非提交引用(类型 `mirror`)。无需网络。
@@ -44,18 +67,6 @@
 - **工作流检查:可能说谎的绿色结果** (`lint.rules.false_green.enabled`,默认关闭):`|| exit 0` 及类似写法、把失败变成成功的选项、容忍失败的输入,以及不读取其他作业结果却总是运行的最后作业。
 - **只读用户看不到私有仓库**（`auth.hide_private_from_viewers`，关闭）。viewer 角色的用户永远看不到私有仓库，也看不到可见性未读取的仓库：在每个响应与套接字之间的唯一过滤器会从列表、警报、实时流、屏幕、报告、响应头和带版本的 API 中去掉名称，丢弃相关记录，拒绝指名它的请求（404），并拒绝无法过滤的内容（PDF、下载）。维护者和管理员看到全部。
 - **主页面的严格脚本策略**（`listen.script_policy`，默认关闭）：页面带有只允许运行自身脚本的 Content-Security-Policy；开启后重新加载页面并检查，如有功能失效请再关闭。
-- **“并非全部读取”的警告会列出仓库名**：当安全哨兵因缺少权限而无法读取某个来源（例如 Dependabot 警报）时，该信号会列出这些仓库、令牌缺少的权限以及处理办法（为令牌授予该权限或关闭该来源）；它自身不会更改任何内容。
-
-- **拥堵的队列只提示一次** (`ci.stuck.congestion_repos`，5；0 = 关闭)：当至少这么多仓库的运行同时在队列中等待时，面板 A1 和警报只以“关注”级别提示一次 GitHub Actions 已饱和，而不是每个仓库一条真实警报。这些运行仍保留在面板数据中。
-
-- **旁支分支手动尝试创建的 Issue 仅作信息** (`ci.stuck.side_run_issues`，开启；`ci.stuck.side_run_window_minutes`，120)：失败的运行是在非默认分支上手动启动的（构建的试运行）且仍未关闭的 Issue，以“关注”级别并附原因显示，而不是显示为构建失败。
-
-- **GitHub 的服务器错误视为暂时性错误**：HTTP 5xx 响应、WinError 10053 和 10054、ECONNRESET 以及连接中断，加入面向 AI 的警报的暂时性模式默认列表，因此因 API 返回 502 而失败的看门狗不再是真实警报。
-
-- **有意吞掉的故障不再使监视器降级** (`selfwatch.swallowed_warns`，关闭)：doctor 和状态将其作为带来源的信息列出；开启后与以前一样是警告。
-
-- **有问题的仓库会更早重新读取** (`sentinel.hygiene_flawed_seconds`，1800 秒；0 = 与 `sentinel.hygiene_seconds` 相同)：仓库卫生问题的修复（例如固定到完整提交）会在几分钟而不是几小时内显现。
-
 - **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
 - **工作流检查器：严格设置**（`lint.strict_config.enabled`，关闭）：写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 - **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。

@@ -17,7 +17,7 @@ NOW = datetime(2026, 11, 4, 12, 0, 0, tzinfo=timezone.utc)
 
 def run(repo, name, conclusion, started, branch="main", status="completed", path="ci.yml", rid=1):
     return {"repo": repo, "id": rid, "name": name, "path": path, "branch": branch, "status": status, "conclusion": conclusion,
-            "started": started, "url": f"https://github.com/JuanenRac/{repo}/actions/runs/{rid}", "seconds": 60, "actor": "JuanenRac", "sha": "abc1234"}
+            "started": started, "url": f"https://github.com/JuanenRac/{repo}/actions/runs/{rid}", "seconds": 60, "actor": "JuanenRac", "sha": f"abc{rid}"}
 
 
 class RedCriterion(unittest.TestCase):
