@@ -62,6 +62,7 @@
 
 ### 变更
 
+- **本仓库的测试数量改为测试运行器的计数,并标明“精确”或“近似”**:README(徽章和 Tests 行,八种语言)原先统计源码中的 `test` 方法,这个数字并不是运行器打印的数字。现在 `tools/count_tests.py` 用 `pytest --collect-only` 收集测试(不运行任何测试),`docs/test_counts.json` 保存精确计数,概览显示“精确,由测试运行器统计”;没有该记录时退回到源码统计,并显示“近似”(黄色徽章)。新的 workflow `count-tests.yml`(由 CI 调用,也可手动运行)在 GitHub 上测量,保存为产物 `test-counts`,当徽章、README 的 Tests 行或记录与之不符时失败;失败的步骤会给出写入新记录的命令。
 - **对个人账户的仓库，安全态势不再把你自己的管理员角色报告为绕过分支保护的途径** (`posture.ignore_owner_admin`，开启；关闭即可重新看到)。
 - **批准 AI 提议时第二个人是谁**现在是一项设置 `ai.actions.second_person`。默认值 `other_user` 要求与提出请求者不同的另一位用户，因此只有一个用户时，不能再通过键入指纹来批准提议；`same_user_again` 允许同一人在 `ai.actions.second_wait_seconds` 之后再次确认。只有管理员可以批准并被计数。
 

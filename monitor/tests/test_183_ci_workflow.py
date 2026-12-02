@@ -69,6 +69,10 @@ class TheCiDoesNotPileUp(unittest.TestCase):
     def test_every_job_has_a_time_limit(self):
         source = text(CI)
         for name in re.findall(r"(?m)^  ([A-Za-z0-9_-]+):\n    name:", source):
+            if "    uses: ./.github/workflows/" in job(source, name):      # a job that calls a workflow of the repository cannot carry the limit: the called file does
+                called = re.search(r"uses: \./\.github/workflows/([\w.-]+)", job(source, name)).group(1)
+                self.assertIn("timeout-minutes:", text(ROOT / ".github" / "workflows" / called), called)
+                continue
             self.assertIn("timeout-minutes:", job(source, name), name)
 
 
