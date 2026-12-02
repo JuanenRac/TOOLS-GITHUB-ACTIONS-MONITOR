@@ -104,6 +104,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Linter dei workflow: impronta stabile di un rilievo.** Ogni rilievo ha un identificativo con una ricetta versionata che resiste a modifiche in altre parti del file e a un nuovo tag della stessa action; nessun segreto ne fa mai parte.
 - **Linter dei workflow: osservato e atteso, con il tratto esatto.** Ogni rilievo dice che cosa ha il file e che cosa dovrebbe avere, e le colonne di ciò che ha trovato. `lint_workflows.py --details` lo stampa insieme a come correggere la regola.
 - **Linter dei workflow: politica come codice.** Facoltativa (`lint.policy.enabled`, disattivata): `config/lint_policy.json` del monitor stabilisce per ogni regola gravità e interruttore, eccezioni per repository ed esenzioni con il loro motivo. Non viene mai letta dal repository analizzato, e un file con un errore qualsiasi non viene applicato e viene segnalato.
+- **Immagini del riquadro dei download e del traffico e della vista in tempo reale delle esecuzioni:** `docs/screenshots` le contiene entrambe, nel tema chiaro e in quello scuro, prese con i dati inventati della demo, e la galleria del README le mostra. `tools/make_screenshots.py --shard I/N` prende solo una parte delle immagini, così più runner possono dividersi il lavoro.
 
 ### Modificato
 
@@ -117,6 +118,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **La demo con più account disegnava ogni account come bloccato:** i monitor della demo non hanno un ciclo di aggiornamento e il controllo profondo di salute lo leggeva come un ciclo morto, quindi le immagini mostravano «bloccato (il ciclo non avanza)» su ogni scheda.
 - **Il ritorno manuale con una copia incompleta non si ferma più a metà**: ogni file della copia viene controllato e preparato prima di spostare qualsiasi cosa, la risposta è un ritorno fallito con il suo motivo (mai un'eccezione), la cronologia lo riporta, l'installazione resta com'era e il monitor fermato per il ritorno riparte.
 - La riesecuzione automatica dei job falliti non trattiene più il blocco del suo stato mentre parla con GitHub: l'hook di un runner self-hosted aspettava quel blocco e poteva perdere il suo evento.
 - Il log di un passaggio nella vista in tempo reale è per un maintainer o un amministratore (prima era solo per gli amministratori senza dirlo): chiunque altro legge ora un testo chiaro invece di «non disponibile».

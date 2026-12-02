@@ -106,6 +106,7 @@ when this file and `tool_version.py` disagree.
 - **Workflow linter: stable fingerprint of a finding.** Each finding has an identifier with a versioned recipe that survives edits elsewhere in the file and a new tag of the same action; no secret is ever part of it.
 - **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
 - **Workflow linter: policy as code.** Optional (`lint.policy.enabled`, off): `config/lint_policy.json` of the monitor sets severity and switch per rule, overrides per repository and exemptions with their reason. It is never read from the analysed repository, and a file with any mistake is not applied and is reported.
+- **Pictures of the downloads and traffic box and of the live view of the runs:** `docs/screenshots` holds both, in the light and the dark theme, taken from the invented data of the demo, and the gallery of the README shows them. `tools/make_screenshots.py --shard I/N` takes only one part of the pictures, so that several runners can share the work.
 
 ### Changed
 
@@ -119,6 +120,7 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **The demo with several accounts drew every account as stuck:** the demo monitors have no refresh loop and the deep health check read that as a dead one, so the pictures showed "stuck (cycle not advancing)" on each card.
 - **Going back by hand with an incomplete copy no longer stops half way**: every file of the copy is checked and prepared before anything is moved, the answer is a failed return with its reason (never an exception), the history says so, the installation stays as it was and the monitor that was stopped for the return starts again.
 - The automatic re-run of failed jobs no longer holds the lock of its state while it talks to GitHub: the hook of a self-hosted runner waited for that lock and could lose its event.
 - The log of a step in the live view is for a maintainer or an administrator (it was for administrators only without saying so): anybody else now reads a clear text instead of "not available".

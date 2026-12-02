@@ -104,6 +104,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Linter de workflows: huella estable de un hallazgo.** Cada hallazgo tiene un identificador con una receta versionada que sobrevive a cambios en otras partes del fichero y a una etiqueta nueva de la misma acción; ningún secreto forma nunca parte de él.
 - **Linter de workflows: observado y esperado, con el tramo exacto.** Cada hallazgo dice lo que el fichero tiene y lo que debería tener, y las columnas de lo que coincidió. `lint_workflows.py --details` lo muestra junto con cómo corregir la regla.
 - **Linter de workflows: política como código.** Opcional (`lint.policy.enabled`, desactivada): `config/lint_policy.json` del monitor fija la gravedad y el interruptor de cada regla, excepciones por repositorio y exenciones con su motivo. Nunca se lee del repositorio analizado, y un fichero con cualquier error no se aplica y se avisa.
+- **Capturas del cuadro de descargas y tráfico y de la vista en tiempo real de las ejecuciones:** `docs/screenshots` guarda las dos, en el tema claro y en el oscuro, hechas con los datos inventados de la demostración, y la galería del README las muestra. `tools/make_screenshots.py --shard I/N` toma solo una parte de las capturas, para que varios ejecutores se repartan el trabajo.
 
 ### Cambiado
 
@@ -117,6 +118,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **La demostración con varias cuentas dibujaba todas las cuentas como atascadas:** los monitores de la demostración no tienen bucle de refresco y la comprobación profunda de salud lo leía como un bucle muerto, así que las capturas mostraban «atascado (el ciclo no avanza)» en cada tarjeta.
 - **Volver atrás a mano con una copia incompleta ya no se queda a medias**: cada fichero de la copia se comprueba y se prepara antes de mover nada, la respuesta es una vuelta fallida con su motivo (nunca una excepción), el historial lo dice, la instalación queda como estaba y el monitor que se paró para la vuelta arranca otra vez.
 - La repetición automática de trabajos fallidos ya no retiene el candado de su estado mientras habla con GitHub: el gancho de un runner autoalojado esperaba ese candado y podía perder su evento.
 - El registro de un paso en la vista en tiempo real es para un mantenedor o un administrador (antes era solo de administradores sin decirlo): cualquier otra persona lee ahora un texto claro en vez de «no disponible».

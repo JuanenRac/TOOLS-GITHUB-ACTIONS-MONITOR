@@ -104,6 +104,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Linter de workflows: impressão digital estável de uma ocorrência.** Cada ocorrência tem um identificador com uma receita versionada que resiste a alterações noutros pontos do ficheiro e a uma nova etiqueta da mesma ação; nenhum segredo faz alguma vez parte dele.
 - **Linter de workflows: observado e esperado, com o troço exato.** Cada ocorrência diz o que o ficheiro tem e o que deveria ter, e as colunas do que foi encontrado. `lint_workflows.py --details` mostra-o juntamente com a forma de corrigir a regra.
 - **Linter de workflows: política como código.** Opcional (`lint.policy.enabled`, desligada): `config/lint_policy.json` do monitor define a gravidade e o interruptor de cada regra, exceções por repositório e isenções com o respetivo motivo. Nunca é lida do repositório analisado, e um ficheiro com qualquer erro não é aplicado e é comunicado.
+- **Imagens da caixa de transferências e tráfego e da vista em tempo real das execuções:** `docs/screenshots` guarda as duas, no tema claro e no escuro, feitas com os dados inventados da demonstração, e a galeria do README mostra-as. `tools/make_screenshots.py --shard I/N` tira só uma parte das imagens, para que vários executores repartam o trabalho.
 
 ### Alterado
 
@@ -117,6 +118,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **A demonstração com várias contas desenhava todas as contas como bloqueadas:** os monitores da demonstração não têm ciclo de atualização e a verificação profunda de saúde lia isso como um ciclo morto, pelo que as imagens mostravam «bloqueado (o ciclo não avança)» em cada cartão.
 - **O regresso manual com uma cópia incompleta já não fica a meio**: cada ficheiro da cópia é verificado e preparado antes de mover o que quer que seja, a resposta é um regresso falhado com o seu motivo (nunca uma exceção), o histórico di-lo, a instalação fica como estava e o monitor parado para o regresso arranca de novo.
 - A repetição automática de trabalhos falhados já não retém o bloqueio do seu estado enquanto fala com o GitHub: o gancho de um runner autoalojado esperava esse bloqueio e podia perder o seu evento.
 - O registo de um passo na vista em tempo real é para um responsável ou um administrador (antes era só de administradores sem o dizer): qualquer outra pessoa lê agora um texto claro em vez de «não disponível».

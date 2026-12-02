@@ -104,6 +104,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Linter de workflows : empreinte stable d'un constat.** Chaque constat a un identifiant à la recette versionnée qui survit aux modifications ailleurs dans le fichier et à une nouvelle étiquette de la même action ; aucun secret n'en fait jamais partie.
 - **Linter de workflows : observé et attendu, avec la portion exacte.** Chaque constat dit ce que le fichier contient et ce qu'il devrait contenir, et les colonnes de ce qui a correspondu. `lint_workflows.py --details` l'affiche avec la façon de corriger la règle.
 - **Linter de workflows : la politique sous forme de code.** Facultative (`lint.policy.enabled`, désactivée) : `config/lint_policy.json` du moniteur fixe la gravité et l'interrupteur de chaque règle, les dérogations par dépôt et les exemptions avec leur motif. Elle n'est jamais lue dans le dépôt analysé, et un fichier comportant la moindre erreur n'est pas appliqué et il est signalé.
+- **Captures du cadre des téléchargements et du trafic et de la vue en temps réel des exécutions :** `docs/screenshots` contient les deux, en thème clair et en thème sombre, prises avec les données inventées de la démonstration, et la galerie du README les montre. `tools/make_screenshots.py --shard I/N` ne prend qu'une partie des captures, pour que plusieurs exécuteurs se partagent le travail.
 
 ### Modifié
 
@@ -117,6 +118,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **La démonstration à plusieurs comptes dessinait chaque compte comme bloqué :** les moniteurs de la démonstration n'ont pas de boucle de rafraîchissement et le contrôle profond de santé le lisait comme une boucle morte, si bien que les captures montraient « bloqué (le cycle n'avance pas) » sur chaque carte.
 - **Le retour en arrière manuel avec une copie incomplète ne s'arrête plus à mi-chemin** : chaque fichier de la copie est vérifié et préparé avant de rien déplacer, la réponse est un retour échoué avec son motif (jamais une exception), l'historique le dit, l'installation reste comme elle était et le moniteur arrêté pour le retour redémarre.
 - La relance automatique des jobs échoués ne garde plus le verrou de son état pendant qu'elle parle à GitHub : le hook d'un runner auto-hébergé attendait ce verrou et pouvait perdre son événement.
 - Le journal d'une étape dans la vue en direct est réservé à un mainteneur ou à un administrateur (il l'était aux administrateurs sans le dire) : toute autre personne lit désormais un texte clair au lieu de « indisponible ».

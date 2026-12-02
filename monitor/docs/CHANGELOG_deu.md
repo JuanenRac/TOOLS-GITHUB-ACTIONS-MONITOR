@@ -104,6 +104,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Workflow-Linter: stabiler Fingerabdruck eines Befunds.** Jeder Befund hat eine Kennung mit versioniertem Rezept, die Änderungen an anderen Stellen der Datei und ein neues Tag derselben Action übersteht; ein Geheimnis ist nie Teil davon.
 - **Workflow-Linter: Vorgefundenes und Erwartetes, mit der genauen Spanne.** Jeder Befund sagt, was die Datei hat und was sie haben sollte, und nennt die Spalten des Treffers. `lint_workflows.py --details` gibt es zusammen mit der Behebung der Regel aus.
 - **Workflow-Linter: Richtlinie als Code.** Optional (`lint.policy.enabled`, aus): `config/lint_policy.json` des Monitors setzt je Regel Schweregrad und Schalter, Abweichungen je Repository und Ausnahmen mit Begründung. Sie wird nie aus dem analysierten Repository gelesen, und eine Datei mit irgendeinem Fehler wird nicht angewendet und gemeldet.
+- **Bilder des Kastens für Downloads und Datenverkehr und der Echtzeitansicht der Runs:** `docs/screenshots` enthält beide, im hellen und im dunklen Thema, aufgenommen mit den erfundenen Daten der Demo; die Galerie der README zeigt sie. `tools/make_screenshots.py --shard I/N` nimmt nur einen Teil der Bilder auf, damit sich mehrere Runner die Arbeit teilen können.
 
 ### Geändert
 
@@ -117,6 +118,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Die Demo mit mehreren Konten zeichnete jedes Konto als hängend:** die Demo-Monitore haben keine Aktualisierungsschleife und die tiefe Gesundheitsprüfung las das als tote Schleife, daher zeigten die Bilder auf jeder Karte "hängt (Zyklus kommt nicht voran)".
 - **Die manuelle Rückkehr mit einer unvollständigen Kopie bleibt nicht mehr auf halbem Weg stehen**: Jede Datei der Kopie wird geprüft und vorbereitet, bevor etwas verschoben wird; die Antwort ist eine fehlgeschlagene Rückkehr mit Grund (nie eine Ausnahme), der Verlauf nennt sie, die Installation bleibt, wie sie war, und der für die Rückkehr gestoppte Monitor startet wieder.
 - Die automatische Wiederholung fehlgeschlagener Jobs hält die Sperre ihres Zustands nicht mehr, während sie mit GitHub spricht: der Hook eines selbst gehosteten Runners wartete auf diese Sperre und konnte sein Ereignis verlieren.
 - Das Protokoll eines Schritts in der Live-Ansicht ist für Maintainer oder Administratoren (es war ohne Hinweis nur für Administratoren): alle anderen lesen jetzt einen klaren Text statt „nicht verfügbar“.
