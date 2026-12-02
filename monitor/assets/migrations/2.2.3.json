@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "e5a86f55d93d37ef5e2c245f36e1cdba54d33c39f9dea5b3e466faac8a1f2743",
+ "digest": "578a75f0ea1ac15acfd763b83adde0c1d701e0e2cdbc9357d2fe03f269fe8347",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -27,6 +27,16 @@
    {
     "key": "ai.answer_first",
     "kind": "bool"
+   },
+   {
+    "key": "ai_alerts.diagnose.executed_refs",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai_alerts.diagnose.startup_lint",
+    "kind": "bool",
+    "default": false
    },
    {
     "key": "analytics.jobs_budget_s",
@@ -136,6 +146,11 @@
    },
    {
     "key": "lessons.blocked_egress",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "lessons.oidc_exchange",
     "kind": "bool",
     "default": false
    },

@@ -45,6 +45,9 @@
       "ghost_enabled": true,
       "ghost_days": 7,
       "no_runner_check": false,
+      "congestion_repos": 5,
+      "side_run_issues": true,
+      "side_run_window_minutes": 120,
       "workflow_minutes": [],
       "runner_minutes": []
     },
@@ -1084,8 +1087,12 @@
         "severity": "info"
       },
       "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
       },
       "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
       },
       "archived_action": {
         "enabled": false
@@ -1341,7 +1348,8 @@
     "rss_warn_mb": 1024,
     "threads_warn": 400,
     "interval_seconds": 60,
-    "repeated_failure_after": 100
+    "repeated_failure_after": 100,
+    "swallowed_warns": false
   },
   "updates": {
     "check": true,
@@ -1544,7 +1552,9 @@
     "retention_days": 180,
     "max_entries": 5000,
     "brief_max_bytes": 3000,
-    "recurring_from": 2
+    "recurring_from": 2,
+    "blocked_egress": false,
+    "oidc_exchange": false
   },
   "ai_alerts": {
     "enabled": false,
@@ -1571,9 +1581,11 @@
     },
     "diagnose": {
       "enabled": false,
+      "executed_refs": false,
       "log_lines": 10,
       "max_bytes": 1500,
-      "max_per_cycle": 3
+      "max_per_cycle": 3,
+      "startup_lint": false
     },
     "heartbeat": {
       "enabled": true,

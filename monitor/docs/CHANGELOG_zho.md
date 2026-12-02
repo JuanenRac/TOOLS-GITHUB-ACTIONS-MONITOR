@@ -11,6 +11,8 @@
 
 ### 新增
 
+- **按身份交换被拒绝归类失败** (`lessons.oidc_exchange`，默认关闭)：日志显示云、Vault 或 octo-sts 拒绝交换运行的身份令牌的红色失败，会归入专属类型 `oidc_exchange`，并附带指向信任策略及读取它的检查器规则的教训。
+- **解释无法解析的操作** (配合 `ai_alerts.diagnose.executed_refs`，默认关闭)：当红色运行的日志显示 GitHub 无法解析某个操作时，读取一次其仓库即可得知它是被重命名了（以及现在在哪里）还是已经消失。
 - **工作流 linter:较弱的 OIDC 声明与会移动标签的副本**(`lint.rules.oidc_subject.enabled`,默认关闭;`lint.phone_home_mirrors`):`oidc_subject` 基于与 `oidc_identity` 相同的清单,报告在同一文件也会响应外部人员可触发事件(`outsider_event`)或 `id-token: write` 授予整个文件(`workflow_level`)时获取云凭据的作业;`phone_home_action` 还会指出对 `lint.phone_home_mirrors` 所列动作副本的非提交引用(类型 `mirror`)。无需网络。
 - **工作流检查器：固定种子的属性测试。** 通过截断、重复、交换和破坏真实形态的行而生成的数百个损坏且带有恶意的文件，会在开启所有规则的情况下检查：检查器必须按时返回，结果指向文件内部，每次相同，并且与换行符无关。
 - **解释更多的警报** (`ai_alerts.diagnose.startup_lint` 和 `ai_alerts.diagnose.executed_refs`，均默认关闭，需要诊断功能)：GitHub 未能启动的运行会得到其工作流文件中导致停止的那一行（检查器的有效性规则，无需日志），而运行了与上次不同提交的标签或分支会在警报中被指出（每个操作实际运行的提交从第一个作业的日志中读取，并按仓库保存）。

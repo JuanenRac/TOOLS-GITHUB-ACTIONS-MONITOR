@@ -104,9 +104,11 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai_alerts.client_hook.max_lines` | `12` | ai | Alert lines shown |
 | `ai_alerts.client_hook.stale_hours` | `3` | ai | Warn when the brief is older than |
 | `ai_alerts.diagnose.enabled` (secure) | `false` | ai | Read the failing step of a red run |
+| `ai_alerts.diagnose.executed_refs` (secure) | `false` | ai | Name references that ran another commit |
 | `ai_alerts.diagnose.log_lines` | `10` | ai | Lines of log kept |
 | `ai_alerts.diagnose.max_bytes` | `1500` | ai | Size of a diagnosis |
 | `ai_alerts.diagnose.max_per_cycle` | `3` | ai | Diagnoses per cycle |
+| `ai_alerts.diagnose.startup_lint` (secure) | `false` | ai | Explain a run that did not start |
 | `ai_alerts.enabled` | `false` | ai | Write the alert feed for AIs |
 | `ai_alerts.folder` | `""` | ai | Folder of the feed |
 | `ai_alerts.heartbeat.enabled` | `true` | ai | Note when an AI reads the feed |
@@ -400,6 +402,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lessons.brief_max_bytes` | `3000` | ai | Size of ai/LESSONS.md |
 | `lessons.enabled` | `true` | ai | Keep the book of failures |
 | `lessons.max_entries` | `5000` | ai | Most lines in the book |
+| `lessons.oidc_exchange` | `false` | ai | Tell refused identity exchanges apart |
 | `lessons.recurring_from` | `2` | ai | A kind of failure repeats from |
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
