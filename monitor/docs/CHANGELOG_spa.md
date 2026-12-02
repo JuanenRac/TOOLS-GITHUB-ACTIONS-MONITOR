@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **Menos ruido del bot propio y de las ramas de versión antiguas en la postura** (`posture.types` tiene un tipo nuevo, `automation`, para un repositorio cuyo propio bot aprueba y fusiona sus pull requests: no se le pide la comprobación de que los workflows puedan aprobar pull requests; `posture.release_stale_days`, 0 = apagado: las ramas de versión sin protección más antiguas que esos días van en UNA nota, `branch.release_stale`, nunca se ocultan, y una rama cuya edad no se puede leer sigue siendo un aviso).
 - **La hora de la última lectura está en las tarjetas y un arreglo se ve antes** (A3 y A6 del Centinela muestran `leído HH:MM`; la respuesta de los paneles lleva `read_at`): una lectura que falló conserva la hora de la buena anterior, ya no parece reciente y se reintenta a los cinco minutos; un repositorio con una alerta abierta o un ajuste por arreglar que recibió un push después de su última lectura se lee de nuevo en el turno siguiente (`sentinel.recheck_on_change`, activo; con al menos `sentinel.recheck_min_seconds`, 120 segundos de distancia).
 - **La racha de un workflow en rojo cuenta commits que fallan, no ejecuciones** (`ci.streak_by_commit`, activado): el número tras un workflow en rojo (x2, x3) cuenta los commits distintos que fallaron seguidos; repetir la ejecución del mismo commit no suma y una ejecución lanzada a mano no se cuenta (la alerta dice cuántas quedaron fuera).
 
