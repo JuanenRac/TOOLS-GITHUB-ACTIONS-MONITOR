@@ -2480,6 +2480,8 @@
  "ui.a12_title": "A12 · Analytik: Dauer, Wartezeit, Schritte und instabile Workflows",
  "ui.cfg_b_time_saved": "Gesparte Zeit",
  "ui.a12_h_saved": "Gesparte Zeit (eine Schätzung)",
+ "ui.sent_slow": "Der Wächter hat nicht innerhalb von {s} s geantwortet: Die Seite zeigt, was sie schon hat, und fragt in {n} s erneut.",
+ "ui.sent_wait": "Wächter-Felder werden geladen …",
  "ui.ts_off": "Nicht berechnet. Schalten Sie es unter Einstellungen, Analytik ein und tragen Sie ein, wie lange die Aufgaben ohne den Monitor dauerten.",
  "ui.ts_task_watch": "Workflows beobachten und entscheiden, was rot ist",
  "ui.ts_task_triage": "Die Ursache eines fehlgeschlagenen Laufs finden",

@@ -125,6 +125,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Die Seite bleibt nicht mehr hinter einem langsamen Wächter stehen**: Der Scan der Workflow-Dateien der Klone (der Linter) lief in der Anfrage dessen, der ihn fällig fand (Seite, Felder, Zyklus), und der erste nach einem Start brauchte auf einem ausgelasteten Rechner Minuten. Er läuft jetzt in einem eigenen Thread, einer nach dem anderen, und der Schnappschuss liefert sofort das letzte Bild. In der Seite wird jede Ansicht des Wächters und der Warnungen nach 20 Sekunden abgebrochen und nicht erneut angefragt, solange die letzte Runde läuft; der Reiter zeigt „Wächter-Felder werden geladen …“, zeichnet jeden Teil, sobald er ankommt, und sagt, wann er erneut fragt.
+
 - **Die manuelle Rückkehr mit einer unvollständigen Kopie bleibt nicht mehr auf halbem Weg stehen**: Jede Datei der Kopie wird geprüft und vorbereitet, bevor etwas verschoben wird; die Antwort ist eine fehlgeschlagene Rückkehr mit Grund (nie eine Ausnahme), der Verlauf nennt sie, die Installation bleibt, wie sie war, und der für die Rückkehr gestoppte Monitor startet wieder.
 - Die automatische Wiederholung fehlgeschlagener Jobs hält die Sperre ihres Zustands nicht mehr, während sie mit GitHub spricht: der Hook eines selbst gehosteten Runners wartete auf diese Sperre und konnte sein Ereignis verlieren.
 - Das Protokoll eines Schritts in der Live-Ansicht ist für Maintainer oder Administratoren (es war ohne Hinweis nur für Administratoren): alle anderen lesen jetzt einen klaren Text statt „nicht verfügbar“.

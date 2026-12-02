@@ -125,6 +125,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **La pagina non resta più ferma dietro una sentinella lenta**: la scansione dei file di workflow dei cloni (il linter) girava dentro la richiesta di chi la trovava dovuta (la pagina, i pannelli, il ciclo) e la prima dopo un avvio richiedeva minuti su un computer occupato. Ora gira in un thread proprio, una alla volta, e l'istantanea serve subito l'ultima immagine. Nella pagina ogni vista della sentinella e degli avvisi viene interrotta dopo 20 secondi e non viene richiesta di nuovo finché l'ultimo giro è in corso; la scheda dice «caricamento dei pannelli della Sentinella…», disegna ogni parte appena arriva e dice quando chiederà di nuovo.
+
 - **Il ritorno manuale con una copia incompleta non si ferma più a metà**: ogni file della copia viene controllato e preparato prima di spostare qualsiasi cosa, la risposta è un ritorno fallito con il suo motivo (mai un'eccezione), la cronologia lo riporta, l'installazione resta com'era e il monitor fermato per il ritorno riparte.
 - La riesecuzione automatica dei job falliti non trattiene più il blocco del suo stato mentre parla con GitHub: l'hook di un runner self-hosted aspettava quel blocco e poteva perdere il suo evento.
 - Il log di un passaggio nella vista in tempo reale è per un maintainer o un amministratore (prima era solo per gli amministratori senza dirlo): chiunque altro legge ora un testo chiaro invece di «non disponibile».

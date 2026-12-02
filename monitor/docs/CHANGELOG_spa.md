@@ -125,6 +125,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **La página ya no se queda parada tras un Centinela lento**: el escaneo de los ficheros de workflow de los clones (el linter) se hacía dentro de la petición de quien lo encontraba pendiente (la página, los paneles, el ciclo) y el primero tras un arranque tardaba minutos en un equipo ocupado. Ahora corre en un hilo propio, de uno en uno, y la instantánea sirve al momento la última imagen. En la página, cada vista del Centinela y las alertas se corta a los 20 segundos y no se vuelve a pedir mientras la ronda anterior sigue; la pestaña dice «cargando los paneles del Centinela…», dibuja cada parte en cuanto llega y avisa de cuándo volverá a preguntar.
+
 - **Volver atrás a mano con una copia incompleta ya no se queda a medias**: cada fichero de la copia se comprueba y se prepara antes de mover nada, la respuesta es una vuelta fallida con su motivo (nunca una excepción), el historial lo dice, la instalación queda como estaba y el monitor que se paró para la vuelta arranca otra vez.
 - La repetición automática de trabajos fallidos ya no retiene el candado de su estado mientras habla con GitHub: el gancho de un runner autoalojado esperaba ese candado y podía perder su evento.
 - El registro de un paso en la vista en tiempo real es para un mantenedor o un administrador (antes era solo de administradores sin decirlo): cualquier otra persona lee ahora un texto claro en vez de «no disponible».

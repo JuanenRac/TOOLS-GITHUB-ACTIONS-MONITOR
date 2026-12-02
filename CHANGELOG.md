@@ -126,6 +126,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **The page no longer stands still behind a slow Sentinel**: the scan of the workflow files of the clones (the linter) ran inside the request of whoever found it due (the page, the panels, the cycle) and the first one after a start took minutes on a busy computer. It now runs in a thread of its own, one at a time, and the snapshot serves the last picture at once. In the page, every view of the Sentinel and the alerts is cut after 20 seconds and is not asked again while the last round runs; the tab says "loading the Sentinel panels…", draws each part as soon as it arrives and says when it will ask again.
+
 - **Going back by hand with an incomplete copy no longer stops half way**: every file of the copy is checked and prepared before anything is moved, the answer is a failed return with its reason (never an exception), the history says so, the installation stays as it was and the monitor that was stopped for the return starts again.
 - The automatic re-run of failed jobs no longer holds the lock of its state while it talks to GitHub: the hook of a self-hosted runner waited for that lock and could lose its event.
 - The log of a step in the live view is for a maintainer or an administrator (it was for administrators only without saying so): anybody else now reads a clear text instead of "not available".

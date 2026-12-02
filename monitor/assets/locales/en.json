@@ -2480,6 +2480,8 @@
  "ui.a12_title": "A12 · Analytics: durations, queue time, steps and flaky workflows",
  "ui.cfg_b_time_saved": "Time saved",
  "ui.a12_h_saved": "Time saved (an estimate)",
+ "ui.sent_slow": "The Sentinel did not answer in {s} s: the page shows what it already has and asks again in {n} s.",
+ "ui.sent_wait": "loading the Sentinel panels…",
  "ui.ts_off": "Not calculated. Switch it on in Settings, Analytics, and write how long the tasks took without the monitor.",
  "ui.ts_task_watch": "Watching the workflows and deciding what is red",
  "ui.ts_task_triage": "Finding the cause of a failed run",

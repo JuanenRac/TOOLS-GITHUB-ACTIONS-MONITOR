@@ -2480,6 +2480,8 @@
  "ui.a12_title": "A12 · Analítica: duraciones, tiempo en cola, pasos y workflows inestables",
  "ui.cfg_b_time_saved": "Tiempo ahorrado",
  "ui.a12_h_saved": "Tiempo ahorrado (una estimación)",
+ "ui.sent_slow": "El Centinela no respondió en {s} s: la página muestra lo que ya tiene y vuelve a preguntar en {n} s.",
+ "ui.sent_wait": "cargando los paneles del Centinela…",
  "ui.ts_off": "Sin calcular. Enciéndalo en Configuración, Analítica, y escriba cuánto tardaban las tareas sin el monitor.",
  "ui.ts_task_watch": "Vigilar los flujos y decidir qué está rojo",
  "ui.ts_task_triage": "Hallar la causa de una ejecución fallida",

@@ -125,6 +125,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **La page ne reste plus figée derrière une sentinelle lente** : l'analyse des fichiers de workflow des clones (le linter) s'exécutait dans la requête de celui qui la trouvait due (la page, les panneaux, le cycle) et la première après un démarrage prenait des minutes sur une machine chargée. Elle tourne maintenant dans un fil à part, une à la fois, et l'instantané sert aussitôt la dernière image. Dans la page, chaque vue de la sentinelle et des alertes est coupée après 20 secondes et n'est pas redemandée tant que la dernière ronde dure ; l'onglet affiche « chargement des panneaux de la Sentinelle… », dessine chaque partie dès son arrivée et dit quand il redemandera.
+
 - **Le retour en arrière manuel avec une copie incomplète ne s'arrête plus à mi-chemin** : chaque fichier de la copie est vérifié et préparé avant de rien déplacer, la réponse est un retour échoué avec son motif (jamais une exception), l'historique le dit, l'installation reste comme elle était et le moniteur arrêté pour le retour redémarre.
 - La relance automatique des jobs échoués ne garde plus le verrou de son état pendant qu'elle parle à GitHub : le hook d'un runner auto-hébergé attendait ce verrou et pouvait perdre son événement.
 - Le journal d'une étape dans la vue en direct est réservé à un mainteneur ou à un administrateur (il l'était aux administrateurs sans le dire) : toute autre personne lit désormais un texte clair au lieu de « indisponible ».
