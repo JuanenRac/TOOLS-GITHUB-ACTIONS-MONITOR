@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6467_passing-brightgreen.svg" alt="6467 tests">
+  <img src="https://img.shields.io/badge/Tests-6509_passing-brightgreen.svg" alt="6509 tests">
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
@@ -52,6 +52,7 @@ Comment lire : tout est **réservé à Complete** sauf mention *les deux éditio
 
 - **CI** (activée) : les contrôles des exécutions et des workflows, alertes de sécurité, hygiène, versions prêtes à publier et builds en attente de signature.
 - **Collab, Security, chaîne d'approvisionnement et Delivery** (chacune désactivée) : tickets et pull requests qui ont besoin d'une personne ; Dependabot, analyse de code et de secrets et règles de branche ([guide](monitor/docs/SENTINEL_SECURITY_fra.md)) ; actions non figées et permissions larges ([guide](monitor/docs/SENTINEL_SUPPLY_fra.md)) ; versions et tags. Ce qui n'a pas pu être lu est nommé, jamais compté comme correct.
+- **Analyseur de workflows** : versions épinglées et permissions, plus des règles facultatives sur de vraies attaques, chacune désactivée tant que vous ne l'activez pas ; un constat peut être mis en silence dans le fichier ([guide](monitor/docs/CONSOLE_TOOLS_fra.md)).
 - **Une seule liste d'alertes** avec un filtre par origine et des mises en sourdine qui s'arrêtent seules.
 - **CI externe** (désactivée, lecture seule) : Buildbot, GitLab CI, Jenkins et Azure Pipelines. Testée seulement contre des serveurs simulés ; Jenkins et Azure sont expérimentaux et ont leur propre interrupteur ([guide](monitor/docs/EXTERNAL_CI_fra.md)).
 - **Posture** (désactivée, lecture seule) : comment les dépôts et l'organisation sont protégés, rapporté à OWASP et CIS. Ce n'est pas une certification ; les contrôles d'organisation n'ont été testés qu'avec des réponses inventées ([guide](monitor/docs/POSTURE_fra.md)).
@@ -141,8 +142,8 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 | | |
 |---|---|
 | **Maturité** | functional |
-| **Tests** | 6467 méthodes de test (`python -m unittest discover -s monitor/tests`) |
-| **Réglages** | 1145 réglages, tous avec aide |
+| **Tests** | 6509 méthodes de test (`python -m unittest discover -s monitor/tests`) |
+| **Réglages** | 1148 réglages, tous avec aide |
 | **Langues** | 8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais) |
 | **Testé dans le CI sur** | ubuntu, windows, Python 3.11, 3.13 |
 

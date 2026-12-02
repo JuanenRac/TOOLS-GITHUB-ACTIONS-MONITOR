@@ -69,3 +69,7 @@ Services hébergés et serveurs locaux dont le moniteur parle déjà le protocol
 | vLLM | local | `openai-compatible` | `http://127.0.0.1:8000/v1` | aucune (serveur local) | `meta-llama/Llama-3.2-3B-Instruct`, `Qwen/Qwen2.5-7B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3` | reste sur cet ordinateur | compatible par protocole, non testé avec cet outil |
 | LocalAI | local | `openai-compatible` | `http://127.0.0.1:8081/v1` | aucune (serveur local) | `llama-3.2-3b-instruct`, `mixtral-8x7b-instruct`, `phi-4` | reste sur cet ordinateur | compatible par protocole, non testé avec cet outil |
 | Jan | local | `openai-compatible` | `http://127.0.0.1:1337/v1` | aucune (serveur local) | `llama3.2-3b-instruct`, `qwen2.5-7b-instruct`, `gemma-3-4b-it` | reste sur cet ordinateur | compatible par protocole, non testé avec cet outil |
+
+## Réponse avant le raisonnement
+
+`ai.answer_first` (désactivé). Les modèles qui écrivent un bloc `<think>` ne le placent plus devant : la réponse d'abord, puis le raisonnement coupé à 600 caractères. Le verdict d'une alerte CodeQL n'est lu que sur la première ligne. Le `finding_id` d'une réponse (`ai1:...`) vient de la question et des données nettoyées ; un modèle ne peut pas l'inventer.
