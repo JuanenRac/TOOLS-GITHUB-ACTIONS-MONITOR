@@ -121,6 +121,13 @@ class Direct(unittest.TestCase):
         self.assertNotIn("\n", line)
         self.assertTrue(line.startswith("a\\u001b[31m,b:c\\u202e.yml:3: [warn] title ("))
 
+    def test_a_suspected_secret_is_never_named_in_the_text_line(self):
+        finding = dict(self.FINDING, rule="secrets_in_clear", detail="db_password_name", kind="high_entropy")
+        line = lint_output.text_line(finding, "title")
+        self.assertNotIn("db_password_name", line)
+        self.assertTrue(line.endswith("title (high_entropy)"), line)
+        self.assertTrue(lint_output.text_line(dict(finding, kind="x\n::error::"), "title").endswith("title"))
+
     def test_the_annotation_escapes_the_name_of_the_file_and_has_one_line(self):
         line = lint_output.github(self.FINDING, "t")
         self.assertNotIn("\n", line)

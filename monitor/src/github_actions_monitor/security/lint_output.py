@@ -19,6 +19,7 @@ MAX_SHOWN = 300
 _HIDDEN = ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")      # control, format (invisible, direction), surrogate, private, unassigned, line and paragraph separators
 _FIELD = re.compile(r"\{(" + "|".join(FIELDS) + r")\}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+_SECRET_KINDS = {"known_pattern": "known_pattern", "high_entropy": "high_entropy", "unknown_value": "unknown_value", "filler": "filler"}      # the fixed kinds, so no text of the file reaches the line
 LEVELS = {"bad": "error", "warn": "warning", "info": "notice"}
 
 
@@ -60,8 +61,12 @@ def dump_json(findings):
 
 def text_line(finding, title):
     """The line of the text format: file, line, severity, the title of the rule and, when there is one, what was found."""
-    detail, kind = plain(finding.get("detail", "")), plain(finding.get("kind", ""))
-    extra = f" ({detail}{', ' + kind if kind else ''})" if finding.get("detail") and finding["detail"] != "missing" else ""
+    if finding.get("rule") == "secrets_in_clear":      # what looks like a secret is never written, not even its name: the line says where it is and how sure the linter is
+        kind = _SECRET_KINDS.get(finding.get("kind"), "")
+        extra = f" ({kind})" if kind else ""
+    else:
+        detail, kind = plain(finding.get("detail", "")), plain(finding.get("kind", ""))
+        extra = f" ({detail}{', ' + kind if kind else ''})" if finding.get("detail") and finding["detail"] != "missing" else ""
     return f"{plain(finding['file'])}:{int(finding['line'])}: [{plain(finding['severity'], 10)}] {title}{extra}"
 
 

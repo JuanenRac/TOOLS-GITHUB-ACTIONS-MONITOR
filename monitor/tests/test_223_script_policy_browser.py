@@ -58,7 +58,7 @@ class ThePageWithTheScriptPolicy(unittest.TestCase):
         profile = tempfile.mkdtemp(prefix="ghamon_csp_")
         try:
             with mock.patch.object(am, "LIVE_CONFIG", config), mock.patch.object(am, "render_page", with_probe):
-                child = subprocess.Popen([browser, "--headless=new", f"--user-data-dir={profile}", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=20000", "--window-size=1400,900", "--dump-dom",
+                child = subprocess.Popen([browser, "--headless=new", f"--user-data-dir={profile}", "--disable-gpu", *(["--no-sandbox", "--disable-dev-shm-usage"] if sys.platform.startswith("linux") else []), "--hide-scrollbars", "--virtual-time-budget=20000", "--window-size=1400,900", "--dump-dom",
                                           f"http://127.0.0.1:{server.server_address[1]}/"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
                 try:
                     dom = child.communicate(timeout=120)[0].decode("utf-8", "replace")
