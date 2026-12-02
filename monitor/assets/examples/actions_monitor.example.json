@@ -984,6 +984,9 @@
         "severity": "bad"
       },
       "custom": {
+        "enabled": false,
+        "severity": "info"
+      },
       "archived_action": {
         "enabled": false
       }
