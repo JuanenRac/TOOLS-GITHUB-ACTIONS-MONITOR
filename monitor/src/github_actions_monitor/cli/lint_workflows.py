@@ -67,7 +67,7 @@ from pathlib import Path
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health, external_linters  # noqa: E402
 from github_actions_monitor.util import paths  # noqa: E402
-from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
+from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_custom, lint_decision, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
@@ -310,14 +310,12 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
     lint_schema.scan(lines, add, {rule for rule in lint_schema.RULES if (rules.get(rule) or {}).get("enabled", False)})
-    lint_context.scan(lines, add, {rule for rule in lint_context.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_places.scan(lines, add, {rule for rule in lint_places.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_evaluate"):
         found = lint_expr.prune(found, lines)
     lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_simulate"):
         found = lint_reach.behind_gates(found, lines)
-    return lint_model.seal(found)
-    lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):
         lint_custom.scan(lines, add, rules["_custom"])
     if context:      # only when a report or a trigger class is asked for: the shape of a finding does not change otherwise
@@ -533,6 +531,7 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
 def _lint_repo(repo, texts, rules, ignore, maintenance, read=None):
     """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
     mine = lint_policy.rules_for(rules, repo)
+    never = (mine or {}).get("_never") or ()
     found = [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance)]
     if read is not None and texts:
         found += lint_project.scan(texts, read, mine or settings(None)["rules"])
@@ -540,9 +539,7 @@ def _lint_repo(repo, texts, rules, ignore, maintenance, read=None):
         found += lint_project.composite_findings(texts, read, lambda text, name: lint_text(text, name, mine))
     if read is not None and (mine or {}).get("_scripts"):
         found += lint_scripts.scan(texts, read, lambda text, name: lint_text(text, name, mine))
-    return [f for f in found if not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f)]
-    never = (mine or {}).get("_never") or ()
-    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if f["rule"] in never or (not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f))]
+    return [f for f in found if f["rule"] in never or (not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f))]
 
 
 def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
@@ -584,7 +581,6 @@ def lint_remote_status(name, read=None, anon=False, config=None, maintenance=Non
         print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
         return [], reason
     return lint_remote(reader, [repo], rules=rules, maintenance=maintenance).get(repo, []), None
-    return lint_remote(reader, [repo], rules, maintenance=maintenance).get(repo, []), None
 
 
 def anonymous_allowed(config):
@@ -822,10 +818,11 @@ def main(argv=None):
     for key, entry, why in wrong:
         print(i18n.t("lint.config_problem", key=key, entry=entry, why=why), file=sys.stderr)
     unread += len(wrong)      # a setting that is not applied never reads as a clean run
-    for path in args.paths or ([] if args.remote else ["."]):
     if args.trigger_class or args.report:
+        rules = rules or settings(None)["rules"]
         rules["_context"] = True
     if args.select or args.init:      # exactly the chosen rules; for a first policy, every rule
+        rules = rules or settings(None)["rules"]
         for name in RULES:
             rules[name]["enabled"] = name in args.select if args.select else True
     paths = args.paths or ([] if args.remote or args.repos_file else ["."])
@@ -851,9 +848,6 @@ def main(argv=None):
     if args.anon:
         from github_actions_monitor.app import toolconfig
         config = toolconfig.raw_config()
-    for name in args.remote or []:
-        found, failure = lint_remote_status(name, anon=args.anon, config=config, maintenance=health, rules=rules if args.startup else None)
-        findings += found
     for index, name in enumerate(args.remote or []):
         if args.exempt_topic and index < MAX_TOPIC_READS:      # one read per repository, capped
             topic = lint_exempt.exempt_topic(repo_topics(name), args.exempt_topic)
