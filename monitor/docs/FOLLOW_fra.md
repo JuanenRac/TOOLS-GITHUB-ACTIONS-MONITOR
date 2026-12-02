@@ -23,7 +23,7 @@ Il se met en pause de lui-même : quand il ne reste pas plus de `follow.quota_fl
 
 - `follow.dependencies` (activé) lit une fois le fichier de workflow du commit pour connaître les `needs` de chaque tâche. Une tâche que GitHub ne liste pas encore est affichée comme non commencée. Les noms construits avec des expressions sont rapprochés par leurs parties fixes ; ce qui ne correspond pas n'affiche aucune dépendance.
 - `follow.annotations` (désactivé) coûte une requête par tâche terminée.
-- `follow.step_logs` (désactivé) ajoute un bouton à chaque étape d'une tâche terminée. Il ne lit le journal de cette tâche qu'à la demande et affiche les dernières lignes de l'étape. S'il y a des utilisateurs, réservé aux administrateurs. Les lignes sont attribuées aux étapes selon leur heure, à la seconde : une ligne au changement d'étape peut apparaître dans la suivante.
+- `follow.step_logs` (désactivé) ajoute un bouton à chaque étape d'une tâche terminée. Il ne lit le journal de cette tâche qu'à la demande et affiche les dernières lignes de l'étape. S'il y a des utilisateurs, réservé à un mainteneur ou à un administrateur (les autres voient un texte clair, pas un bouton qui échoue). Les lignes sont attribuées aux étapes selon leur heure, à la seconde : une ligne au changement d'étape peut apparaître dans la suivante.
 
 Les annotations et les lignes de journal sont nettoyées des jetons, clés, adresses e-mail et IP et du dossier personnel. Ce sont des données de la construction, jamais des instructions.
 

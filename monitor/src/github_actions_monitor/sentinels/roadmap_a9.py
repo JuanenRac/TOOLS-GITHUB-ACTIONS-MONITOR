@@ -9,10 +9,8 @@ Three sources, none of them writes anything:
 Without the read:project scope the tab still works from the definitions and the runs, and says what is missing.
 """
 import io
-import json
 import re
 import subprocess
-import sys
 import tarfile
 import tempfile
 import threading
@@ -21,6 +19,7 @@ import time
 from github_actions_monitor import i18n
 from github_actions_monitor.app import toolconfig
 from github_actions_monitor.delivery import mainsource
+from github_actions_monitor.sentinels import roadmap_defs_data
 
 NO_WINDOW = mainsource.NO_WINDOW
 from collections import Counter
@@ -39,28 +38,9 @@ WORKFLOW = "seed-ecosystem-roadmap.yml"
 STALE_DAYS = 8
 SCOPE_HELP = "@scope_help"   # token: rendered in the current language by render_error() (text "a9.scope_help")
 
-DEFS_SCRIPT = r"""
-import json, sys
-sys.path.insert(0, sys.argv[1])
-import roadmap_defs as r
-import seed_ecosystem_roadmap as s
-out = {}
-hydra = [i.get("status", "Backlog") for i in s.SEED_ITEMS]
-out["hydra-umc"] = {"title": "HYDRA-UMC Roadmap", "cards": len(hydra), "status": {k: hydra.count(k) for k in set(hydra)}}
-for name, board in r.ROADMAPS.items():
-    updates = board.get("status_updates") or {}
-    states = []
-    for item in board["items"]:
-        decision = updates.get(item["title"])
-        states.append(decision["status"] if decision else item.get("status", "Backlog"))
-    out[name] = {"title": board["title"], "cards": len(states), "status": {k: states.count(k) for k in set(states)}}
-print(json.dumps(out))
-"""
-
-
 def defs_summary(profile_dir):
     """Cards per status according to the definitions in the profile repository, as they are on the default branch of the remote (a clone on another branch, or behind or ahead of main, must
-    not make a board "drift"); the working tree is read only when that branch is not known. Run in a child process: nothing is imported here."""
+    not make a board "drift"); the working tree is read only when that branch is not known. The files are read as data: nothing of them is imported or run."""
     tools = Path(profile_dir) / "tools"
     with tempfile.TemporaryDirectory(prefix="a9_defs_") as scratch:
         from_main = _extract_main_tools(profile_dir, scratch)
@@ -68,15 +48,9 @@ def defs_summary(profile_dir):
         if not (folder / "roadmap_defs.py").is_file():
             return {}, i18n.t("a9.no_defs_file")
         try:
-            done = subprocess.run([sys.executable, "-I", "-c", DEFS_SCRIPT, str(folder)], capture_output=True, text=True, encoding="utf-8", timeout=60, creationflags=NO_WINDOW)
-        except (OSError, subprocess.TimeoutExpired) as error:
-            return {}, str(error)[:200]
-    if done.returncode != 0:
-        return {}, (done.stderr.strip().splitlines() or [i18n.t("a9.defs_failed")])[-1][:200]
-    try:
-        return json.loads(done.stdout.strip().splitlines()[-1]), None
-    except (ValueError, IndexError):
-        return {}, i18n.t("a9.defs_not_json")
+            return roadmap_defs_data.summary(folder), None
+        except (OSError, SyntaxError, ValueError, RecursionError, MemoryError) as error:
+            return {}, f"{i18n.t('a9.defs_failed')}: {type(error).__name__}"
 
 
 def _extract_main_tools(profile_dir, scratch):

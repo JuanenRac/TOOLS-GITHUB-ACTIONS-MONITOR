@@ -34,7 +34,7 @@
 
 除 zip 外，发布还包含 `monitor_updater.py`、两份物料清单（CycloneDX 格式的 `github_actions_monitor.cdx.json` 和 SPDX 格式的 `github_actions_monitor.spdx.json`）、每个文件的签名，以及 GitHub 对构建过程的证明（attestation），可用 `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR --signer-workflow JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml --source-ref refs/heads/main` 校验。签名证明谁持有密钥；证明记录说明是哪个工作流构建了该文件。这是两项独立的检查。
 
-**密钥轮换。** 新密钥随一个在重叠期内同时携带新旧密钥的发布分发；不再受信任的密钥在之后的发布中移除（或标记为吊销）。cosign 包（`github_actions_monitor.zip.cosign.bundle`）记录工作流的无密钥签名，可用 `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` 校验。
+**密钥轮换。** 新密钥随一个在重叠期内同时携带新旧密钥的发布分发；不再受信任的密钥在之后的发布中移除（或标记为吊销）。独立的 `monitor_updater.py` 也可以结束一个密钥：其表 `RELEASE_KEY_LIMITS` 为某个公钥保存 `expires` 日期（整天有效）或 `revoked`，由淘汰该密钥的版本写入；不在表中的密钥永不结束，并有测试使该表与产品的密钥环保持一致。cosign 包（`github_actions_monitor.zip.cosign.bundle`）记录工作流的无密钥签名，可用 `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` 校验。
 
 ## 新版本提醒与命令
 
@@ -89,6 +89,7 @@
 | `--status-file` | 把进度写入此 JSON 文件（“更新”菜单会读取它） |
 | `--edition` | complete 或 lite，无法推断时使用 |
 | `--allow-downgrade` | 允许较低版本 |
+| `--allow-unsigned` | 安装没有签名的 zip（仅限 2.2.0 之前的版本；不加此项不会安装任何未签名内容） |
 | `--allow-container` | 仍然在容器内工作（镜像不会被替换） |
 | `--no-gh` | 不使用 `gh` 程序，只用公开 API |
 | `--backups` | 备份文件夹（默认：安装目录中的 update_backups） |

@@ -28,6 +28,8 @@ PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
 USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action")      # about the action, whatever its ref says today
 DETAIL_ANCHORED = ("custom", "secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
+USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action", "executed_sha", "mutable_ref_moved", "unresolved_action", "phone_home_action", "workflow_lockfile")      # about the action, whatever its ref says today
+DETAIL_ANCHORED = ("oidc_exchange", "secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
 COMMENT_RE = re.compile(r"(^|\s)#.*$")
 
 
@@ -128,7 +130,7 @@ def expectation(rule, detail=""):
         "duplicate_step_id": ("id: " + detail, "id: <unique>"),
         "invalid_cron": (detail, "cron: '*/15 * * * *'"),
         "outdated_action": (detail, "<current major version>"),
-        "typosquat_action": (detail, "<owner checked letter by letter>"),
+        "typosquat_action": (detail, "<owner and name of the action checked letter by letter>"),
         "forbidden_action": (detail, "<an action of lint.actions.allowed>"),
         "cache_write_privileged": (detail, "cache-mode: read / lookup-only: true"),
         "unnamed_definition": (detail, "name: <what it does>"),
@@ -138,6 +140,27 @@ def expectation(rule, detail=""):
         "repo_jacking": (detail, "<an action whose owner exists under that name>"),
         "ref_version_mismatch": (detail, "<the commit of the tag the comment names>"),
         "impostor_commit": (detail, "<a commit of a tag or of the default branch>"),
+        "false_green": (detail, "<let the step fail>"),
+        "artifact_retention": ("", "retention-days: <n>"),
+        "image_registry": (detail, "<registry of lint.allowed_registries>"),
+        "workflow_owners": ("", "/.github/ @owner"),
+        "bot_automerge": (detail, "gh pr merge --auto + required checks"),
+        "moving_tag": (detail, "uses: owner/action@<SHA> # v1.2.3"),
+        "tag_pin": (detail, "uses: owner/action@<SHA> # v1.2.3"),
+        "package_registry": (detail, "https + token from the environment + one index"),
+        "package_lifecycle": (detail, "<reviewed, or install with --ignore-scripts>"),
+        "package_cooldown": (detail, "<wait some days before a new version>"),
+        "lockfile_integrity": (detail, "<lockfile with a sum for every package>"),
+        "versioned_binary": (detail, "<built in CI, or listed in lint.allowed_binaries>"),
+        "sts_policy": (detail, "<exact subject and only the permissions needed>"),
+        "self_repository": (detail, "uses: ./path"),
+        "dependabot_cooldown": ("", "cooldown: { default-days: 7 }"),
+        "evil_merge": (detail, "<change in a commit of its own, reviewed>"),
+        "compromised_action": (detail, "uses: owner/action@<SHA> + new secrets"),
+        "advisory_action": (detail, "<fixed version>"),
+        "composite_action": (detail, "<every uses inside pinned to a commit>"),
+        "fresh_action": (detail, "<a version older than the cooldown>"),
+        "missing_action": (detail, "<the current owner, repository and reference>"),
         "no_actions_updates": ("", 'package-ecosystem: github-actions'),
         "unknown_key": (detail, '<a key GitHub knows>'),
         "invalid_matrix": (detail, 'name: [a, b]'),
@@ -154,6 +177,15 @@ def expectation(rule, detail=""):
         "zizmor": (detail, '<zizmor clean>'),
         "shellcheck": (detail, '<shellcheck clean>'),
         "custom": (detail, "<what your rule asks for>"),
+        "image_index_digest": (detail, "<the digest of the index of the tag, not of one platform>"),
+        "image_stale_digest": (detail, "<the digest the tag points to now>"),
+        "executed_sha": (detail, "uses: owner/action@<the commit that ran> # v1.2.3"),
+        "mutable_ref_moved": (detail, "<the same commit as before, or a new version you reviewed>"),
+        "unresolved_action": (detail, "<the current owner, repository and a reference that exists>"),
+        "oidc_exchange": (detail, "id-token: write + the audience and the subject of the trust policy"),
+        "oidc_identity": (detail, "environment: <name> + a trust policy on repo:OWNER/REPO:environment:<name>"),
+        "phone_home_action": (detail, "<an action whose destination you accept, or lint.phone_home_allowed>"),
+        "workflow_lockfile": (detail, "<every uses: in .github/workflows.lock.json, with its commit>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone

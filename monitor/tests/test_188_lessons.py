@@ -51,6 +51,23 @@ class TheClassifier(Folders, unittest.TestCase):
         for text, category in self.CASES:
             self.assertEqual(lessons.classify(text)[0], category, text)
 
+    def test_a_refused_destination_is_its_own_kind_only_when_asked(self):
+        texts = ("Blocked outbound call to evil.example (egress-policy: block)", "connection to registry.npmjs.org was blocked", "harden-runner: host not in the allowed endpoints")
+        for text in texts:
+            self.assertNotEqual(lessons.classify(text)[0], "blocked_egress", text)      # off by default: the same text is filed where it always was
+            self.assertEqual(lessons.classify(text, lessons.load_rules(egress=True))[0], "blocked_egress", text)
+        self.assertEqual(lessons.classify("Could not resolve host: github.com", lessons.load_rules(egress=True))[0], "flaky_network")
+        self.assertEqual(lessons.classify("connection reset by peer", lessons.load_rules(egress=True))[0], "flaky_network")
+        self.assertTrue(lessons.classify(texts[0], lessons.load_rules(egress=True))[1])      # it is a setting of the owner: it can be avoided
+        self.assertFalse(lessons.settings({})["blocked_egress"])
+        self.assertTrue(lessons.settings({"lessons": {"blocked_egress": True}})["blocked_egress"])
+
+    def test_the_book_files_a_refused_destination_only_with_the_switch(self):
+        def filed(switch, run):
+            return lessons.record({"lessons": {"blocked_egress": switch}}, [alert(step="Install: npm ci", lines=("Blocked outbound call to evil.example",), run=run)], now=NOW)[0]["category"]
+        self.assertEqual(filed(True, 7), "blocked_egress")
+        self.assertNotEqual(filed(False, 8), "blocked_egress")
+
     def test_a_run_that_did_not_start_or_timed_out_is_not_the_code(self):
         self.assertEqual(lessons.classify("", conclusion="startup_failure")[0], "flaky_network")
         self.assertFalse(lessons.classify("", conclusion="timed_out")[1])
@@ -390,7 +407,7 @@ class TheTools(Folders, unittest.TestCase):
             for lang in i18n.LANGS:
                 self.assertNotEqual(i18n.tl(lang, "cfg.f." + key), "cfg.f." + key, (lang, key))
                 self.assertNotEqual(i18n.tl(lang, "cfg.h." + key), "cfg.h." + key, (lang, key))
-        self.assertEqual(am.DEFAULTS["lessons"], {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2})
+        self.assertEqual(am.DEFAULTS["lessons"], {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2, "blocked_egress": False})
         self.assertTrue(settings_api.META["lessons.allow_write"]["secure"], "writing lessons is a security option")
 
     def test_the_texts_of_the_panel_exist_in_the_eight_languages_and_the_page_has_the_panel(self):

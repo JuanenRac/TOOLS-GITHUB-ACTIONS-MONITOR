@@ -119,14 +119,19 @@ class Refused(Exception):
         self.reason, self.wait = reason, wait
 
 
+def _status(low, code):
+    """True when the text of an error of gh gives `code` as the status of the answer ("HTTP 404", "(404)", "status 404"), not as a number inside an address or an id."""
+    return re.search(r"(?:http[/ ][0-9.]* ?|status[: ]+|\()" + code + r"\b", low) is not None
+
+
 def _refusal(message, headers):
     low = message.lower()
-    if "rate limit" in low or "abuse" in low or "retry-after" in headers or "429" in low:
+    if "rate limit" in low or "abuse" in low or "retry-after" in headers or _status(low, "429"):
         wait = headers.get("retry-after", "")
         return Refused("rate_limited", int(wait) if wait.isdigit() else 0)
-    if "401" in low or "bad credentials" in low:
+    if _status(low, "401") or "bad credentials" in low:
         return Refused("auth")
-    if "404" in low or "not found" in low:
+    if _status(low, "404") or "not found" in low:
         return Refused("missing")
     return Refused("failed")
 
@@ -165,9 +170,10 @@ class Follower:
     def _charge(self):
         now = self.clock()
         getattr(self.host, "note_charge", lambda: None)()
-        self.spent.append(now)
-        while self.spent and now - self.spent[0] > 3600:
-            self.spent.popleft()
+        with self.lock:      # `charged` empties the same queue from the thread of the page
+            self.spent.append(now)
+            while self.spent and now - self.spent[0] > 3600:
+                self.spent.popleft()
 
     def charged(self):
         now = self.clock()
@@ -464,6 +470,7 @@ class Follower:
     def _run_view(self, key, entry):
         graph = entry.get("graph") or {}
         jobs, listed, finished = [], set(), set()
+        deep = follow_graph.depths(graph)
         ids = [follow_graph.match(job["name"], graph) for job in entry["jobs"]]
         open_ids = {job_id for job_id, job in zip(ids, entry["jobs"]) if job_id and job["status"] != "completed"}
         for job_id, job in zip(ids, entry["jobs"]):
@@ -473,15 +480,16 @@ class Follower:
         for job_id, job in zip(ids, entry["jobs"]):
             needs = graph.get(job_id, {}).get("needs", [])
             row = copy.deepcopy(job)
-            row.update(needs=[graph[need]["name"] for need in needs], waiting_for=[graph[need]["name"] for need in needs if need not in finished] if job["status"] != "completed" else [],
-                       depth=follow_graph.depth(graph, job_id), listed=True)
+            row.update(needs=[follow_graph.label(graph, need) for need in needs], waiting_for=[follow_graph.label(graph, need) for need in needs if need not in finished] if job["status"] != "completed" else [],
+                       depth=deep.get(job_id, 0), listed=True)
             jobs.append(row)
         if entry["info"]["status"] != "completed":
+            unknown = None in listed      # a job of the run that no job of the file matched: a name made only of expressions may be it, and then it is not "pending"
             for job_id, job in graph.items():      # a job that still waits for others is not in the answer of GitHub yet: the file says it will be
-                if job_id not in listed and job["needs"]:
-                    jobs.append({"id": None, "name": job["name"], "status": "pending", "conclusion": "", "created_at": "", "started_at": "", "completed_at": "", "runner": "", "group": "",
-                                 "labels": [], "url": "", "steps": [], "annotations": None, "needs": [graph[need]["name"] for need in job["needs"]],
-                                 "waiting_for": [graph[need]["name"] for need in job["needs"] if need not in finished], "depth": follow_graph.depth(graph, job_id), "listed": False})
+                if job_id not in listed and job["needs"] and not (unknown and follow_graph.label(graph, job_id) != job["name"]):
+                    jobs.append({"id": None, "name": follow_graph.label(graph, job_id), "status": "pending", "conclusion": "", "created_at": "", "started_at": "", "completed_at": "", "runner": "", "group": "",
+                                 "labels": [], "url": "", "steps": [], "annotations": None, "needs": [follow_graph.label(graph, need) for need in job["needs"]],
+                                 "waiting_for": [follow_graph.label(graph, need) for need in job["needs"] if need not in finished], "depth": deep.get(job_id, 0), "listed": False})
         jobs.sort(key=lambda job: job["depth"])
         info = entry["info"]
         return {"repo": key[0], "id": key[1], "name": info.get("name") or "", "title": info.get("title") or "", "number": info.get("number"), "attempt": info.get("attempt"), "branch": info.get("branch") or "",

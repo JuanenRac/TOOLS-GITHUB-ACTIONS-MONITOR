@@ -1,0 +1,49 @@
+name: Count the tests
+
+# The number of tests of this repository as the test RUNNER counts it (`pytest --collect-only`, no test is run), and the check of every document that quotes it: the Tests badge and
+# the Tests row of the eight READMEs and the record docs/test_counts.json. The report is kept as the artifact `test-counts` (schema 1 of tools/test_count_reader.py).
+# ci.yml calls it as a job; it can also be started by hand. When a count differs, the failing step says which command writes the new record, and the artifact
+# `test-counts-record` holds the record this run would write.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  count:
+    name: The tests as the runner counts them
+    runs-on: ubuntu-24.04      # pinned: the count is a measure, like the floors of the other repositories
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The runner and the optional packages the tests import
+        run: python -m pip install pytest -r .github/ci-requirements.txt
+      - name: Collect the tests
+        run: python tools/count_tests.py measure --out test-counts.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-counts
+          path: test-counts.json
+          retention-days: 30
+      - name: The badge, the row of the eight READMEs and the record say the count of the runner
+        run: python tools/count_tests.py check test-counts.json
+      - name: The record this run would write
+        if: failure()
+        run: python tools/count_tests.py record
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-counts-record
+          path: docs/test_counts.json
+          if-no-files-found: ignore
+          retention-days: 7

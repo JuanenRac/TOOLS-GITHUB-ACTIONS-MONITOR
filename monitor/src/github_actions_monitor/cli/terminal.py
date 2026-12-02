@@ -17,7 +17,7 @@ import sys
 MODES = ("auto", "always", "never")
 DEFAULT_WIDTH = 80
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b[@-_]")
-CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1a\x1c-\x1f\x7f]")      # no tab, no line break, no escape (the escape is handled apart)
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1a\x1c-\x1f\x7f-\x9f]")      # no tab, no line feed, no escape (the escape is handled apart); a carriage return and the C1 range go too
 
 
 def is_tty(stream):
@@ -57,7 +57,7 @@ def width(stream=None, env=None, default=DEFAULT_WIDTH):
 
 def clean(text):
     """The text without the escape sequences and control characters it may carry (names and titles come from GitHub)."""
-    text = ANSI.sub("", text).replace(chr(27), "")
+    text = ANSI.sub("", text).replace(chr(27), "").replace("\r\n", "\n")
     return CONTROL.sub("", text)
 
 

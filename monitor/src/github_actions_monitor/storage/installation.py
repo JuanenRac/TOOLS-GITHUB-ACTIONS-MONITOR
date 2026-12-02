@@ -74,6 +74,11 @@ class Installation:
             return {kind: {} for kind in base.RECORD_KINDS}      # a read must not create the database of the records
         return self.global_storage().export_records()
 
+    def get_record(self, kind, key):
+        if self._files is None and not self.db and not self.flat and not (self.root / GLOBAL_FOLDER / DB_NAME).is_file():
+            return None      # a read must not create the database of the records
+        return self.global_storage().get_record(kind, key)
+
     def import_records(self, records):
         if any((records or {}).get(kind) for kind in base.RECORD_KINDS):
             self.global_storage().import_records(records)

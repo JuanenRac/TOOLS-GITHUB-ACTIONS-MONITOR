@@ -15,7 +15,7 @@ Chaque échec que le flux ouvre devient une ligne de `data/failures.jsonl` (sch�
 
 ## Le classeur
 
-Chaque échec est rangé dans une catégorie par des règles, la première qui correspond l'emporte : quota, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Les règles sont dans le programme ; pour utiliser les vôtres, écrivez `config/lessons_rules.json` : `{"rules": [{"category": "mine", "label": "Mon type", "avoidable": true, "patterns": ["expression régulière"]}]}`. Le fichier remplace les règles intégrées ; une règle ou un motif invalide (ou de plus de 120 caractères) est ignoré.
+Chaque échec est rangé dans une catégorie par des règles, la première qui correspond l'emporte : quota, blocked_egress (seulement avec `lessons.blocked_egress`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Les règles sont dans le programme ; pour utiliser les vôtres, écrivez `config/lessons_rules.json` : `{"rules": [{"category": "mine", "label": "Mon type", "avoidable": true, "patterns": ["expression régulière"]}]}`. Le fichier remplace les règles intégrées ; une règle ou un motif invalide (ou de plus de 120 caractères) est ignoré.
 
 ## La bibliothèque de leçons
 
@@ -73,7 +73,7 @@ Lire est toujours permis. Écrire une leçon demande trois choses : `lessons.all
 
 ## Réglages
 
-`lessons.enabled`, `lessons.allow_write`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` et `lessons.recurring_from`, dans l'onglet IA des Réglages. Le panneau **Leçons des échecs** est l'onglet **Leçons** (entrée du menu de gauche, adresse `#lessons`).
+`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` et `lessons.recurring_from`, dans l'onglet IA des Réglages. Le panneau **Leçons des échecs** est l'onglet **Leçons** (entrée du menu de gauche, adresse `#lessons`).
 
 ## Clôture d'une ronde
 

@@ -407,6 +407,7 @@ def strip_account(path):
 
 
 # --- the HTTP face of the supervisor ---------------------------------------------------------------------------------------------------------------------------------------------------
+from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.security import localguard  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 
@@ -416,7 +417,7 @@ OWN_PATHS = ("/api/accounts", "/api/health", "/api/paths", "/api/score/global")
 MAX_SCORE_ACCOUNTS = 50      # accounts asked for the score of the installation
 NO_FORWARD = ("host", "connection", "content-length", "transfer-encoding", "accept-encoding", "x-account-id", "x-monitor-remote", "x-monitor-supervisor", "x-monitor-peer", "x-monitor-context")
 #: the headers of a child's answer that are passed on
-PASS_BACK = ("content-type", "set-cookie", "cache-control", "location", "referrer-policy", "x-api-version")
+PASS_BACK = ("content-type", "set-cookie", "cache-control", "location", "referrer-policy", "x-api-version", "content-security-policy")
 
 
 class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
@@ -483,6 +484,9 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 localguard.note_failure(peer, localguard.max_failed(config))
                 localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(config))
             self.json({"error": "access"}, 401)
+            return False
+        if localguard.read_only_device(self.command, self.path.split("?")[0], self.headers, query_token):
+            self.json({"ok": False, "code": "read_only_device", "error": i18n.t("mon.device_read_only")}, 403)
             return False
         # the token of the ADDRESS must be right by itself (a right cookie or header does not make a wrong address token one that may become the cookie)
         if query_token and localguard.access_ok({}, query_token) and self.command == "GET" and "text/html" in (self.headers.get("Accept") or "text/html"):

@@ -34,7 +34,7 @@ Chave pública (Ed25519, hex): `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7d
 
 Além do zip, uma versão inclui `monitor_updater.py`, duas listas de materiais (`github_actions_monitor.cdx.json` em CycloneDX e `github_actions_monitor.spdx.json` em SPDX), uma assinatura junto de cada ficheiro e as atestações que o GitHub faz da compilação, que se verificam com `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR --signer-workflow JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml --source-ref refs/heads/main`. A assinatura prova quem tem a chave; a atestação prova que workflow construiu o ficheiro. São duas verificações separadas.
 
-**Rotação da chave.** Uma chave nova chega numa versão que traz a antiga e a nova durante uma sobreposição; uma chave que deixa de ser de confiança é retirada (ou marcada como revogada) numa versão posterior. O pacote cosign (`github_actions_monitor.zip.cosign.bundle`) regista a assinatura sem chave do workflow; verifica-se com `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.
+**Rotação da chave.** Uma chave nova chega numa versão que traz a antiga e a nova durante uma sobreposição; uma chave que deixa de ser de confiança é retirada (ou marcada como revogada) numa versão posterior. O `monitor_updater.py` autónomo também pode terminar uma chave: a sua tabela `RELEASE_KEY_LIMITS` guarda, para uma chave pública, um dia `expires` (conta o dia inteiro) ou `revoked`, escrito pela versão que a retira; uma chave que não está na tabela nunca termina, e um teste mantém a tabela igual ao porta-chaves do produto. O pacote cosign (`github_actions_monitor.zip.cosign.bundle`) regista a assinatura sem chave do workflow; verifica-se com `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.
 
 ## O aviso de versão nova e os comandos
 
@@ -89,6 +89,7 @@ Sem comando abre-se a página. Os comandos respondem uma vez (acrescente `--json
 | `--status-file` | escreve o progresso neste ficheiro JSON (o menu Atualizações lê-o) |
 | `--edition` | complete ou lite, se não se puder deduzir |
 | `--allow-downgrade` | permitir uma versão inferior |
+| `--allow-unsigned` | instalar um zip sem assinatura (só versões anteriores à 2.2.0; sem isto nada sem assinatura é instalado) |
 | `--allow-container` | trabalhar mesmo assim dentro de um contentor (a imagem não é substituída) |
 | `--no-gh` | não usar o programa `gh`, só a API pública |
 | `--backups` | pasta das cópias (por omissão, update_backups na instalação) |

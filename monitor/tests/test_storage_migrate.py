@@ -235,7 +235,7 @@ class BackupTool(unittest.TestCase):
         back = Path(self.tmp.name) / "back"
         self.assertEqual(run_cli(backup_storage, ["restore", second, "--backend", "file", "--accounts-dir", str(back)])[0], 0)
         self.assertEqual(FileStorage(back, "accounts").export_account("alpha"), self.files.export_account("alpha"))
-        kept = {kind: rows for kind, rows in self.files.export_records().items() if kind != "sessions"}
+        kept = {kind: ({n: r for n, r in rows.items() if (r.get("data") or {}).get("hash")} if kind == "users" else rows) for kind, rows in self.files.export_records().items() if kind != "sessions"}      # a user without a hash is not restored: nobody could sign in as it
         restored = FileStorage(back, "accounts").export_records()
         self.assertEqual({kind: rows for kind, rows in restored.items() if kind != "sessions"}, kept)
         self.assertEqual(restored["sessions"], {}, "a backup carries no sessions")
