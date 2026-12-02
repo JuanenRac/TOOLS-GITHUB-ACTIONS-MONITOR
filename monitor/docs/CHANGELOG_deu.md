@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Die Zeit der letzten Lesung steht auf den Karten, und eine Korrektur zeigt sich früher** (A3 und A6 des Wächters zeigen `gelesen HH:MM`; die Antwort der Panels trägt `read_at`): Eine fehlgeschlagene Lesung behält die Zeit der guten davor, wirkt nicht mehr frisch und wird nach fünf Minuten erneut versucht; ein Repository mit offener Meldung oder einer zu behebenden Einstellung, das nach der letzten Lesung einen Push erhielt, wird im nächsten Durchlauf erneut gelesen (`sentinel.recheck_on_change`, an; mindestens `sentinel.recheck_min_seconds`, 120 Sekunden Abstand).
 - **Die Serie eines roten Workflows zählt fehlgeschlagene Commits, nicht Läufe** (`ci.streak_by_commit`, an): Die Zahl hinter einem roten Workflow (x2, x3) zählt die verschiedenen Commits, die nacheinander fehlschlugen; ein erneuter Lauf desselben Commits zählt nicht mit, und ein von Hand gestarteter Lauf wird nicht gezählt (die Meldung sagt, wie viele ausgelassen wurden).
 
 - **Die Zusammenfassung kann Repositories auslassen** (`ai_alerts.brief_skip_prefixes`, leer): Repositories, deren Name mit einem der Wörter beginnt, bleiben aus der Zusammenfassung der Meldungen heraus, die sagt, wie viele; das Protokoll und die Seite behalten alle. Das Tor der KI-Clients gibt nicht bei jeder Nachricht dieselben Meldungen erneut weiter (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = immer).
