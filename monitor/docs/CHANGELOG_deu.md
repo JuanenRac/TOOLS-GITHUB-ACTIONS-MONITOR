@@ -11,6 +11,14 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Die Serie eines roten Workflows zählt fehlgeschlagene Commits, nicht Läufe** (`ci.streak_by_commit`, an): Die Zahl hinter einem roten Workflow (x2, x3) zählt die verschiedenen Commits, die nacheinander fehlschlugen; ein erneuter Lauf desselben Commits zählt nicht mit, und ein von Hand gestarteter Lauf wird nicht gezählt (die Meldung sagt, wie viele ausgelassen wurden).
+
+- **Die Zusammenfassung kann Repositories auslassen** (`ai_alerts.brief_skip_prefixes`, leer): Repositories, deren Name mit einem der Wörter beginnt, bleiben aus der Zusammenfassung der Meldungen heraus, die sagt, wie viele; das Protokoll und die Seite behalten alle. Das Tor der KI-Clients gibt nicht bei jeder Nachricht dieselben Meldungen erneut weiter (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = immer).
+
+- **Die Hygiene-Karte zur Bindung an einen vollen Commit trägt den genauen Aufruf** und sagt, dass die Änderung eine Entscheidung des Eigentümers ist: Der Monitor ändert sie nie.
+
+- **Ein 403, das eine deaktivierte Funktion meldet, ist keine fehlende Berechtigung**: Antwortet GitHub, dass Dependabot-Meldungen (oder eine andere Quelle) für das Repository deaktiviert sind, zählt die Abdeckungswarnung dies als ausgeschaltet und verlangt keine Token-Berechtigung mehr.
+
 - **Die Warnung, dass nicht alles gelesen wurde, nennt die Repositories**: Kann der Sicherheitswächter eine Quelle wegen fehlender Berechtigung nicht lesen (zum Beispiel Dependabot-Meldungen), listet das Signal die Repositories, die fehlende Berechtigung des Tokens und was zu tun ist (dem Token die Berechtigung geben oder die Quelle abschalten); von selbst ändert es nichts.
 
 - **Eine überlastete Warteschlange ist eine einzige Meldung** (`ci.stuck.congestion_repos`, 5; 0 = aus): Warten Läufe von so vielen Repositories oder mehr gleichzeitig in der Warteschlange, sagen das Panel A1 und die Meldungen einmal, dass GitHub Actions überlastet ist, auf der Stufe Beobachten statt einer echten Meldung je Repository. Die Läufe bleiben in den Daten des Panels.

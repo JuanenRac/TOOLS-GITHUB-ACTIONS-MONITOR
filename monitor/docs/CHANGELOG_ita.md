@@ -11,6 +11,14 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **La serie di un workflow rosso conta i commit che falliscono, non le esecuzioni** (`ci.streak_by_commit`, attivo): il numero dopo un workflow rosso (x2, x3) conta i commit diversi falliti di seguito; rilanciare lo stesso commit non aggiunge nulla e un'esecuzione avviata a mano non viene contata (l'avviso dice quante sono rimaste fuori).
+
+- **Il riepilogo può escludere repository** (`ai_alerts.brief_skip_prefixes`, vuoto): i repository il cui nome inizia con una delle parole restano fuori dal riepilogo degli avvisi, che dice quanti; il registro e la pagina li conservano tutti. La porta dei client IA non consegna gli stessi avvisi a ogni messaggio (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).
+
+- **La scheda di igiene del blocco a un commit completo porta la chiamata esatta** e dice che cambiarlo è una decisione del proprietario: il monitor non lo cambia mai.
+
+- **Un 403 che dice che una funzione è disattivata non è un permesso mancante**: quando GitHub risponde che gli avvisi di Dependabot (o un'altra fonte) sono disattivati per il repository, l'avviso di copertura lo conta come spento e non chiede più un permesso del token.
+
 - **L'avviso che non tutto è stato letto nomina i repository**: quando la sentinella di sicurezza non può leggere una fonte per mancanza di permesso (per esempio gli avvisi di Dependabot), il segnale elenca i repository, il permesso che manca al token e cosa fare (dare quel permesso al token o disattivare la fonte); non cambia nulla da solo.
 
 - **Una coda satura è un solo avviso** (`ci.stuck.congestion_repos`, 5; 0 = disattivato): quando esecuzioni di tanti repository o più attendono in coda nello stesso momento, il pannello A1 e gli avvisi dicono una sola volta che GitHub Actions è saturo, al livello da tenere d'occhio, invece di un avviso reale per repository. Le esecuzioni restano nei dati del pannello.

@@ -11,6 +11,14 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **A sequência de um workflow vermelho conta commits que falham, não execuções** (`ci.streak_by_commit`, ativado): o número depois de um workflow vermelho (x2, x3) conta os commits diferentes que falharam seguidos; repetir a execução do mesmo commit não soma e uma execução iniciada à mão não é contada (o alerta diz quantas ficaram de fora).
+
+- **O resumo pode deixar de fora repositórios** (`ai_alerts.brief_skip_prefixes`, vazio): os repositórios cujo nome começa por uma das palavras ficam fora do resumo dos alertas, que diz quantos; o registo e a página guardam todos. A porta dos clientes de IA não entrega os mesmos alertas a cada mensagem (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).
+
+- **O cartão de higiene da fixação a um commit completo traz a chamada exata** e diz que alterá-la é decisão do dono: o monitor nunca a altera.
+
+- **Um 403 que diz que uma funcionalidade está desativada não é falta de permissão**: quando o GitHub responde que os alertas do Dependabot (ou outra fonte) estão desativados para o repositório, o aviso de cobertura conta-o como desligado e já não pede uma permissão do token.
+
 - **O aviso de que nem tudo foi lido nomeia os repositórios**: quando o sentinela de segurança não consegue ler uma fonte por falta de permissão (por exemplo, os alertas do Dependabot), o sinal lista os repositórios, a permissão que falta no token e o que fazer (dar essa permissão ao token ou desativar a fonte); não altera nada por si só.
 
 - **Uma fila saturada é um único aviso** (`ci.stuck.congestion_repos`, 5; 0 = desativado): quando execuções de tantos repositórios ou mais esperam na fila ao mesmo tempo, o painel A1 e os alertas dizem uma só vez que o GitHub Actions está saturado, ao nível de vigiar, em vez de um alerta real por repositório. As execuções continuam nos dados do painel.

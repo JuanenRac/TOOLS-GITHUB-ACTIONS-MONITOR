@@ -13,6 +13,14 @@ when this file and `tool_version.py` disagree.
 
 ### Added
 
+- **The streak of a red workflow counts failing commits, not runs** (`ci.streak_by_commit`, on): the number after a red workflow (x2, x3) counts the different commits that failed in a row; a re-run of the same commit does not add to it and a run started by hand is not counted (the alert says how many were left out).
+
+- **The brief can leave out repositories** (`ai_alerts.brief_skip_prefixes`, empty): the repositories whose name starts with one of the words are left out of the brief of the alerts, which says how many it left out; the feed and the page keep them all. The gate of the AI clients does not hand over the very same alerts again at every message (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = always).
+
+- **The card of hygiene for the pinning to a full commit carries the exact call** and says that changing it is a decision of the owner: the monitor never changes it.
+
+- **A 403 that says a feature is disabled is no missing permission**: when GitHub answers that Dependabot alerts (or another source) are disabled for the repository, the coverage warning counts it as switched off and no longer asks for a permission of the token.
+
 - **The warning that not everything was read names the repositories**: when the security sentinel cannot read a source for lack of permission (for example Dependabot alerts), the signal lists the repositories, the permission that is missing on the token and what to do (give the token that permission or switch the source off); it changes nothing by itself.
 
 - **A saturated queue is one notice** (`ci.stuck.congestion_repos`, 5; 0 = off): when runs of that many repositories or more wait in the queue at the same time, the panel A1 and the alerts say once that GitHub Actions is saturated, at the level watch, instead of one real alert per repository. The runs stay in the data of the panel.

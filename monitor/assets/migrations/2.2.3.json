@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "e9e6110e2518b21e856d113f3bdc7ce0f704c307d9bd9061b559ad48c3048a74",
+ "digest": "3a0d33473a69c59babee7fa357331598678a64c14f0135ddac27e31f6fc3c00e",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -29,6 +29,21 @@
     "kind": "bool"
    },
    {
+    "key": "ai_alerts.brief_skip_prefixes",
+    "kind": "names",
+    "bounds": {
+     "re": "^[A-Za-z0-9._-]{1,100}\\Z"
+    }
+   },
+   {
+    "key": "ai_alerts.client_hook.repeat_minutes",
+    "kind": "int",
+    "bounds": [
+     0,
+     1440
+    ]
+   },
+   {
     "key": "analytics.jobs_budget_s",
     "kind": "int",
     "bounds": [
@@ -44,6 +59,11 @@
      3600
     ],
     "default": 120
+   },
+   {
+    "key": "ci.streak_by_commit",
+    "kind": "bool",
+    "default": true
    },
    {
     "key": "ci.stuck.congestion_repos",

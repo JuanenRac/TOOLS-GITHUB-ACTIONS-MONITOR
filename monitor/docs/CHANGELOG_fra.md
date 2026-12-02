@@ -11,6 +11,14 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **La série d'un workflow rouge compte les commits en échec, pas les exécutions** (`ci.streak_by_commit`, activé) : le nombre après un workflow rouge (x2, x3) compte les commits différents qui ont échoué d'affilée ; relancer le même commit n'ajoute rien et une exécution lancée à la main n'est pas comptée (l'alerte dit combien ont été laissées de côté).
+
+- **Le résumé peut laisser de côté des dépôts** (`ai_alerts.brief_skip_prefixes`, vide) : les dépôts dont le nom commence par l'un des mots sont exclus du résumé des alertes, qui dit combien ; le journal et la page les gardent tous. La porte des clients d'IA ne remet pas les mêmes alertes à chaque message (`ai_alerts.client_hook.repeat_minutes`, 30 ; 0 = toujours).
+
+- **La carte d'hygiène de l'épinglage à un commit complet porte l'appel exact** et dit que le changer est une décision du propriétaire : le moniteur ne le change jamais.
+
+- **Un 403 qui dit qu'une fonction est désactivée n'est pas un manque de permission** : quand GitHub répond que les alertes Dependabot (ou une autre source) sont désactivées pour le dépôt, l'avertissement de couverture le compte comme éteint et ne réclame plus de permission du jeton.
+
 - **L'avertissement que tout n'a pas été lu nomme les dépôts** : quand la sentinelle de sécurité ne peut pas lire une source faute de permission (par exemple les alertes Dependabot), le signal liste les dépôts, la permission qui manque au jeton et la marche à suivre (donner cette permission au jeton ou désactiver la source) ; il ne change rien de lui-même.
 
 - **Une file saturée est un seul avis** (`ci.stuck.congestion_repos`, 5 ; 0 = désactivé) : quand des exécutions d'autant de dépôts ou plus attendent en file en même temps, le panneau A1 et les alertes disent une seule fois que GitHub Actions est saturé, au niveau surveiller, au lieu d'une alerte réelle par dépôt. Les exécutions restent dans les données du panneau.
