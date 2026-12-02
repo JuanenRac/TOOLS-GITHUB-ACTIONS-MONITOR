@@ -83,6 +83,7 @@
   "backup_storage",
   "check_api_contract",
   "extci_fake_servers",
+  "fuzz_lint",
   "make_migrations",
   "make_release",
   "migrate_layout",

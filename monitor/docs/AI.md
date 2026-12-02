@@ -69,3 +69,7 @@ Hosted services and local servers whose protocol the monitor already speaks (`op
 | vLLM | local | `openai-compatible` | `http://127.0.0.1:8000/v1` | none (a local server) | `meta-llama/Llama-3.2-3B-Instruct`, `Qwen/Qwen2.5-7B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3` | stays on this computer | compatible by protocol, not tested with this tool |
 | LocalAI | local | `openai-compatible` | `http://127.0.0.1:8081/v1` | none (a local server) | `llama-3.2-3b-instruct`, `mixtral-8x7b-instruct`, `phi-4` | stays on this computer | compatible by protocol, not tested with this tool |
 | Jan | local | `openai-compatible` | `http://127.0.0.1:1337/v1` | none (a local server) | `llama3.2-3b-instruct`, `qwen2.5-7b-instruct`, `gemma-3-4b-it` | stays on this computer | compatible by protocol, not tested with this tool |
+
+## Answer before the reasoning
+
+`ai.answer_first` (off). Models that write a `<think>` block no longer put it in front: the answer comes first and the reasoning follows, cut to 600 characters. The verdict of a CodeQL alert is read from the first line only. The `finding_id` of an answer (`ai1:...`) is made from the question and the cleaned data, so two answers about the same data share it and a model cannot invent one.

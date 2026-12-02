@@ -2199,7 +2199,7 @@ def panel_list(lang=None):
 AI_MODEL_POST = ("/api/ai/models/refresh", "/api/ai/models/test", "/api/ai/models/data", "/api/ai/doctor")      # the list of models of the provider, the test of one model, the table of data, the doctor
 THIS_COMPUTER_ACTIONS = ("/api/ai/actions/confirm", "/api/ai/actions/review", "/api/ai/actions/unlock", "/api/ai/test", "/api/notify/test") + AI_MODEL_POST
 THIS_COMPUTER_ADVANCED = ("/api/gh-action/plan", "/api/gh-action/confirm", "/api/act/plan", "/api/act/confirm", "/api/act/stop", "/api/github-token", "/api/welcome", "/api/ai/ack", "/api/ai/lessons", "/api/ai/failures", "/api/ai/prompts/clear",
-                          "/api/alerts/mute", "/api/alerts/unmute", "/api/report-files/run", "/api/report-files/summary", "/api/ops/backup", "/api/ops/purge",
+                          "/api/alerts/mute", "/api/alerts/unmute", "/api/report-files/run", "/api/report-files/summary", "/api/ops/backup", "/api/ops/purge", "/api/sentinel/security/check",
                           "/api/updates/check", "/api/updates/plan", "/api/updates/apply", "/api/updates/rollback", "/api/updates/discard", "/api/webhook/redeliver", "/api/credential/probe")
 THIS_COMPUTER_POST = THIS_COMPUTER_ACTIONS + THIS_COMPUTER_ADVANCED
 
@@ -5586,6 +5586,11 @@ def handle_advanced_post(path, request, who=""):
     if path == "/api/credential/probe":      # does the login (and the GitHub App) work: a few small reads, nothing written; at most one real check every 10 seconds (a GET never starts gh, so this is a POST)
         from github_actions_monitor.integrations import credential_probe
         return credential_probe.probe(config, lambda args: run_gh(args[1:]), toolconfig.github_owner(config))
+    if path == "/api/sentinel/security/check":      # read again, now, the repositories with an open security alert (admin, from this computer); GET only towards GitHub
+        security = SENTINEL["registry"].get("security") if SENTINEL["registry"] else None
+        if security is None:
+            return {"ok": False, "status": "off"}
+        return security.check_open()
     if path == "/api/ops/backup":      # make a copy now (admin, from this computer); Complete only. The answer says whether it worked, never a path of the person or a secret
         if LITE["on"]:
             return {"ok": False, "status": "lite"}

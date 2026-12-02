@@ -98,7 +98,7 @@ def gather(config, now):
         out["chain"] = {"ok": False, "entries": -1}
     try:
         from github_actions_monitor.ops import schedule
-        copies = schedule.list_backups(config, None)
+        copies = [row for row in schedule.list_backups(config, None) if not row.get("account")]      # a copy of one account is not a copy of the installation
         out["backups"] = {"age_days": int(max(0, now - copies[0]["epoch"]) // 86400) if copies else None, "sealed": bool(copies and copies[0]["sealed"])}
     except Exception:   # noqa: BLE001
         out["backups"] = {"age_days": None, "sealed": False, "unknown": True}

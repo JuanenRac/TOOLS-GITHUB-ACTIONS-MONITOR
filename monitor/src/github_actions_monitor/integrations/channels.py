@@ -43,8 +43,13 @@ def _clean_line(text, limit):
     return re.sub(r"[\x00-\x1f\x7f]+", " ", str(text or "")).strip()[:limit]
 
 
+def _lines(text, limit):
+    """The body of a message: its lines are kept (a digest has one alert per line), every other control character goes. Only for a body, never for a header."""
+    return "\n".join(line for line in (_clean_line(part, limit) for part in str(text or "").split("\n")) if line)[:limit]
+
+
 def _body(message):
-    text = _clean_line(message.get("text"), 1500)
+    text = _lines(message.get("text"), 1500)
     return text + (f"\n{message['url']}" if message.get("url") else "")
 
 
@@ -113,7 +118,7 @@ class Teams(Channel):
         """What is posted. The Workflows of Microsoft (Power Automate: logic.azure.com, powerplatform.com) take a message with an Adaptive Card attached; the older connectors of a channel take `{"text": ...}`."""
         host = (urlparse(str(secret)).hostname or "").lower()
         if any(host == h or host.endswith("." + h) for h in WORKFLOW_HOSTS):
-            blocks = [{"type": "TextBlock", "text": _clean_line(message.get("title"), 120) or "Monitor", "weight": "Bolder", "wrap": True}, {"type": "TextBlock", "text": _clean_line(message.get("text"), 1500), "wrap": True}]
+            blocks = [{"type": "TextBlock", "text": _clean_line(message.get("title"), 120) or "Monitor", "weight": "Bolder", "wrap": True}, {"type": "TextBlock", "text": _lines(message.get("text"), 1500).replace("\n", "\n\n"), "wrap": True}]
             if message.get("url"):
                 blocks.append({"type": "TextBlock", "text": _clean_line(message["url"], 300), "wrap": True})
             return {"type": "message", "attachments": [{"contentType": "application/vnd.microsoft.card.adaptive", "contentUrl": None,

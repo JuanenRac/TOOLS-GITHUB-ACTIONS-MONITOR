@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6480_passing-brightgreen.svg" alt="6480 tests">
+  <img src="https://img.shields.io/badge/Tests-6522_passing-brightgreen.svg" alt="6522 tests">
 </p>
 
 > Watches the workflows of every repository you own and tells you, on one local page, what is red, what is stuck and what is waiting for you.
@@ -52,6 +52,7 @@ How to read it: everything is **Complete only** unless it says *both editions*. 
 
 - **CI** (on): the checks of runs and workflows, security alerts, hygiene, releases ready to cut and builds waiting to be signed.
 - **Collab, Security, Supply chain, Delivery** (each off): issues and pull requests that need a person; Dependabot, code and secret scanning and branch rules ([guide](monitor/docs/SENTINEL_SECURITY.md)); unpinned actions and wide permissions ([guide](monitor/docs/SENTINEL_SUPPLY.md)); releases and tags. What could not be read is named, never counted as fine.
+- **Workflow linter**: pins and permissions, plus optional rules about real attacks, each off until you switch it on; a finding can be silenced in the file ([guide](monitor/docs/CONSOLE_TOOLS.md)).
 - **One list of alerts** with a filter by origin and silences that end by themselves.
 - **External CI** (off, read only): Buildbot, GitLab CI, Jenkins and Azure Pipelines. Tested against fake servers only; Jenkins and Azure are experimental and have their own switch ([guide](monitor/docs/EXTERNAL_CI.md)).
 - **Posture** (off, read only): how repositories and organization are protected, mapped to OWASP and CIS. Not a certification; organization checks tested with made-up answers only ([guide](monitor/docs/POSTURE.md)).
@@ -141,8 +142,8 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 | | |
 |---|---|
 | **Maturity** | functional |
-| **Tests** | 6480 test methods (`python -m unittest discover -s monitor/tests`) |
-| **Settings** | 1146 settings, all with help |
+| **Tests** | 6522 test methods (`python -m unittest discover -s monitor/tests`) |
+| **Settings** | 1149 settings, all with help |
 | **Languages** | 8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese) |
 | **Tested in the CI on** | ubuntu, windows, Python 3.11, 3.13 |
 
