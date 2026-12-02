@@ -27,7 +27,7 @@ SECRET_REF = "${{ secrets.NAME }}"
 PERMISSIONS = "permissions: { contents: read }"
 FINGERPRINT_RECIPE = "1"
 USES_ANCHORED = ("unpinned_uses", "own_action_main", "archived_action", "checkout_credentials", "fork_artifact", "static_cloud_key", "github_app_scope", "sha_without_version", "outdated_action", "typosquat_action")      # about the action, whatever its ref says today
-DETAIL_ANCHORED = ("secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
+DETAIL_ANCHORED = ("custom", "secrets_in_clear", "no_timeout", "container_input_name", "publish_job", "write_unused", "fork_code_with_secrets", "build_of_fork_code")
 COMMENT_RE = re.compile(r"(^|\s)#.*$")
 
 
@@ -138,18 +138,22 @@ def expectation(rule, detail=""):
         "repo_jacking": (detail, "<an action whose owner exists under that name>"),
         "ref_version_mismatch": (detail, "<the commit of the tag the comment names>"),
         "impostor_commit": (detail, "<a commit of a tag or of the default branch>"),
+        "custom": (detail, "<what your rule asks for>"),
     }
     observed, expected = pairs[rule]
     safe = rule == "secrets_in_clear" or redactor.redact(observed) == observed      # for a secret it is built from the name alone
     return (observed if safe else ""), expected
 
 
-def finding(file, line, rule, severity, detail="", kind="", end_line=None, text="", secret_like=False, span=None, observed=None):
+def finding(file, line, rule, severity, detail="", kind="", end_line=None, text="", secret_like=False, span=None, observed=None, message=""):
     """`span` = (start, end) indexes in `text` of what was matched; without it the span is the line without its indentation. `observed` replaces the one the rule gives."""
     shown, expected = expectation(rule, detail if observed is None or rule != "injection" else observed)
     start, end = span if span else (len(text) - len(text.lstrip()), len(text.rstrip()))
     if secret_like and not (span and rule == "secrets_in_clear" and kind != "known_pattern"):      # only the name of a variable has a length that says nothing
         end = start
-    return {"col": start + 1, "end_col": max(start, end) + 1, "observed": shown, "expected": expected, "file": file, "line": line, "end_line": max(line, end_line or line), "rule": rule, "category": lint_registry.category(rule), "severity": severity,
+    out = {"col": start + 1, "end_col": max(start, end) + 1, "observed": shown, "expected": expected, "file": file, "line": line, "end_line": max(line, end_line or line), "rule": rule, "category": lint_registry.category(rule), "severity": severity,
             "confidence": lint_registry.confidence(rule, kind), "detail": detail, "kind": kind,
             "snippet": "" if rule in ("secrets_in_clear", "hidden_unicode") else snippet(text, secret_like)}
+    if message:      # only the rules of the person carry their own message
+        out["message"] = message
+    return out

@@ -87,6 +87,7 @@ RULES = {      # the order is the one of the settings screen
     "repo_jacking": _rule("supply_chain", "bad", "medium", HARDENING, optional=True, kinds={"owner_gone": "high"}),
     "ref_version_mismatch": _rule("supply_chain", "warn", "high", HARDENING, optional=True),
     "impostor_commit": _rule("supply_chain", "bad", "low", HARDENING, optional=True, kinds={"unknown_commit": "medium"}),
+    "custom": _rule("maintenance", "info", "high", SYNTAX, optional=True),      # the rules written by the person (`custom` of the policy file)
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

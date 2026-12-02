@@ -91,3 +91,61 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 
 Optional (`lint.rules.container_input_name.enabled`, off by default, severity `warn`). For a repository that holds an action that runs in a container (`runs.using: docker` in `action.yml`) it looks for the trap of the inputs with a hyphen: GitHub passes `fail-on-findings` to the program as `INPUT_FAIL-ON-FINDINGS`, hyphens kept, so a script that reads `INPUT_FAIL_ON_FINDINGS` never sees the value (and a mode that only warns silently stops working). The finding names the script, the line and the input; the shell form `$INPUT_FAIL-ON-FINDINGS` is named too because the shell cuts the name at the hyphen. Read the value with `printenv` or from the environment of your language.
+
+## Linter safety
+
+Expressions written by you are refused when they are longer than 200 characters, repeat a repeated group, repeat an alternation, use back references or have more than five repeats. A mistyped entry of `lint.ignore` is reported by the monitor. A workflow file that is a link out of the scanned folder is not read.
+
+## Sensitivity and confidence
+
+`--sensitivity auditor` (default) shows everything, `pedantic` leaves out low confidence, `regular` also leaves out information. `--min-confidence medium` sets a floor. In the policy file: `sensitivity`, `min_confidence`.
+
+## Ignoring and filtering
+
+`--ignore ci.yml:unpinned_uses:6` leaves out one place, `--exclude-path 'release*'` some files, `--exclude-message 'actions/'` findings by their text. The comment line `# monitor-lint: ignore-file no_timeout` silences a rule in the whole file.
+
+## Baseline
+
+Adopt the linter without noise: `--write-baseline lint_baseline.json` once, then `--baseline lint_baseline.json`. A finding is recognised after the file is edited elsewhere.
+
+## Safe exemptions
+
+In the policy file, `"never_suppress": ["secrets_in_clear"]` keeps a rule visible whatever comments, exemptions or filters say, and `"exempt_topics"` lists topics. Try an exemption first: `--preview-ignore ':release*:*'`.
+
+## Groups of rules
+
+The groups are `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` and `maintenance`. Example: `--group secrets --breakdown`.
+
+## Getting started
+
+`--list-rules` shows every rule; `--select injection --select pr_target` runs only those; `--repos-file repos.txt` reads several repositories; `--init lint_policy.json` writes a first policy.
+
+## Output formats
+
+`--format github` inside a workflow annotates the lines. `--template '{file}:{line} {rule}'` makes your own line. `--policy-schema > lint_policy.schema.json` helps an editor.
+
+## Run summary and pull requests
+
+`--summary` explains the run. In a pull request check: `--changed-from origin/main`. If git cannot compare, the exit code is 2, never a clean result.
+
+## Where the files come from
+
+`--root-aware` lets you run the linter from a subfolder. `--branches main --branches release` also reads those branches (local git, no network); a finding lists its `branches`. An anchor `&name` is judged on its own line and its `*name` uses appear in `alias_lines`.
+
+## Who can start a workflow, and report differences
+
+Classes: `outsider`, `privileged`, `scheduled`, `manual`, `code`. `--trigger-class privileged` shows only workflows started by such events. `--report today.json` then `--explain-diff yesterday.json today.json` says what changed and why.
+
+## Your own rules
+
+Switch on `lint.policy.enabled` and `lint.rules.custom.enabled`, then in `config/lint_policy.json`: `"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "Pin the runner image."}]`. The pattern is a plain expression run over one line; a risky one is refused with the reason. Rules are never interpreted by an AI.
+
+## Verdict and advisory mode
+
+`--decision` prints one of `clear` (nothing reaches warn), `review` (warnings), `block` (a serious finding) or `unknown` (something was not read, so nothing is claimed). `--advisory` prints it and always exits with 0: use it while you adopt the linter.
+
+## Fuzzing the workflow reader
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` replays the same odd inputs every time and stops with the seed and round of the first failure. A coverage-guided fuzzer uses `fuzz_one(data)`; its files are in `.clusterfuzzlite/`.
+
+A line of thousands of spaces is read in linear time: the fuzzing found that the search for `uses:` took seconds on it.

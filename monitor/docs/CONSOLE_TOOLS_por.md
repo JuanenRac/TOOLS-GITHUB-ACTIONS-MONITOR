@@ -91,3 +91,61 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 ## Regra `container_input_name`: entradas com hífen numa ação de contentor
 
 Opcional (`lint.rules.container_input_name.enabled`, desligada por predefinição, gravidade `warn`). Para um repositório que tem uma ação executada num contentor (`runs.using: docker` em `action.yml`) procura a armadilha das entradas com hífen: o GitHub passa `fail-on-findings` ao programa como `INPUT_FAIL-ON-FINDINGS`, com os hífenes, pelo que um script que lê `INPUT_FAIL_ON_FINDINGS` nunca vê o valor (e um modo que só avisa deixa de funcionar em silêncio). O achado nomeia o script, a linha e a entrada; a forma de shell `$INPUT_FAIL-ON-FINDINGS` também é nomeada porque a shell corta o nome no hífen. Leia o valor com `printenv` ou a partir do ambiente da sua linguagem.
+
+## Segurança do linter
+
+As expressões escritas por si são recusadas se passarem de 200 caracteres, repetirem um grupo já repetido, repetirem uma alternativa, usarem referências anteriores ou tiverem mais de cinco repetições. O monitor assinala uma entrada mal escrita de `lint.ignore`. Um ficheiro de workflow que seja uma ligação para fora da pasta analisada não é lido.
+
+## Sensibilidade e confiança
+
+`--sensitivity auditor` (predefinição) mostra tudo, `pedantic` omite a confiança baixa, `regular` omite também a informação. `--min-confidence medium` define um mínimo. No ficheiro de política: `sensitivity`, `min_confidence`.
+
+## Ignorar e filtrar
+
+`--ignore ci.yml:unpinned_uses:6` omite um local, `--exclude-path 'release*'` alguns ficheiros, `--exclude-message 'actions/'` resultados pelo texto. A linha de comentário `# monitor-lint: ignore-file no_timeout` silencia uma regra em todo o ficheiro.
+
+## Linha de base
+
+Adote o linter sem ruído: `--write-baseline lint_baseline.json` uma vez e depois `--baseline lint_baseline.json`. Um resultado é reconhecido mesmo depois de o ficheiro ser editado noutro ponto.
+
+## Isenções seguras
+
+No ficheiro de política, `"never_suppress": ["secrets_in_clear"]` mantém uma regra visível digam o que disserem comentários, isenções ou filtros, e `"exempt_topics"` enumera tópicos. Experimente primeiro: `--preview-ignore ':release*:*'`.
+
+## Grupos de regras
+
+Os grupos são `supply_chain`, `permissions`, `secrets`, `injection`, `triggers`, `reliability` e `maintenance`. Exemplo: `--group secrets --breakdown`.
+
+## Primeiros passos
+
+`--list-rules` mostra todas as regras; `--select injection --select pr_target` executa só essas; `--repos-file repos.txt` lê vários repositórios; `--init lint_policy.json` escreve uma primeira política.
+
+## Formatos de saída
+
+`--format github` dentro de um workflow anota as linhas. `--template '{file}:{line} {rule}'` compõe a sua linha. `--policy-schema > lint_policy.schema.json` ajuda o editor.
+
+## Resumo e pull requests
+
+`--summary` explica a passagem. Na verificação de uma PR: `--changed-from origin/main`. Se o git não puder comparar, o código de saída é 2, nunca um resultado limpo.
+
+## De onde vêm os ficheiros
+
+`--root-aware` permite executar o linter a partir de uma subpasta. `--branches main --branches release` lê também esses ramos (git local, sem rede); um resultado lista os seus `branches`. Uma âncora `&nome` é avaliada na sua linha e os usos `*nome` aparecem em `alias_lines`.
+
+## Quem pode iniciar um workflow e diferenças entre relatórios
+
+Classes: `outsider`, `privileged`, `scheduled`, `manual`, `code`. `--trigger-class privileged` mostra só workflows iniciados por esses eventos. `--report hoje.json` e depois `--explain-diff ontem.json hoje.json` diz o que mudou e porquê.
+
+## Regras próprias
+
+Ligue `lint.policy.enabled` e `lint.rules.custom.enabled` e, em `config/lint_policy.json`: `"custom": [{"id": "no-latest", "pattern": "runs-on:\\s*ubuntu-latest", "severity": "warn", "message": "Fixe a imagem do runner."}]`. O padrão é uma expressão simples sobre uma linha; um arriscado é recusado com o motivo. Uma IA nunca interpreta as regras.
+
+## Veredicto e modo consultivo
+
+`--decision` imprime `clear` (nada chega ao aviso), `review` (avisos), `block` (resultado grave) ou `unknown` (algo não foi lido, por isso nada se afirma). `--advisory` imprime-o e termina sempre com 0: útil durante a adoção.
+
+## Fuzzing do leitor de workflows
+
+`py -3 tools/fuzz_lint.py --seed 1234 --rounds 300` repete sempre as mesmas entradas estranhas e para com a semente e a ronda da primeira falha. Um fuzzer guiado por cobertura usa `fuzz_one(data)`; os seus ficheiros estão em `.clusterfuzzlite/`.
+
+Uma linha com milhares de espaços é lida em tempo linear: o fuzzing mostrou que a pesquisa de `uses:` demorava segundos.

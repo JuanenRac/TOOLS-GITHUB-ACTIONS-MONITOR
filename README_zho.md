@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6469_passing-brightgreen.svg" alt="6469 tests">
+  <img src="https://img.shields.io/badge/Tests-6511_passing-brightgreen.svg" alt="6511 tests">
 </p>
 
 > 监视你所有仓库的工作流，并在一个本地页面上告诉你：哪些是红的、哪些卡住了、哪些在等你处理。
@@ -52,6 +52,7 @@
 
 - **CI**(默认开启):对运行和工作流的检查、安全警报、仓库卫生、可发布的版本和等待签名的构建。
 - **协作、安全、供应链、交付**(各自默认关闭):需要人处理的议题和拉取请求;Dependabot、代码与机密扫描和分支规则([指南](monitor/docs/SENTINEL_SECURITY_zho.md));未固定版本的 Action 和过宽权限([指南](monitor/docs/SENTINEL_SUPPLY_zho.md));发布与标签。读不到的内容会列出名字,绝不算作正常。
+- **工作流检查器**：检查版本固定和权限，另有针对真实攻击的可选规则（每条在开启前均为关闭）；可在文件内忽略某条发现（[指南](monitor/docs/CONSOLE_TOOLS_zho.md)）。
 - **统一的警报列表**,可按来源筛选,静音到期自动解除。
 - **外部 CI**(默认关闭,只读):Buildbot、GitLab CI、Jenkins、Azure Pipelines。仅用模拟服务器测试过;Jenkins 和 Azure 为实验性功能,各有单独开关([指南](monitor/docs/EXTERNAL_CI_zho.md))。
 - **安全态势**(默认关闭,只读):仓库和组织的保护情况,对照 OWASP 和 CIS。这不是认证;组织级检查仅用虚构的应答测试过([指南](monitor/docs/POSTURE_zho.md))。
@@ -141,8 +142,8 @@
 | | |
 |---|---|
 | **成熟度** | functional |
-| **测试** | 6469 个测试方法(`python -m unittest discover -s monitor/tests`) |
-| **设置** | 1168 个设置,均有帮助 |
+| **测试** | 6511 个测试方法(`python -m unittest discover -s monitor/tests`) |
+| **设置** | 1171 个设置,均有帮助 |
 | **语言** | 8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语) |
 | **CI 测试平台** | ubuntu, windows,Python 3.11, 3.13 |
 
