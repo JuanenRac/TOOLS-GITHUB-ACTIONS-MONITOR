@@ -37,6 +37,10 @@ Une source que l'offre du compte n'a pas (protection de branche ou analyse de co
 
 Chaque sentinelle indique désormais son **cycle de vie** : `healthy` (sain), `degraded` (dégradé : certaines lectures échouent, une source est illisible ou le premier passage n'est pas terminé), `paused` (en pause, en attente du quota GitHub), `error` (elle échoue et n'a encore rien lu) ou `off` (désactivée). « Aucune alerte » ne signifie quelque chose que si le cycle de vie est `healthy`.
 
+## Vérifier maintenant
+
+Le panneau Sécurité a un bouton **Vérifier maintenant** : il relit les dépôts qui ont une alerte ouverte (les plus anciens d'abord, au plus `max_repos_per_tick` et dans la limite de `deadline_s`) et indique quand la plus ancienne de ces lectures a été faite. Il ne fait que lire, il est refusé sous `min_rate_remaining`, pendant un tour ou deux fois en 30 secondes, et seul un administrateur sur l'ordinateur du moniteur peut le demander (`POST /api/sentinel/security/check`).
+
 ## Coût
 
 Un tour lit au plus `sentinels.security.max_repos_per_tick` dépôts (5 par défaut), les moins récemment vus d'abord et ceux qui ont une alerte ouverte un peu plus tôt, avec un cycle toutes les `sentinels.security.refresh_seconds` (30 minutes par défaut). Chaque dépôt coûte au plus sept lectures, presque toutes conditionnelles : un dépôt inchangé ne consomme pas de quota ; le fichier CODEOWNERS, quand il est demandé, n'est cherché qu'une fois par jour. La sentinelle se met en pause tant que le quota restant est inférieur à `sentinels.security.min_rate_remaining`. Son état (`security_state.json`) garde les alertes ouvertes : un redémarrage n'annonce rien de nouveau, et le premier passage sur un dépôt n'écrit aucun évènement. Un tour cesse aussi de commencer de nouveaux dépôts après `sentinels.security.deadline_s` secondes (30 par défaut ; 0 = aucun plafond) : ceux qui n'ont pas été atteints attendent le tour suivant et l'état les liste par nom comme `unchecked` (avec `round_cut`) au lieu de les compter pour zéro alerte.

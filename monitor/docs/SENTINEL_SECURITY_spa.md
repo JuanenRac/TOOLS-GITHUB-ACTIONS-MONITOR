@@ -37,6 +37,10 @@ Una fuente que el plan de la cuenta no tiene (protección de ramas o escaneo de 
 
 Ahora cada centinela dice su **ciclo de vida**: `healthy` (sano), `degraded` (degradado: algunas lecturas fallan, una fuente no puede leerse o no ha terminado su primera pasada), `paused` (en pausa, esperando la cuota de GitHub), `error` (falla y no ha leído nada aún) u `off` (apagado). «Sin alertas» solo significa algo cuando el ciclo de vida es `healthy`.
 
+## Comprobar ahora
+
+El panel de Seguridad tiene el botón **Comprobar ahora**: vuelve a leer los repositorios con una alerta abierta (primero los que llevan más tiempo sin leerse, como mucho `max_repos_per_tick` y dentro de `deadline_s`) y muestra cuándo se hizo la más antigua de esas lecturas. Solo lee, se rechaza por debajo de `min_rate_remaining`, durante una ronda o dos veces en 30 segundos, y solo puede pedirlo un administrador en el equipo del monitor (`POST /api/sentinel/security/check`).
+
 ## Coste
 
 Una ronda lee como máximo `sentinels.security.max_repos_per_tick` repositorios (5 por defecto), los revisados hace más tiempo primero y los que tienen una alerta abierta un poco antes, con un ciclo cada `sentinels.security.refresh_seconds` (30 minutos por defecto). Cada repositorio cuesta como mucho siete lecturas, casi todas condicionales, así que un repositorio que no cambió no gasta cuota; el archivo CODEOWNERS, cuando se pide, se busca como mucho una vez al día. El centinela se pausa mientras la cuota restante sea menor que `sentinels.security.min_rate_remaining`. Su estado (`security_state.json`) guarda las alertas abiertas, así que un reinicio no vuelve a anunciar nada, y la primera pasada por un repositorio no escribe eventos. Una ronda también deja de empezar repositorios nuevos pasados `sentinels.security.deadline_s` segundos (30 por defecto; 0 = sin tope): los que no se alcanzan esperan a la ronda siguiente y el estado los lista por nombre como `unchecked` (con `round_cut`) en lugar de contarlos como cero alertas.
