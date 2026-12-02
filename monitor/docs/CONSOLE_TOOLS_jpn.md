@@ -171,7 +171,7 @@
 
 ## ワークフローのロックファイル(`workflow_lockfile`)
 
-ファイルは `.github/workflows.lock.json`(JSON、最大 512 KiB)です。`lint-workflows --make-lock PATH` で出力できます。リポジトリに置き、コードと同じようにレビューしてください。
+ファイルは `.github/workflows.lock.json`(JSON、最大 512 KiB)です。`lint-workflows --make-lock PATH` で出力できます。リポジトリに置き、コードと同じようにレビューしてください。このファイルの形式は暫定の独自形式で、公式の形式ができるまでの間のものです。
 
 ```json
 {"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}

@@ -171,7 +171,7 @@ A licença é a que o GitHub indica para o repositório da ação; a fonte é a 
 
 ## Ficheiro de bloqueio dos workflows (`workflow_lockfile`)
 
-O ficheiro é `.github/workflows.lock.json` (JSON, no máximo 512 KiB). `lint-workflows --make-lock CAMINHO` imprime um; guarde-o no repositório e reveja-o como código.
+O ficheiro é `.github/workflows.lock.json` (JSON, no máximo 512 KiB). `lint-workflows --make-lock CAMINHO` imprime um; guarde-o no repositório e reveja-o como código. O formato deste ficheiro é provisório e próprio até existir um oficial.
 
 ```json
 {"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}

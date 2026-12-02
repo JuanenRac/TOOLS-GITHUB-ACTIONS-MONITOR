@@ -867,7 +867,7 @@
  "cfg.h.discovery.skip_archived": "Activado (por defecto): un repositorio archivado no puede ejecutar workflows, así que no se vigila. Desactivado: los archivados se vigilan como cualquier otro.",
  "cfg.h.lint.own_owners": "Una por línea. La cuenta vigilada cuenta siempre; añade aquí las demás (por ejemplo una organización a la que perteneces). Un hallazgo de unpinned_uses dice si la acción es propia o de terceros.",
  "cfg.h.lint.compromised_actions": "Un owner/acción u owner/acción@ref por línea, además de las incluidas. Lo lee la regla compromised_action.",
- "cfg.h.lint.lock_max_age_days": "La regla workflow_lockfile señala un fichero de bloqueo cuyo locked_at es más antiguo que esto.",
+ "cfg.h.lint.lock_max_age_days": "La regla workflow_lockfile señala un fichero de bloqueo cuyo locked_at es más antiguo que esto. El formato de este fichero es provisional y propio hasta que exista uno oficial.",
  "cfg.h.lint.immutable_release_ok": "Apagado (por defecto). Activado: una referencia a una etiqueta cuya versión de GitHub es inmutable (su etiqueta y ficheros no pueden cambiar) no la señala unpinned_uses. Pregunta a GitHub, solo desde la línea de órdenes, con el tope de llamadas de lint.online.max_calls; una etiqueta que no se pueda leer sigue señalada.",
  "cfg.h.lint.phone_home_allowed": "Un owner/acción por línea. La regla phone_home_action no las señala.",
  "cfg.h.lint.phone_home_actions": "Un owner/acción por línea, además de la tabla incluida en el monitor. La lee la regla phone_home_action.",

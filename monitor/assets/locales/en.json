@@ -867,7 +867,7 @@
  "cfg.h.discovery.skip_archived": "On (default): an archived repository cannot run workflows, so it is not watched. Off: archived repositories are watched like any other.",
  "cfg.h.lint.own_owners": "One per line. The account being watched always counts; add the others here (for example an organisation you belong to). A finding of unpinned_uses says whether the action is own or third-party.",
  "cfg.h.lint.compromised_actions": "One owner/action or owner/action@ref per line, besides the built-in ones. Read by the rule compromised_action.",
- "cfg.h.lint.lock_max_age_days": "The rule workflow_lockfile reports a lockfile whose locked_at is older than this.",
+ "cfg.h.lint.lock_max_age_days": "The rule workflow_lockfile reports a lockfile whose locked_at is older than this. The format of this file is provisional and our own, until GitHub publishes an official one.",
  "cfg.h.lint.immutable_release_ok": "Off (default). On: a reference to a tag whose GitHub release is immutable (its tag and files cannot be changed) is not reported by unpinned_uses. It asks GitHub, from the command line only, with the limit of calls of lint.online.max_calls; a tag that cannot be read stays reported.",
  "cfg.h.lint.phone_home_allowed": "One owner/action per line. The rule phone_home_action does not report them.",
  "cfg.h.lint.phone_home_actions": "One owner/action per line, besides the table built into the monitor. Read by the rule phone_home_action.",

@@ -171,7 +171,7 @@ Die Lizenz ist die, die GitHub für das Repository der Action angibt; die Quelle
 
 ## Lock-Datei der Workflows (`workflow_lockfile`)
 
-Die Datei ist `.github/workflows.lock.json` (JSON, höchstens 512 KiB). `lint-workflows --make-lock PFAD` gibt eine aus; legen Sie sie im Repository ab und prüfen Sie sie wie Code.
+Die Datei ist `.github/workflows.lock.json` (JSON, höchstens 512 KiB). `lint-workflows --make-lock PFAD` gibt eine aus; legen Sie sie im Repository ab und prüfen Sie sie wie Code. Das Format dieser Datei ist vorläufig und unser eigenes, bis es ein offizielles gibt.
 
 ```json
 {"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}

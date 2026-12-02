@@ -171,7 +171,7 @@ La licence est celle que GitHub indique pour le dépôt de l'action ; la source 
 
 ## Fichier de verrouillage des workflows (`workflow_lockfile`)
 
-Le fichier est `.github/workflows.lock.json` (JSON, 512 Kio au plus). `lint-workflows --make-lock CHEMIN` en affiche un ; gardez-le dans le dépôt et relisez-le comme du code.
+Le fichier est `.github/workflows.lock.json` (JSON, 512 Kio au plus). `lint-workflows --make-lock CHEMIN` en affiche un ; gardez-le dans le dépôt et relisez-le comme du code. Le format de ce fichier est provisoire et nous est propre, en attendant un format officiel.
 
 ```json
 {"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}

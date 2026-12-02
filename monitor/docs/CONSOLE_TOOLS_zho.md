@@ -171,7 +171,7 @@
 
 ## 工作流锁文件(`workflow_lockfile`)
 
-文件为 `.github/workflows.lock.json`(JSON,最大 512 KiB)。`lint-workflows --make-lock 路径` 可输出一份;请把它放在仓库中,并像代码一样审查。
+文件为 `.github/workflows.lock.json`(JSON,最大 512 KiB)。`lint-workflows --make-lock 路径` 可输出一份;请把它放在仓库中,并像代码一样审查。此文件的格式是临时的自有格式，在官方格式发布之前使用。
 
 ```json
 {"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}

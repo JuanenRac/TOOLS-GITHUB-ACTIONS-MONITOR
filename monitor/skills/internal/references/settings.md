@@ -396,6 +396,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `kiosk.scale_with_window` | `false` | general | Kiosk type grows with the window |
 | `language` | `""` | general | Language of the tools |
 | `lessons.allow_write` (secure) | `false` | ai | Allow writing lessons |
+| `lessons.blocked_egress` | `false` | ai | Tell refused destinations apart |
 | `lessons.brief_max_bytes` | `3000` | ai | Size of ai/LESSONS.md |
 | `lessons.enabled` | `true` | ai | Keep the book of failures |
 | `lessons.max_entries` | `5000` | ai | Most lines in the book |
@@ -421,8 +422,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.ignore` | `-` | lint | Ignored findings |
 | `lint.immutable_release_ok` | `-` | lint | A tag of an immutable release counts as pinned |
 | `lint.in_report` | `-` | lint | Warn in the report |
-| `lint.local_actions.enabled` | `-` | lint | Also lint your composite actions |
 | `lint.ledger_file` | `-` | lint | File that remembers the commits of tags and branches |
+| `lint.local_actions.enabled` | `-` | lint | Also lint your composite actions |
 | `lint.lock_max_age_days` | `-` | lint | Days a workflow lockfile may be old |
 | `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |
 | `lint.maintenance.inactive_years` | `-` | lint | Years without activity |
@@ -481,10 +482,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.custom.severity` | `-` | lint | lint.rules.custom.severity |
 | `lint.rules.debug_access.enabled` | `-` | lint | lint.rules.debug_access.enabled |
 | `lint.rules.debug_access.severity` | `-` | lint | lint.rules.debug_access.severity |
-| `lint.rules.dependabot_exec.enabled` | `-` | lint | lint.rules.dependabot_exec.enabled |
-| `lint.rules.dependabot_exec.severity` | `-` | lint | lint.rules.dependabot_exec.severity |
 | `lint.rules.dependabot_cooldown.enabled` | `-` | lint | lint.rules.dependabot_cooldown.enabled |
 | `lint.rules.dependabot_cooldown.severity` | `-` | lint | lint.rules.dependabot_cooldown.severity |
+| `lint.rules.dependabot_exec.enabled` | `-` | lint | lint.rules.dependabot_exec.enabled |
+| `lint.rules.dependabot_exec.severity` | `-` | lint | lint.rules.dependabot_exec.severity |
 | `lint.rules.deprecated_runner_syntax.enabled` | `-` | lint | lint.rules.deprecated_runner_syntax.enabled |
 | `lint.rules.deprecated_runner_syntax.severity` | `-` | lint | lint.rules.deprecated_runner_syntax.severity |
 | `lint.rules.duplicate_step_id.enabled` | `-` | lint | lint.rules.duplicate_step_id.enabled |
@@ -495,14 +496,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.env_file_write.severity` | `-` | lint | lint.rules.env_file_write.severity |
 | `lint.rules.escalation_pair.enabled` | `-` | lint | lint.rules.escalation_pair.enabled |
 | `lint.rules.escalation_pair.severity` | `-` | lint | lint.rules.escalation_pair.severity |
-| `lint.rules.forbidden_action.enabled` | `-` | lint | lint.rules.forbidden_action.enabled |
-| `lint.rules.forbidden_action.severity` | `-` | lint | lint.rules.forbidden_action.severity |
 | `lint.rules.evil_merge.enabled` | `-` | lint | lint.rules.evil_merge.enabled |
 | `lint.rules.evil_merge.severity` | `-` | lint | lint.rules.evil_merge.severity |
 | `lint.rules.executed_sha.enabled` | `-` | lint | lint.rules.executed_sha.enabled |
 | `lint.rules.executed_sha.severity` | `-` | lint | lint.rules.executed_sha.severity |
 | `lint.rules.false_green.enabled` | `-` | lint | lint.rules.false_green.enabled |
 | `lint.rules.false_green.severity` | `-` | lint | lint.rules.false_green.severity |
+| `lint.rules.forbidden_action.enabled` | `-` | lint | lint.rules.forbidden_action.enabled |
+| `lint.rules.forbidden_action.severity` | `-` | lint | lint.rules.forbidden_action.severity |
 | `lint.rules.fork_artifact.enabled` | `-` | lint | lint.rules.fork_artifact.enabled |
 | `lint.rules.fork_artifact.severity` | `-` | lint | lint.rules.fork_artifact.severity |
 | `lint.rules.fork_code_with_secrets.enabled` | `-` | lint | lint.rules.fork_code_with_secrets.enabled |
@@ -513,10 +514,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.github_app_scope.severity` | `-` | lint | lint.rules.github_app_scope.severity |
 | `lint.rules.hidden_unicode.enabled` | `-` | lint | lint.rules.hidden_unicode.enabled |
 | `lint.rules.hidden_unicode.severity` | `-` | lint | lint.rules.hidden_unicode.severity |
-| `lint.rules.impostor_commit.enabled` | `-` | lint | lint.rules.impostor_commit.enabled |
-| `lint.rules.impostor_commit.severity` | `-` | lint | lint.rules.impostor_commit.severity |
+| `lint.rules.image_index_digest.enabled` | `-` | lint | lint.rules.image_index_digest.enabled |
+| `lint.rules.image_index_digest.severity` | `-` | lint | lint.rules.image_index_digest.severity |
 | `lint.rules.image_registry.enabled` | `-` | lint | lint.rules.image_registry.enabled |
 | `lint.rules.image_registry.severity` | `-` | lint | lint.rules.image_registry.severity |
+| `lint.rules.image_stale_digest.enabled` | `-` | lint | lint.rules.image_stale_digest.enabled |
+| `lint.rules.image_stale_digest.severity` | `-` | lint | lint.rules.image_stale_digest.severity |
+| `lint.rules.impostor_commit.enabled` | `-` | lint | lint.rules.impostor_commit.enabled |
+| `lint.rules.impostor_commit.severity` | `-` | lint | lint.rules.impostor_commit.severity |
 | `lint.rules.injection.enabled` | `-` | lint | lint.rules.injection.enabled |
 | `lint.rules.injection.severity` | `-` | lint | lint.rules.injection.severity |
 | `lint.rules.input_injection.enabled` | `-` | lint | lint.rules.input_injection.enabled |
