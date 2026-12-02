@@ -519,6 +519,7 @@
       "max": 5
     },
     "skill": true,
+    "answer_first": false,
     "skill_max_chars": 3000,
     "untrusted_text_max": 2000
   },
@@ -934,6 +935,10 @@
       "typosquat_action": {
         "enabled": false,
         "severity": "bad"
+      },
+      "custom": {
+        "enabled": false,
+        "severity": "info"
       },
       "archived_action": {
         "enabled": false

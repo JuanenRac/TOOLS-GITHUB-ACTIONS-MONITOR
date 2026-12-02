@@ -69,3 +69,7 @@ Gehostete Dienste und lokale Server, deren Protokoll der Monitor bereits spricht
 | vLLM | lokal | `openai-compatible` | `http://127.0.0.1:8000/v1` | keine (lokaler Server) | `meta-llama/Llama-3.2-3B-Instruct`, `Qwen/Qwen2.5-7B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3` | bleibt auf diesem Computer | protokollkompatibel, mit diesem Werkzeug nicht getestet |
 | LocalAI | lokal | `openai-compatible` | `http://127.0.0.1:8081/v1` | keine (lokaler Server) | `llama-3.2-3b-instruct`, `mixtral-8x7b-instruct`, `phi-4` | bleibt auf diesem Computer | protokollkompatibel, mit diesem Werkzeug nicht getestet |
 | Jan | lokal | `openai-compatible` | `http://127.0.0.1:1337/v1` | keine (lokaler Server) | `llama3.2-3b-instruct`, `qwen2.5-7b-instruct`, `gemma-3-4b-it` | bleibt auf diesem Computer | protokollkompatibel, mit diesem Werkzeug nicht getestet |
+
+## Antwort vor der Begründung
+
+`ai.answer_first` (aus). Modelle, die einen `<think>`-Block schreiben, setzen ihn nicht mehr voran: zuerst die Antwort, danach die auf 600 Zeichen gekürzte Begründung. Das Urteil einer CodeQL-Meldung wird nur aus der ersten Zeile gelesen. Die `finding_id` einer Antwort (`ai1:...`) entsteht aus Frage und bereinigten Daten; ein Modell kann sie nicht erfinden.

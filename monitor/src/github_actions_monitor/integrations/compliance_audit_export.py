@@ -180,6 +180,7 @@ def _run(config, where=None, log=None, now=None, sender=None):
         rows, gone = pending(state["cursor"], log)
         if gone:      # the log rotated past the cursor: what was in between cannot be sent any more
             state["lost"] += 1
+            state["cursor"] = ""      # counted once: while the destination stays down the same gap is not counted again on every pass
         state["last_error"] = ""
         for _batch in range(MAX_BATCHES):
             if not rows:

@@ -69,3 +69,7 @@ Serviços alojados e servidores locais cujo protocolo o monitor já fala (`opena
 | vLLM | local | `openai-compatible` | `http://127.0.0.1:8000/v1` | nenhuma (servidor local) | `meta-llama/Llama-3.2-3B-Instruct`, `Qwen/Qwen2.5-7B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3` | fica neste computador | compatível por protocolo, não testado com esta ferramenta |
 | LocalAI | local | `openai-compatible` | `http://127.0.0.1:8081/v1` | nenhuma (servidor local) | `llama-3.2-3b-instruct`, `mixtral-8x7b-instruct`, `phi-4` | fica neste computador | compatível por protocolo, não testado com esta ferramenta |
 | Jan | local | `openai-compatible` | `http://127.0.0.1:1337/v1` | nenhuma (servidor local) | `llama3.2-3b-instruct`, `qwen2.5-7b-instruct`, `gemma-3-4b-it` | fica neste computador | compatível por protocolo, não testado com esta ferramenta |
+
+## Resposta antes do raciocínio
+
+`ai.answer_first` (desligado). Os modelos que escrevem um bloco `<think>` já não o põem à frente: primeiro a resposta, depois o raciocínio abreviado a 600 caracteres. O veredicto de um alerta CodeQL lê-se só da primeira linha. O `finding_id` de uma resposta (`ai1:...`) nasce da pergunta e dos dados limpos; um modelo não o pode inventar.
