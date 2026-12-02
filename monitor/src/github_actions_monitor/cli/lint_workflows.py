@@ -725,9 +725,6 @@ def main(argv=None):
             limits = rules.get("_limits") or {}
             online = lint_online.Online(_gh_json, limits.get("max_calls", lint_online.MAX_CALLS), limits.get("cooldown_days", lint_online.COOLDOWN_DAYS))
             rules = dict(rules, _online=online)
-    for path in args.paths or ([] if args.remote else ["."]):
-        found, problems = lint_path_status(path, rules, None, health)
-        findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
     if args.trigger_class or args.report:
         rules = rules or settings(None)["rules"]
         rules["_context"] = True
@@ -748,7 +745,8 @@ def main(argv=None):
             print(i18n.t("lint.bad_ref", ref=",".join(args.branches)[:80], reason=str(error)), file=sys.stderr)
             return EXIT_NOT_READ
     for path in paths:
-        findings += found
+        found, problems = lint_path_status(path, rules, None, health)
+        findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
         skipped += problems
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
