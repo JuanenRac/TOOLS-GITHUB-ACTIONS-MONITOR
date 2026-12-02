@@ -3,7 +3,7 @@
  "_license": "GPL-3.0-or-later - see LICENSE",
  "ui.cfg_b_ai_extras": "Vorschläge, Chat, Abruf und Bericht",
  "cfg.f.ai.assistant.can_propose": "Der Assistent darf Aktionen vorschlagen",
- "cfg.h.ai.assistant.can_propose": "Standardmäßig aus. Ein Vorschlag läuft nie von selbst: bei zwei oder mehr Benutzern braucht es zwei Personen; allein tippen Sie den Code des Vorschlags.",
+ "cfg.h.ai.assistant.can_propose": "Standardmäßig aus. Ein Vorschlag läuft nie von selbst: eine Person genehmigt ihn. Mit ai.actions.second_person = other_user (Vorgabe) braucht es einen anderen Benutzer als den Fragenden, mit nur einem Benutzer kann also nicht genehmigt werden; mit same_user_again bestätigt dieselbe Person nach einer Wartezeit ein zweites Mal (und tippt als einziger Benutzer den Code des Vorschlags).",
  "cfg.f.ai.chat.enabled": "Freier Chat mit der KI",
  "cfg.h.ai.chat.enabled": "Die KI darf nur lesen, mit den Werkzeugen des Assistenten. Gleiches Budget und gleicher Filter wie jede KI-Nutzung.",
  "cfg.f.ai.rag.enabled": "Ähnliche Meldungen mit lokalem Embedding-Modell",

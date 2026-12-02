@@ -62,9 +62,12 @@ def note(origin, error=None):
             RECENT.append({"origin": name, "kind": kind, "text": clean(error) if error else "", "where": place, "at": int(time.time())})
             del RECENT[:-MAX_RECENT]
             key = (name, kind, place)
-            _SEEN[key] = _SEEN.get(key, 0) + 1
             moment = int(time.time())
-            _TIMES[key] = (_TIMES.get(key, (moment, moment))[0], moment)
+            first, last = _TIMES.get(key, (moment, moment))
+            if moment - last > REPEAT_WINDOW:      # it had stopped: this is a new streak, not one more of weeks of scattered failures
+                _SEEN[key], first = 0, moment
+            _SEEN[key] = _SEEN.get(key, 0) + 1
+            _TIMES[key] = (first, moment)
             write = _SEEN[key] <= LINE_FULL or _SEEN[key] % LINE_EVERY == 0
         LOG.warning("degraded origin=%s kind=%s count=%d", name, kind, COUNTS[name])
         if write and WRITER["fn"] is not None:      # always in the log file too: what failed, where and with which (cleaned) message, never a token
