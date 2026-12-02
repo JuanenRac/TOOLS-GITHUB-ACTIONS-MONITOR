@@ -34,6 +34,13 @@
 - **远程访问默认更安全:** `listen.allowed_networks`(默认为空)限制可以通过网络访问监控器的地址或网络;其他地址在检查令牌之前就被拒绝,坐在本机前的人永远不会被拒绝。位于代理后面时需要 `listen.trusted_proxy`。
 - **被拒绝的请求会被记录:** 错误的令牌、被锁定的地址和列表之外的地址各在访问审计中留下一行(地址、路由和类型,绝不含令牌),同一地址每分钟最多一行。
 - **暴露结论:** `monitor_cli.py doctor` 的暴露行和启动时的提示会给出 `verdict: OK` 或 `verdict: RISK` 以及代码 `network_no_tls`、`token_short_ignored`、`token_weak`、`lockout_loose`、`query_access_on`、`indexable` 和 `ip_list_needs_proxy`;令牌只被测量,绝不打印。
+- **云的信任策略:取得身份的作业中的动作**(`lint.rules.oidc_untrusted_action.enabled`,默认关闭;`lint.cloud_trust_owners`):在可请求云身份令牌的作业中,只有按完整提交固定且所有者在你的名单(默认为空)中的第三方动作才被信任;其余会被报告(`not_pinned`、`owner_not_listed`),不会阻止任何内容。无需网络。
+- **条件读取缓存的大小上限**(`cache.etag.max_mb`,默认 40 MB,0 = 不限):`etag_cache.json` 将超出时,除了最多每 `cache.etag.save_every_s` 秒写入一次外,还会在写入时丢弃最旧的条目。该上限的代价被度量并显示在缓存统计中:`cap_misses` 统计被丢弃条目本可用 304 回答的完整读取(每次消耗一次配额调用)。
+- **linter 在每种格式下的安全输出,并附上核实每个发现的链接。** 工作流文件所述内容(详情、种类、文件名)中的控制字符、不可见字符和改变方向的字符,在文本和模板中写成 `\uXXXX`,在 JSON 中写成转义,从不进入 GitHub 注释;`--details`、`{link}` 和注释以解释该规则的页面结尾,方便自行核实。测试把恶意文本送过每种格式。
+- **CI 中对工作流文件读取器的模糊测试,以及每条规则的示例。** 一个工作流(atheris,动作按提交固定,仅读权限)会在 linter 读取器每次变更时以及每周一次,用测试中的工作流作为种子进行模糊测试;一个固定样例为每条仅凭文本即可报告的规则提供一个工作流,对其余规则则写明它们需要什么以及由哪个测试运行,因此缺少这两者的新规则会使测试失败。shellcheck 适配器有了专门的测试,更多回归测试覆盖已宣布的命令、外部 CI 来源的时效、逐点滴漏的响应上限,以及日志中的临时性响应。
+- **按身份交换被拒绝归类失败** (`lessons.oidc_exchange`，默认关闭)：日志显示云、Vault 或 octo-sts 拒绝交换运行的身份令牌的红色失败，会归入专属类型 `oidc_exchange`，并附带指向信任策略及读取它的检查器规则的教训。
+- **解释无法解析的操作** (配合 `ai_alerts.diagnose.executed_refs`，默认关闭)：当红色运行的日志显示 GitHub 无法解析某个操作时，读取一次其仓库即可得知它是被重命名了（以及现在在哪里）还是已经消失。
+- **工作流 linter:较弱的 OIDC 声明与会移动标签的副本**(`lint.rules.oidc_subject.enabled`,默认关闭;`lint.phone_home_mirrors`):`oidc_subject` 基于与 `oidc_identity` 相同的清单,报告在同一文件也会响应外部人员可触发事件(`outsider_event`)或 `id-token: write` 授予整个文件(`workflow_level`)时获取云凭据的作业;`phone_home_action` 还会指出对 `lint.phone_home_mirrors` 所列动作副本的非提交引用(类型 `mirror`)。无需网络。
 - **工作流检查器：固定种子的属性测试。** 通过截断、重复、交换和破坏真实形态的行而生成的数百个损坏且带有恶意的文件，会在开启所有规则的情况下检查：检查器必须按时返回，结果指向文件内部，每次相同，并且与换行符无关。
 - **解释更多的警报** (`ai_alerts.diagnose.startup_lint` 和 `ai_alerts.diagnose.executed_refs`，均默认关闭，需要诊断功能)：GitHub 未能启动的运行会得到其工作流文件中导致停止的那一行（检查器的有效性规则，无需日志），而运行了与上次不同提交的标签或分支会在警报中被指出（每个操作实际运行的提交从第一个作业的日志中读取，并按仓库保存）。
 - **按出站被拦截归类失败** (`lessons.blocked_egress`，默认关闭)：日志显示运行器的出站策略（例如 harden-runner）拒绝了某个目标的红色失败，会归入专属类型 `blocked_egress` 及其教训，而不是网络或运行器类型，避免有人以为是偶发问题而重新运行。

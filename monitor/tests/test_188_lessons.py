@@ -68,6 +68,18 @@ class TheClassifier(Folders, unittest.TestCase):
         self.assertEqual(filed(True, 7), "blocked_egress")
         self.assertNotEqual(filed(False, 8), "blocked_egress")
 
+    def test_a_refused_identity_exchange_is_its_own_kind_only_when_asked(self):
+        texts = ("Not authorized to perform sts:AssumeRoleWithWebIdentity", "Error: Could not load credentials from any providers", "AADSTS70021: No matching federated identity record found",
+                 "octo-sts: no matching trust policy")
+        for text in texts:
+            self.assertNotEqual(lessons.classify(text)[0], "oidc_exchange", text)
+            self.assertEqual(lessons.classify(text, lessons.load_rules(exchange=True))[0], "oidc_exchange", text)
+        both = lessons.load_rules(egress=True, exchange=True)
+        self.assertEqual(lessons.classify("Blocked outbound call to evil.example", both)[0], "blocked_egress")
+        self.assertEqual(lessons.classify("connection reset by peer", both)[0], "flaky_network")
+        self.assertFalse(lessons.settings({})["oidc_exchange"])
+        self.assertTrue(lessons.settings({"lessons": {"oidc_exchange": True}})["oidc_exchange"])
+
     def test_a_run_that_did_not_start_or_timed_out_is_not_the_code(self):
         self.assertEqual(lessons.classify("", conclusion="startup_failure")[0], "flaky_network")
         self.assertFalse(lessons.classify("", conclusion="timed_out")[1])
@@ -407,7 +419,7 @@ class TheTools(Folders, unittest.TestCase):
             for lang in i18n.LANGS:
                 self.assertNotEqual(i18n.tl(lang, "cfg.f." + key), "cfg.f." + key, (lang, key))
                 self.assertNotEqual(i18n.tl(lang, "cfg.h." + key), "cfg.h." + key, (lang, key))
-        self.assertEqual(am.DEFAULTS["lessons"], {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2, "blocked_egress": False})
+        self.assertEqual(am.DEFAULTS["lessons"], {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2, "blocked_egress": False, "oidc_exchange": False})
         self.assertTrue(settings_api.META["lessons.allow_write"]["secure"], "writing lessons is a security option")
 
     def test_the_texts_of_the_panel_exist_in_the_eight_languages_and_the_page_has_the_panel(self):

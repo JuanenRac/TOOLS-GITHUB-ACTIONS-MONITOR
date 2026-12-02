@@ -15,7 +15,7 @@
 
 ## 分類器
 
-各失敗はルールでカテゴリに分類され、最初に一致したものが採用されます:quota, blocked_egress(`lessons.blocked_egress` 有効時のみ), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other。ルールはプログラムに内蔵されています。独自のルールを使うには `config/lessons_rules.json` を書きます:`{"rules": [{"category": "mine", "label": "自分の種類", "avoidable": true, "patterns": ["正規表現"]}]}`。このファイルは内蔵ルールを置き換えます。無効な(または120文字を超える)ルールやパターンはスキップされます。
+各失敗はルールでカテゴリに分類され、最初に一致したものが採用されます:quota, blocked_egress(`lessons.blocked_egress` 有効時のみ), oidc_exchange(`lessons.oidc_exchange` 有効時のみ), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other。ルールはプログラムに内蔵されています。独自のルールを使うには `config/lessons_rules.json` を書きます:`{"rules": [{"category": "mine", "label": "自分の種類", "avoidable": true, "patterns": ["正規表現"]}]}`。このファイルは内蔵ルールを置き換えます。無効な(または120文字を超える)ルールやパターンはスキップされます。
 
 ## レッスンのライブラリ
 
@@ -73,7 +73,7 @@ lessons.register_provider("wiki", lambda config: WikiProvider())
 
 ## 設定
 
-`lessons.enabled`、`lessons.allow_write`、`lessons.blocked_egress`、`lessons.retention_days`、`lessons.max_entries`、`lessons.brief_max_bytes`、`lessons.recurring_from`。設定の AI タブにあります。**失敗から学んだこと** パネルは左のメニューの「教訓」タブ (アドレス `#lessons`) です。
+`lessons.enabled`、`lessons.allow_write`、`lessons.blocked_egress`、`lessons.oidc_exchange`、`lessons.retention_days`、`lessons.max_entries`、`lessons.brief_max_bytes`、`lessons.recurring_from`。設定の AI タブにあります。**失敗から学んだこと** パネルは左のメニューの「教訓」タブ (アドレス `#lessons`) です。
 
 ## ラウンドの締め
 

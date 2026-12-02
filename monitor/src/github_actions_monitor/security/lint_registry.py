@@ -131,7 +131,9 @@ RULES = {      # the order is the one of the settings screen
     "unresolved_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True, kinds={"ref_not_found": "high", "moved": "high", "no_action_file": "high"}),
     "oidc_exchange": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"no_token_permission": "high", "token_expired": "high", "provider_missing": "high"}),
     "oidc_identity": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"pull_request_subject": "high"}),
-    "phone_home_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"listed": "medium"}),
+    "oidc_untrusted_action": _rule("supply_chain", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True, kinds={"not_pinned": "high"}),
+    "oidc_subject": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"outsider_event": "high", "workflow_level": "low"}),
+    "phone_home_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"listed": "medium", "mirror": "medium"}),
     "workflow_lockfile": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"stale": "medium", "unowned": "medium", "repo_gone": "medium"}),
 }
 NAMES = tuple(RULES)

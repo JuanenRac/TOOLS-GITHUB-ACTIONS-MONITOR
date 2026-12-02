@@ -106,9 +106,11 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai_alerts.client_hook.repeat_minutes` | `-` | ai | Do not repeat the same brief for |
 | `ai_alerts.client_hook.stale_hours` | `3` | ai | Warn when the brief is older than |
 | `ai_alerts.diagnose.enabled` (secure) | `false` | ai | Read the failing step of a red run |
+| `ai_alerts.diagnose.executed_refs` (secure) | `false` | ai | Name references that ran another commit |
 | `ai_alerts.diagnose.log_lines` | `10` | ai | Lines of log kept |
 | `ai_alerts.diagnose.max_bytes` | `1500` | ai | Size of a diagnosis |
 | `ai_alerts.diagnose.max_per_cycle` | `3` | ai | Diagnoses per cycle |
+| `ai_alerts.diagnose.startup_lint` (secure) | `false` | ai | Explain a run that did not start |
 | `ai_alerts.enabled` | `false` | ai | Write the alert feed for AIs |
 | `ai_alerts.folder` | `""` | ai | Folder of the feed |
 | `ai_alerts.heartbeat.enabled` | `true` | ai | Note when an AI reads the feed |
@@ -194,6 +196,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `backpressure.min_reads` | `20` | polling | Fewest reads per cycle when it cuts |
 | `backpressure.shed_percent` | `150` | polling | Cut the reads when a cycle lasts this share of the pause |
 | `cache.etag.enabled` | `true` | cache | Conditional reads on |
+| `cache.etag.max_mb` | `40` | cache | Largest size of the cache file |
 | `cache.etag.revalidate_active` | `true` | cache | Read lists with running work in full |
 | `cache.etag.save_every_s` | `120` | cache | Write the cache file at most every |
 | `cache.etag.skip_stateful` | `true` | cache | Always read live state in full |
@@ -403,6 +406,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lessons.brief_max_bytes` | `3000` | ai | Size of ai/LESSONS.md |
 | `lessons.enabled` | `true` | ai | Keep the book of failures |
 | `lessons.max_entries` | `5000` | ai | Most lines in the book |
+| `lessons.oidc_exchange` | `false` | ai | Tell refused identity exchanges apart |
 | `lessons.recurring_from` | `2` | ai | A kind of failure repeats from |
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
@@ -418,6 +422,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
 | `lint.branches.enabled` | `-` | lint | Also read the other branches |
 | `lint.branches.max` | `-` | lint | Branches to read |
+| `lint.cloud_trust_owners` | `-` | lint | Owners you trust in jobs with a cloud identity |
 | `lint.compromised_actions` | `-` | lint | Compromised actions of your own list |
 | `lint.enabled` | `-` | lint | Linter on |
 | `lint.evaluate.enabled` | `-` | lint | Evaluate expressions and matrices |
@@ -438,6 +443,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
 | `lint.phone_home_actions` | `-` | lint | Actions of your own that call home |
 | `lint.phone_home_allowed` | `-` | lint | Actions whose destination you accept |
+| `lint.phone_home_mirrors` | `-` | lint | Copies of actions whose tags move |
 | `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
 | `lint.refresh_seconds` | `-` | lint | Scan every |
 | `lint.rules.action_metadata.enabled` | `-` | lint | lint.rules.action_metadata.enabled |
@@ -561,6 +567,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.oidc_exchange.severity` | `-` | lint | lint.rules.oidc_exchange.severity |
 | `lint.rules.oidc_identity.enabled` | `-` | lint | lint.rules.oidc_identity.enabled |
 | `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
+| `lint.rules.oidc_subject.enabled` | `-` | lint | lint.rules.oidc_subject.enabled |
+| `lint.rules.oidc_subject.severity` | `-` | lint | lint.rules.oidc_subject.severity |
+| `lint.rules.oidc_untrusted_action.enabled` | `-` | lint | lint.rules.oidc_untrusted_action.enabled |
+| `lint.rules.oidc_untrusted_action.severity` | `-` | lint | lint.rules.oidc_untrusted_action.severity |
 | `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
 | `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |

@@ -35,6 +35,7 @@ Un livello ciascuno. **consigliato**: usato e provato qui. **formato di esportaz
 - `tools/check_api_contract.py`
 - `tools/extci_fake_servers.py`
 - `tools/fuzz_lint.py`
+- `tools/fuzz_lint_atheris.py`
 - `tools/make_migrations.py`
 - `tools/make_release.py`
 - `tools/migrate_layout.py`
