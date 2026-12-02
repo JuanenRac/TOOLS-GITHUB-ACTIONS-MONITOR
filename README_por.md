@@ -22,7 +22,6 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
   <img src="https://img.shields.io/badge/Tests-6500_passing-brightgreen.svg" alt="6500 tests">
-  <img src="https://img.shields.io/badge/Tests-6465_passing-brightgreen.svg" alt="6465 tests">
 </p>
 
 > Vigia os workflows de todos os seus repositórios e diz-lhe, numa página local, o que está a vermelho, o que está encravado e o que o espera.

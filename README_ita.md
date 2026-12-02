@@ -22,7 +22,6 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
   <img src="https://img.shields.io/badge/Tests-6500_passing-brightgreen.svg" alt="6500 tests">
-  <img src="https://img.shields.io/badge/Tests-6465_passing-brightgreen.svg" alt="6465 tests">
 </p>
 
 > Controlla i workflow di tutti i tuoi repository e ti dice, su una pagina locale, cosa è rosso, cosa è bloccato e cosa ti aspetta.

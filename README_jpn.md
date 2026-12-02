@@ -22,7 +22,6 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
   <img src="https://img.shields.io/badge/Tests-6500_passing-brightgreen.svg" alt="6500 tests">
-  <img src="https://img.shields.io/badge/Tests-6465_passing-brightgreen.svg" alt="6465 tests">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。

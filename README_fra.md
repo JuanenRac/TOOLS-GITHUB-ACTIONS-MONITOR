@@ -22,7 +22,6 @@
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
   <img src="https://img.shields.io/badge/Tests-6500_passing-brightgreen.svg" alt="6500 tests">
-  <img src="https://img.shields.io/badge/Tests-6465_passing-brightgreen.svg" alt="6465 tests">
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.

@@ -29,7 +29,6 @@ def _prop(value):
 
 
 RULE_NAMES = {name: name for name in lint_registry.RULES}      # the only names that can reach an annotation: a finding's own text never does
-QUIET = frozenset(name for name in lint_registry.RULES if "secret" in name or "unicode" in name)      # the rules whose detail names what was found: no detail
 
 
 def safe_rule(finding):
@@ -38,11 +37,9 @@ def safe_rule(finding):
 
 
 def github(finding, title):
-    """A workflow command that GitHub shows as an annotation on the line. Only the known rule name, the numbers and, for the rules that allow it, the detail are written."""
+    """A workflow command that GitHub shows as an annotation on the line. Only the known rule name, the file, the numbers and the title of the rule are written: what the file says (the detail of the finding) never is."""
     rule = safe_rule(finding)
-    detail = finding.get("detail") if rule not in QUIET else ""
-    message = title + (f" ({detail})" if detail not in ("", "missing", None) else "")
-    return (f"::{LEVELS[finding['severity']]} file={_prop(finding['file'])},line={int(finding['line'])},endLine={int(finding['end_line'])},col={int(finding['col'])},title={_prop(rule)}::{_data(message)}")
+    return (f"::{LEVELS[finding['severity']]} file={_prop(finding['file'])},line={int(finding['line'])},endLine={int(finding['end_line'])},col={int(finding['col'])},title={_prop(rule)}::{_data(title)}")
 
 
 def policy_schema():
