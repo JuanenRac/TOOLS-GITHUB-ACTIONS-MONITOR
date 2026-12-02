@@ -48,6 +48,7 @@ BRANCH_FACTS = ("branch_protected", "branch_rules", "branch_flag", "branch_types
 UNREAD_KEEP = 7 * 24 * 3600                              # an alert whose source cannot be read any more is kept (marked unread) this long before it is dropped without an event
 CODEOWNERS_EVERY = 24 * 3600          # a repository without a CODEOWNERS file is looked at again this often (three reads)
 CODEOWNERS_PATHS = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")
+DISABLED_RE = re.compile(r"(?:are|is|was) (?:disabled|not enabled|turned off|switched off)|(?:disabled|not enabled|turned off) (?:for|on) this repository", re.I)      # what GitHub says (often with a 403) when the feature is off for the repository
 PLAN_RE = re.compile(r"upgrade to github|github (pro|team|enterprise)|make this repository public|advanced security|not available (for|on) (your|this) plan|your plan", re.I)      # what GitHub says when the feature is not in the plan
 SEVERITIES = ("low", "medium", "high", "critical")
 SIGNALS = ("dependabot", "code_scanning", "secret", "branch", "workflow", "codeowners", "runs_deleted")
@@ -138,6 +139,8 @@ def why_of(status, message=""):
     or `off` (404 or 451: the feature is off or does not exist for the repository). Neither of the three is a finding and none of them is a clean bill of health."""
     if PLAN_RE.search(str(message or "")):
         return "plan"
+    if DISABLED_RE.search(str(message or "")):      # a 403 that says the feature is switched off for the repository ("Dependabot alerts are disabled for this repository") is the feature being off, not the token
+        return "off"
     return "permission" if status == 403 else "off"
 
 

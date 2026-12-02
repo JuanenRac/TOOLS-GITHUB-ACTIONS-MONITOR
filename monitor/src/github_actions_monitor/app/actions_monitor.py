@@ -66,6 +66,7 @@ from github_actions_monitor.security import auth_http
 from github_actions_monitor.security import viewer_privacy
 from github_actions_monitor.security import envguard
 from github_actions_monitor.security import localguard
+from github_actions_monitor.security import exposure
 from github_actions_monitor.app import modes
 from github_actions_monitor.app import orglogo, screenmenu, screens
 from github_actions_monitor.util import exclusive
@@ -110,7 +111,7 @@ DEFAULTS = {
     "stuck_minutes": 120,
     "workspace_root": "", "audit_dir": "", "signed_dir": "",      # "" = look for them (the environment, then the folder that holds the repositories): workspace.py
     "alerts": {"silences_expire_days": 0, "silences": [], "service": {"enabled": False, "failures": 3, "rate_percent": 0, "workflows": []}, "group": {"by_commit": False, "min": 3}, "digest": {"minutes": 0, "threshold": 10}},      # what reaches the channels when there are many alerts (alertflow.py): all off or empty
-    "ci": {"red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"], "count_fork_runs": False, "automation_counts": False, "inactive_days": 90, "dormant_repos": True, "forks_need_own_ci": True, "fork_own_ci_days": 90, "red_ages": True, "red_age_days": 30, "stale_result_hours": 0, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False, "extra_branches": [], "branches_by_repo": [], "rerun_timing": False, "group": {"reusable": False, "min": 2}, "failed_jobs": {"enabled": False, "max_per_cycle": 4, "group_by": "auto"},
+    "ci": {"streak_by_commit": True, "red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"], "count_fork_runs": False, "automation_counts": False, "inactive_days": 90, "dormant_repos": True, "forks_need_own_ci": True, "fork_own_ci_days": 90, "red_ages": True, "red_age_days": 30, "stale_result_hours": 0, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False, "extra_branches": [], "branches_by_repo": [], "rerun_timing": False, "group": {"reusable": False, "min": 2}, "failed_jobs": {"enabled": False, "max_per_cycle": 4, "group_by": "auto"},
            "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False, "congestion_repos": 5, "side_run_issues": True, "side_run_window_minutes": 120}},      # which runs may make a branch red (redrule.py)
     "watchdog_minutes": 10,      # a refresh cycle that runs longer than this is dumped to the log and restarted in a new thread (0 = off)
     "watchdog_max_abandoned": 8,      # calls to GitHub that gave up waiting but never returned: with this many still alive no new call is started and the health check says so (0 = no limit)
@@ -164,7 +165,7 @@ DEFAULTS = {
     "session_guard": True,         # the page asks for a one-use token before it changes a setting or confirms an action
     "discovery": {"events": True, "suggest_groups": True, "auto_frequency": False, "hide": [], "skip_archived": True, "fork_policy": "show", "fork_ci_days": 90, "fork_checks_per_pass": 30},
     "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10, "hide_private_from_viewers": False},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
-    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False},     # OFF: only this computer. On: a private address, with an access token for every request
+    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "allowed_networks": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False},     # OFF: only this computer. On: a private address, with an access token for every request
     "github_token": {"enabled": False, "store": "auto"},       # OFF: the monitor uses your own `gh login`. On: a token kept in the store of the system (secretstore.py)
     "github_actions": {"enabled": False, "allowed": ["rerun_failed", "cancel"], "merge_method": "squash", "require_reason": True, "operator": "", "comment_on_target": False, "preflight": True, "writer_lock": True},      # OFF: actions on GitHub, each one confirmed on its own (ghactions.py)
     "act": {"enabled": False, "allowed": [], "timeout_seconds": 900, "allow_symlinks": False},
@@ -3687,18 +3688,25 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if not self.request_ok():
             self.json_reply({"error": "forbidden"}, 403)
             return False
+        if not self.is_local() and not localguard.network_allowed(self.client_address, self.headers):      # listen.allowed_networks: an address outside the list is refused before its token is looked at
+            exposure.refuse("network", localguard.client_key(self.client_address, self.headers), self.path)
+            self.json_reply({"error": "forbidden"}, 403)
+            return False
         from urllib.parse import parse_qs
         query_token = (parse_qs(self.path.partition("?")[2]).get("access") or [""])[0]
         if query_token and not localguard.query_token_counts(self.command, self.path, LIVE_CONFIG or DEFAULTS):      # deprecated: only the first visit of a page, and only while listen.query_access is on
             query_token = ""
         peer = localguard.client_key(self.client_address, self.headers)
         if not self.is_local() and localguard.is_locked_out(self.client_address, self.headers, token_ok=localguard.access_ok(self.headers, query_token)):      # the lock is looked at FIRST for every address that is not this computer: a locked address cannot keep guessing, not even with the right token
+            exposure.refuse("locked", peer, self.path)
             self.json_reply({"error": "locked"}, 429)
             return False
         if not localguard.access_ok(self.headers, query_token):      # the person at this computer is never locked out of their own monitor; a shared proxy address is told apart with listen.trusted_proxy
             if localguard.presented(self.headers) or query_token:      # a request that carries NO token is not a guess: it is refused but it does not count against its address
                 localguard.note_failure(peer, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
                 localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
+                if not self.is_local():
+                    exposure.refuse("token", peer, self.path)
             self.json_reply({"error": "access"}, 401)
             return False
         if localguard.read_only_device(self.command, self.path.split("?")[0], self.headers, query_token):
@@ -3726,6 +3734,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             self.json_reply({"error": "forbidden"}, 403)
             return
         peer = localguard.client_key(self.client_address, self.headers)
+        if not self.is_local() and not localguard.network_allowed(self.client_address, self.headers):      # listen.allowed_networks, as in every other request
+            exposure.refuse("network", peer, self.path)
+            self.json_reply({"error": "forbidden"}, 403)
+            return
         if not self.is_local() and localguard.is_locked_out(self.client_address, self.headers, token_ok=True):      # the lock of this address, as in every other request (access_gate); the common one is looked at below, once the token is known
             self.json_reply({"error": "locked"}, 429)
             return
@@ -3747,6 +3759,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if not right:
             localguard.note_failure(peer, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
             localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
+            if not self.is_local():
+                exposure.refuse("token", peer, self.path)
             self.json_reply({"error": "access"}, 401)
             return
         body = json.dumps({"ok": True}).encode("utf-8")
@@ -5840,7 +5854,7 @@ def network_setup(config, lite=False):
         if tls["cert"] or tls["key"]:      # HTTPS served directly with YOUR certificate
             tls_ctx = localguard.tls_context(tls["cert"], tls["key"])
         localguard.configure(True, listen["host"], access_token, listen["allowed_hosts"], secure=tls_ctx is not None or tls["secure_cookie"], proxy_host=listen["proxy_public_host"], trusted_proxy=listen["trusted_proxy"],
-                           behind_proxy=tls["secure_cookie"], trusted_proxies=listen["trusted_proxies"])
+                           behind_proxy=tls["secure_cookie"], trusted_proxies=listen["trusted_proxies"], allowed_networks=listen["allowed_networks"])
     return listen, tls_ctx, access_token, generated
 
 
@@ -5895,6 +5909,9 @@ def supervisor_main(argv):
         print(i18n.t("mon.network_on", host=listen["host"], port=server.server_address[1]), flush=True)
         if tls_ctx is None and not localguard.STATE["secure"]:
             print(i18n.t("mon.network_plain"), flush=True)
+        risky = exposure.findings(config)
+        if risky:
+            print(i18n.t("mon.exposure_risk", codes=", ".join(risky)), flush=True)      # the codes of security/exposure.py: the same ones `monitor_cli.py doctor` says
         if generated:
             print(i18n.t("mon.network_token_post", url=url, token=access_token), flush=True)      # the only place a generated token is shown
     if listen["network"] and listen["local_port"] and listen["local_port"] != server.server_address[1]:      # the way in of the person at this computer when a reverse proxy is declared
@@ -6177,6 +6194,9 @@ def main():
         print(i18n.t("mon.network_on", host=listen["host"], port=server.server_address[1]), flush=True)
         if tls_ctx is None and not localguard.STATE["secure"]:
             print(i18n.t("mon.network_plain"), flush=True)
+        risky = exposure.findings(config)
+        if risky:
+            print(i18n.t("mon.exposure_risk", codes=", ".join(risky)), flush=True)      # the codes of security/exposure.py: the same ones `monitor_cli.py doctor` says
         if localguard.query_access_allowed(config):
             print(i18n.t("mon.network_first_steps"), flush=True)      # first step of the network mode: the token must not travel in an address
         if access_generated and localguard.query_access_allowed(config):

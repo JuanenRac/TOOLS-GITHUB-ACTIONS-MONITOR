@@ -37,7 +37,7 @@ TARGETS = {"R": {"workflow": "firmware-build.yml", "tool": "t.py", "extra": []}}
 
 def run(repo, name, conclusion, started, path="firmware-build.yml", rid=1, branch="main"):
     return {"repo": repo, "id": rid, "name": name, "path": path, "branch": branch, "status": "completed", "conclusion": conclusion,
-            "started": started, "url": f"https://github.com/JuanenRac/{repo}/actions/runs/{rid}", "seconds": 120, "actor": "JuanenRac", "sha": "abc1234"}
+            "started": started, "url": f"https://github.com/JuanenRac/{repo}/actions/runs/{rid}", "seconds": 120, "actor": "JuanenRac", "sha": f"abc{rid}"}
 
 
 def finalize(name, run_id):
