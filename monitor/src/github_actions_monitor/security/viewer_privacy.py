@@ -117,6 +117,10 @@ class Hider:
     def filter_text(self, raw):
         return self.scrub_text(raw.decode("utf-8", "replace")).encode("utf-8")
 
+    def frame(self, text):
+        """What goes out of a frame of a live stream: the frame itself, or None when it is about a hidden repository (it is not sent at all)."""
+        return None if self.mentions(text) else text
+
     def names_request(self, path):
         """True when the address NAMES a hidden repository after the first two parts of the route (`/api/<thing>/<repo>`) or anywhere in its query (`?repo=<name>`)."""
         route, _, query = path.partition("?")
@@ -213,9 +217,10 @@ class Gate:
             self.body += data
         elif self.mode == "stream":
             text = data.decode("utf-8", "replace")
-            if self.hider.mentions(text):
+            shown = self.hider.frame(text)
+            if shown is None:
                 return      # a frame about a hidden repository is not sent at all
-            self.raw.write(data)
+            self.raw.write(data if shown is text else shown.encode("utf-8"))
         elif self.mode == "pass":
             self.raw.write(data)
         # "drop": what the handler goes on writing is thrown away

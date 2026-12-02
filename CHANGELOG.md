@@ -155,6 +155,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Posture:** the audit log of a busy organization is read one action at a time until the start of the week instead of stopping at one page.
 - **Downloads and traffic panel:** it says when the history on this computer cannot be read, is damaged or a damaged copy was set aside, instead of looking empty.
 - **Plugins of other people on Linux are held tighter.** A system call filter keeps whatever a plugin starts inside the group that is ended with it, and while the monitor is restricted it also refuses the sockets that are files; where the filter cannot be set, a restricted plugin is not run.
+- **A kiosk gave the name of a private repository from every route but the data of the page:** the boxes of the other tabs (sentinels, fleet, posture, traffic, the live view, alerts) were drawn with the real name. Every read of the page now asks as a kiosk (`kiosk=1`) and the answer of each route goes through one filter that names a hidden repository the way the wall screens do (`private-N`, or `repo-N`) and leaves out the texts that tell what it holds. Nothing is removed from the answers and no request is refused; a page that does not ask as a kiosk, or with the profile off, is not changed.
+- **A logo drawn for a dark wall was lost on a light wall screen (and the other way round):** the screen now measures how much of the logo is too close to its own colour and, from 15 percent, puts the logo on a plate of the opposite tone.
 
 ## [2.2.1]
 

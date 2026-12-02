@@ -181,6 +181,8 @@ jobs:
           python -m unittest discover -s monitor/tests -p "test_screens_rotation_browser.py" -v
           python -m unittest discover -s monitor/tests -p "test_mon218_wall_life_browser.py" -v
           python -m unittest discover -s monitor/tests -p "test_mon230_phone_wall.py" -v
+          python -m unittest discover -s monitor/tests -p "test_223_logo_plate.py" -v
+          python -m unittest discover -s monitor/tests -p "test_223_kiosk_everywhere.py" -v
 
   screens:
     name: The wall screens fit (every language, every kind of data, one size at a time)

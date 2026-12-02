@@ -169,6 +169,9 @@ svg{display:block}
 /* the logo of the organization: a box of its own in the header or the footer, so it never covers the content; its largest size is in pixels at 1920 x 1080 and grows with the screen; the picture keeps its shape */
 .orglogo{display:block;flex:0 0 auto;width:auto;height:auto;object-fit:contain;max-width:calc(var(--lw,160)*.0625rem);max-height:calc(var(--lh,64)*.0625rem)}
 .orglogo[hidden]{display:none}
+/* a logo drawn for a dark wall (light letters) is lost on a light one and the other way round: when the page finds that 15 percent or more of it would vanish against the screen, the logo stands on a plate of the opposite tone */
+.orglogo[data-plate]{box-sizing:border-box;padding:.3rem .55rem;border-radius:.45rem}
+.orglogo[data-plate=dark]{background:#0b1b2b}.orglogo[data-plate=light]{background:#f1f5f9}
 header>.orglogo:first-child{margin-right:1rem}header>.orglogo:last-child{margin-left:1rem}
 /* overview */
 #s-overview{grid-template-columns:1.05fr 1.2fr 1.6fr 1.15fr;grid-template-rows:1.1fr 1.25fr .8fr;grid-template-areas:"score fleet trend trend" "heat heat top queue" "events events events api"}
@@ -319,11 +322,26 @@ applyTheme(THEME_OF(D.screen));
 root.dataset.density=P.density;root.style.setProperty("--k",P.scale);root.style.setProperty("--minpx",String(S.min_font_px||12));root.style.setProperty("--safe",String(P.safe||0));
 /* the logo of the organization: one image, in the corner and on the screens the settings say */
 const LG=D.logo,LG_IDS={"top-left":"lg-tl","top-right":"lg-tr","bottom-left":"lg-bl","bottom-right":"lg-br"};
+const LOGO_LOST=0.15;      /* the share of the logo that may be lost against the screen before it gets a plate */
+function logoPlate(img){
+  /* how much of the logo is too close to the colour of the screen to be read: its pixels are compared, at a small size, with the background of the page */
+  try{
+    const bg=getComputedStyle(document.documentElement).backgroundColor.match(/\d+(\.\d+)?/g)||[],lum=(r,g,b)=>(0.2126*r+0.7152*g+0.0722*b)/255;
+    if(bg.length<3)return;
+    const back=lum(+bg[0],+bg[1],+bg[2]),w=96,h=Math.max(8,Math.min(96,Math.round(w*(img.naturalHeight||64)/(img.naturalWidth||160))));
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d");cx.drawImage(img,0,0,w,h);
+    const px=cx.getImageData(0,0,w,h).data;let ink=0,lost=0;
+    for(let i=0;i<px.length;i+=4){if(px[i+3]<100)continue;ink++;if(Math.abs(lum(px[i],px[i+1],px[i+2])-back)<0.22)lost++}
+    img.dataset.plate=ink>0&&lost/ink>=LOGO_LOST?(back>0.5?"dark":"light"):"";
+    if(!img.dataset.plate)delete img.dataset.plate;
+  }catch(e){delete img.dataset.plate}
+}
 function logoPaint(kind){
   document.querySelectorAll(".orglogo").forEach(e=>{e.hidden=true});
   if(!LG||!LG.show||!LG.show[kind])return;
   const img=$(LG_IDS[LG.corner]||"lg-tr");if(!img)return;
-  if(!img.getAttribute("src")){img.addEventListener("error",()=>{img.hidden=true});img.setAttribute("src",LG.url)}
+  if(!img.getAttribute("src")){img.addEventListener("error",()=>{img.hidden=true});img.addEventListener("load",()=>logoPlate(img));img.setAttribute("src",LG.url)}
+  else if(img.complete)logoPlate(img);
   img.style.setProperty("--lw",LG.max_width);img.style.setProperty("--lh",LG.max_height);img.hidden=false;
 }
 if(!P.blink)body.classList.add("noblink");

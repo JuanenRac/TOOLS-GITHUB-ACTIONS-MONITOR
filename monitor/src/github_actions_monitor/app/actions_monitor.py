@@ -4248,9 +4248,15 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
     def filtered_for_viewer(self, call):
         """Runs `call` (what answers a request). For a `viewer` with `auth.hide_private_from_viewers` on, ONE filter stands between every answer and the socket (security/viewer_privacy.py): a request that names a
         private repository is a 404, and what is written has the private names taken out, whichever route wrote it."""
-        if not viewer_privacy.applies(self, toolconfig.raw_config()):
-            return call()
-        hider = viewer_privacy.Hider(hidden_repo_names())
+        if viewer_privacy.applies(self, toolconfig.raw_config()):
+            hider = viewer_privacy.Hider(hidden_repo_names())
+        else:      # a page that asks as a kiosk (`kiosk=1`, the profile on) is given the names the wall screens give, from every route and not only from /api/data
+            from github_actions_monitor.surfaces import kiosk as kiosk_profile
+            with LOCK:
+                picture = STATE.get("data")
+            hider = kiosk_profile.hider(toolconfig.raw_config(), self.path, picture) if self.command == "GET" else None
+            if hider is None:
+                return call()
         if hider.names_request(self.path):
             viewer_privacy.not_found(self)
             return None

@@ -154,6 +154,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Postura:** o registo de auditoria de uma organização muito ativa é lido uma ação de cada vez até ao início da semana, em vez de parar numa página.
 - **Painel de transferências e tráfego:** indica quando o histórico deste computador não pode ser lido, está danificado ou uma cópia danificada foi posta de parte, em vez de parecer vazio.
 - **Os plugins de terceiros em Linux ficam mais contidos.** Um filtro de chamadas ao sistema mantém tudo o que um plugin inicia dentro do grupo que termina com ele e, enquanto o monitor estiver restringido, recusa também os sockets que são ficheiros; onde não for possível aplicar o filtro, um plugin restringido não é executado.
+- **Um quiosque dava o nome de um repositório privado por todas as rotas exceto a dos dados da página:** as caixas dos outros separadores (sentinelas, frota, postura, tráfego, vista em tempo real, alertas) eram desenhadas com o nome verdadeiro. Agora cada leitura da página pergunta como quiosque (`kiosk=1`) e a resposta de cada rota passa por um único filtro que chama a um repositório oculto como o fazem os ecrãs de parede (`private-N`, ou `repo-N`) e deixa de fora os textos que dizem o que contém. Não se retira nada das respostas nem se recusa nenhum pedido; uma página que não pergunta como quiosque, ou com o perfil desligado, não muda.
+- **Um logótipo desenhado para uma parede escura perdia-se num ecrã de parede claro (e vice-versa):** o ecrã mede agora que parte do logótipo é demasiado parecida com a sua própria cor e, a partir de 15 por cento, coloca o logótipo numa placa de tom oposto.
 
 ## [2.2.1]
 

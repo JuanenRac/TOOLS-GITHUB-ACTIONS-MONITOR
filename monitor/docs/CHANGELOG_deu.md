@@ -154,6 +154,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Sicherheitslage:** Das Audit-Protokoll einer sehr aktiven Organisation wird Aktion für Aktion bis zum Wochenbeginn gelesen, statt nach einer Seite aufzuhören.
 - **Feld Downloads und Traffic:** Es sagt, wenn der Verlauf auf diesem Computer nicht lesbar oder beschädigt ist oder eine beschädigte Kopie beiseitegelegt wurde, statt leer zu wirken.
 - **Fremde Plugins unter Linux werden fester gehalten.** Ein Filter für Systemaufrufe hält alles, was ein Plugin startet, in der Gruppe, die mit ihm beendet wird, und solange der Monitor eingeschränkt ist, weist er auch die Sockets ab, die Dateien sind; wo der Filter nicht gesetzt werden kann, wird ein eingeschränktes Plugin nicht ausgeführt.
+- **Ein Kiosk gab den Namen eines privaten Repositorys auf jeder Route außer den Daten der Seite preis:** die Kästen der anderen Tabs (Sentinels, Flotte, Haltung, Datenverkehr, Echtzeitansicht, Alarme) wurden mit dem echten Namen gezeichnet. Jede Abfrage der Seite fragt jetzt als Kiosk (`kiosk=1`), und die Antwort jeder Route läuft durch einen einzigen Filter, der ein verborgenes Repository so benennt wie die Wandbildschirme (`private-N` oder `repo-N`) und die Texte weglässt, die verraten, was es enthält. Aus den Antworten wird nichts entfernt und keine Anfrage abgelehnt; eine Seite, die nicht als Kiosk fragt, oder bei ausgeschaltetem Profil bleibt unverändert.
+- **Ein für eine dunkle Wand gezeichnetes Logo ging auf einem hellen Wandbildschirm verloren (und umgekehrt):** der Bildschirm misst jetzt, wie viel vom Logo seiner eigenen Farbe zu ähnlich ist, und setzt das Logo ab 15 Prozent auf eine Platte im gegenteiligen Ton.
 
 ## [2.2.1]
 
