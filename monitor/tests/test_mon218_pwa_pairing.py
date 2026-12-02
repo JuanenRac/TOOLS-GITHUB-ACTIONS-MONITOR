@@ -84,7 +84,7 @@ class Devices(unittest.TestCase):
     def test_it_is_off_by_default_and_every_value_is_inside_its_range(self):
         self.assertFalse(devices.settings({})["enabled"])
         self.assertEqual(devices.settings({"pairing": {"enabled": True, "code_minutes": 999, "max_devices": 0, "device_days": -3}}),
-                         {"enabled": True, "code_minutes": 5, "max_devices": 10, "device_days": 90})
+                         {"enabled": True, "code_minutes": 5, "max_devices": 10, "device_days": 90, "allow_actions": False})
 
     def test_a_code_works_once_and_a_new_code_cancels_the_old_one(self):
         first = devices.start(CFG)["code"]
