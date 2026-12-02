@@ -194,6 +194,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `backpressure.min_reads` | `20` | polling | Fewest reads per cycle when it cuts |
 | `backpressure.shed_percent` | `150` | polling | Cut the reads when a cycle lasts this share of the pause |
 | `cache.etag.enabled` | `true` | cache | Conditional reads on |
+| `cache.etag.max_mb` | `40` | cache | Largest size of the cache file |
 | `cache.etag.revalidate_active` | `true` | cache | Read lists with running work in full |
 | `cache.etag.save_every_s` | `120` | cache | Write the cache file at most every |
 | `cache.etag.skip_stateful` | `true` | cache | Always read live state in full |

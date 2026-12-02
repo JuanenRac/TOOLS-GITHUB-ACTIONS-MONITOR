@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "578a75f0ea1ac15acfd763b83adde0c1d701e0e2cdbc9357d2fe03f269fe8347",
+ "digest": "b31efe5f3e8c814d57970185d6edf815be7c7b69dea0030f4b1c90ebce298b8a",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -50,6 +50,15 @@
     "key": "auth.hide_private_from_viewers",
     "kind": "bool",
     "default": false
+   },
+   {
+    "key": "cache.etag.max_mb",
+    "kind": "int",
+    "bounds": [
+     0,
+     1024
+    ],
+    "default": 40
    },
    {
     "key": "cache.etag.save_every_s",
