@@ -2419,14 +2419,15 @@ def _feed_alerts(config, data, diagnose=True):
             sections = (sections or "") + lessons.brief_section(config)      # the lessons that apply now travel in the brief an AI reads
         except Exception as error:   # noqa: BLE001 - the lessons never stop the feed
             degraded.note("lessons.apply", error)
-        result = ai_alerts.update(config, red_rows(data), runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra,
+        red = red_rows(data)      # once: each reading builds a whole picture of the sentinel
+        result = ai_alerts.update(config, red, runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra,
                                   status=f"running, cycle complete ({len(data.get('repos') or [])} repositories read)")
     try:      # --demo writes nothing: no book and no ai/LESSONS.md in the folder it runs from
         from github_actions_monitor.integrations import lessons
         if DEMO["on"]:
             pass
         elif result["opened"]:
-            lessons.record(config, result["opened"], {(r.get("repo"), r.get("workflow")): r.get("sha") for r in red_rows(data) if r.get("sha")})      # a failure that opens goes into the book (local file)
+            lessons.record(config, result["opened"], {(r.get("repo"), r.get("workflow")): r.get("sha") for r in red if r.get("sha")})      # a failure that opens goes into the book (local file)
         if not DEMO["on"]:
             lessons.write_markdown(config, force=bool(result["opened"] or result["resolved"]))
     except Exception as error:   # noqa: BLE001 - the book never stops the feed
@@ -2467,6 +2468,15 @@ def notice_ai(config, alert):
         degraded.note("ai_alerts.hook", error)
 
 
+UPKEEP_READS = ("finops", "runner_model", "runners", "runner_workflows", "orgs", "pool", "reports", "mirror")      # the optional steps that read GitHub
+
+
+def upkeep_budget(config):
+    """Seconds the optional reads that follow a cycle may take before the rest wait for the next one: a third of the time the watchdog gives a whole cycle."""
+    limit = watchdog_limit(config)
+    return limit / 3 if limit else 200
+
+
 def maintain_extras(config, data):
     """The opt-in features that run after a cycle (each is OFF by default and costs nothing while off): exact costs, the local mirror of artifacts and the OpenTelemetry export."""
     if data.get("loading") or data["offline"]["offline"]:
@@ -2474,6 +2484,8 @@ def maintain_extras(config, data):
         return
     remaining = (data.get("rate") or {}).get("remaining")
     spare = remaining is None or remaining > 2 * config.get("min_rate_remaining", 800)
+    deadline = time.monotonic() + upkeep_budget(config)      # with GitHub slow, the optional reads one after another outlasted the watchdog
+    over = lambda: time.monotonic() >= deadline   # noqa: E731
     for name, job in (("ai_alerts", lambda: feed_alerts(config, data)),
                       ("finops", lambda: spare and read_costs(config, data)),
                       ("runner_model", lambda: spare and read_runner_jobs(config, data)),
@@ -2482,9 +2494,11 @@ def maintain_extras(config, data):
                       ("orgs", lambda: spare and read_extra_lists(config)),
                       ("pool", lambda: spare and refresh_pool_status()),
                       ("reports", lambda: spare and __import__("github_actions_monitor.integrations.reports", fromlist=["_"]).cycle(config, toolconfig.github_owner(config), list(data.get("repos") or []), source_runs(config, data),
-                                                                                                                                  lambda endpoint: gh_read(endpoint, retries=0))),
-                      ("mirror", lambda: spare and __import__("github_actions_monitor.integrations.mirror", fromlist=["_"]).cycle(config, source_runs(config, data), toolconfig.github_owner(config), lambda e: gh_read(e, retries=0), download_artifact)),
+                                                                                                                                  lambda endpoint: gh_read(endpoint, retries=0), stop=over)),
+                      ("mirror", lambda: spare and __import__("github_actions_monitor.integrations.mirror", fromlist=["_"]).cycle(config, source_runs(config, data), toolconfig.github_owner(config), lambda e: gh_read(e, retries=0), download_artifact, stop=over)),
                       ("otlp", lambda: __import__("github_actions_monitor.integrations.otlp", fromlist=["_"]).export(config, data, TOOL_VERSION))):
+        if name in UPKEEP_READS and over():
+            continue      # the time of this cycle for the optional reads is used up: they are read in the next one
         try:
             job()
             if name == "ai_alerts":
@@ -3085,9 +3099,14 @@ def watchdog_once(config):
 
 
 def watchdog_loop(config, every=30):
+    last = WATCH.clock()
     while True:
         time.sleep(every)
         try:
+            now = WATCH.clock()
+            slept, last = cycle_watch.forgive_sleep(WATCH, last, every, now), now
+            if slept:
+                degraded_line(f"watchdog: the computer was asleep for {slept}s, not counted in the cycle")
             watchdog_once(config)
         except Exception as error:   # noqa: BLE001 - the watchdog never stops
             degraded.note("loop.watchdog", error)

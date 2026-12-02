@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "0a692d9a237c12dabb40ce0f829e39c949944bbbd860e10cd573d37cc3c58efc",
+ "digest": "b9c63cd85ac2fbe02e5c29196c6d6deb7ff02a8b216cba526e6f94bbbd805405",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -255,6 +255,19 @@
     ]
    },
    {
+    "key": "lint.rules.duplicate_step_id.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.duplicate_step_id.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.env_file_write.enabled",
     "kind": "bool"
    },
@@ -333,6 +346,19 @@
     ]
    },
    {
+    "key": "lint.rules.invalid_cron.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.invalid_cron.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.masked_failure.enabled",
     "kind": "bool"
    },
@@ -390,6 +416,19 @@
    },
    {
     "key": "lint.rules.obfuscated_code.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.outdated_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.outdated_action.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -533,6 +572,45 @@
    },
    {
     "key": "lint.rules.tainted_output.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.typosquat_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.typosquat_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unknown_needs.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unknown_needs.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unknown_step_ref.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unknown_step_ref.severity",
     "kind": "enum",
     "bounds": [
      "info",

@@ -72,6 +72,12 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 - `app_key_in_pr` (`lint.rules.app_key_in_pr.enabled`): la chiave privata di una GitHub App è raggiungibile in un'esecuzione di pull request. Tieni la chiave in un ambiente protetto che le pull request non raggiungono.
 - `sha_without_version` (`lint.rules.sha_without_version.enabled`): un'azione è bloccata su un commit senza nota di versione. Aggiungi la versione come commento dopo lo SHA del commit.
 - `broad_trigger` (`lint.rules.broad_trigger.enabled`): il trigger parte per più eventi del necessario. Limitalo con branches o types.
+- `unknown_needs` (`lint.rules.unknown_needs.enabled`): un job attende o legge un job che non esiste. Indica in needs un job esistente e aggiungi ogni job letto.
+- `unknown_step_ref` (`lint.rules.unknown_step_ref.enabled`): un'espressione legge un passaggio che non è nel job. Assegna quell'id al passaggio o correggi il nome nell'espressione.
+- `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): due passaggi di un job hanno lo stesso id. Assegna a ogni passaggio un id proprio.
+- `invalid_cron` (`lint.rules.invalid_cron.enabled`): una pianificazione che GitHub non può rispettare così com'è scritta. Usa cinque campi validi e lascia almeno cinque minuti tra le esecuzioni.
+- `outdated_action` (`lint.rules.outdated_action.enabled`): un'azione diffusa in una versione che usa un Node ritirato. Passa a una versione principale attuale dell'azione.
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): il proprietario dell'azione differisce di una lettera da uno noto. Controlla il proprietario lettera per lettera prima di fidarti.
 
 ## Regola `container_input_name`: input con trattino in una action di container
 
