@@ -292,7 +292,13 @@ def mark_seen(storage, user, account_ids=None):
 
 
 def digest_message(items, language_title):
-    lines = [f"[{i['level']}] {i['repo'] or '-'}: {i['text']}" for i in items[-30:]]
+    lines, room = [], 1500
+    for item in reversed(items[-30:]):      # the newest first when choosing: what does not fit is the oldest
+        line = f"[{item['level']}] {item['repo'] or '-'}: {item['text']}"[:1500]
+        if len(line) > room:
+            break
+        lines.insert(0, line)
+        room -= len(line) + 1
     first = next((i["url"] for i in reversed(items) if i.get("url")), None)
     worst = max((RANK.get(i["level"], 1) for i in items), default=1)
     return {"title": language_title.format(n=len(items)), "text": "\n".join(lines)[:1500], "url": first, "level": next((k for k, v in RANK.items() if v == worst and k != "critical"), "info"), "repo": ""}

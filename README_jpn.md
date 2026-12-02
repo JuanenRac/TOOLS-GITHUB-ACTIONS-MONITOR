@@ -21,7 +21,8 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6493_passing-brightgreen.svg" alt="6493 tests">
+  <img src="https://img.shields.io/badge/Tests-6500_passing-brightgreen.svg" alt="6500 tests">
+  <img src="https://img.shields.io/badge/Tests-6465_passing-brightgreen.svg" alt="6465 tests">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -52,6 +53,7 @@
 
 - **CI**(オン):実行とワークフローの点検、セキュリティ警告、整理状況、リリース可能な版、署名待ちのビルド。
 - **協働、セキュリティ、サプライチェーン、デリバリー**(それぞれオフ):人の対応が必要な Issue とプルリクエスト。Dependabot、コードとシークレットのスキャン、ブランチ規則([ガイド](monitor/docs/SENTINEL_SECURITY_jpn.md))。固定されていない Action と広すぎる権限([ガイド](monitor/docs/SENTINEL_SUPPLY_jpn.md))。リリースとタグ。読めなかったものは名前を挙げ、正常には数えません。
+- **ワークフローのリンター**: アクションの固定と権限の確認に加え、実際の攻撃に関する任意のルール（有効にするまで各ルールはオフ）。指摘はファイル内で抑止できます（[ガイド](monitor/docs/CONSOLE_TOOLS_jpn.md)）。
 - **アラート一覧は 1 つ**。発生元で絞り込め、ミュートは自動で解除されます。
 - **外部 CI**(オフ、読み取り専用):Buildbot、GitLab CI、Jenkins、Azure Pipelines。模擬サーバーでのみテスト済み。Jenkins と Azure は実験的で専用のスイッチがあります([ガイド](monitor/docs/EXTERNAL_CI_jpn.md))。
 - **セキュリティ態勢**(オフ、読み取り専用):リポジトリと組織の保護状況を OWASP と CIS に対応付けます。認証ではありません。組織の点検は作り物の応答でのみテスト済み([ガイド](monitor/docs/POSTURE_jpn.md))。
@@ -141,7 +143,7 @@
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テストメソッド 6493 件(`python -m unittest discover -s monitor/tests`) |
+| **テスト** | テストメソッド 6500 件(`python -m unittest discover -s monitor/tests`) |
 | **設定** | 設定 1148 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
