@@ -1675,10 +1675,17 @@ function sentOff(k){
   const key=k==="sci"?"sentinel.enabled":(k==="scol"?"sentinels.collab.enabled":(k==="sdel"?"sentinels.delivery.enabled":(k==="ssup"?"sentinels.supply.enabled":"sentinels.security.enabled")));
   return `<div class="mut" role="status">${esc(T("ui.sentinel_off"))} <button type="button" data-sent-switch="${key}">${esc(T("ui.sentinel_off_go"))}</button></div>`
 }
+var SECCHK="";      // what the last "check now" of the security panel answered
+function secCheckBar(){const at=((SECUR||{}).status||{}).alerts_read_at;
+  return `<p><button type="button" data-seccheck="1">${esc(T("ui.sec_check"))}</button> <span class="mut">${at?esc(T("ui.sec_read_at",{at:new Date(at).toLocaleString()})):""}</span> <span role="status">${esc(SECCHK)}</span></p>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-seccheck]");if(!b)return;b.disabled=true;
+  try{const j=await advPost("/api/sentinel/security/check",{});SECCHK=j.ok?T("ui.sec_check_ok",{n:j.repos,failed:j.failed,left:j.left}):T("ui.sec_check_bad_"+(["off","quota","busy","wait"].includes(j.status)?j.status:"error"))}
+  catch(err){SECCHK=T("ui.sec_check_bad_error")}
+  await sentTick()});
 function renderSentOthers(){
   const col=sentIsOn("scol"),sec=sentIsOn("ssec");
   $("s-details-collab").innerHTML=COLLAB===null&&!SENT?'<span class="mut">\u2013</span>':(col?spPanel("scol",COLLAB,"ui.collab_off","ui.collab_none"):sentOff("scol"));
-  $("s-details-sec").innerHTML=SECUR===null&&!SENT?'<span class="mut">\u2013</span>':(sec?spPanel("ssec",SECUR,"ui.sec_off","ui.sec_none"):sentOff("ssec"));
+  $("s-details-sec").innerHTML=SECUR===null&&!SENT?'<span class="mut">\u2013</span>':(sec?secCheckBar()+spPanel("ssec",SECUR,"ui.sec_off","ui.sec_none"):sentOff("ssec"));
   const dl=sentIsOn("sdel"),sp=sentIsOn("ssup");
   $("s-details-del").innerHTML=SDEL===null&&!SENT?'<span class="mut">\u2013</span>':(dl?spPanel("sdel",SDEL,"ui.sdel_off","ui.sdel_none"):sentOff("sdel"));
   $("s-details-sup").innerHTML=SSUP===null&&!SENT?'<span class="mut">\u2013</span>':(sp?spPanel("ssup",SSUP,"ui.ssup_off","ui.ssup_none"):sentOff("ssup"));
