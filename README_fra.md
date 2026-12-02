@@ -21,11 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-<<<<<<< HEAD
   <img src="https://img.shields.io/badge/Tests-6469_passing-brightgreen.svg" alt="6469 tests">
-=======
-  <img src="https://img.shields.io/badge/Tests-6458_passing-brightgreen.svg" alt="6458 tests">
->>>>>>> origin/release-2.2.3
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
