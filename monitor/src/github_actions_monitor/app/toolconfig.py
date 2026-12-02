@@ -35,6 +35,7 @@ _lock = threading.Lock()
 _owner = {"pinned": None, "lookup": None}
 _ecosystems_override = {"value": None}
 _raw_cache = {"at": 0.0, "value": {}}
+_table_cache = {}      # path of the ecosystem file -> (its stamp, its "ecosystems" block)
 
 
 def raw_config():
@@ -167,6 +168,22 @@ def profiles_path(config=None):
     return _data_path("MONITOR_PROFILES_FILE", "profiles_file", DEFAULT_PROFILES_FILE, config)
 
 
+def _ecosystem_block(path):
+    """The "ecosystems" block of the file, read again only when the file changed: the name of the ecosystem of every repository is asked on every picture of the page."""
+    path = shipped_example(_anchor(Path(path)))
+    try:
+        info = path.stat()
+    except OSError:
+        return None
+    stamp = (info.st_mtime_ns, info.st_size, info.st_ino)
+    kept = _table_cache.get(str(path))
+    if kept and kept[0] == stamp:
+        return kept[1]
+    block = _read_json(path, {}).get("ecosystems")
+    _table_cache[str(path)] = (stamp, block)
+    return block
+
+
 def set_ecosystems(value):
     """Pins the ecosystem table (a dict like the "ecosystems" block of ecosystems.json); None releases it."""
     _ecosystems_override["value"] = value
@@ -179,7 +196,7 @@ def ecosystems(config=None):
     if _ecosystems_override["value"] is not None:
         data = _ecosystems_override["value"]
     else:
-        data = _read_json(_data_path("MONITOR_ECOSYSTEMS_FILE", "ecosystems_file", DEFAULT_ECOSYSTEMS_FILE, config), {}).get("ecosystems")
+        data = _ecosystem_block(_data_path("MONITOR_ECOSYSTEMS_FILE", "ecosystems_file", DEFAULT_ECOSYSTEMS_FILE, config))
     out = {}
     for key, item in (data if isinstance(data, dict) else {}).items():
         if not isinstance(item, dict) or not isinstance(item.get("prefixes"), list):

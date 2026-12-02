@@ -21,7 +21,11 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6460_passing-brightgreen.svg" alt="6460 tests">
+<<<<<<< HEAD
+  <img src="https://img.shields.io/badge/Tests-6469_passing-brightgreen.svg" alt="6469 tests">
+=======
+  <img src="https://img.shields.io/badge/Tests-6458_passing-brightgreen.svg" alt="6458 tests">
+>>>>>>> origin/release-2.2.3
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
@@ -141,7 +145,7 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 | | |
 |---|---|
 | **Maturité** | functional |
-| **Tests** | 6460 méthodes de test (`python -m unittest discover -s monitor/tests`) |
+| **Tests** | 6469 méthodes de test (`python -m unittest discover -s monitor/tests`) |
 | **Réglages** | 1168 réglages, tous avec aide |
 | **Langues** | 8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais) |
 | **Testé dans le CI sur** | ubuntu, windows, Python 3.11, 3.13 |
