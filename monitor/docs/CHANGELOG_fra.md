@@ -125,6 +125,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- En allemand, japonais et chinois, dont les libellés sont plus longs, une fenêtre de bureau de moins de 900 px replie les chiffres de l'en-tête derrière le bouton de la vue téléphone (le panneau des réglages ne mesurait qu'environ 270 px) ; le choix est retenu dans le navigateur et les autres langues ne changent pas.
 - **Le retour en arrière manuel avec une copie incomplète ne s'arrête plus à mi-chemin** : chaque fichier de la copie est vérifié et préparé avant de rien déplacer, la réponse est un retour échoué avec son motif (jamais une exception), l'historique le dit, l'installation reste comme elle était et le moniteur arrêté pour le retour redémarre.
 - La relance automatique des jobs échoués ne garde plus le verrou de son état pendant qu'elle parle à GitHub : le hook d'un runner auto-hébergé attendait ce verrou et pouvait perdre son événement.
 - Le journal d'une étape dans la vue en direct est réservé à un mainteneur ou à un administrateur (il l'était aux administrateurs sans le dire) : toute autre personne lit désormais un texte clair au lieu de « indisponible ».

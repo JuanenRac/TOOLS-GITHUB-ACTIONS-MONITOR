@@ -125,6 +125,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- En alemán, japonés y chino, cuyas etiquetas son más largas, una ventana de escritorio de menos de 900 px pliega las cifras de la cabecera tras el botón de la vista de móvil (el panel de Ajustes quedaba de unos 270 px de alto); la elección se recuerda en el navegador y los demás idiomas no cambian.
 - **Volver atrás a mano con una copia incompleta ya no se queda a medias**: cada fichero de la copia se comprueba y se prepara antes de mover nada, la respuesta es una vuelta fallida con su motivo (nunca una excepción), el historial lo dice, la instalación queda como estaba y el monitor que se paró para la vuelta arranca otra vez.
 - La repetición automática de trabajos fallidos ya no retiene el candado de su estado mientras habla con GitHub: el gancho de un runner autoalojado esperaba ese candado y podía perder su evento.
 - El registro de un paso en la vista en tiempo real es para un mantenedor o un administrador (antes era solo de administradores sin decirlo): cualquier otra persona lee ahora un texto claro en vez de «no disponible».

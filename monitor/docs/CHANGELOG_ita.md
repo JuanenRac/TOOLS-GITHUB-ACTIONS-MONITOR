@@ -125,6 +125,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- In tedesco, giapponese e cinese, con etichette più lunghe, una finestra desktop sotto i 900 px ripiega le cifre dell'intestazione dietro il pulsante della vista telefono (il pannello delle impostazioni restava alto circa 270 px); la scelta resta nel browser e le altre lingue non cambiano.
 - **Il ritorno manuale con una copia incompleta non si ferma più a metà**: ogni file della copia viene controllato e preparato prima di spostare qualsiasi cosa, la risposta è un ritorno fallito con il suo motivo (mai un'eccezione), la cronologia lo riporta, l'installazione resta com'era e il monitor fermato per il ritorno riparte.
 - La riesecuzione automatica dei job falliti non trattiene più il blocco del suo stato mentre parla con GitHub: l'hook di un runner self-hosted aspettava quel blocco e poteva perdere il suo evento.
 - Il log di un passaggio nella vista in tempo reale è per un maintainer o un amministratore (prima era solo per gli amministratori senza dirlo): chiunque altro legge ora un testo chiaro invece di «non disponibile».

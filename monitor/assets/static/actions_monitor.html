@@ -491,9 +491,9 @@ header .tile.wide{min-width:0;grid-column:span 2}
 @media screen and (min-width:701px) and (max-height:600px),screen and (min-width:701px) and (max-width:800px) and (max-height:800px){:root:not(.compact) #cfg-tabs{flex:0 0 auto;max-height:75vh}}
 /* on a phone, upright or sideways, the figures of the header are folded behind one button (ui_extras.js); a wall never folds them */
 #tiles-fold{display:none}
-:root.phone body:not(.kiosk):not(.allmode) #tiles-fold{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;text-align:left}
+:root:is(.phone,.lowfold) body:not(.kiosk):not(.allmode) #tiles-fold{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;text-align:left}
 #tiles-fold::before{content:"\25B8";flex:none}#tiles-fold[aria-expanded=true]::before{content:"\25BE"}
-:root.phone:not(.tiles-open) body:not(.kiosk):not(.allmode) header .tiles{display:none}
+:root:is(.phone,.lowfold):not(.tiles-open) body:not(.kiosk):not(.allmode) header .tiles{display:none}
 .dlg-box{max-height:calc(var(--vvh,100vh) - 28px)}
 #pal-dlg{align-items:flex-start;padding-top:12vh}#pal-dlg .dlg-box{width:min(560px,96vw)}#pal-dlg .dlg-top{display:none}#pal-dlg .dlg-body{padding:12px}
 #pal-q{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit}#pal-list{list-style:none;margin:8px 0 0;padding:0;max-height:50vh;overflow:auto}

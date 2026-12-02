@@ -125,6 +125,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- Auf Deutsch, Japanisch und Chinesisch, deren Beschriftungen länger sind, klappt ein Desktop-Fenster unter 900 px die Zahlen der Kopfzeile hinter der Schaltfläche der Handy-Ansicht ein (das Einstellungsfeld blieb nur etwa 270 px hoch); die Wahl bleibt im Browser gespeichert, die anderen Sprachen ändern sich nicht.
 - **Die manuelle Rückkehr mit einer unvollständigen Kopie bleibt nicht mehr auf halbem Weg stehen**: Jede Datei der Kopie wird geprüft und vorbereitet, bevor etwas verschoben wird; die Antwort ist eine fehlgeschlagene Rückkehr mit Grund (nie eine Ausnahme), der Verlauf nennt sie, die Installation bleibt, wie sie war, und der für die Rückkehr gestoppte Monitor startet wieder.
 - Die automatische Wiederholung fehlgeschlagener Jobs hält die Sperre ihres Zustands nicht mehr, während sie mit GitHub spricht: der Hook eines selbst gehosteten Runners wartete auf diese Sperre und konnte sein Ereignis verlieren.
 - Das Protokoll eines Schritts in der Live-Ansicht ist für Maintainer oder Administratoren (es war ohne Hinweis nur für Administratoren): alle anderen lesen jetzt einen klaren Text statt „nicht verfügbar“.

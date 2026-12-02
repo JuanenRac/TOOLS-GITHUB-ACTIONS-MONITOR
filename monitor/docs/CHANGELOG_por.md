@@ -125,6 +125,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- Em alemão, japonês e chinês, cujas etiquetas são mais longas, uma janela de secretária com menos de 900 px recolhe os números do cabeçalho atrás do botão da vista de telemóvel (o painel de definições ficava com cerca de 270 px de altura); a escolha fica guardada no navegador e os outros idiomas não mudam.
 - **O regresso manual com uma cópia incompleta já não fica a meio**: cada ficheiro da cópia é verificado e preparado antes de mover o que quer que seja, a resposta é um regresso falhado com o seu motivo (nunca uma exceção), o histórico di-lo, a instalação fica como estava e o monitor parado para o regresso arranca de novo.
 - A repetição automática de trabalhos falhados já não retém o bloqueio do seu estado enquanto fala com o GitHub: o gancho de um runner autoalojado esperava esse bloqueio e podia perder o seu evento.
 - O registo de um passo na vista em tempo real é para um responsável ou um administrador (antes era só de administradores sem o dizer): qualquer outra pessoa lê agora um texto claro em vez de «não disponível».
