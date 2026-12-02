@@ -31,6 +31,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 - **Um repositório com um achado volta a ser lido mais cedo** (`sentinel.hygiene_flawed_seconds`, 1800 segundos; 0 = o mesmo tempo de `sentinel.hygiene_seconds`): uma correção da higiene de um repositório (por exemplo, a fixação a um commit completo) vê-se em minutos, não em horas.
 
+- **Linter de workflows: referências, exposição e outros ramos** (tudo desligado): as regras `repo_jacking`, `ref_version_mismatch` e `impostor_commit` consultam o GitHub dentro do limite `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` diz quem pode iniciar o workflow e baixa o que só a equipa alcança; `lint.branches.enabled` lê também os workflows de até `lint.branches.max` ramos do clone local.
+- **Linter de workflows: 6 regras opcionais sobre o que um repositório deixa entrar** (`lint.rules.<rule>.enabled`, todas desligadas): ações fora das suas listas (`lint.actions.allowed`, `lint.actions.forbidden`), caches escritas por execuções com privilégios, definições sem nome, nomes de variáveis construídos em execução, eventos abertos a estranhos com escrita e segredos, e o Dependabot a executar código externo.
 - **Code scanning agrupado por ferramenta** (`sentinels.security.signals.code_scanning.by_tool`, desligado): o aviso diz quantos resultados cada ferramenta gerou, sem chamadas novas.
 - **Linter de workflows: definições estritas** (`lint.strict_config.enabled`, desligado): entradas de segurança mal escritas e padrões inválidos ou descontrolados são nomeados em vez de descartados.
 - **Linter de workflows: porque uma execução não arrancou** (`--startup`): as regras de validade, ativas só nessa chamada, indicam o que leva o GitHub a rejeitar um workflow.

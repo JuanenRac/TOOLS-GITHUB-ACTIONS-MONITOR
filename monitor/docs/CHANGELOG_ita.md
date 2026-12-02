@@ -31,6 +31,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 - **Un repository con un rilievo viene riletto prima** (`sentinel.hygiene_flawed_seconds`, 1800 secondi; 0 = lo stesso tempo di `sentinel.hygiene_seconds`): una correzione dell'igiene di un repository (per esempio il blocco a un commit completo) si vede in minuti, non in ore.
 
+- **Linter dei workflow: riferimenti, esposizione e altri rami** (tutto disattivato): le regole `repo_jacking`, `ref_version_mismatch` e `impostor_commit` interrogano GitHub entro il tetto `lint.maintenance.max_calls_per_tick`; `lint.exposure.enabled` dice chi può avviare il workflow e abbassa ciò che raggiunge solo il team; `lint.branches.enabled` legge anche i workflow di al massimo `lint.branches.max` rami del clone locale.
+- **Linter dei workflow: 6 regole opzionali su ciò che un repository lascia entrare** (`lint.rules.<rule>.enabled`, tutte disattivate): azioni fuori dalle tue liste (`lint.actions.allowed`, `lint.actions.forbidden`), cache scritte da esecuzioni privilegiate, definizioni senza nome, nomi di variabili costruiti a runtime, eventi aperti a estranei con scrittura e segreti, e Dependabot che esegue codice esterno.
 - **Code scanning raggruppato per strumento** (`sentinels.security.signals.code_scanning.by_tool`, spento): l'avviso dice quante segnalazioni ha ogni strumento, senza chiamate in più.
 - **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.

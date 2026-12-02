@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "3a0d33473a69c59babee7fa357331598678a64c14f0135ddac27e31f6fc3c00e",
+ "digest": "5088a49edc85ed253527396e03872d914b6ac43c8eb2ba10bc86c5e136d3f6a6",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -150,11 +150,35 @@
     "default": false
    },
    {
+    "key": "lint.actions.allowed",
+    "kind": "names"
+   },
+   {
+    "key": "lint.actions.forbidden",
+    "kind": "names"
+   },
+   {
     "key": "lint.actions_table.enabled",
     "kind": "bool"
    },
    {
+    "key": "lint.branches.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.branches.max",
+    "kind": "int",
+    "bounds": [
+     1,
+     20
+    ]
+   },
+   {
     "key": "lint.evaluate.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.exposure.enabled",
     "kind": "bool"
    },
    {
@@ -296,6 +320,19 @@
     ]
    },
    {
+    "key": "lint.rules.cache_write_privileged.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.cache_write_privileged.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.checkout_credentials.enabled",
     "kind": "bool"
    },
@@ -361,6 +398,19 @@
     ]
    },
    {
+    "key": "lint.rules.dependabot_exec.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.dependabot_exec.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.deprecated_runner_syntax.enabled",
     "kind": "bool"
    },
@@ -387,11 +437,50 @@
     ]
    },
    {
+    "key": "lint.rules.dynamic_vars.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.dynamic_vars.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.env_file_write.enabled",
     "kind": "bool"
    },
    {
     "key": "lint.rules.env_file_write.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.escalation_pair.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.escalation_pair.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.forbidden_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.forbidden_action.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -444,6 +533,19 @@
    },
    {
     "key": "lint.rules.hidden_unicode.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.impostor_commit.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.impostor_commit.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -626,6 +728,32 @@
    },
    {
     "key": "lint.rules.publish_job.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.ref_version_mismatch.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.ref_version_mismatch.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.repo_jacking.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.repo_jacking.severity",
     "kind": "enum",
     "bounds": [
      "info",
@@ -873,6 +1001,19 @@
    },
    {
     "key": "lint.rules.unmasked_secret.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.unnamed_definition.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.unnamed_definition.severity",
     "kind": "enum",
     "bounds": [
      "info",

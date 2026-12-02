@@ -31,6 +31,8 @@
 
 - **有问题的仓库会更早重新读取** (`sentinel.hygiene_flawed_seconds`，1800 秒；0 = 与 `sentinel.hygiene_seconds` 相同)：仓库卫生问题的修复（例如固定到完整提交）会在几分钟而不是几小时内显现。
 
+- **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
+- **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
 - **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
 - **工作流检查器：严格设置**（`lint.strict_config.enabled`，关闭）：写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 - **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。

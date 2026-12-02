@@ -199,3 +199,25 @@ def behind_note(clone, remote_oid):
     if ok and out.strip() and out.strip() != remote_oid:
         return "clone not fetched: counted from the last fetched main"
     return ""
+
+
+def branch_workflow_texts(clone, most, known):
+    """[(branch, {file name: text})] of the `most` branches of the remote with the newest commits, other than the default one: only the workflow files whose text is not the one of `known`
+    (the default branch). Only what the clone already knows is read (no fetch, no network)."""
+    clone = Path(clone)
+    default = default_ref(clone)[0]
+    ok, listing = _git(clone, "for-each-ref", "--sort=-committerdate", "--format=%(refname:short)", "refs/remotes/origin")
+    refs = [r.strip() for r in listing.split("\n") if r.strip().startswith("origin/") and r.strip() not in (default, "origin/HEAD")] if ok else []
+    out, seen = [], {(name, text) for name, text in known.items()}
+    for ref in refs[:most]:
+        good, files = _git(clone, "ls-tree", "--name-only", ref, ".github/workflows/")
+        texts = {}
+        for path in sorted(p.strip() for p in files.split("\n") if p.strip().endswith((".yml", ".yaml")))[:MAX_WORKFLOWS] if good else ():
+            read, text = _git(clone, "show", f"{ref}:{path}")
+            name, text = path.rsplit("/", 1)[-1], text[:MAX_WORKFLOW_BYTES]
+            if read and (name, text) not in seen:      # the same file in two branches is reported once
+                seen.add((name, text))
+                texts[name] = text
+        if texts:
+            out.append((ref[len("origin/"):], texts))
+    return out

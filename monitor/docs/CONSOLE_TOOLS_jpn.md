@@ -78,6 +78,15 @@
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): リストで許可されていないアクション. 許可されたアクションを使うか、確認のうえ lint.actions.allowed に追加してください。 (`lint.actions.allowed`, `lint.actions.forbidden`)
+- `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): 特権または公開を行う実行がキャッシュに書き込みます. そこではキャッシュを読み取り専用にする (cache-mode: read または lookup-only: true) か、使わないでください。
+- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): 名前のないワークフローまたはジョブ. 何をするかが分かる名前を付けてください。
+- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): 変数名が実行時に組み立てられています. vars を添字で引かず、読む変数を名前で指定してください。
+- `escalation_pair` (`lint.rules.escalation_pair.enabled`): 外部者が起動できるイベントに、書き込み権限と保存済みシークレットが同時にあります. 分割してください。外部向けはシークレットも書き込み権限もなし、特権部分は承認の後にします。
+- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): Dependabot が更新対象パッケージのコードを実行できます. insecure-external-code-execution を deny にしてください。
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): アクションの所有者が存在しないか、リポジトリ名が変わっています. 現在その名前を持つのが誰かを確認し、本来のリポジトリをコミットで固定してください。
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定したコミットがコメントのバージョンと一致しません. そのタグのコミットを固定するか、コメントを直してください。
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定したコミットがタグ・ブランチ先端・既定ブランチのいずれにもありません. フォークにしか存在しない可能性があります。公開されたタグのコミットを固定してください。
 - `lint.scripts.enabled`: `hidden_unicode` がオンのとき、実行されるスクリプトと `.github` 配下のスクリプトも読みます。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：リポジトリのアクションを最新に保つ仕組みがありません。.github/dependabot.yml に github-actions の項目を追加するか、Renovate を使ってください
 - `unknown_key` (`lint.rules.unknown_key.enabled`)：この場所で GitHub が知らないキーがあります。キーの綴りとインデントを確認してください

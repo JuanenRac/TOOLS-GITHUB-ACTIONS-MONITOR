@@ -31,6 +31,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 - **Un dépôt avec un constat est relu plus tôt** (`sentinel.hygiene_flawed_seconds`, 1800 secondes ; 0 = le même délai que `sentinel.hygiene_seconds`) : une correction de l'hygiène d'un dépôt (par exemple l'épinglage à un commit complet) apparaît en minutes, pas en heures.
 
+- **Linter de workflows : références, exposition et autres branches** (tout désactivé) : les règles `repo_jacking`, `ref_version_mismatch` et `impostor_commit` interrogent GitHub dans la limite de `lint.maintenance.max_calls_per_tick` ; `lint.exposure.enabled` dit qui peut lancer le workflow et abaisse ce que seule l'équipe atteint ; `lint.branches.enabled` lit aussi les workflows d'au plus `lint.branches.max` branches du clone local.
+- **Linter de workflows : 6 règles optionnelles sur ce qu'un dépôt laisse entrer** (`lint.rules.<rule>.enabled`, toutes désactivées) : actions hors de vos listes (`lint.actions.allowed`, `lint.actions.forbidden`), caches écrits par des exécutions privilégiées, définitions sans nom, noms de variables construits à l'exécution, événements ouverts aux tiers avec écriture et secrets, et Dependabot exécutant du code externe.
 - **Code scanning groupé par outil** (`sentinels.security.signals.code_scanning.by_tool`, désactivé) : l'alerte indique le nombre de résultats par outil, sans appel supplémentaire.
 - **Linter de workflows : réglages stricts** (`lint.strict_config.enabled`, désactivé) : les entrées de sécurité mal écrites et les motifs invalides ou explosifs sont nommés au lieu d'être écartés.
 - **Linter de workflows : pourquoi une exécution n'a pas démarré** (`--startup`) : les règles de validité, activées pour cet appel, nomment ce qui fait rejeter un workflow.

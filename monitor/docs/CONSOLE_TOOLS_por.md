@@ -78,6 +78,15 @@ Regras opcionais sobre ataques reais, todas desligadas até as ligar no separado
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): um agendamento que o GitHub não consegue cumprir tal como está escrito. Use cinco campos válidos e deixe pelo menos cinco minutos entre execuções.
 - `outdated_action` (`lint.rules.outdated_action.enabled`): uma ação popular numa versão que usa um Node descontinuado. Passe para uma versão principal atual da ação.
 - `typosquat_action` (`lint.rules.typosquat_action.enabled`): o proprietário da ação difere numa letra de um conhecido. Verifique o proprietário letra a letra antes de confiar nele.
+- `forbidden_action` (`lint.rules.forbidden_action.enabled`): uma ação que as suas listas não permitem. Use uma ação permitida ou acrescente-a a lint.actions.allowed depois de a rever. (`lint.actions.allowed`, `lint.actions.forbidden`)
+- `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): uma execução com privilégios ou de publicação escreve na cache. Aí leia apenas a cache (cache-mode: read ou lookup-only: true) ou não a use.
+- `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): um workflow ou uma tarefa sem nome. Dê-lhe um nome que diga o que faz.
+- `dynamic_vars` (`lint.rules.dynamic_vars.enabled`): o nome de uma variável é construído em execução. Indique cada variável lida pelo nome em vez de indexar vars.
+- `escalation_pair` (`lint.rules.escalation_pair.enabled`): um evento que estranhos iniciam, com acesso de escrita e um segredo guardado ao mesmo tempo. Separe: a parte aberta sem segredos nem escrita, a privilegiada atrás de uma aprovação.
+- `dependabot_exec` (`lint.rules.dependabot_exec.enabled`): o Dependabot pode executar código dos pacotes que atualiza. Defina insecure-external-code-execution como deny.
+- `repo_jacking` (`lint.rules.repo_jacking.enabled`): o proprietário da ação já não existe ou o repositório mudou de nome. Verifique quem responde hoje por esse nome e fixe o repositório verdadeiro num commit.
+- `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): o commit fixado não é a versão indicada no comentário. Fixe o commit dessa etiqueta ou corrija o comentário.
+- `impostor_commit` (`lint.rules.impostor_commit.enabled`): o commit fixado não está numa etiqueta, ponta de ramo ou no ramo principal. Pode existir apenas num fork: fixe o commit de uma etiqueta publicada.
 - `lint.scripts.enabled`: com `hidden_unicode` ativa, são lidos também os scripts executados e os de `.github`.
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nada mantém atualizadas as actions do repositório. Adicione uma entrada github-actions em .github/dependabot.yml, ou use o Renovate.
 - `unknown_key` (`lint.rules.unknown_key.enabled`): uma chave que o GitHub não conhece nesse sítio. Verifique a ortografia e a indentação da chave.
