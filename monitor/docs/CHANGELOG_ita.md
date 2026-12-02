@@ -12,6 +12,25 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 ### Aggiunto
 
 - **Una politica rigorosa degli script per la pagina principale** (`listen.script_policy`, disattivata di default): la pagina viene servita con una Content-Security-Policy che consente solo i propri script; attivala, ricarica la pagina e verifica, poi disattivala se qualcosa non funziona.
+- **Code scanning raggruppato per strumento** (`sentinels.security.signals.code_scanning.by_tool`, spento): l'avviso dice quante segnalazioni ha ogni strumento, senza chiamate in più.
+- **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
+- **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.
+- **Linter dei workflow: adattatori opzionali di actionlint, zizmor e shellcheck** (`lint.rules.<tool>.enabled`, spento): solo se installati, senza rete, su file locali.
+- **Linter dei workflow: tabella propria delle action superate** (`lint.actions_table.enabled`, spento; `config/lint_actions.json`).
+- **Linter dei workflow: action composite locali** (`lint.local_actions.enabled`, spento) lette con le stesse regole; i file si distinguono dalle chiavi.
+- **Linter dei workflow: record di ogni action usata** (`--uses`): forma, ref, come è fissata e nota di versione, con i limiti dichiarati.
+- **Linter dei workflow: input delle action** (`lint.rules.unknown_with.enabled`, spento): `with:` è confrontato con l'action.yml delle action locali; con `--check-with` il comando legge anche quello di terzi (al massimo 20 chiamate).
+- **Linter dei workflow: workflow riutilizzabili** (`lint.rules.<rule>.enabled`, spento): il chiamante rispetto a quanto dichiara il chiamato, e input o segreti letti senza dichiarazione.
+- **Linter dei workflow: tre domande per job** (`--questions`): chi può avviarlo, di chi prende il contenuto e se gira, ciascuna provata, presunta o ignota.
+- **Linter dei workflow: sbarramenti** (`lint.simulate.enabled`, spento): l'`if:` di ogni job è calcolato per un estraneo e le segnalazioni dietro uno sbarramento provato sono solo informative.
+- **Linter dei workflow: percorsi di attacco** (`lint.rules.attack_path.enabled`, spento): ingresso, percorso e portata nello stesso job, con punteggio e marcati come provato, presunto o ignoto.
+- **Linter dei workflow: job irraggiungibili** (`lint.rules.unreachable_job.enabled`, spento): una condizione falsa per ogni evento, o un job che attende uno mai eseguito.
+- **Linter dei workflow: valutatore statico** (`lint.evaluate.enabled`, spento): condizioni e valori di matrice scritti nel file eliminano le iniezioni impossibili.
+- **Linter dei workflow: contesti e funzioni per chiave** (`lint.rules.<rule>.enabled`, spento). Le tabelle sono datate: un anno dopo queste segnalazioni sono solo informative.
+- **Linter dei workflow: il proprio action.yml** (`lint.rules.action_metadata.enabled`, spento): name o description mancanti, runtime ritirato, passo run composito senza shell.
+- **Linter dei workflow: struttura del file** (`lint.rules.<rule>.enabled`, spento): chiavi sconosciute, matrici non espandibili e filtri di ramo o percorso che non possono corrispondere.
+- **Linter dei workflow: action senza aggiornamenti** (`lint.rules.no_actions_updates.enabled`, spento): un repository che usa action senza voce Dependabot per github-actions né Renovate.
+- **Linter dei workflow: caratteri nascosti negli script** (`lint.scripts.enabled`, spento): la regola `hidden_unicode` legge anche gli script eseguiti dai workflow.
 - **Linter dei workflow: una riga di migliaia di spazi non richiede più secondi.** La ricerca di `uses:` (e di `cron:` nei controlli di superficie) tornava indietro in modo quadratico; trovata dal nuovo fuzzing, ora è lineare.
 - **Fuzzing del lettore di workflow.** `tools/fuzz_lint.py` dà al lettore byte strani, annidamento profondo, righe enormi e ancore che si puntano a vicenda, con seed fisso (stessi numeri, stessi input) e limite di tempo, e verifica che ogni risultato mantenga la forma. Include il punto di ingresso per un fuzzer guidato dalla copertura (`fuzz_one`) e i file ClusterFuzzLite; il workflow per le pull request non è ancora aggiunto.
 - **La risposta dell'IA prima del suo ragionamento** (`ai.answer_first`, spento). Un modello che scrive il ragionamento mostra prima la risposta e poi il ragionamento, abbreviato; il verdetto di un avviso CodeQL è letto solo dalla prima riga. Ogni risposta ha un `finding_id` fatto dalla domanda e dai dati puliti, mai da ciò che ha scritto il modello.

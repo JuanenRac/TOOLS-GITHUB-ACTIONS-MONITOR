@@ -65,6 +65,9 @@ import sys
 from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
+from github_actions_monitor.integrations import action_health, external_linters  # noqa: E402
+from github_actions_monitor.util import paths  # noqa: E402
+from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_uses, lint_validity  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_custom, lint_decision, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
@@ -117,6 +120,11 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
+def _on(user, key):
+    block = user.get(key)
+    return isinstance(block, dict) and block.get("enabled") is True
+
+
 def settings(config):
     """`lint` of the configuration: {"enabled", "refresh_seconds", "rules": {rule: {"enabled", "severity"}}}, merged over the defaults."""
     out = {"enabled": True, "refresh_seconds": 3600, "in_report": True, "ignore": [], "rules": {r: {"enabled": r not in OPTIONAL, "severity": DEFAULT_SEVERITY[r]} for r in RULES},
@@ -141,6 +149,16 @@ def settings(config):
             if isinstance(value, int) and not isinstance(value, bool) and ranges[key][0] <= value <= ranges[key][1]:
                 out[block][key] = value
     out["maintenance"] = action_health.settings(user.get("maintenance"))
+    if _on(user, "evaluate"):
+        out["rules"]["_evaluate"] = True
+    if _on(user, "simulate"):
+        out["rules"]["_simulate"] = True
+    if _on(user, "local_actions"):
+        out["rules"]["_local_actions"] = True
+    if _on(user, "actions_table"):
+        out["rules"]["_actions"] = lint_validity.user_table(paths.folder("config") / "lint_actions.json")
+    if _on(user, "scripts"):
+        out["rules"]["_scripts"] = True
     if isinstance(user.get("own_owners"), list):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
@@ -290,7 +308,14 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             add("no_timeout", start, job, end_line=block_end(lines, start))
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
-    lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
+    lint_schema.scan(lines, add, {rule for rule in lint_schema.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_places.scan(lines, add, {rule for rule in lint_places.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    if rules.get("_evaluate"):
+        found = lint_expr.prune(found, lines)
+    lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    if rules.get("_simulate"):
+        found = lint_reach.behind_gates(found, lines)
     if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):
         lint_custom.scan(lines, add, rules["_custom"])
     if context:      # only when a report or a trigger class is asked for: the shape of a finding does not change otherwise
@@ -430,6 +455,19 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
             continue
         label = str(file.relative_to(root)).replace("\\", "/") if root and Path(root) in file.parents else file.name
         out += lint_text(text, label, rules, maintenance)
+    base = repo_root(path, root)
+    if base is not None and workflow_files(path):
+        texts = {file.name: _read_inside(base, ".github/workflows/" + file.name) or "" for file in workflow_files(path)}
+        out += lint_project.scan(texts, lambda name: _read_inside(base, name), rules or settings(None)["rules"], (rules or {}).get("_with_reader"))
+    if base is not None and (rules or {}).get("_local_actions"):
+        out += lint_project.composite_findings(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules))
+    if base is not None and (rules or {}).get("_scripts"):
+        under = sorted(p.relative_to(base).as_posix() for p in (base / ".github").rglob("*") if p.suffix in lint_scripts.SUFFIXES and p.is_file())[:lint_scripts.MAX_FILES]
+        out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules), under)
+    if any(((rules or {}).get(tool) or {}).get("enabled", False) for tool in external_linters.RULES):
+        extra, failed = external_linters.scan(workflow_files(path), rules)
+        out += extra
+        problems += [(tool, "not_run") for tool in failed]      # a tool that is on and did not run is never a clean file
     cfg = (rules or {}).get("container_input_name") or {}
     if cfg.get("enabled", False):      # optional: the action and its scripts are read only when the rule is on
         action = action_files(root or path)
@@ -439,6 +477,28 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
                 traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
             out += lint_model.seal(traps)
     return out, problems
+
+
+def repo_root(path, root=None):
+    """The folder of the repository a linted path belongs to, or None when it cannot be told."""
+    if root:
+        return Path(root)
+    path = Path(path).resolve()
+    for folder in (path, *path.parents):
+        if (folder / ".github").is_dir() or (folder / ".git").exists():
+            return folder
+    return None
+
+
+def _read_inside(base, name):
+    """The text of a file of the repository, or None; a path (or a link) that leaves the folder is never read."""
+    try:
+        target = (base / name).resolve()
+        target.relative_to(base.resolve())
+        with open(target, "r", encoding="utf-8", errors="replace") as handle:
+            return handle.read(MAX_TEXT)
+    except (OSError, ValueError):
+        return None
 
 
 def lint_path(path, rules=None, root=None, maintenance=None):
@@ -462,17 +522,24 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
         if not (clone / ".github" / "workflows").is_dir() and not (clone / ".git").exists():
             continue
         texts, _note = mainsource.workflow_texts(clone)      # the default branch of the remote, not the working tree: a clone on an old branch is judged by what main says
-        found = _lint_repo(repo, texts, rules, ignore, maintenance)
+        found = _lint_repo(repo, texts, rules, ignore, maintenance, lambda name, at=clone: mainsource.read_file(at, name)[0])
         if found:
             result[repo] = found
     return result
 
 
-def _lint_repo(repo, texts, rules, ignore, maintenance):
+def _lint_repo(repo, texts, rules, ignore, maintenance, read=None):
     """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
     mine = lint_policy.rules_for(rules, repo)
     never = (mine or {}).get("_never") or ()
-    return [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance) if f["rule"] in never or (not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f))]
+    found = [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance)]
+    if read is not None and texts:
+        found += lint_project.scan(texts, read, mine or settings(None)["rules"])
+    if read is not None and (mine or {}).get("_local_actions"):
+        found += lint_project.composite_findings(texts, read, lambda text, name: lint_text(text, name, mine))
+    if read is not None and (mine or {}).get("_scripts"):
+        found += lint_scripts.scan(texts, read, lambda text, name: lint_text(text, name, mine))
+    return [f for f in found if f["rule"] in never or (not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f))]
 
 
 def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
@@ -513,7 +580,7 @@ def lint_remote_status(name, read=None, anon=False, config=None, maintenance=Non
     if reason:
         print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
         return [], reason
-    return lint_remote(reader, [repo], rules, maintenance=maintenance).get(repo, []), None
+    return lint_remote(reader, [repo], rules=rules, maintenance=maintenance).get(repo, []), None
 
 
 def anonymous_allowed(config):
@@ -575,10 +642,72 @@ def _say_maintenance(summary):
     print(i18n.t("lint.maintenance_summary", n=summary["checked"], archived=summary["archived"], inactive=summary["inactive"]), file=sys.stderr)
 
 
+def show_questions(paths, as_json=False):
+    """Prints who can start each job, whose content it takes and whether it runs (`security/lint_reach.questions`)."""
+    rows = []
+    for path in paths:
+        for file in workflow_files(path):
+            try:
+                with open(file, "r", encoding="utf-8", errors="replace") as handle:
+                    rows += [{"file": file.name, **row} for row in lint_reach.questions(handle.read(MAX_TEXT))]
+            except OSError as error:
+                print(i18n.t("lint.path_unread", name=str(file), reason=type(error).__name__), file=sys.stderr)
+    if as_json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+    else:
+        for row in rows:
+            said = {key: "%s (%s)" % (row[key]["answer"], row[key]["certainty"]) for key in ("gate", "content", "runs")}
+            print(row["file"] + ": " + i18n.t("lint.question_row", job=row["job"], line=row["line"], **said))
+    return 0 if rows else EXIT_NOT_READ
+
+
+def show_uses(paths, as_json=False):
+    """Prints the record of every `uses:` of the workflow files and of the composite actions of the repository."""
+    rows = []
+    for path in paths:
+        base = repo_root(path)
+        files = [(".github/workflows/" + f.name, f) for f in workflow_files(path)]
+        if base is not None:
+            files += [(f.relative_to(base).as_posix(), f) for f in sorted(base.glob(".github/actions/*/action.y*ml")) + sorted(base.glob("action.y*ml"))]
+        for label, file in files:
+            try:
+                with open(file, "r", encoding="utf-8", errors="replace") as handle:
+                    rows += lint_uses.records(handle.read(MAX_TEXT), label)
+            except OSError as error:
+                print(i18n.t("lint.path_unread", name=str(file), reason=type(error).__name__), file=sys.stderr)
+    if as_json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+    else:
+        for row in rows:
+            print("%s:%d: %s %s %s %s" % (row["file"], row["line"], row["form"], row["uses"], row["ref_kind"], row["version_note"]))
+    return 0 if rows else EXIT_NOT_READ
+
+
+STARTUP_RULES = ("unknown_needs", "duplicate_step_id", "invalid_cron", "unknown_key", "invalid_matrix", "invalid_glob", "context_unavailable", "unknown_function", "reusable_call")
+
+
+def startup_rules(rules=None):
+    """The rules that explain a run GitHub did not start (STARTUP_FAILURE): every validity rule on, every other one off."""
+    rules = dict(rules or settings(None)["rules"])
+    for name in RULES:
+        rules[name] = {**rules[name], "enabled": name in STARTUP_RULES}
+    return rules
+
+
+def strict_problems(config):
+    """With `lint.strict_config.enabled`, the entries of the settings that are not applied; [] when it is off."""
+    block = (config or {}).get("lint") if isinstance((config or {}).get("lint"), dict) else {}
+    return config_guard.lint_problems(config, IGNORE_PATTERN_RE.match, OWNER_RE.match) if _on(block, "strict_config") else []
+
+
 def main(argv=None):
     i18n.cli_language()
     ap = argparse.ArgumentParser(description=i18n.t("lint.description"))
     ap.add_argument("paths", nargs="*", help=i18n.t("lint.help_paths"))
+    ap.add_argument("--questions", action="store_true", help=i18n.t("lint.help_questions"))
+    ap.add_argument("--check-with", action="store_true", help=i18n.t("lint.help_check_with"))
+    ap.add_argument("--uses", action="store_true", help=i18n.t("lint.help_uses"))
+    ap.add_argument("--startup", action="store_true", help=i18n.t("lint.help_startup"))
     ap.add_argument("--json", action="store_true", help=i18n.t("lint.help_json"))
     ap.add_argument("--details", action="store_true", help=i18n.t("lint.help_details"))
     ap.add_argument("--fail-on", choices=SEVERITIES, default="bad", help=i18n.t("lint.help_fail_on"))
@@ -619,6 +748,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
+    if args.questions:      # read-only and local: the three questions of every job, nothing is judged
+        return show_questions(args.paths or ["."], args.json)
+    if args.uses:
+        return show_uses(args.paths or ["."], args.json)
     specs = [lint_ignore.parse(text) for text in args.ignore]
     wrong = [text for text, spec in zip(args.ignore, specs) if spec is None] + [text for text in args.exclude_message if lint_safe.regex_problem(text)]
     if wrong:      # a filter that is not understood never runs half
@@ -673,6 +806,18 @@ def main(argv=None):
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
+    if args.check_with:      # asked on purpose: the action.yml of third-party actions is read through `gh`, capped, and kept when it is at a commit
+        from github_actions_monitor.integrations import action_inputs
+        rules = rules or settings(None)["rules"]
+        rules["unknown_with"]["enabled"] = True
+        rules["_with_reader"] = action_inputs.Reader(_gh_json).text
+    if args.startup:
+        rules = startup_rules(rules)
+    from github_actions_monitor.app import toolconfig as _toolconfig
+    wrong = strict_problems(_toolconfig.raw_config())
+    for key, entry, why in wrong:
+        print(i18n.t("lint.config_problem", key=key, entry=entry, why=why), file=sys.stderr)
+    unread += len(wrong)      # a setting that is not applied never reads as a clean run
     if args.trigger_class or args.report:
         rules = rules or settings(None)["rules"]
         rules["_context"] = True

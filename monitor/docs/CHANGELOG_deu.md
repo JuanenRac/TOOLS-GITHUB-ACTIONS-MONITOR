@@ -12,6 +12,25 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 ### Hinzugefügt
 
 - **Eine strenge Skript-Richtlinie für die Hauptseite** (`listen.script_policy`, standardmäßig aus): die Seite wird mit einer Content-Security-Policy ausgeliefert, die nur eigene Skripte laufen lässt; einschalten, Seite neu laden und prüfen, bei Problemen wieder ausschalten.
+- **Code Scanning nach Werkzeug gruppiert** (`sentinels.security.signals.code_scanning.by_tool`, aus): die Meldung nennt die Befunde je Werkzeug, ohne weitere Aufrufe.
+- **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
+- **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.
+- **Workflow-Linter: optionale Adapter für actionlint, zizmor und shellcheck** (`lint.rules.<tool>.enabled`, aus): nur wenn installiert, offline, auf lokalen Dateien.
+- **Workflow-Linter: eigene Tabelle veralteter Actions** (`lint.actions_table.enabled`, aus; `config/lint_actions.json`).
+- **Workflow-Linter: lokale Composite-Actions** (`lint.local_actions.enabled`, aus) werden mit denselben Regeln gelesen; Dateien werden an ihren Schlüsseln unterschieden.
+- **Workflow-Linter: Datensatz je genutzter Action** (`--uses`): Form, Ref, Fixierung und Versionshinweis, mit beschriebenen Grenzen.
+- **Workflow-Linter: Eingaben von Actions** (`lint.rules.unknown_with.enabled`, aus): `with:` wird gegen die action.yml lokaler Actions geprüft; mit `--check-with` liest der Befehl auch die fremder Actions (höchstens 20 Aufrufe).
+- **Workflow-Linter: wiederverwendbare Workflows** (`lint.rules.<rule>.enabled`, aus): Aufrufer gegen die Deklaration der aufgerufenen Datei sowie nicht deklarierte Eingaben oder Secrets.
+- **Workflow-Linter: drei Fragen je Job** (`--questions`): wer ihn starten kann, wessen Inhalt er nimmt und ob er läuft, jeweils belegt, angenommen oder unbekannt.
+- **Workflow-Linter: Schranken** (`lint.simulate.enabled`, aus): das `if:` jedes Jobs wird für Außenstehende berechnet; Befunde hinter einer belegten Schranke informieren nur.
+- **Workflow-Linter: Angriffspfade** (`lint.rules.attack_path.enabled`, aus): Einstieg, Weg und Reichweite im selben Job, bewertet und als belegt, angenommen oder unbekannt markiert.
+- **Workflow-Linter: unerreichbare Jobs** (`lint.rules.unreachable_job.enabled`, aus): eine für jedes Ereignis falsche Bedingung oder das Warten auf einen Job, der nie läuft.
+- **Workflow-Linter: statische Auswertung** (`lint.evaluate.enabled`, aus): in der Datei geschriebene Bedingungen und Matrixwerte entfernen unmögliche Injektionsbefunde.
+- **Workflow-Linter: Kontexte und Funktionen je Schlüssel** (`lint.rules.<rule>.enabled`, aus). Die Tabellen sind datiert: ein Jahr später informieren diese Befunde nur noch.
+- **Workflow-Linter: die eigene action.yml** (`lint.rules.action_metadata.enabled`, aus): fehlender name oder description, ausgemusterte Laufzeit, Composite-run-Schritt ohne shell.
+- **Workflow-Linter: Aufbau der Datei** (`lint.rules.<rule>.enabled`, aus): unbekannte Schlüssel, nicht auflösbare Matrizen und Branch- oder Pfadfilter, die nicht greifen können.
+- **Workflow-Linter: fehlende Action-Updates** (`lint.rules.no_actions_updates.enabled`, aus): ein Repository, das Actions nutzt und weder einen Dependabot-Eintrag für github-actions noch Renovate hat.
+- **Workflow-Linter: versteckte Zeichen in Skripten** (`lint.scripts.enabled`, aus): die Regel `hidden_unicode` liest auch die Skripte, die die Workflows ausführen.
 - **Workflow-Linter: eine Zeile mit tausenden Leerzeichen braucht keine Sekunden mehr.** Die Suche nach `uses:` (und `cron:` in den Oberflächenprüfungen) lief quadratisch zurück; vom neuen Fuzzing gefunden, jetzt linear.
 - **Fuzzing des Workflow-Lesers.** `tools/fuzz_lint.py` füttert den Leser mit seltsamen Bytes, tiefer Verschachtelung, riesigen Zeilen und sich gegenseitig verweisenden Ankern, mit festem Seed (gleiche Zahlen, gleiche Eingaben) und Zeitlimit, und prüft, dass jeder Befund seine Form behält. Enthalten sind der Einstiegspunkt für einen abdeckungsgesteuerten Fuzzer (`fuzz_one`) und die ClusterFuzzLite-Dateien; der Workflow für Pull Requests folgt noch.
 - **Die Antwort der KI vor ihrer Begründung** (`ai.answer_first`, aus). Ein Modell, das seine Begründung schreibt, zeigt zuerst die Antwort und danach die gekürzte Begründung; das Urteil einer CodeQL-Meldung wird nur aus der ersten Zeile gelesen. Jede Antwort trägt eine `finding_id` aus Frage und bereinigten Daten, nie aus dem Text des Modells.
