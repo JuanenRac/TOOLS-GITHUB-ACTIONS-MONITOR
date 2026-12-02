@@ -84,6 +84,12 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 ### Corrigido
 
 - **O regresso manual com uma cópia incompleta já não fica a meio**: cada ficheiro da cópia é verificado e preparado antes de mover o que quer que seja, a resposta é um regresso falhado com o seu motivo (nunca uma exceção), o histórico di-lo, a instalação fica como estava e o monitor parado para o regresso arranca de novo.
+- A repetição automática de trabalhos falhados já não retém o bloqueio do seu estado enquanto fala com o GitHub: o gancho de um runner autoalojado esperava esse bloqueio e podia perder o seu evento.
+- O registo de um passo na vista em tempo real é para um responsável ou um administrador (antes era só de administradores sem o dizer): qualquer outra pessoa lê agora um texto claro em vez de «não disponível».
+- Uma linha muito longa de espaços já não bloqueia a leitura das linhas `uses:`, `run:` e `cron:` (20 000 espaços demoravam cerca de dois segundos; agora um milissegundo).
+- A cache de artefactos esquece, e nunca apaga, uma entrada do seu índice cujo caminho sai da sua pasta.
+- A unidade do systemd só abre a rede e os seus sockets locais, permite as chamadas de um serviço normal, esconde os processos alheios, o relógio, o registo do núcleo e o escalonamento em tempo real, e cria ficheiros só para o seu utilizador; o ficheiro Compose indica fixar a imagem de um servidor por versão e resumo.
+- O atualizador autónomo pode terminar uma chave de versão para uma rotação (um dia de caducidade ou uma revogação); nenhuma chave termina por predefinição e um teste mantém-no igual ao porta-chaves do produto.
 - Uma cópia de segurança de uma só conta já não ocupa o lugar de uma completa: tem o seu próprio nome e a sua própria rotação e não fica registada como a cópia da instalação (a purga e as verificações continuam a pedir uma cópia completa).
 - As mensagens enviadas por ntfy, Teams e correio eletrónico mantêm as linhas, e um resumo que não cabe conserva os alertas mais recentes em vez dos mais antigos.
 - Uma falha no registo de ações exportado é contada uma única vez, e não em cada passagem enquanto o destino está em baixo.

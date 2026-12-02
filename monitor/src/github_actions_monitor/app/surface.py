@@ -165,6 +165,7 @@ def age_days(text, now):
 
 # ---------- local files: workflow YAML as text ----------
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^\s'\"#]+)", re.M)
+CRON = re.compile(r"^[ \t]*(?:-[ \t]*)?cron:\s*['\"]?([^'\"#\n]+?)['\"]?\s*(?:#.*)?$", re.M)
 CRON = re.compile(r"^\s*(?:-\s*)?cron:\s*['\"]?([^'\"#\n]+?)['\"]?\s*(?:#.*)?$", re.M)
 WRITE_ALL = re.compile(r"^\s*permissions:\s*write-all\b", re.M)
 PRT = re.compile(r"(?m)^\s*pull_request_target\s*:|^\s*on:\s*\[[^\]]*pull_request_target|^\s*-\s*pull_request_target\b")

@@ -34,7 +34,7 @@
 
 リリースには zip のほかに `monitor_updater.py`、2 種類の部品表（CycloneDX の `github_actions_monitor.cdx.json` と SPDX の `github_actions_monitor.spdx.json`）、各ファイルの署名、そして GitHub によるビルドの証明（アテステーション）があり、`gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR --signer-workflow JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml --source-ref refs/heads/main` で確認できます。署名は鍵の保持者を、アテステーションはファイルをビルドしたワークフローを証明します。両者は別々の確認です。
 
-**鍵のローテーション。** 新しい鍵は、重複期間中に新旧両方を持つリリースで配布されます。信頼しなくなった鍵は後のリリースで削除（または失効扱い）します。cosign バンドル（`github_actions_monitor.zip.cosign.bundle`）はワークフローの鍵なし署名の記録で、`cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` で確認します。
+**鍵のローテーション。** 新しい鍵は、重複期間中に新旧両方を持つリリースで配布されます。信頼しなくなった鍵は後のリリースで削除（または失効扱い）します。単体の `monitor_updater.py` も鍵を終了できます。表 `RELEASE_KEY_LIMITS` には、公開鍵ごとに `expires` の日付（その日全体が有効）または `revoked` を、その鍵を退役させるリリースが書き込みます。表にない鍵は決して終了せず、テストがこの表を製品のキーリングと同一に保ちます。cosign バンドル（`github_actions_monitor.zip.cosign.bundle`）はワークフローの鍵なし署名の記録で、`cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` で確認します。
 
 ## 新しいバージョンの通知とコマンド
 

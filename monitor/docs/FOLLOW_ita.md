@@ -23,7 +23,7 @@ Si mette in pausa da sé: quando non restano più di `follow.quota_floor` richie
 
 - `follow.dependencies` (attivo) legge una volta il file del workflow del commit per conoscere i `needs` di ogni job. Un job che GitHub non elenca ancora è mostrato come non iniziato. I nomi composti con espressioni vengono abbinati dalle parti fisse; ciò che non si abbina non mostra dipendenze.
 - `follow.annotations` (disattivato) costa una richiesta per ogni job che termina.
-- `follow.step_logs` (disattivato) aggiunge un pulsante a ogni passaggio di un job terminato. Legge il log di quel job solo quando lo si preme e mostra le ultime righe del passaggio. Quando ci sono utenti, solo gli amministratori. Le righe sono assegnate ai passaggi in base all'ora, al secondo: una riga al cambio di passaggio può comparire in quello successivo.
+- `follow.step_logs` (disattivato) aggiunge un pulsante a ogni passaggio di un job terminato. Legge il log di quel job solo quando lo si preme e mostra le ultime righe del passaggio. Quando ci sono utenti, un maintainer o un amministratore (chiunque altro vede un testo chiaro, non un pulsante che fallisce). Le righe sono assegnate ai passaggi in base all'ora, al secondo: una riga al cambio di passaggio può comparire in quello successivo.
 
 Annotazioni e righe del log vengono ripulite da token, chiavi, indirizzi e-mail e IP e dalla cartella personale. Sono dati della compilazione, mai istruzioni.
 

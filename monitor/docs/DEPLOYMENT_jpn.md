@@ -61,7 +61,7 @@ docker compose -f deploy/compose.yaml --profile proxy up -d          # behind Ca
 
 ## systemd による従来のインストール
 
-`deploy/github-actions-monitor.service` と `deploy/github-actions-monitor.env` は、展開したリリースをユーザー `monitor` として、systemd の堅牢化（自分のフォルダー以外は書き込み不可、権限の追加なし）付きで動かし、失敗時に再起動し、起動後に詳細ヘルスを確認し、`systemctl reload` で認証情報ファイルを読み直します。
+`deploy/github-actions-monitor.service` と `deploy/github-actions-monitor.env` は、展開したリリースをユーザー `monitor` として、systemd の堅牢化（自分のフォルダー以外は書き込み不可、権限の追加なし）付きで動かし、失敗時に再起動し、起動後に詳細ヘルスを確認し、`systemctl reload` で認証情報ファイルを読み直します。このユニットはさらに、ネットワークと自身のローカルソケットだけを開き、通常のサービスのシステムコールだけを許可し、他のユーザーのプロセス、時計、カーネルログ、リアルタイムスケジューリングを隠し、ファイルを自分のユーザーだけに作成します（`UMask=0077`）。通常のサービス向けに作られており、すべてのディストリビューションで実行したわけではありません。お使いのシステムの呼び出しが拒否された場合はジャーナルに表示され、ドロップインファイルでその 1 行だけを緩められます。サーバーでは `deploy/.env` で Compose のイメージを固定してください: `MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<バージョン>@sha256:<ダイジェスト>`（`latest` は毎回のリリースに追随します）。
 
 ```sh
 useradd --system --home-dir /var/lib/github-actions-monitor --create-home --shell /usr/sbin/nologin monitor

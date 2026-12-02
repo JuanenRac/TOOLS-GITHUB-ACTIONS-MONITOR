@@ -84,6 +84,12 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 ### Corrigé
 
 - **Le retour en arrière manuel avec une copie incomplète ne s'arrête plus à mi-chemin** : chaque fichier de la copie est vérifié et préparé avant de rien déplacer, la réponse est un retour échoué avec son motif (jamais une exception), l'historique le dit, l'installation reste comme elle était et le moniteur arrêté pour le retour redémarre.
+- La relance automatique des jobs échoués ne garde plus le verrou de son état pendant qu'elle parle à GitHub : le hook d'un runner auto-hébergé attendait ce verrou et pouvait perdre son événement.
+- Le journal d'une étape dans la vue en direct est réservé à un mainteneur ou à un administrateur (il l'était aux administrateurs sans le dire) : toute autre personne lit désormais un texte clair au lieu de « indisponible ».
+- Une très longue ligne de blancs ne bloque plus la lecture des lignes `uses:`, `run:` et `cron:` (20 000 blancs prenaient environ deux secondes ; désormais une milliseconde).
+- Le cache d'artefacts oublie, et ne supprime jamais, une entrée de son index dont le chemin sort de son dossier.
+- L'unité systemd n'ouvre que le réseau et ses sockets locaux, autorise les appels d'un service ordinaire, masque les processus des autres, l'horloge, le journal du noyau et l'ordonnancement temps réel, et ne crée de fichiers que pour son utilisateur ; le fichier Compose indique de figer l'image d'un serveur par version et empreinte.
+- L'outil de mise à jour autonome peut terminer une clé de version pour une rotation (un jour d'expiration ou une révocation) ; aucune clé ne se termine par défaut et un test la garde identique au trousseau du produit.
 - Une sauvegarde d'un seul compte ne prend plus la place d'une sauvegarde complète : elle a son propre nom, sa propre rotation et n'est pas enregistrée comme la copie de l'installation (la purge et les vérifications exigent toujours une copie complète).
 - Les messages envoyés par ntfy, Teams et courriel gardent leurs lignes, et un résumé trop long conserve les alertes les plus récentes au lieu des plus anciennes.
 - Un trou dans le journal des actions exporté n'est compté qu'une fois, et non à chaque passage tant que la destination est indisponible.

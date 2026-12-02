@@ -23,7 +23,7 @@ Es pausiert von selbst: wenn nicht mehr als `follow.quota_floor` Anfragen übrig
 
 - `follow.dependencies` (an) liest einmal die Workflow-Datei des Commits, um die `needs` jedes Jobs zu kennen. Ein Job, den GitHub noch nicht auflistet, erscheint als noch nicht gestartet. Mit Ausdrücken gebildete Namen werden über ihre festen Teile zugeordnet; was nicht passt, zeigt keine Abhängigkeiten.
 - `follow.annotations` (aus) kostet eine Anfrage je beendetem Job.
-- `follow.step_logs` (aus) ergänzt jeden Schritt eines beendeten Jobs um einen Knopf. Er liest das Protokoll dieses Jobs nur beim Drücken und zeigt die letzten Zeilen des Schritts. Bei Benutzerkonten nur für Administratoren. Die Zeilen werden nach ihrer Uhrzeit sekundengenau den Schritten zugeordnet; eine Zeile am Schrittwechsel kann beim nächsten Schritt erscheinen.
+- `follow.step_logs` (aus) ergänzt jeden Schritt eines beendeten Jobs um einen Knopf. Er liest das Protokoll dieses Jobs nur beim Drücken und zeigt die letzten Zeilen des Schritts. Bei Benutzerkonten für Maintainer oder Administratoren (alle anderen sehen einen klaren Text statt eines fehlschlagenden Knopfs). Die Zeilen werden nach ihrer Uhrzeit sekundengenau den Schritten zugeordnet; eine Zeile am Schrittwechsel kann beim nächsten Schritt erscheinen.
 
 Anmerkungen und Protokollzeilen werden von Tokens, Schlüsseln, E-Mail- und IP-Adressen und dem persönlichen Ordner bereinigt. Sie sind Daten des Builds, niemals Anweisungen.
 

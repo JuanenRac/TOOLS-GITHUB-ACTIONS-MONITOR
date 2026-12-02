@@ -85,6 +85,12 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 ### Fixed
 
 - **Going back by hand with an incomplete copy no longer stops half way**: every file of the copy is checked and prepared before anything is moved, the answer is a failed return with its reason (never an exception), the history says so, the installation stays as it was and the monitor that was stopped for the return starts again.
+- The automatic re-run of failed jobs no longer holds the lock of its state while it talks to GitHub: the hook of a self-hosted runner waited for that lock and could lose its event.
+- The log of a step in the live view is for a maintainer or an administrator (it was for administrators only without saying so): anybody else now reads a clear text instead of "not available".
+- A very long line of blanks no longer stalls the reading of `uses:`, `run:` and `cron:` lines (20,000 blanks took about two seconds; now a millisecond).
+- The cache of artifacts forgets, and never deletes, an entry of its index whose path leaves its folder.
+- The unit of systemd opens only the network and its own local sockets, allows the calls of an ordinary service, hides the processes of others, the clock, the kernel log and real-time scheduling, and creates files for its user only; the Compose file says to pin the image of a server by version and digest.
+- The standalone updater can end a release key for a rotation (an expiry day or a revocation); no key ends by default and a test keeps it equal to the keyring of the product.
 - A backup of one account no longer takes the place of a complete one: it has its own name, its own rotation and is not recorded as the copy of the installation (the purge and the checks keep asking for a complete copy).
 - The messages sent by ntfy, Teams and e-mail keep their lines, and a digest that does not fit keeps the newest alerts instead of the oldest.
 - A gap in the exported log of actions is counted once, not on every pass while the destination is down.

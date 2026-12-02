@@ -84,6 +84,12 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 ### Corretto
 
 - **Il ritorno manuale con una copia incompleta non si ferma più a metà**: ogni file della copia viene controllato e preparato prima di spostare qualsiasi cosa, la risposta è un ritorno fallito con il suo motivo (mai un'eccezione), la cronologia lo riporta, l'installazione resta com'era e il monitor fermato per il ritorno riparte.
+- La riesecuzione automatica dei job falliti non trattiene più il blocco del suo stato mentre parla con GitHub: l'hook di un runner self-hosted aspettava quel blocco e poteva perdere il suo evento.
+- Il log di un passaggio nella vista in tempo reale è per un maintainer o un amministratore (prima era solo per gli amministratori senza dirlo): chiunque altro legge ora un testo chiaro invece di «non disponibile».
+- Una riga molto lunga di spazi non blocca più la lettura delle righe `uses:`, `run:` e `cron:` (20.000 spazi richiedevano circa due secondi; ora un millisecondo).
+- La cache degli artefatti dimentica, e non cancella mai, una voce del suo indice il cui percorso esce dalla sua cartella.
+- L'unità systemd apre solo la rete e i propri socket locali, consente le chiamate di un servizio normale, nasconde i processi altrui, l'orologio, il log del kernel e la pianificazione in tempo reale, e crea file solo per il suo utente; il file Compose indica di fissare l'immagine di un server per versione e digest.
+- L'updater autonomo può terminare una chiave di release per una rotazione (un giorno di scadenza o una revoca); nessuna chiave termina per impostazione predefinita e un test la mantiene uguale al portachiavi del prodotto.
 - Una copia di sicurezza di un solo account non prende più il posto di una completa: ha un proprio nome e una propria rotazione e non viene registrata come la copia dell'installazione (l'eliminazione e i controlli continuano a richiedere una copia completa).
 - I messaggi inviati con ntfy, Teams e posta elettronica mantengono le righe, e un riepilogo troppo lungo conserva gli avvisi più recenti invece dei più vecchi.
 - Una lacuna nel registro delle azioni esportato viene contata una sola volta, non a ogni passaggio finché la destinazione è irraggiungibile.

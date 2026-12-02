@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "Hide log",
  "ui.follow.log_empty": "This step has no lines.",
  "ui.follow.log_unavailable": "The log cannot be read now.",
+ "ui.follow.log_denied": "Only a maintainer or an administrator can read the log of a step.",
  "ui.follow.reading": "Reading…",
  "ui.follow.read_at": "Data read at {time}",
  "ui.follow.resume_at": "reads again at {time}",

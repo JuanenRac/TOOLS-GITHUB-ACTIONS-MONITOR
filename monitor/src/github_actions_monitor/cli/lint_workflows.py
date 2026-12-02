@@ -81,6 +81,7 @@ from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene
 from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_custom, lint_decision, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
+USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")      # no two neighbouring `\s*`: on a line of thousands of spaces they took seconds
 SEVERITIES = ("info", "warn", "bad")
 EXIT_NOT_READ = 2      # `--remote` could not read a repository (or its name is not OWNER/REPO): never "clean"
@@ -313,7 +314,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                     add("secrets_in_clear", number, assign.group(1), severity="warn", kind="unknown_value", span=assign.span(1))
                 elif kind == "filler":
                     add("secrets_in_clear", number, assign.group(1), severity="info", kind="filler", span=assign.span(1))
-        run = re.match(r"^(\s*)-?\s*run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
+        run = re.match(r"^(\s*)(?:-\s*)?run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
         if run:
             in_run = True
             run_indent = len(run.group(1))

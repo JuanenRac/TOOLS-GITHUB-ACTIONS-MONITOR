@@ -60,6 +60,21 @@ SIG_NAME = "SHA256SUMS.ed25519.sig"      # the detached Ed25519 signature of SHA
 SIGNED_FROM = "2.2.0"
 #: the public keys of the project that sign a release (raw Ed25519, hex). The same values as security/keyring.py; a test keeps them equal.
 RELEASE_KEYS = ("380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272",)
+#: the end of a key, for a rotation: {public key: {"expires": "YYYY-MM-DD" or "", "revoked": False}}. A key that is not here (or whose entry is empty) never ends. Written by the release that retires
+#: the key, next to the new key added to RELEASE_KEYS; a test keeps it equal to the `expires` and `revoked` fields of security/keyring.py.
+RELEASE_KEY_LIMITS = {}
+
+
+def release_keys(today=None):
+    """The keys of RELEASE_KEYS that still count: not revoked and not past their `expires` day (the whole day counts)."""
+    today = (today or datetime.now(timezone.utc).date()).isoformat()
+    out = []
+    for key in RELEASE_KEYS:
+        limit = RELEASE_KEY_LIMITS.get(key) or {}
+        if limit.get("revoked") is True or (limit.get("expires") and str(limit["expires"]) < today):
+            continue
+        out.append(key)
+    return tuple(out)
 TOP = "github_actions_monitor"
 BACKUPS_NAME = "update_backups"
 HISTORY_NAME = "update_history.jsonl"
@@ -757,7 +772,7 @@ def release_signature(folder, zip_sha, keys=None):
         signature = base64.b64decode(sig.read_bytes().strip(), validate=True)
     except (OSError, ValueError):
         return "invalid"
-    if not any(ed25519_verify(bytes.fromhex(key), data, signature) for key in (RELEASE_KEYS if keys is None else keys)):
+    if not any(ed25519_verify(bytes.fromhex(key), data, signature) for key in (release_keys() if keys is None else keys)):
         return "invalid"
     return "valid" if parse_sums(data.decode("utf-8", "replace")) == zip_sha else "invalid"
 
@@ -1446,7 +1461,7 @@ def resolve_launchers(read_old, product, registry, installed_version):
 
 class Updater:
     def __init__(self, root, source=None, backups=None, env=None, emit=None, probe=None, lang=None, keys=None):
-        self.keys = tuple(RELEASE_KEYS if keys is None else keys)      # the keys that may sign a release; only the tests give others
+        self.keys = tuple(release_keys() if keys is None else keys)      # the keys that may sign a release; only the tests give others
         self.root = Path(root).resolve()
         self.source = source or GitHubSource()
         self.env = dict(os.environ if env is None else env)

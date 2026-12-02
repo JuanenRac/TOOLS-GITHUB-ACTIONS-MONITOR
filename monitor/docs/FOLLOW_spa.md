@@ -23,7 +23,7 @@ Se pausa solo: cuando no quedan más de `follow.quota_floor` peticiones (o `min_
 
 - `follow.dependencies` (activado) lee una vez el archivo del flujo de trabajo del commit para conocer los `needs` de cada trabajo. Un trabajo que GitHub aún no lista se muestra como sin empezar. Los nombres hechos con expresiones se casan por sus partes fijas; lo que no casa no muestra dependencias.
 - `follow.annotations` (apagado) cuesta una petición por cada trabajo que termina.
-- `follow.step_logs` (apagado) añade un botón a cada paso de un trabajo terminado. Lee el registro de ese trabajo solo al pulsarlo y muestra las últimas líneas del paso. Si hay usuarios, solo administradores. Las líneas se asignan a los pasos por su hora, al segundo, así que una línea en el cambio de paso puede salir en el siguiente.
+- `follow.step_logs` (apagado) añade un botón a cada paso de un trabajo terminado. Lee el registro de ese trabajo solo al pulsarlo y muestra las últimas líneas del paso. Si hay usuarios, un mantenedor o un administrador (cualquier otra persona ve un texto claro, no un botón que falla). Las líneas se asignan a los pasos por su hora, al segundo, así que una línea en el cambio de paso puede salir en el siguiente.
 
 Las anotaciones y las líneas del registro se limpian de tokens, claves, direcciones de correo e IP y de la carpeta personal. Son datos de la compilación, nunca instrucciones.
 

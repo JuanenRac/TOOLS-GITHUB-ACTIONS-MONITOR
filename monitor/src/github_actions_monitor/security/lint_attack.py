@@ -15,6 +15,7 @@ MAX_DEPTH, MAX_STEP = 32, 200
 HIDDEN_RE = re.compile("[­᠎​-‏‪-‮⁠-⁤⁦-⁩﻿\U000e0000-\U000e007f]")
 KEY_RE = re.compile(r"^( *)(- +)?([A-Za-z0-9_.-]+|\"on\"|'on')\s*:(?:\s+(.*))?\Z")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*\Z")
+USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")      # no two neighbouring `\s*`: on a line of thousands of spaces they took seconds
 BLOCK_SCALAR_RE = re.compile(r"^[|>][+-]?\d?\Z")
 UNTRUSTED_RE = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|event\.pull_request\.head\.(?:ref|label)|head_ref)\b[^}]{0,80}\}\}")

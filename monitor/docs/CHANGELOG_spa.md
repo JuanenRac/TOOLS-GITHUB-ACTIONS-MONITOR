@@ -84,6 +84,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 ### Corregido
 
 - **Volver atrás a mano con una copia incompleta ya no se queda a medias**: cada fichero de la copia se comprueba y se prepara antes de mover nada, la respuesta es una vuelta fallida con su motivo (nunca una excepción), el historial lo dice, la instalación queda como estaba y el monitor que se paró para la vuelta arranca otra vez.
+- La repetición automática de trabajos fallidos ya no retiene el candado de su estado mientras habla con GitHub: el gancho de un runner autoalojado esperaba ese candado y podía perder su evento.
+- El registro de un paso en la vista en tiempo real es para un mantenedor o un administrador (antes era solo de administradores sin decirlo): cualquier otra persona lee ahora un texto claro en vez de «no disponible».
+- Una línea muy larga de blancos ya no bloquea la lectura de las líneas `uses:`, `run:` y `cron:` (20 000 blancos tardaban unos dos segundos; ahora un milisegundo).
+- La caché de artefactos olvida, y nunca borra, una entrada de su índice cuya ruta sale de su carpeta.
+- La unidad de systemd solo abre la red y sus sockets locales, permite las llamadas de un servicio normal, oculta los procesos ajenos, el reloj, el registro del núcleo y la planificación de tiempo real, y crea ficheros solo para su usuario; el fichero de Compose indica fijar la imagen de un servidor por versión y huella.
+- El actualizador independiente puede terminar una clave de release para una rotación (un día de caducidad o una revocación); ninguna clave termina por defecto y una prueba lo mantiene igual que el llavero del producto.
 - Una copia de seguridad de una sola cuenta ya no ocupa el sitio de una completa: tiene su propio nombre y su propia rotación y no queda registrada como la copia de la instalación (la purga y las comprobaciones siguen pidiendo una copia completa).
 - Los mensajes enviados por ntfy, Teams y correo conservan sus líneas, y un resumen que no cabe conserva las alertas más nuevas en lugar de las más antiguas.
 - Un hueco en el registro de acciones exportado se cuenta una sola vez, no en cada pasada mientras el destino está caído.

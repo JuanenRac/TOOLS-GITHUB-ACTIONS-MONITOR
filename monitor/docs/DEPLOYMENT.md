@@ -61,7 +61,7 @@ Behind the proxy the monitor must know its public name and that the session is H
 
 ## A classic install with systemd
 
-`deploy/github-actions-monitor.service` and `deploy/github-actions-monitor.env` run the unzipped release as the user `monitor` with the hardening of systemd (nothing writable but its own folder, no new privileges), restart it on failure, check the deep health after the start and read the credential files again on `systemctl reload`.
+`deploy/github-actions-monitor.service` and `deploy/github-actions-monitor.env` run the unzipped release as the user `monitor` with the hardening of systemd (nothing writable but its own folder, no new privileges), restart it on failure, check the deep health after the start and read the credential files again on `systemctl reload`. The unit also opens only the network and its own local sockets, allows the system calls of an ordinary service, hides the processes of other users, the clock, the kernel log and real-time scheduling, and creates files for its user only (`UMask=0077`). It was written for a normal service and not run on every distribution: if a call of your system is refused, the journal says which, and a drop-in file can relax that one line. For a server, pin the image of Compose in `deploy/.env`: `MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<version>@sha256:<digest>` (`latest` follows every release).
 
 ```sh
 useradd --system --home-dir /var/lib/github-actions-monitor --create-home --shell /usr/sbin/nologin monitor

@@ -61,7 +61,7 @@ docker compose -f deploy/compose.yaml --profile proxy up -d          # behind Ca
 
 ## 使用 systemd 的传统安装
 
-`deploy/github-actions-monitor.service` 和 `deploy/github-actions-monitor.env` 以用户 `monitor` 运行解压后的发布版本，并带有 systemd 加固（除自己的文件夹外不可写、无新增权限），失败时重启，启动后检查深度健康，并在 `systemctl reload` 时重新读取凭据文件。
+`deploy/github-actions-monitor.service` 和 `deploy/github-actions-monitor.env` 以用户 `monitor` 运行解压后的发布版本，并带有 systemd 加固（除自己的文件夹外不可写、无新增权限），失败时重启，启动后检查深度健康，并在 `systemctl reload` 时重新读取凭据文件。该单元还只开放网络和自己的本地套接字，只允许普通服务的系统调用，隐藏其他用户的进程、时钟、内核日志和实时调度，并且只为其用户创建文件（`UMask=0077`）。它是为普通服务编写的，并未在所有发行版上运行过：如果您系统的某个调用被拒绝，日志会指出是哪一个，可用 drop-in 文件放宽那一行。对于服务器，请在 `deploy/.env` 中固定 Compose 镜像：`MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<版本>@sha256:<摘要>`（`latest` 跟随每一次发布）。
 
 ```sh
 useradd --system --home-dir /var/lib/github-actions-monitor --create-home --shell /usr/sbin/nologin monitor

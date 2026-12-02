@@ -61,7 +61,7 @@ Derrière le proxy, le moniteur doit connaître son nom public et savoir que la 
 
 ## Une installation classique avec systemd
 
-`deploy/github-actions-monitor.service` et `deploy/github-actions-monitor.env` exécutent la version décompressée avec l'utilisateur `monitor` et le durcissement de systemd (rien d'inscriptible hors de son dossier, pas de nouveaux privilèges), la relancent en cas d'échec, vérifient la santé approfondie après le démarrage et relisent les fichiers d'identifiants sur `systemctl reload`.
+`deploy/github-actions-monitor.service` et `deploy/github-actions-monitor.env` exécutent la version décompressée avec l'utilisateur `monitor` et le durcissement de systemd (rien d'inscriptible hors de son dossier, pas de nouveaux privilèges), la relancent en cas d'échec, vérifient la santé approfondie après le démarrage et relisent les fichiers d'identifiants sur `systemctl reload`. L'unité n'ouvre aussi que le réseau et ses sockets locaux, autorise les appels système d'un service ordinaire, masque les processus des autres utilisateurs, l'horloge, le journal du noyau et l'ordonnancement temps réel, et ne crée de fichiers que pour son utilisateur (`UMask=0077`). Elle a été écrite pour un service ordinaire et n'a pas été exécutée sur toutes les distributions : si un appel de votre système est refusé, le journal dit lequel et un fichier drop-in peut assouplir cette seule ligne. Pour un serveur, figez l'image de Compose dans `deploy/.env` : `MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<version>@sha256:<empreinte>` (`latest` suit chaque version).
 
 ```sh
 useradd --system --home-dir /var/lib/github-actions-monitor --create-home --shell /usr/sbin/nologin monitor

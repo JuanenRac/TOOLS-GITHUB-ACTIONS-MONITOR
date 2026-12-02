@@ -84,6 +84,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 ### Behoben
 
 - **Die manuelle Rückkehr mit einer unvollständigen Kopie bleibt nicht mehr auf halbem Weg stehen**: Jede Datei der Kopie wird geprüft und vorbereitet, bevor etwas verschoben wird; die Antwort ist eine fehlgeschlagene Rückkehr mit Grund (nie eine Ausnahme), der Verlauf nennt sie, die Installation bleibt, wie sie war, und der für die Rückkehr gestoppte Monitor startet wieder.
+- Die automatische Wiederholung fehlgeschlagener Jobs hält die Sperre ihres Zustands nicht mehr, während sie mit GitHub spricht: der Hook eines selbst gehosteten Runners wartete auf diese Sperre und konnte sein Ereignis verlieren.
+- Das Protokoll eines Schritts in der Live-Ansicht ist für Maintainer oder Administratoren (es war ohne Hinweis nur für Administratoren): alle anderen lesen jetzt einen klaren Text statt „nicht verfügbar“.
+- Eine sehr lange Zeile aus Leerzeichen bremst das Lesen der Zeilen `uses:`, `run:` und `cron:` nicht mehr aus (20.000 Leerzeichen brauchten etwa zwei Sekunden, jetzt eine Millisekunde).
+- Der Artefakt-Cache vergisst einen Eintrag seines Index, dessen Pfad seinen Ordner verlässt, und löscht ihn nie.
+- Die systemd-Unit öffnet nur das Netzwerk und ihre eigenen lokalen Sockets, erlaubt die Aufrufe eines gewöhnlichen Dienstes, verbirgt fremde Prozesse, die Uhr, das Kernel-Log und die Echtzeit-Planung und legt Dateien nur für ihren Benutzer an; die Compose-Datei rät, das Image eines Servers nach Version und Digest festzulegen.
+- Der eigenständige Updater kann einen Release-Schlüssel für eine Rotation beenden (ein Ablauftag oder ein Widerruf); standardmäßig endet kein Schlüssel und ein Test hält ihn gleich mit dem Schlüsselbund des Produkts.
 - Eine Sicherung eines einzelnen Kontos verdrängt keine vollständige mehr: Sie hat einen eigenen Namen und eine eigene Rotation und wird nicht als Sicherung der Installation vermerkt (das Löschen und die Prüfungen verlangen weiterhin eine vollständige Sicherung).
 - Die über ntfy, Teams und E-Mail gesendeten Nachrichten behalten ihre Zeilen, und eine zu lange Zusammenfassung behält die neuesten statt der ältesten Meldungen.
 - Eine Lücke im exportierten Aktionsprotokoll wird nur einmal gezählt, nicht bei jedem Durchlauf, solange das Ziel nicht erreichbar ist.

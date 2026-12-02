@@ -44,6 +44,19 @@ RestrictNamespaces=true
 LockPersonality=true
 MemoryDenyWriteExecute=false
 SystemCallArchitectures=native
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelLogs=true
+RestrictRealtime=true
+RemoveIPC=true
+UMask=0077
+# only the sockets it needs: the network, its own local sockets and the netlink of the resolver
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+# the calls of an ordinary service, without the privileged and the resource ones
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
 CapabilityBoundingSet=
 ReadWritePaths=/var/lib/github-actions-monitor
 StateDirectory=github-actions-monitor

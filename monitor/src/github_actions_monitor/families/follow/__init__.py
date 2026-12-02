@@ -39,6 +39,6 @@ FAMILY = Family(
     routes=(Route("GET", "/api/follow", _view, "the runs in progress as the follower holds them: jobs, steps, what each job waits for, runner, annotations; it makes the follower go on while somebody asks"),
             Route("POST", "/api/follow/now", _now, "read the followed runs now, without waiting for the next turn (at most once every 5 seconds)", role="maintainer",
                   exempt="only brings the next reading forward: nothing of the monitor or of GitHub changes", max_body=64),
-            Route("POST", "/api/follow/log", _log, "the last lines, cleaned, of one step of a job that has ended; body {repo, run, job, step} (follow.step_logs)",
+            Route("POST", "/api/follow/log", _log, "the last lines, cleaned, of one step of a job that has ended; body {repo, run, job, step} (follow.step_logs)", role="maintainer",
                   exempt="reads the log of one finished job: nothing of the monitor or of GitHub changes", max_body=512)),
 )

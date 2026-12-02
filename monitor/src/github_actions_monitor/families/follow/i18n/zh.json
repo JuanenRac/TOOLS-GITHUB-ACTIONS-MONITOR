@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "隐藏日志",
  "ui.follow.log_empty": "此步骤没有日志行。",
  "ui.follow.log_unavailable": "现在无法读取日志。",
+ "ui.follow.log_denied": "只有维护者或管理员可以读取步骤的日志。",
  "ui.follow.reading": "读取中…",
  "ui.follow.read_at": "数据读取于 {time}",
  "ui.follow.resume_at": "将于 {time} 恢复读取",
