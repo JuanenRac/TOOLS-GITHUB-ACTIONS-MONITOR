@@ -1159,7 +1159,7 @@ def main(argv=None):
             sys.stdout.write(lint_output.github(f, i18n.t("lint.rule." + lint_output.safe_rule(f))) + "\n")      # the annotation carries the rule name, the place and the title of the rule, never what the file says
     else:
         for f in findings:
-            print(lint_output.text_line(f, i18n.t("lint.rule." + f["rule"])))      # what the file says is shown with the hidden characters written out
+            sys.stdout.write(lint_output.text_line(f, i18n.t("lint.rule." + f["rule"])) + "\n")      # what the file says is shown with the hidden characters written out
             if args.details:
                 for text in details(f):
                     print("    " + text)
