@@ -87,6 +87,21 @@ RULES = {      # the order is the one of the settings screen
     "repo_jacking": _rule("supply_chain", "bad", "medium", HARDENING, optional=True, kinds={"owner_gone": "high"}),
     "ref_version_mismatch": _rule("supply_chain", "warn", "high", HARDENING, optional=True),
     "impostor_commit": _rule("supply_chain", "bad", "low", HARDENING, optional=True, kinds={"unknown_commit": "medium"}),
+    "no_actions_updates": _rule("maintenance", "info", "high", HARDENING, optional=True),
+    "unknown_key": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "invalid_matrix": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "invalid_glob": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "action_metadata": _rule("reliability", "warn", "high", HARDENING, optional=True),
+    "context_unavailable": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "unknown_function": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "unreachable_job": _rule("reliability", "info", "medium", HARDENING, optional=True),
+    "attack_path": _rule("triggers", "bad", "medium", HARDENING, optional=True),
+    "reusable_call": _rule("reliability", "warn", "high", HARDENING, optional=True),
+    "undeclared_reference": _rule("reliability", "warn", "medium", HARDENING, optional=True),
+    "unknown_with": _rule("reliability", "warn", "high", HARDENING, optional=True),
+    "actionlint": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
+    "zizmor": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
+    "shellcheck": _rule("maintenance", "warn", "medium", HARDENING, optional=True),
     "custom": _rule("maintenance", "info", "high", SYNTAX, optional=True),      # the rules written by the person (`custom` of the policy file)
 }
 NAMES = tuple(RULES)

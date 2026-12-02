@@ -87,6 +87,30 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): the owner of the action is gone or the repository was renamed. Check who answers under that name now and pin the real repository to a commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): the pinned commit is not the version its comment names. Pin the commit of that tag, or correct the comment.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): the pinned commit is not on a tag, a branch tip or the default branch. It may exist only in a fork: pin a commit of a published tag.
+- `lint.scripts.enabled`: with `hidden_unicode` on, the scripts the workflows run and the ones under `.github` are read too.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nothing keeps the actions of the repository up to date. Add a github-actions entry to .github/dependabot.yml, or use Renovate.
+- `unknown_key` (`lint.rules.unknown_key.enabled`): a key that GitHub does not know in this place. Check the spelling and the indentation of the key.
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): a matrix that GitHub cannot expand. Give every axis a non-empty list, and exclude only axes that exist.
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`): a branch or path filter that cannot match as written. Fix the pattern; do not combine a filter with its -ignore form, nor use only negations.
+- `action_metadata` (`lint.rules.action_metadata.enabled`): the action.yml of your own action is incomplete or out of date. Give it name, description and a supported runs.using; every run step of a composite action needs a shell.
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`): a context that GitHub does not offer in this key. Move the value to a key where the context exists, or pass it through env or outputs.
+- `unknown_function` (`lint.rules.unknown_function.enabled`): a function that GitHub does not have, or not in this key. Check the name; status functions go in if: and hashFiles in steps.
+- `lint.evaluate.enabled`: conditions and matrix values written in the file remove injection findings that cannot happen.
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`): a job that no event of the workflow can ever start. Fix its if: or the job it waits for, or remove it.
+- `attack_path` (`lint.rules.attack_path.enabled`): an outsider has a path from a trigger to secrets, a writing token or your runner. Break one link: gate the job, do not take their content, or leave nothing to reach.
+- `lint.simulate.enabled`: findings behind a gate that an outsider cannot pass only inform.
+- `--questions` prints, for each job, who can start it, whose content it takes and whether it runs, each marked proven, assumed or unknown.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): a call of a reusable workflow does not match what it declares. Pass only declared inputs and secrets, pass the required ones and call a file that has workflow_call.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): a workflow reads an input or a secret that it does not declare. Declare it under workflow_call or workflow_dispatch, or correct the name.
+- `unknown_with` (`lint.rules.unknown_with.enabled`): with: passes an input that the action does not declare. Use an input listed in the action.yml of that action.
+- `--uses` prints one record for every `uses:` (form, ref, how it is pinned, version note). It reads the file by lines: a `uses:` built with anchors or flow mappings is not seen.
+- `lint.local_actions.enabled`: the composite actions the workflows use are read with the rules that are on.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): finding of actionlint (installed on this computer). Follow the explanation of the actionlint code.
+- `zizmor` (`lint.rules.zizmor.enabled`): finding of zizmor (installed on this computer). Follow the explanation of the zizmor code.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): finding of shellcheck (installed on this computer). Follow the explanation of the shellcheck code.
+- `--startup` helps with a run that did not start (STARTUP_FAILURE): only the validity rules run, all on.
+- `lint.strict_config.enabled`: misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

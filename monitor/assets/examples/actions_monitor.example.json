@@ -273,6 +273,7 @@
           "min_severity": "high"
         },
         "code_scanning": {
+          "by_tool": false,
           "enabled": true,
           "min_severity": "high"
         },
@@ -692,6 +693,24 @@
     "team_hours_per_week": 0
   },
   "lint": {
+    "strict_config": {
+      "enabled": false
+    },
+    "actions_table": {
+      "enabled": false
+    },
+    "local_actions": {
+      "enabled": false
+    },
+    "simulate": {
+      "enabled": false
+    },
+    "evaluate": {
+      "enabled": false
+    },
+    "scripts": {
+      "enabled": false
+    },
     "enabled": true,
     "refresh_seconds": 3600,
     "in_report": true,
@@ -982,6 +1001,66 @@
       "impostor_commit": {
         "enabled": false,
         "severity": "bad"
+      },
+      "no_actions_updates": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "unknown_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_matrix": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_glob": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "action_metadata": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "context_unavailable": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_function": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unreachable_job": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "attack_path": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "reusable_call": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "undeclared_reference": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_with": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "actionlint": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "zizmor": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "shellcheck": {
+        "enabled": false,
+        "severity": "warn"
       },
       "custom": {
         "enabled": false,

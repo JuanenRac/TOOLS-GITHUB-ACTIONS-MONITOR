@@ -87,6 +87,30 @@ Optionale Regeln zu echten Angriffen, alle aus, bis Sie sie im Reiter Einstellun
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): der Besitzer der Action ist weg oder das Repository wurde umbenannt. Prüfe, wer heute unter dem Namen antwortet, und fixiere das echte Repository auf einen Commit.
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): der fixierte Commit ist nicht die Version aus dem Kommentar. Fixiere den Commit dieses Tags oder korrigiere den Kommentar.
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): der fixierte Commit liegt auf keinem Tag, Branch-Ende oder Hauptzweig. Er könnte nur in einem Fork existieren: fixiere den Commit eines veröffentlichten Tags.
+- `lint.scripts.enabled`: mit aktivem `hidden_unicode` werden auch die ausgeführten Skripte und die unter `.github` gelesen.
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`): nichts hält die Actions des Repositorys aktuell. Füge in .github/dependabot.yml einen Eintrag github-actions hinzu oder nutze Renovate.
+- `unknown_key` (`lint.rules.unknown_key.enabled`): ein Schlüssel, den GitHub an dieser Stelle nicht kennt. Prüfe Schreibweise und Einrückung des Schlüssels.
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`): eine Matrix, die GitHub nicht auflösen kann. Gib jeder Achse eine nicht leere Liste und schließe nur vorhandene Achsen aus.
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`): ein Branch- oder Pfadfilter, der so nicht greifen kann. Korrigiere das Muster; kombiniere einen Filter nicht mit seiner -ignore-Form und nutze nicht nur Verneinungen.
+- `action_metadata` (`lint.rules.action_metadata.enabled`): die action.yml deiner eigenen Action ist unvollständig oder veraltet. Gib ihr name, description und ein unterstütztes runs.using; jeder run-Schritt einer Composite-Action braucht shell.
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`): ein Kontext, den GitHub in diesem Schlüssel nicht bietet. Verlege den Wert in einen Schlüssel mit diesem Kontext oder reiche ihn über env oder outputs weiter.
+- `unknown_function` (`lint.rules.unknown_function.enabled`): eine Funktion, die GitHub nicht oder nicht in diesem Schlüssel kennt. Prüfe den Namen; Statusfunktionen gehören in if: und hashFiles in Schritte.
+- `lint.evaluate.enabled`: in der Datei geschriebene Bedingungen und Matrixwerte entfernen unmögliche Injektionsbefunde.
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`): ein Job, den kein Ereignis des Workflows je starten kann. Korrigiere sein if: oder den Job, auf den er wartet, oder entferne ihn.
+- `attack_path` (`lint.rules.attack_path.enabled`): ein Außenstehender hat einen Weg von einem Auslöser zu Secrets, einem schreibenden Token oder deinem Runner. Unterbrich ein Glied: sichere den Job ab, übernimm keine fremden Inhalte oder lass nichts Erreichbares.
+- `lint.simulate.enabled`: Befunde hinter einer für Außenstehende unpassierbaren Schranke informieren nur.
+- `--questions` zeigt je Job, wer ihn starten kann, wessen Inhalt er nimmt und ob er läuft, jeweils belegt, angenommen oder unbekannt.
+- `reusable_call` (`lint.rules.reusable_call.enabled`): ein Aufruf eines wiederverwendbaren Workflows passt nicht zu dessen Deklaration. Übergib nur deklarierte Eingaben und Secrets, alle erforderlichen, und rufe eine Datei mit workflow_call auf.
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`): ein Workflow liest eine Eingabe oder ein Secret, das er nicht deklariert. Deklariere es unter workflow_call oder workflow_dispatch oder korrigiere den Namen.
+- `unknown_with` (`lint.rules.unknown_with.enabled`): with: übergibt eine Eingabe, die die Action nicht deklariert. Verwende eine in der action.yml dieser Action aufgeführte Eingabe.
+- `--uses` gibt je `uses:` einen Datensatz aus (Form, Ref, Fixierung, Versionshinweis). Gelesen wird zeilenweise: ein `uses:` aus Ankern oder Flow-Mappings wird nicht gesehen.
+- `lint.local_actions.enabled`: die von den Workflows genutzten Composite-Actions werden mit den aktiven Regeln gelesen.
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`): Befund von actionlint (auf diesem Rechner installiert). Folge der Erklärung des actionlint-Codes.
+- `zizmor` (`lint.rules.zizmor.enabled`): Befund von zizmor (auf diesem Rechner installiert). Folge der Erklärung des zizmor-Codes.
+- `shellcheck` (`lint.rules.shellcheck.enabled`): Befund von shellcheck (auf diesem Rechner installiert). Folge der Erklärung des shellcheck-Codes.
+- `--startup` hilft bei einem nicht gestarteten Lauf (STARTUP_FAILURE): nur die Gültigkeitsregeln laufen, alle an.
+- `lint.strict_config.enabled`: falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 
 ## Regel `container_input_name`: Eingaben mit Bindestrich in einer Container-Action
 

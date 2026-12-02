@@ -87,6 +87,30 @@
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): action 的所有者已不存在或仓库已改名. 确认现在该名称由谁持有，并将真正的仓库固定到某个提交。
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定的提交与注释所写版本不一致. 固定该标签对应的提交，或更正注释。
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定的提交不在任何标签、分支顶端或默认分支上. 它可能只存在于某个 fork：请固定已发布标签的提交。
+- `lint.scripts.enabled`: 启用 `hidden_unicode` 时，也读取被运行的脚本和 `.github` 下的脚本。
+- `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：没有任何机制让仓库的 action 保持最新。在 .github/dependabot.yml 中添加 github-actions 条目，或使用 Renovate
+- `unknown_key` (`lint.rules.unknown_key.enabled`)：此位置存在 GitHub 不认识的键。检查该键的拼写和缩进
+- `invalid_matrix` (`lint.rules.invalid_matrix.enabled`)：GitHub 无法展开的矩阵。为每个维度提供非空列表，并且只排除存在的维度
+- `invalid_glob` (`lint.rules.invalid_glob.enabled`)：按现有写法无法匹配的分支或路径过滤器。修正模式；不要同时使用过滤器及其 -ignore 形式，也不要只写否定项
+- `action_metadata` (`lint.rules.action_metadata.enabled`)：自有 action 的 action.yml 不完整或已过时。提供 name、description 和受支持的 runs.using；复合 action 的每个 run 步骤都需要 shell
+- `context_unavailable` (`lint.rules.context_unavailable.enabled`)：GitHub 在此键中不提供的上下文。把值移到支持该上下文的键中，或通过 env、outputs 传递
+- `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub 没有、或不能在此键使用的函数。检查名称；状态函数用于 if:，hashFiles 用于步骤
+- `lint.evaluate.enabled`: （`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
+- `unreachable_job` (`lint.rules.unreachable_job.enabled`)：工作流的任何事件都无法启动的作业。修正其 if: 或所依赖的作业，或删除它
+- `attack_path` (`lint.rules.attack_path.enabled`)：外部人员存在从触发器到机密、可写令牌或你的运行器的路径。切断其中一环：为作业设置门槛、不引入其内容，或不留下可触及的目标
+- `lint.simulate.enabled`：外部人员无法通过的门槛之后的告警仅作提示。
+- `--questions` 逐个作业显示谁能启动它、引入谁的内容以及是否运行，并标注已证实、推定或未知。
+- `reusable_call` (`lint.rules.reusable_call.enabled`)：对可复用工作流的调用与其声明不符。只传递已声明的输入和机密，传齐必填项，并调用带 workflow_call 的文件
+- `undeclared_reference` (`lint.rules.undeclared_reference.enabled`)：工作流读取了未声明的输入或机密。在 workflow_call 或 workflow_dispatch 中声明，或更正名称
+- `unknown_with` (`lint.rules.unknown_with.enabled`)：with: 传递了 action 未声明的输入。使用该 action 的 action.yml 中列出的输入
+- `--uses` 为每个 `uses:` 输出一条记录（形式、ref、固定方式、版本注释）。按行读取：用锚点或流式映射构造的 `uses:` 无法识别。
+- `lint.local_actions.enabled`：工作流使用的复合 action 也按已启用规则读取。
+- `lint.actions_table.enabled`: `config/lint_actions.json` = `{"version": 1, "oldest_major": {"owner/name": 3}}`.
+- `actionlint` (`lint.rules.actionlint.enabled`)：actionlint 的结果（本机已安装）。按 actionlint 代码的说明处理
+- `zizmor` (`lint.rules.zizmor.enabled`)：zizmor 的结果（本机已安装）。按 zizmor 代码的说明处理
+- `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck 的结果（本机已安装）。按 shellcheck 代码的说明处理
+- `--startup` 用于排查未启动的运行（STARTUP_FAILURE）：只运行全部有效性规则。
+- `lint.strict_config.enabled`: 写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 
 ## 规则 `container_input_name`：容器操作中带连字符的输入
 
