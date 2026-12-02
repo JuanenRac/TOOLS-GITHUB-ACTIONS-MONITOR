@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "7108b6a5badcd7b4764af6e0eebb7728191d9e897149f9f0ed4cb1d06551fd2a",
+ "digest": "d958a583e3b3bb3dc8b5cd149d0ab1178eb76d4f9bb60e485e9974900623050f",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -44,6 +44,16 @@
     ]
    },
    {
+    "key": "ai_alerts.diagnose.executed_refs",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai_alerts.diagnose.startup_lint",
+    "kind": "bool",
+    "default": false
+   },
+   {
     "key": "analytics.jobs_budget_s",
     "kind": "int",
     "bounds": [
@@ -55,6 +65,15 @@
     "key": "auth.hide_private_from_viewers",
     "kind": "bool",
     "default": false
+   },
+   {
+    "key": "cache.etag.max_mb",
+    "kind": "int",
+    "bounds": [
+     0,
+     1024
+    ],
+    "default": 40
    },
    {
     "key": "cache.etag.save_every_s",
@@ -160,6 +179,11 @@
     "default": false
    },
    {
+    "key": "lessons.oidc_exchange",
+    "kind": "bool",
+    "default": false
+   },
+   {
     "key": "lint.actions.allowed",
     "kind": "names"
    },
@@ -190,6 +214,10 @@
      1,
      20
     ]
+   },
+   {
+    "key": "lint.cloud_trust_owners",
+    "kind": "names"
    },
    {
     "key": "lint.compromised_actions",
@@ -249,6 +277,10 @@
    },
    {
     "key": "lint.phone_home_allowed",
+    "kind": "names"
+   },
+   {
+    "key": "lint.phone_home_mirrors",
     "kind": "names"
    },
    {
@@ -989,6 +1021,32 @@
    },
    {
     "key": "lint.rules.oidc_identity.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.oidc_subject.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_subject.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.oidc_untrusted_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_untrusted_action.severity",
     "kind": "enum",
     "bounds": [
      "info",

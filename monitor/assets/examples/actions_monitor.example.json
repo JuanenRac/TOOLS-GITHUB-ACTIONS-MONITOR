@@ -49,6 +49,9 @@
       "ghost_enabled": true,
       "ghost_days": 7,
       "no_runner_check": false,
+      "congestion_repos": 5,
+      "side_run_issues": true,
+      "side_run_window_minutes": 120,
       "workflow_minutes": [],
       "runner_minutes": []
     },
@@ -669,7 +672,8 @@
       "ttl_hours": 24,
       "skip_stateful": true,
       "revalidate_active": true,
-      "save_every_s": 120
+      "save_every_s": 120,
+      "max_mb": 40
     },
     "negative_ttl_s": 300,
     "heavy_fresh_s": 5,
@@ -759,6 +763,8 @@
     "immutable_release_ok": false,
     "phone_home_allowed": [],
     "phone_home_actions": [],
+    "phone_home_mirrors": [],
+    "cloud_trust_owners": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -1087,8 +1093,12 @@
         "severity": "info"
       },
       "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
       },
       "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
       },
       "archived_action": {
         "enabled": false
@@ -1202,6 +1212,14 @@
         "severity": "warn"
       },
       "oidc_identity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_subject": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_untrusted_action": {
         "enabled": false,
         "severity": "warn"
       },
@@ -1554,7 +1572,9 @@
     "retention_days": 180,
     "max_entries": 5000,
     "brief_max_bytes": 3000,
-    "recurring_from": 2
+    "recurring_from": 2,
+    "blocked_egress": false,
+    "oidc_exchange": false
   },
   "ai_alerts": {
     "brief_skip_prefixes": [],
@@ -1583,9 +1603,11 @@
     },
     "diagnose": {
       "enabled": false,
+      "executed_refs": false,
       "log_lines": 10,
       "max_bytes": 1500,
-      "max_per_cycle": 3
+      "max_per_cycle": 3,
+      "startup_lint": false
     },
     "heartbeat": {
       "enabled": true,
