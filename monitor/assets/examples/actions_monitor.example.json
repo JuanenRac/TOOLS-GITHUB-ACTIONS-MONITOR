@@ -18,6 +18,7 @@
   "show_unclassified": true,
   "stuck_minutes": 120,
   "ci": {
+    "streak_by_commit": true,
     "red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"],
     "count_fork_runs": false,
     "automation_counts": false,
@@ -1555,6 +1556,7 @@
     "recurring_from": 2
   },
   "ai_alerts": {
+    "brief_skip_prefixes": [],
     "enabled": false,
     "folder": "",
     "brief_max_bytes": 2048,
@@ -1575,6 +1577,7 @@
       "enabled": true,
       "max_chars": 2400,
       "max_lines": 12,
+      "repeat_minutes": 30,
       "stale_hours": 3
     },
     "diagnose": {
