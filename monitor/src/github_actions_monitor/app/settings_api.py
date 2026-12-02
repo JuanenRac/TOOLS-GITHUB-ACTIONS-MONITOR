@@ -868,6 +868,7 @@ _f("lint", "main", "lint.lock_max_age_days", "int", (1, 1000), restart=False, un
 _f("lint", "main", "lint.immutable_release_ok", "bool", restart=False)
 _f("lint", "main", "lint.phone_home_allowed", "names", restart=False)
 _f("lint", "main", "lint.phone_home_actions", "names", restart=False)
+_f("lint", "main", "lint.phone_home_mirrors", "names", restart=False)
 _f("lint", "main", "lint.ledger_file", "path", restart=False)
 _f("lint", "main", "lint.online.max_calls", "int", (1, 500), restart=False)
 _f("lint", "main", "lint.online.cooldown_days", "int", (1, 365), restart=False)

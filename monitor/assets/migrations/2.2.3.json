@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "54e3803c1d47d1b33c781ce4c5b914726a1c63102eb0bc91a63d0be07653b950",
+ "digest": "e5a86f55d93d37ef5e2c245f36e1cdba54d33c39f9dea5b3e466faac8a1f2743",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -229,6 +229,10 @@
    },
    {
     "key": "lint.phone_home_allowed",
+    "kind": "names"
+   },
+   {
+    "key": "lint.phone_home_mirrors",
     "kind": "names"
    },
    {
@@ -969,6 +973,19 @@
    },
    {
     "key": "lint.rules.oidc_identity.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.oidc_subject.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_subject.severity",
     "kind": "enum",
     "bounds": [
      "info",

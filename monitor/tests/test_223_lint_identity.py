@@ -73,6 +73,33 @@ class Identity(unittest.TestCase):
             text = (HERE / "docs" / f"CONSOLE_TOOLS{suffix}.md").read_text(encoding="utf-8")
             self.assertIn("`lint.rules.oidc_identity.enabled`", text, suffix)
             self.assertIn("`--oidc-inventory`", text, suffix)
+            self.assertIn("`lint.rules.oidc_subject.enabled`", text, suffix)
+
+
+class Subject(unittest.TestCase):
+    """`oidc_subject`: a weak claim for another reason than a missing environment (an event that outsiders start, the token permission given to the whole file)."""
+
+    def found(self, text, rule="oidc_subject"):
+        return [(f["kind"], f["detail"]) for f in lw.lint_text(text, "d.yml", rules_on(rule))]
+
+    def test_it_is_off_by_default(self):
+        self.assertFalse(lw.settings(None)["rules"]["oidc_subject"]["enabled"])
+        self.assertEqual([f for f in lw.lint_text(workflow(AWS, "issue_comment"), "d.yml", lw.settings(None)["rules"]) if f["rule"] == "oidc_subject"], [])
+
+    def test_an_event_that_outsiders_start_is_named(self):
+        self.assertEqual(self.found(workflow("    environment: production\n" + AWS, "issue_comment")), [("outsider_event", "aws issue_comment")])
+        self.assertEqual(self.found(workflow(AWS, "[push, workflow_run]")), [("outsider_event", "aws workflow_run")])
+
+    def test_the_permission_given_to_the_whole_file_is_named(self):
+        top = "name: x\non: push\npermissions:\n  id-token: write\njobs:\n  d:\n    runs-on: x\n    environment: prod\n    steps:\n      - uses: azure/login@v2\n"
+        self.assertEqual(self.found(top), [("workflow_level", "azure")])
+        self.assertEqual(self.found(top.replace("    environment: prod\n", "    environment: prod\n    permissions:\n      id-token: write\n")), [])
+
+    def test_a_calm_file_is_not_reported_and_the_two_rules_do_not_repeat_each_other(self):
+        self.assertEqual(self.found(workflow("    environment: production\n" + AWS)), [])
+        self.assertEqual(self.found(workflow(AWS)), [])      # no environment: that is oidc_identity's to say
+        self.assertEqual(self.found(workflow(AWS, "issue_comment"), "oidc_identity"), [("no_environment", "aws")])
+
 
 
 if __name__ == "__main__":

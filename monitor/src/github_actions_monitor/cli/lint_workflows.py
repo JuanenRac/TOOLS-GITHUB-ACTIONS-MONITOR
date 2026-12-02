@@ -138,7 +138,7 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
-LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions")      # lists of `lint` that some rules read
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions", "phone_home_mirrors")      # lists of `lint` that some rules read
 
 
 ASK_RULES = ("unresolved_action", "workflow_lockfile")      # rules of the logs that may also ask GitHub, with the same limit of calls

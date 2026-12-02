@@ -435,6 +435,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
 | `lint.phone_home_actions` | `-` | lint | Actions of your own that call home |
 | `lint.phone_home_allowed` | `-` | lint | Actions whose destination you accept |
+| `lint.phone_home_mirrors` | `-` | lint | Copies of actions whose tags move |
 | `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
 | `lint.refresh_seconds` | `-` | lint | Scan every |
 | `lint.rules.action_metadata.enabled` | `-` | lint | lint.rules.action_metadata.enabled |
@@ -558,6 +559,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.oidc_exchange.severity` | `-` | lint | lint.rules.oidc_exchange.severity |
 | `lint.rules.oidc_identity.enabled` | `-` | lint | lint.rules.oidc_identity.enabled |
 | `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
+| `lint.rules.oidc_subject.enabled` | `-` | lint | lint.rules.oidc_subject.enabled |
+| `lint.rules.oidc_subject.severity` | `-` | lint | lint.rules.oidc_subject.severity |
 | `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
 | `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |

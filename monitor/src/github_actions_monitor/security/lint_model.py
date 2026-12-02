@@ -184,6 +184,7 @@ def expectation(rule, detail=""):
         "unresolved_action": (detail, "<the current owner, repository and a reference that exists>"),
         "oidc_exchange": (detail, "id-token: write + the audience and the subject of the trust policy"),
         "oidc_identity": (detail, "environment: <name> + a trust policy on repo:OWNER/REPO:environment:<name>"),
+        "oidc_subject": (detail, "<id-token: write only in the job that needs it, with an environment, and no event that outsiders start in the same file>"),
         "phone_home_action": (detail, "<an action whose destination you accept, or lint.phone_home_allowed>"),
         "workflow_lockfile": (detail, "<every uses: in .github/workflows.lock.json, with its commit>"),
     }

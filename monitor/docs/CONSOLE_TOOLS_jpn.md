@@ -151,7 +151,8 @@
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 実行がアクションを見つけられませんでした。ログに理由があります(存在しない参照、移動または消えたリポジトリ). 現在の所有者とリポジトリ(移動先はログか GitHub で分かります)と、存在する参照を指定してください。なくなった場合はアクションを置き換えてください。
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 実行が OIDC トークンをクラウドと交換できませんでした。ログにプロバイダーと失敗の種類があります. 次の3点を合わせて確認してください。ジョブの id-token: write、audience、信頼ポリシーのサブジェクト(送信されたものはログに出ます)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): ジョブが OIDC でクラウドの認証情報を取得しますが、サブジェクトが環境ではなくブランチまたはプルリクエストだけです. ジョブに必須レビュアー付きの環境を設定し、信頼ポリシーが repo:OWNER/REPO:environment:NAME だけを受け入れるようにしてください。
-- `phone_home_action` (`lint.rules.phone_home_action.enabled`): アクションが実行に関するデータを作成元のサービスへ送信します. その送信先が自分の選択であることを確認してください。送信内容を読み、受け入れるアクションを lint.phone_home_allowed に書いてください。
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): ジョブが OIDC でクラウドの認証情報を取得しますが、外部の人が起動できるイベントでも同じファイルが動くか、トークン権限がファイル全体に与えられています. id-token: write は必要なジョブだけに与え、そのジョブを環境で保護し、クラウドの認証情報を取得するファイルから外部の人が起動できるイベントを外してください。
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): アクションが実行に関するデータを作成元のサービスへ送信します. その送信先が自分の選択であることを確認してください。送信内容を読み、受け入れるアクションを lint.phone_home_allowed に書いてください。 タグを移動して元のアクションに合わせているコピーは `lint.phone_home_mirrors` に書きます。コミットでない参照は種類 `mirror` で報告されます。
 - `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): ワークフローのロックファイルがないか、ワークフローが使うものと一致しません. lint-workflows --make-lock で .github/workflows.lock.json を作り、プルリクエストでレビューし、アクションが変わったら更新してください。
   種類(`kind`): `no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`。プロバイダー(aws、azure、gcp、octo-sts)と実行が送ったサブジェクトは詳細に入ります。
 
