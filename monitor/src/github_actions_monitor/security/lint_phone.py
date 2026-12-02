@@ -5,12 +5,15 @@
 
 It is not a verdict: many of these actions are what the person wants (a coverage report goes to the coverage service). It makes visible WHERE the data of a run goes, so that it is a choice. The table below is
 the list built into the monitor; each row names the host, what is sent, the licence of the action as GitHub reports it and the page where the project says it. The person adds actions of their own
-(`lint.phone_home_actions`) and leaves out the ones they accept (`lint.phone_home_allowed`). An action that is not in the table is never said to be clean: the table is a list of known cases, not a scan."""
+(`lint.phone_home_actions`) and leaves out the ones they accept (`lint.phone_home_allowed`). A third list, `lint.phone_home_mirrors`, names copies of actions that their keeper keeps in step with an original by moving
+their tags (globs over owner/repo): a reference to one of them that is not a commit is reported with the kind `mirror`. An action that is not in the table is never said to be clean: the table is a list of known cases, not a scan."""
+import fnmatch
 import re
 
 from github_actions_monitor.security.lint_attack import USES_RE, step_of
 
 RULES = ("phone_home_action",)
+SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 
 # action -> (host, what is sent, licence, source, only when the step has this text)
 TABLE = {
@@ -43,6 +46,10 @@ def scan(lines, add, on, lists=None):
         name = "/".join(spec.partition("@")[0].lower().split("/")[:2])
         host = wanted.get(name)
         if not host:
+            ref = spec.partition("@")[2]
+            if ref and not SHA_RE.match(ref) and name not in {a.lower() for a in lists.get("phone_home_allowed", ())} and any(
+                    fnmatch.fnmatchcase(name, glob.lower()) for glob in lists.get("phone_home_mirrors", ())):
+                add("phone_home_action", index + 1, f"{spec[:200]} mirror", kind="mirror", span=uses.span(1))
             continue
         row = TABLE.get(name)
         if row and row[4] and not re.search(re.escape(row[4]), "\n".join(step_of(lines, index)), re.IGNORECASE):

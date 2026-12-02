@@ -10,6 +10,8 @@ body is used and the allowance is not touched. Only the answers of GET reads are
   cache.etag.skip_stateful      on by default; the endpoints that describe a state in motion (jobs of a run, check suites, one run) are always read in full
   cache.etag.revalidate_active  on by default; a list of runs whose last body still had a run that was not finished is read in full, never with `If-None-Match`
   cache.etag.save_every_s       the file is written again at most every this many seconds (default 120; 0 = after every cycle that changed something)
+  cache.etag.max_mb             the size the file may reach (default 40 MB; 0 = no limit): when it would be bigger, the OLDEST entries are dropped when it is written. A dropped entry costs one read
+                                in full instead of a 304 the next time its endpoint is asked: `cap_misses` counts those, one call of the allowance each, so the figure says what the limit costs
   cache.negative_ttl_s          seconds a refusal (403 that is not a rate limit, 404) is remembered so it is not asked again every cycle (default 300; 0 = never remembered)
 
 Every entry is kept under the identity of the credential that read it (a short fingerprint, never the credential): the same endpoint read with another token has its own entry, so a `304` can never
@@ -38,6 +40,7 @@ ACTIVE_STATES = {"queued", "in_progress", "waiting", "requested", "pending"}
 # endpoints that describe a state which changes while it is read: the jobs of a run, one run, its attempts, check suites and check runs, the combined status of a commit
 STATEFUL_RE = re.compile(r"/actions/runs/\d+|/actions/jobs/\d+|/check-suites|/check-runs|/commits/[^/?]+/status")
 NEGATIVE_MAX = 500
+EVICTED_MAX = 2000      # the keys dropped by the size limit that are remembered, only to count what the limit costs
 
 
 def fingerprint(secret):
@@ -77,8 +80,13 @@ def split_response(text):
 
 
 class EtagCache:
-    def __init__(self, path=CACHE_FILE, ttl_hours=24, enabled=True, negative_ttl=300, skip_stateful=True, revalidate_active=True, identity=None, save_every=0):
+    def __init__(self, path=CACHE_FILE, ttl_hours=24, enabled=True, negative_ttl=300, skip_stateful=True, revalidate_active=True, identity=None, save_every=0, max_mb=40):
         self.save_every = max(0, int(save_every))
+        self.max_bytes = max(0, int(max_mb)) * 1024 * 1024      # 0 = no limit
+        self.evicted = {}            # key -> True: dropped by the size limit (the oldest forgotten first), so the next full read of it can be counted
+        self.trimmed = 0             # entries dropped by the size limit since this process started
+        self.cap_misses = 0          # reads in full that a dropped entry would have answered with 304: the quota that the size limit costs
+        self.last_bytes = 0          # size of the file as it was last written
         self.written_at = None       # monotonic time of the last write of this process
         self.path, self.ttl, self.enabled = Path(path), max(1, ttl_hours) * 3600, enabled
         self.negative_ttl = max(0, int(negative_ttl))
@@ -121,15 +129,34 @@ class EtagCache:
             oldest = sorted(self.entries.items(), key=lambda kv: kv[1].get("at", 0))
             for key, _ in oldest[:max(0, len(oldest) - MAX_ENTRIES)]:
                 del self.entries[key]
-            payload = {"saved": self.saved, "entries": self.entries}
+            text = self._within_limit()
             self.dirty = False
         try:
             tmp = self.path.with_name(self.path.name + ".tmp")
-            private_io.write_tmp(tmp, json.dumps(payload))
+            private_io.write_tmp(tmp, text)
             os.replace(tmp, self.path)
             return True
         except OSError:
             return False
+
+    def _within_limit(self):
+        """The text of the file, after dropping the oldest entries while it is bigger than the limit (called with the lock held)."""
+        text = json.dumps({"saved": self.saved, "entries": self.entries})
+        if self.max_bytes and len(text.encode("utf-8")) > self.max_bytes:
+            sizes = {key: len(json.dumps(value).encode("utf-8")) + len(key) + 8 for key, value in self.entries.items()}
+            total = sum(sizes.values()) + 64
+            for key, _entry in sorted(self.entries.items(), key=lambda kv: kv[1].get("at", 0)):
+                if total <= self.max_bytes or len(self.entries) <= 1:
+                    break
+                total -= sizes[key]
+                del self.entries[key]
+                self.trimmed += 1
+                self.evicted[key] = True
+                if len(self.evicted) > EVICTED_MAX:
+                    self.evicted.pop(next(iter(self.evicted)))
+            text = json.dumps({"saved": self.saved, "entries": self.entries})
+        self.last_bytes = len(text.encode("utf-8"))
+        return text
 
     def key_of(self, endpoint):
         return f"{self.identity()}|{endpoint}"
@@ -179,6 +206,8 @@ class EtagCache:
                 self.denied_hits += 1
                 raise RuntimeError(remembered)
             etag = self.etag_for(endpoint, now, key)
+            if not etag and self.evicted.pop(key, None):
+                self.cap_misses += 1      # the size limit dropped this entry: a 304 became a read in full
         args = ["api", "-i"] + (["-H", f"If-None-Match: {etag}"] if etag else []) + [endpoint]
         code, out, err = run(args)
         status, headers, body = split_response(out)
@@ -268,4 +297,5 @@ class EtagCache:
         calls, run = self.calls, self.saved_run()
         return {"enabled": self.enabled, "entries": len(self.entries), "saved": self.saved, "saved_run": run, "calls": calls, "invalid": self.invalid, "no_etag": self.no_etag, "misses": self.misses,
                 "skipped_stateful": self.skipped_stateful, "skipped_active": self.skipped_active, "denied": len(self.denied), "denied_hits": self.denied_hits,
-                "hit_pct": round(100.0 * run / calls, 1) if calls else None, "recent_cycles": list(self.recent)}
+                "hit_pct": round(100.0 * run / calls, 1) if calls else None, "recent_cycles": list(self.recent),
+                "max_mb": self.max_bytes // (1024 * 1024), "file_bytes": self.last_bytes, "trimmed": self.trimmed, "cap_misses": self.cap_misses}
