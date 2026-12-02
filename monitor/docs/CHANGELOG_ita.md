@@ -26,6 +26,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Controllo dei workflow: proprietari e unioni automatiche** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, spente): nessun proprietario del codice su `.github/` (controllando una cartella locale) e workflow che uniscono le PR di un bot senza controlli.
 - **Controllo dei workflow: igiene del workflow di rilascio** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, spente): artefatti conservati per il tempo predefinito e registri di immagini fuori dall'elenco consentito (`lint.allowed_registries`).
 - **Controllo dei workflow: un verde che può mentire** (`lint.rules.false_green.enabled`, spenta): `|| exit 0` e simili, opzioni che trasformano gli errori in successo, input che tollerano gli errori e un job finale sempre eseguito senza leggere come sono finiti gli altri.
+- **Chi guarda soltanto non vede i repository privati** (`auth.hide_private_from_viewers`, spento). Un utente con il ruolo di lettore non vede mai un repository privato, né uno la cui visibilità non è stata letta: un solo filtro tra ogni risposta e il socket toglie il nome da elenchi, avvisi, flusso in diretta, schermi, rapporti, intestazioni e API con versione, scarta i record che lo riguardano, rifiuta una richiesta che lo nomina (404) e nega ciò che non si può filtrare (un PDF, un download). Chi mantiene e chi amministra vede tutto.
 - **Code scanning raggruppato per strumento** (`sentinels.security.signals.code_scanning.by_tool`, spento): l'avviso dice quante segnalazioni ha ogni strumento, senza chiamate in più.
 - **Linter dei workflow: impostazioni rigorose** (`lint.strict_config.enabled`, spento): voci di sicurezza errate e modelli non validi o esplosivi vengono nominati invece che scartati.
 - **Linter dei workflow: perché un'esecuzione non è partita** (`--startup`): le regole di validità, attive per quella chiamata, indicano cosa fa rifiutare un workflow.
@@ -82,6 +83,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Il ritorno manuale con una copia incompleta non si ferma più a metà**: ogni file della copia viene controllato e preparato prima di spostare qualsiasi cosa, la risposta è un ritorno fallito con il suo motivo (mai un'eccezione), la cronologia lo riporta, l'installazione resta com'era e il monitor fermato per il ritorno riparte.
 - Una copia di sicurezza di un solo account non prende più il posto di una completa: ha un proprio nome e una propria rotazione e non viene registrata come la copia dell'installazione (l'eliminazione e i controlli continuano a richiedere una copia completa).
 - I messaggi inviati con ntfy, Teams e posta elettronica mantengono le righe, e un riepilogo troppo lungo conserva gli avvisi più recenti invece dei più vecchi.
 - Una lacuna nel registro delle azioni esportato viene contata una sola volta, non a ogni passaggio finché la destinazione è irraggiungibile.

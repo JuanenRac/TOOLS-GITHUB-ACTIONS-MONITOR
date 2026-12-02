@@ -27,6 +27,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: owners of the workflows and automatic merges** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, both off): no code owner over `.github/` (when a local folder is linted) and workflows that merge the pull requests of a bot without checks.
 - **Workflow linter: hygiene of a release workflow** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, both off): artifacts kept for the default time and image registries outside the allowed list (`lint.allowed_registries`).
 - **Workflow linter: a green that can lie** (`lint.rules.false_green.enabled`, off): `|| exit 0` and its relatives, flags that turn failures into success, inputs that tolerate failures and a final job that always runs without reading how the others ended.
+- **Viewers do not see the private repositories** (`auth.hide_private_from_viewers`, off). A user with the viewer role never sees a private repository, or one whose visibility was not read: one filter between every answer and the socket takes the name out of lists, alerts, the live flow, screens, reports, headers and the versioned API, drops the records about it, refuses a request that names it (404) and refuses what cannot be filtered (a PDF, a download). Maintainers and administrators see everything.
 - **Code scanning grouped by tool** (`sentinels.security.signals.code_scanning.by_tool`, off): the alert says how many findings each tool raised, with no further calls.
 - **Workflow linter: strict settings** (`lint.strict_config.enabled`, off): misspelled safety entries and invalid or runaway patterns are named instead of dropped.
 - **Workflow linter: why did a run not start** (`--startup`): the file validity rules, all switched on for that call, name what makes GitHub reject a workflow.
@@ -83,6 +84,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **Going back by hand with an incomplete copy no longer stops half way**: every file of the copy is checked and prepared before anything is moved, the answer is a failed return with its reason (never an exception), the history says so, the installation stays as it was and the monitor that was stopped for the return starts again.
 - A backup of one account no longer takes the place of a complete one: it has its own name, its own rotation and is not recorded as the copy of the installation (the purge and the checks keep asking for a complete copy).
 - The messages sent by ntfy, Teams and e-mail keep their lines, and a digest that does not fit keeps the newest alerts instead of the oldest.
 - A gap in the exported log of actions is counted once, not on every pass while the destination is down.

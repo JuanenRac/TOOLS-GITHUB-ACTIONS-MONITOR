@@ -26,6 +26,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Workflow-Linter: Owner der Workflows und automatische Merges** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, aus): kein Code-Owner für `.github/` (beim Prüfen eines lokalen Ordners) und Workflows, die Bot-PRs ohne Prüfungen zusammenführen.
 - **Workflow-Linter: Hygiene des Release-Workflows** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, aus): Artefakte mit Standardaufbewahrung und Image-Registrys außerhalb der erlaubten Liste (`lint.allowed_registries`).
 - **Workflow-Linter: ein Grün, das lügen kann** (`lint.rules.false_green.enabled`, aus): `|| exit 0` und Verwandte, Optionen, die Fehler zu Erfolg machen, Eingaben, die Fehler dulden, und ein letzter Job, der immer läuft, ohne das Ende der anderen zu lesen.
+- **Lesende sehen die privaten Repositories nicht** (`auth.hide_private_from_viewers`, aus). Wer die Rolle Lesen hat, sieht nie ein privates Repository oder eines, dessen Sichtbarkeit nicht gelesen wurde: ein einziger Filter zwischen jeder Antwort und dem Socket entfernt den Namen aus Listen, Alarmen, Live-Fluss, Bildschirmen, Berichten, Kopfzeilen und der versionierten API, verwirft die Einträge dazu, weist eine Anfrage, die es nennt, ab (404) und verweigert, was sich nicht filtern lässt (ein PDF, einen Download). Wartende und Admins sehen alles.
 - **Code Scanning nach Werkzeug gruppiert** (`sentinels.security.signals.code_scanning.by_tool`, aus): die Meldung nennt die Befunde je Werkzeug, ohne weitere Aufrufe.
 - **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.
@@ -82,6 +83,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Die manuelle Rückkehr mit einer unvollständigen Kopie bleibt nicht mehr auf halbem Weg stehen**: Jede Datei der Kopie wird geprüft und vorbereitet, bevor etwas verschoben wird; die Antwort ist eine fehlgeschlagene Rückkehr mit Grund (nie eine Ausnahme), der Verlauf nennt sie, die Installation bleibt, wie sie war, und der für die Rückkehr gestoppte Monitor startet wieder.
 - Eine Sicherung eines einzelnen Kontos verdrängt keine vollständige mehr: Sie hat einen eigenen Namen und eine eigene Rotation und wird nicht als Sicherung der Installation vermerkt (das Löschen und die Prüfungen verlangen weiterhin eine vollständige Sicherung).
 - Die über ntfy, Teams und E-Mail gesendeten Nachrichten behalten ihre Zeilen, und eine zu lange Zusammenfassung behält die neuesten statt der ältesten Meldungen.
 - Eine Lücke im exportierten Aktionsprotokoll wird nur einmal gezählt, nicht bei jedem Durchlauf, solange das Ziel nicht erreichbar ist.

@@ -26,6 +26,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Vérificateur de workflows : propriétaires et fusions automatiques** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, désactivées) : aucun propriétaire de code sur `.github/` (lors de la vérification d'un dossier local) et workflows qui fusionnent les PR d'un robot sans vérifications.
 - **Vérificateur de workflows : hygiène du workflow de publication** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, désactivées) : artefacts gardés la durée par défaut et registres d'images hors de la liste autorisée (`lint.allowed_registries`).
 - **Vérificateur de workflows : un vert qui peut mentir** (`lint.rules.false_green.enabled`, désactivée) : `|| exit 0` et ses proches, des options qui changent un échec en succès, des entrées qui tolèrent les échecs et un dernier job toujours exécuté sans lire la fin des autres.
+- **Un simple lecteur ne voit pas les dépôts privés** (`auth.hide_private_from_viewers`, désactivé). Un utilisateur au rôle lecteur ne voit jamais un dépôt privé, ni un dépôt dont la visibilité n'a pas été lue : un seul filtre entre chaque réponse et le socket retire le nom des listes, alertes, flux en direct, écrans, rapports, en-têtes et de l'API versionnée, écarte les enregistrements qui le concernent, refuse une requête qui le nomme (404) et refuse ce qui ne peut pas être filtré (un PDF, un téléchargement). Les mainteneurs et les administrateurs voient tout.
 - **Code scanning groupé par outil** (`sentinels.security.signals.code_scanning.by_tool`, désactivé) : l'alerte indique le nombre de résultats par outil, sans appel supplémentaire.
 - **Linter de workflows : réglages stricts** (`lint.strict_config.enabled`, désactivé) : les entrées de sécurité mal écrites et les motifs invalides ou explosifs sont nommés au lieu d'être écartés.
 - **Linter de workflows : pourquoi une exécution n'a pas démarré** (`--startup`) : les règles de validité, activées pour cet appel, nomment ce qui fait rejeter un workflow.
@@ -82,6 +83,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Le retour en arrière manuel avec une copie incomplète ne s'arrête plus à mi-chemin** : chaque fichier de la copie est vérifié et préparé avant de rien déplacer, la réponse est un retour échoué avec son motif (jamais une exception), l'historique le dit, l'installation reste comme elle était et le moniteur arrêté pour le retour redémarre.
 - Une sauvegarde d'un seul compte ne prend plus la place d'une sauvegarde complète : elle a son propre nom, sa propre rotation et n'est pas enregistrée comme la copie de l'installation (la purge et les vérifications exigent toujours une copie complète).
 - Les messages envoyés par ntfy, Teams et courriel gardent leurs lignes, et un résumé trop long conserve les alertes les plus récentes au lieu des plus anciennes.
 - Un trou dans le journal des actions exporté n'est compté qu'une fois, et non à chaque passage tant que la destination est indisponible.

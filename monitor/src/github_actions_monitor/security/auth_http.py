@@ -130,7 +130,12 @@ def _b64(raw):
 
 def sign_context(key, context, account, now=None):
     """The value of the header CONTEXT_HEADER for one request: the user, the role and the accounts of a session, for `account`, with the time, signed with `key` (HMAC-SHA256). Never a password or a token."""
-    body = _b64(json.dumps({"u": context["user"], "r": context["role"], "c": context.get("accounts"), "a": account, "t": int(time.time() if now is None else now)}, separators=(",", ":")).encode("utf-8"))
+    claims = {"u": context["user"], "r": context["role"], "c": context.get("accounts"), "a": account, "t": int(time.time() if now is None else now)}
+    from github_actions_monitor.app import toolconfig
+    from github_actions_monitor.security import viewer_privacy
+    if context.get("hide") is True or (context["role"] == viewer_privacy.ROLE and viewer_privacy.enabled(toolconfig.raw_config())):      # the team says this viewer does not see the private repositories (auth.hide_private_from_viewers): the monitor of the account is told, signed
+        claims["h"] = 1
+    body = _b64(json.dumps(claims, separators=(",", ":")).encode("utf-8"))
     return body + "." + _b64(hmac.new(key.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest())
 
 
@@ -153,7 +158,10 @@ def read_context(key, value, account, now=None):
     accounts_of = data.get("c")
     if data.get("a") != account or not isinstance(who, str) or role not in auth.RANK or not -5 <= now - moment <= CONTEXT_WINDOW or not (accounts_of is None or isinstance(accounts_of, list)):
         return None
-    return {"user": who, "role": role, "accounts": accounts_of, "csrf": ""}
+    context = {"user": who, "role": role, "accounts": accounts_of, "csrf": ""}
+    if data.get("h") == 1:
+        context["hide"] = True
+    return context
 
 
 def revalidate(handler, config, path="/"):

@@ -26,6 +26,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Verificador de workflows: proprietários e fusões automáticas** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, desligadas): nenhum proprietário do código sobre `.github/` (ao verificar uma pasta local) e workflows que fundem os PR de um bot sem verificações.
 - **Verificador de workflows: higiene do workflow de publicação** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, desligadas): artefactos guardados pelo tempo predefinido e registos de imagens fora da lista permitida (`lint.allowed_registries`).
 - **Verificador de workflows: um verde que pode mentir** (`lint.rules.false_green.enabled`, desligada): `|| exit 0` e semelhantes, opções que transformam falhas em êxito, entradas que toleram falhas e um trabalho final que corre sempre sem ler como acabaram os outros.
+- **Quem só consulta não vê os repositórios privados** (`auth.hide_private_from_viewers`, desligado). Um utilizador com a função de leitor nunca vê um repositório privado, nem um cuja visibilidade não foi lida: um único filtro entre cada resposta e o socket retira o nome de listas, alertas, fluxo em direto, ecrãs, relatórios, cabeçalhos e da API versionada, descarta os registos que o mencionam, recusa um pedido que o nomeie (404) e recusa o que não se pode filtrar (um PDF, uma descarga). Quem mantém e quem administra vê tudo.
 - **Code scanning agrupado por ferramenta** (`sentinels.security.signals.code_scanning.by_tool`, desligado): o aviso diz quantos resultados cada ferramenta gerou, sem chamadas novas.
 - **Linter de workflows: definições estritas** (`lint.strict_config.enabled`, desligado): entradas de segurança mal escritas e padrões inválidos ou descontrolados são nomeados em vez de descartados.
 - **Linter de workflows: porque uma execução não arrancou** (`--startup`): as regras de validade, ativas só nessa chamada, indicam o que leva o GitHub a rejeitar um workflow.
@@ -82,6 +83,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **O regresso manual com uma cópia incompleta já não fica a meio**: cada ficheiro da cópia é verificado e preparado antes de mover o que quer que seja, a resposta é um regresso falhado com o seu motivo (nunca uma exceção), o histórico di-lo, a instalação fica como estava e o monitor parado para o regresso arranca de novo.
 - Uma cópia de segurança de uma só conta já não ocupa o lugar de uma completa: tem o seu próprio nome e a sua própria rotação e não fica registada como a cópia da instalação (a purga e as verificações continuam a pedir uma cópia completa).
 - As mensagens enviadas por ntfy, Teams e correio eletrónico mantêm as linhas, e um resumo que não cabe conserva os alertas mais recentes em vez dos mais antigos.
 - Uma falha no registo de ações exportado é contada uma única vez, e não em cada passagem enquanto o destino está em baixo.

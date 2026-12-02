@@ -26,6 +26,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Revisor de workflows: propietarios y fusiones automáticas** (`lint.rules.workflow_owners.enabled`, `lint.rules.bot_automerge.enabled`, apagadas): ningún propietario de código sobre `.github/` (al revisar una carpeta local) y workflows que fusionan las PR de un bot sin comprobaciones.
 - **Revisor de workflows: higiene del workflow de publicación** (`lint.rules.artifact_retention.enabled`, `lint.rules.image_registry.enabled`, apagadas): artefactos guardados el tiempo por defecto y registros de imágenes fuera de la lista permitida (`lint.allowed_registries`).
 - **Revisor de workflows: un verde que puede mentir** (`lint.rules.false_green.enabled`, apagada): `|| exit 0` y sus parientes, opciones que convierten fallos en éxito, entradas que toleran fallos y un trabajo final que se ejecuta siempre sin leer cómo acabaron los demás.
+- **Quien solo mira no ve los repositorios privados** (`auth.hide_private_from_viewers`, apagado). Un usuario con el rol de lector nunca ve un repositorio privado, ni uno cuya visibilidad no se leyó: un único filtro entre cada respuesta y el socket quita el nombre de listas, alertas, flujo en vivo, pantallas, informes, cabeceras y la API versionada, descarta los registros que lo mencionan, rechaza una petición que lo nombra (404) y niega lo que no se puede filtrar (un PDF, una descarga). Quien mantiene y quien administra ven todo.
 - **Code scanning agrupado por herramienta** (`sentinels.security.signals.code_scanning.by_tool`, apagado): el aviso dice cuántos hallazgos puso cada herramienta, sin llamadas nuevas.
 - **Linter de workflows: ajustes estrictos** (`lint.strict_config.enabled`, apagado): las entradas de seguridad mal escritas y los patrones no válidos o desbocados se nombran en vez de descartarse.
 - **Linter de workflows: por qué no arrancó una ejecución** (`--startup`): las reglas de validez, activadas solo para esa llamada, nombran lo que hace que GitHub rechace un workflow.
@@ -82,6 +83,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **Volver atrás a mano con una copia incompleta ya no se queda a medias**: cada fichero de la copia se comprueba y se prepara antes de mover nada, la respuesta es una vuelta fallida con su motivo (nunca una excepción), el historial lo dice, la instalación queda como estaba y el monitor que se paró para la vuelta arranca otra vez.
 - Una copia de seguridad de una sola cuenta ya no ocupa el sitio de una completa: tiene su propio nombre y su propia rotación y no queda registrada como la copia de la instalación (la purga y las comprobaciones siguen pidiendo una copia completa).
 - Los mensajes enviados por ntfy, Teams y correo conservan sus líneas, y un resumen que no cabe conserva las alertas más nuevas en lugar de las más antiguas.
 - Un hueco en el registro de acciones exportado se cuenta una sola vez, no en cada pasada mientras el destino está caído.
