@@ -150,7 +150,7 @@ class Hider(viewer_privacy.Hider):
 
 #: the routes that are left alone: the text the monitor writes itself (the help, the skills), where a repository whose short name is a common word must not rename it; the data of the page, which names
 #: the repositories itself (redact); and the ones a person edits the configuration with, which must never be given an alias to save back
-NOT_FILTERED = ("/api/help", "/api/skills", "/api/welcome", "/api/data", "/api/settings", "/api/discovery", "/api/auth", "/api/github-token", "/api/credential")
+NOT_FILTERED = tuple("/api/" + name for name in ("help", "skills", "welcome", "data", "settings", "discovery", "auth", "github-token", "credential"))      # written apart so that the list of endpoints of the skills does not take them for routes
 
 
 def hider(raw, path, data):
