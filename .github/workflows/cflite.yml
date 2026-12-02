@@ -1,0 +1,49 @@
+# Coverage-guided fuzzing of the reader of workflow files (ClusterFuzzLite). The target is monitor/tools/fuzz_lint_atheris.py, built by .clusterfuzzlite/build.sh; its seeds are the corpus of the
+# linter tests and one example of each rule. A pull request that touches the reader runs a short fuzz of the changed code; a weekly run and a manual one run longer, with no change to compare with.
+# Both actions are pinned by their full commit SHA and the job has read access to the contents only.
+
+name: cflite
+
+on:
+  pull_request:
+    paths:
+      - "monitor/src/github_actions_monitor/cli/lint_workflows.py"
+      - "monitor/src/github_actions_monitor/security/lint_*.py"
+      - "monitor/tools/fuzz_lint.py"
+      - "monitor/tools/fuzz_lint_atheris.py"
+      - "monitor/tests/fixtures/lint_*.json"
+      - ".clusterfuzzlite/**"
+      - ".github/workflows/cflite.yml"
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cflite-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fuzz:
+    name: Fuzzing of the reader of workflow files
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Build the fuzz target
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: python
+          sanitizer: address
+
+      - name: Run the fuzzer
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fuzz-seconds: ${{ github.event_name == 'pull_request' && 180 || 600 }}
+          mode: ${{ github.event_name == 'pull_request' && 'code-change' || 'batch' }}
+          sanitizer: address
+          report-unreproducible-crashes: false

@@ -15,7 +15,7 @@ Cada falha que o feed abre torna-se uma linha de `data/failures.jsonl` (esquema 
 
 ## O classificador
 
-Cada falha é classificada por regras, ganha a primeira que corresponde: quota, blocked_egress (só com `lessons.blocked_egress`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. As regras vêm no programa; para usar as suas, escreva `config/lessons_rules.json`: `{"rules": [{"category": "mine", "label": "O meu tipo", "avoidable": true, "patterns": ["expressão regular"]}]}`. O ficheiro substitui as regras incorporadas; uma regra ou um padrão inválido (ou com mais de 120 caracteres) é ignorado.
+Cada falha é classificada por regras, ganha a primeira que corresponde: quota, blocked_egress (só com `lessons.blocked_egress`), oidc_exchange (só com `lessons.oidc_exchange`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. As regras vêm no programa; para usar as suas, escreva `config/lessons_rules.json`: `{"rules": [{"category": "mine", "label": "O meu tipo", "avoidable": true, "patterns": ["expressão regular"]}]}`. O ficheiro substitui as regras incorporadas; uma regra ou um padrão inválido (ou com mais de 120 caracteres) é ignorado.
 
 ## A biblioteca de lições
 
@@ -73,7 +73,7 @@ Ler é sempre permitido. Escrever uma lição exige três coisas: `lessons.allow
 
 ## Definições
 
-`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` e `lessons.recurring_from`, no separador IA das Definições. O painel **Lições das falhas** é o separador **Lições** (entrada do menu da esquerda, endereço `#lessons`).
+`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.oidc_exchange`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` e `lessons.recurring_from`, no separador IA das Definições. O painel **Lições das falhas** é o separador **Lições** (entrada do menu da esquerda, endereço `#lessons`).
 
 ## Fecho de uma ronda
 

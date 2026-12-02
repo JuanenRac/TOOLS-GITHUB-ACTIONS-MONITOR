@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "7ab3c7e195d38832a845116490890b28c833d17298e95a41503676cc111f0b85",
+ "digest": "82976c282df16486a5bdd61de8f37187ee51bf24919ed089e8d298953b4a5f84",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -29,6 +29,31 @@
     "kind": "bool"
    },
    {
+    "key": "ai_alerts.brief_skip_prefixes",
+    "kind": "names",
+    "bounds": {
+     "re": "^[A-Za-z0-9._-]{1,100}\\Z"
+    }
+   },
+   {
+    "key": "ai_alerts.client_hook.repeat_minutes",
+    "kind": "int",
+    "bounds": [
+     0,
+     1440
+    ]
+   },
+   {
+    "key": "ai_alerts.diagnose.executed_refs",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai_alerts.diagnose.startup_lint",
+    "kind": "bool",
+    "default": false
+   },
+   {
     "key": "analytics.jobs_budget_s",
     "kind": "int",
     "bounds": [
@@ -42,6 +67,15 @@
     "default": false
    },
    {
+    "key": "cache.etag.max_mb",
+    "kind": "int",
+    "bounds": [
+     0,
+     1024
+    ],
+    "default": 40
+   },
+   {
     "key": "cache.etag.save_every_s",
     "kind": "int",
     "bounds": [
@@ -49,6 +83,11 @@
      3600
     ],
     "default": 120
+   },
+   {
+    "key": "ci.streak_by_commit",
+    "kind": "bool",
+    "default": true
    },
    {
     "key": "ci.stuck.congestion_repos",
@@ -140,6 +179,11 @@
     "default": false
    },
    {
+    "key": "lessons.oidc_exchange",
+    "kind": "bool",
+    "default": false
+   },
+   {
     "key": "lint.actions.allowed",
     "kind": "names"
    },
@@ -170,6 +214,10 @@
      1,
      20
     ]
+   },
+   {
+    "key": "lint.cloud_trust_owners",
+    "kind": "names"
    },
    {
     "key": "lint.compromised_actions",
@@ -229,6 +277,10 @@
    },
    {
     "key": "lint.phone_home_allowed",
+    "kind": "names"
+   },
+   {
+    "key": "lint.phone_home_mirrors",
     "kind": "names"
    },
    {
@@ -977,6 +1029,32 @@
     ]
    },
    {
+    "key": "lint.rules.oidc_subject.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_subject.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "lint.rules.oidc_untrusted_action.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.oidc_untrusted_action.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
     "key": "lint.rules.outdated_action.enabled",
     "kind": "bool"
    },
@@ -1585,6 +1663,15 @@
     "default": true
    },
    {
+    "key": "posture.release_stale_days",
+    "kind": "int",
+    "bounds": [
+     0,
+     3650
+    ],
+    "default": 0
+   },
+   {
     "key": "selfwatch.repeated_failure_after",
     "kind": "int",
     "bounds": [
@@ -1607,12 +1694,38 @@
     ]
    },
    {
+    "key": "sentinel.recheck_min_seconds",
+    "kind": "int",
+    "bounds": [
+     30,
+     86400
+    ]
+   },
+   {
+    "key": "sentinel.recheck_on_change",
+    "kind": "bool"
+   },
+   {
     "key": "sentinels.security.signals.code_scanning.by_tool",
     "kind": "bool"
    }
   ],
   "removed": [],
-  "changed": []
+  "changed": [
+   {
+    "key": "posture.types",
+    "old": {
+     "bounds": {
+      "re": "^[A-Za-z0-9._*?-]{1,100}=(standard|library|internal|sandbox)\\Z"
+     }
+    },
+    "new": {
+     "bounds": {
+      "re": "^[A-Za-z0-9._*?-]{1,100}=(standard|automation|library|internal|sandbox)\\Z"
+     }
+    }
+   }
+  ]
  },
  "manual": {}
 }
