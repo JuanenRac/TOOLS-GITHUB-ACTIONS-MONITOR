@@ -11,6 +11,26 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Die Serie eines roten Workflows zählt fehlgeschlagene Commits, nicht Läufe** (`ci.streak_by_commit`, an): Die Zahl hinter einem roten Workflow (x2, x3) zählt die verschiedenen Commits, die nacheinander fehlschlugen; ein erneuter Lauf desselben Commits zählt nicht mit, und ein von Hand gestarteter Lauf wird nicht gezählt (die Meldung sagt, wie viele ausgelassen wurden).
+
+- **Die Zusammenfassung kann Repositories auslassen** (`ai_alerts.brief_skip_prefixes`, leer): Repositories, deren Name mit einem der Wörter beginnt, bleiben aus der Zusammenfassung der Meldungen heraus, die sagt, wie viele; das Protokoll und die Seite behalten alle. Das Tor der KI-Clients gibt nicht bei jeder Nachricht dieselben Meldungen erneut weiter (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = immer).
+
+- **Die Hygiene-Karte zur Bindung an einen vollen Commit trägt den genauen Aufruf** und sagt, dass die Änderung eine Entscheidung des Eigentümers ist: Der Monitor ändert sie nie.
+
+- **Ein 403, das eine deaktivierte Funktion meldet, ist keine fehlende Berechtigung**: Antwortet GitHub, dass Dependabot-Meldungen (oder eine andere Quelle) für das Repository deaktiviert sind, zählt die Abdeckungswarnung dies als ausgeschaltet und verlangt keine Token-Berechtigung mehr.
+
+- **Die Warnung, dass nicht alles gelesen wurde, nennt die Repositories**: Kann der Sicherheitswächter eine Quelle wegen fehlender Berechtigung nicht lesen (zum Beispiel Dependabot-Meldungen), listet das Signal die Repositories, die fehlende Berechtigung des Tokens und was zu tun ist (dem Token die Berechtigung geben oder die Quelle abschalten); von selbst ändert es nichts.
+
+- **Eine überlastete Warteschlange ist eine einzige Meldung** (`ci.stuck.congestion_repos`, 5; 0 = aus): Warten Läufe von so vielen Repositories oder mehr gleichzeitig in der Warteschlange, sagen das Panel A1 und die Meldungen einmal, dass GitHub Actions überlastet ist, auf der Stufe Beobachten statt einer echten Meldung je Repository. Die Läufe bleiben in den Daten des Panels.
+
+- **Ein Issue aus einem manuellen Versuch auf einem Nebenzweig ist Information** (`ci.stuck.side_run_issues`, an; `ci.stuck.side_run_window_minutes`, 120): Ein offenes Issue, dessen fehlgeschlagener Lauf von Hand auf einem Zweig gestartet wurde, der nicht der Standardzweig ist (ein Probelauf eines Builds), erscheint mit Begründung auf der Stufe Beobachten, nicht als fehlgeschlagener Build.
+
+- **Serverfehler von GitHub sind vorübergehend**: Die Antworten HTTP 5xx, WinError 10053 und 10054, ECONNRESET und eine unterbrochene Verbindung gehören zur Standardliste der vorübergehenden Muster der Meldungen für KI, sodass ein Watchdog, der scheiterte, weil die API 502 antwortete, keine echte Meldung mehr ist.
+
+- **Ein absichtlich verschluckter Fehler macht den Monitor nicht mehr degradiert** (`selfwatch.swallowed_warns`, aus): Der Doctor und der Zustand führen ihn als Information mit seinem Ursprung auf; an, ist er wie bisher eine Warnung.
+
+- **Ein Repository mit Befund wird früher erneut gelesen** (`sentinel.hygiene_flawed_seconds`, 1800 Sekunden; 0 = dieselbe Zeit wie `sentinel.hygiene_seconds`): Eine Korrektur der Hygiene eines Repositorys (zum Beispiel die Bindung an einen vollen Commit) zeigt sich in Minuten, nicht in Stunden.
+
 - **Fernzugriff, standardmäßig sicherer:** `listen.allowed_networks` (standardmäßig leer) begrenzt die Adressen oder Netze, die den Monitor über das Netz erreichen dürfen; jede andere Adresse wird abgelehnt, bevor ihr Token geprüft wird, und wer an diesem Rechner sitzt, wird nie abgelehnt. Hinter einem Proxy braucht es `listen.trusted_proxy`.
 - **Eine abgelehnte Anfrage wird vermerkt:** ein falsches Token, eine gesperrte Adresse und eine Adresse außerhalb der Liste hinterlassen je eine Zeile (Adresse, Route und Art, nie das Token), höchstens eine pro Minute und Adresse, im Audit der Zugriffe.
 - **Urteil zur Exposition:** die Expositionszeile von `monitor_cli.py doctor` und der Hinweis beim Start sagen `verdict: OK` oder `verdict: RISK` mit den Codes `network_no_tls`, `token_short_ignored`, `token_weak`, `lockout_loose`, `query_access_on`, `indexable` und `ip_list_needs_proxy`; das Token wird nur gemessen, nie ausgegeben.
@@ -44,18 +64,6 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Workflow-Linter: ein Grün, das lügen kann** (`lint.rules.false_green.enabled`, aus): `|| exit 0` und Verwandte, Optionen, die Fehler zu Erfolg machen, Eingaben, die Fehler dulden, und ein letzter Job, der immer läuft, ohne das Ende der anderen zu lesen.
 - **Lesende sehen die privaten Repositories nicht** (`auth.hide_private_from_viewers`, aus). Wer die Rolle Lesen hat, sieht nie ein privates Repository oder eines, dessen Sichtbarkeit nicht gelesen wurde: ein einziger Filter zwischen jeder Antwort und dem Socket entfernt den Namen aus Listen, Alarmen, Live-Fluss, Bildschirmen, Berichten, Kopfzeilen und der versionierten API, verwirft die Einträge dazu, weist eine Anfrage, die es nennt, ab (404) und verweigert, was sich nicht filtern lässt (ein PDF, einen Download). Wartende und Admins sehen alles.
 - **Eine strenge Skript-Richtlinie für die Hauptseite** (`listen.script_policy`, standardmäßig aus): die Seite wird mit einer Content-Security-Policy ausgeliefert, die nur eigene Skripte laufen lässt; einschalten, Seite neu laden und prüfen, bei Problemen wieder ausschalten.
-- **Die Warnung, dass nicht alles gelesen wurde, nennt die Repositories**: Kann der Sicherheitswächter eine Quelle wegen fehlender Berechtigung nicht lesen (zum Beispiel Dependabot-Meldungen), listet das Signal die Repositories, die fehlende Berechtigung des Tokens und was zu tun ist (dem Token die Berechtigung geben oder die Quelle abschalten); von selbst ändert es nichts.
-
-- **Eine überlastete Warteschlange ist eine einzige Meldung** (`ci.stuck.congestion_repos`, 5; 0 = aus): Warten Läufe von so vielen Repositories oder mehr gleichzeitig in der Warteschlange, sagen das Panel A1 und die Meldungen einmal, dass GitHub Actions überlastet ist, auf der Stufe Beobachten statt einer echten Meldung je Repository. Die Läufe bleiben in den Daten des Panels.
-
-- **Ein Issue aus einem manuellen Versuch auf einem Nebenzweig ist Information** (`ci.stuck.side_run_issues`, an; `ci.stuck.side_run_window_minutes`, 120): Ein offenes Issue, dessen fehlgeschlagener Lauf von Hand auf einem Zweig gestartet wurde, der nicht der Standardzweig ist (ein Probelauf eines Builds), erscheint mit Begründung auf der Stufe Beobachten, nicht als fehlgeschlagener Build.
-
-- **Serverfehler von GitHub sind vorübergehend**: Die Antworten HTTP 5xx, WinError 10053 und 10054, ECONNRESET und eine unterbrochene Verbindung gehören zur Standardliste der vorübergehenden Muster der Meldungen für KI, sodass ein Watchdog, der scheiterte, weil die API 502 antwortete, keine echte Meldung mehr ist.
-
-- **Ein absichtlich verschluckter Fehler macht den Monitor nicht mehr degradiert** (`selfwatch.swallowed_warns`, aus): Der Doctor und der Zustand führen ihn als Information mit seinem Ursprung auf; an, ist er wie bisher eine Warnung.
-
-- **Ein Repository mit Befund wird früher erneut gelesen** (`sentinel.hygiene_flawed_seconds`, 1800 Sekunden; 0 = dieselbe Zeit wie `sentinel.hygiene_seconds`): Eine Korrektur der Hygiene eines Repositorys (zum Beispiel die Bindung an einen vollen Commit) zeigt sich in Minuten, nicht in Stunden.
-
 - **Code Scanning nach Werkzeug gruppiert** (`sentinels.security.signals.code_scanning.by_tool`, aus): die Meldung nennt die Befunde je Werkzeug, ohne weitere Aufrufe.
 - **Workflow-Linter: strenge Einstellungen** (`lint.strict_config.enabled`, aus): falsch geschriebene Sicherheitseinträge und ungültige oder ausufernde Muster werden benannt statt verworfen.
 - **Workflow-Linter: warum ein Lauf nicht startete** (`--startup`): die für diesen Aufruf aktivierten Gültigkeitsregeln nennen, was GitHub zur Ablehnung bringt.

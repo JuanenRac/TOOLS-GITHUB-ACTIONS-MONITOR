@@ -484,6 +484,9 @@ class DegradedCounter(unittest.TestCase):
         self.degraded.note("mirror.item", OSError("disk"))
         self.degraded.save(force=True)
         checks = {c["id"]: c for c in doctor.run(runner=lambda *a, **k: (1, "", ""), folder=self.tmp.name, config={})}
+        self.assertEqual(checks["degraded"]["status"], "ok")      # by default a failure swallowed on purpose is information (selfwatch.swallowed_warns is off)
+        self.assertIn("information", checks["degraded"]["detail"])
+        checks = {c["id"]: c for c in doctor.run(runner=lambda *a, **k: (1, "", ""), folder=self.tmp.name, config={"selfwatch": {"swallowed_warns": True}})}
         self.assertEqual(checks["degraded"]["status"], "warn")
         self.assertIn("mirror.item", checks["degraded"]["detail"])
         path.unlink()
