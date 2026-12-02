@@ -95,6 +95,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.timeout_seconds` | `-` | ai | Time limit |
 | `ai.untrusted_text_max` | `-` | ai | Size of outside text |
 | `ai_alerts.brief_max_bytes` | `2048` | ai | Size of the brief |
+| `ai_alerts.brief_skip_prefixes` | `-` | ai | Repositories left out of the brief |
 | `ai_alerts.briefs.access_log` | `false` | ai | Record of the briefs read |
 | `ai_alerts.cascade.enabled` | `true` | ai | Group alerts that fall together |
 | `ai_alerts.client_hook.block_on_stop` (secure) | `false` | ai | Ask the AI to look before it ends a turn |
@@ -102,11 +103,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai_alerts.client_hook.enabled` | `true` | ai | Gate script for AI tools |
 | `ai_alerts.client_hook.max_chars` | `2400` | ai | Characters shown |
 | `ai_alerts.client_hook.max_lines` | `12` | ai | Alert lines shown |
+| `ai_alerts.client_hook.repeat_minutes` | `-` | ai | Do not repeat the same brief for |
 | `ai_alerts.client_hook.stale_hours` | `3` | ai | Warn when the brief is older than |
 | `ai_alerts.diagnose.enabled` (secure) | `false` | ai | Read the failing step of a red run |
+| `ai_alerts.diagnose.executed_refs` (secure) | `false` | ai | Name references that ran another commit |
 | `ai_alerts.diagnose.log_lines` | `10` | ai | Lines of log kept |
 | `ai_alerts.diagnose.max_bytes` | `1500` | ai | Size of a diagnosis |
 | `ai_alerts.diagnose.max_per_cycle` | `3` | ai | Diagnoses per cycle |
+| `ai_alerts.diagnose.startup_lint` (secure) | `false` | ai | Explain a run that did not start |
 | `ai_alerts.enabled` | `false` | ai | Write the alert feed for AIs |
 | `ai_alerts.folder` | `""` | ai | Folder of the feed |
 | `ai_alerts.heartbeat.enabled` | `true` | ai | Note when an AI reads the feed |
@@ -192,6 +196,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `backpressure.min_reads` | `20` | polling | Fewest reads per cycle when it cuts |
 | `backpressure.shed_percent` | `150` | polling | Cut the reads when a cycle lasts this share of the pause |
 | `cache.etag.enabled` | `true` | cache | Conditional reads on |
+| `cache.etag.max_mb` | `40` | cache | Largest size of the cache file |
 | `cache.etag.revalidate_active` | `true` | cache | Read lists with running work in full |
 | `cache.etag.save_every_s` | `120` | cache | Write the cache file at most every |
 | `cache.etag.skip_stateful` | `true` | cache | Always read live state in full |
@@ -242,6 +247,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ci.rerun_timing` | `false` | sentinel | Ask GitHub for the duration of re-runs |
 | `ci.reusable_out_of_rankings` | `false` | sentinel | Keep reusable workflows out of the failure lists |
 | `ci.stale_result_hours` | `0` | sentinel | Hours until a result is called stale |
+| `ci.streak_by_commit` | `true` | sentinel | Count failing commits, not runs |
 | `ci.stuck.awaiting_stuck` | `true` | sentinel | A run waiting for approval can be stuck |
 | `ci.stuck.congestion_repos` | `5` | sentinel | Repositories with a queue that mean congestion |
 | `ci.stuck.ghost_days` | `7` | sentinel | Days in the queue until a run is a ghost |
@@ -400,6 +406,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lessons.brief_max_bytes` | `3000` | ai | Size of ai/LESSONS.md |
 | `lessons.enabled` | `true` | ai | Keep the book of failures |
 | `lessons.max_entries` | `5000` | ai | Most lines in the book |
+| `lessons.oidc_exchange` | `false` | ai | Tell refused identity exchanges apart |
 | `lessons.recurring_from` | `2` | ai | A kind of failure repeats from |
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
@@ -415,6 +422,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
 | `lint.branches.enabled` | `-` | lint | Also read the other branches |
 | `lint.branches.max` | `-` | lint | Branches to read |
+| `lint.cloud_trust_owners` | `-` | lint | Owners you trust in jobs with a cloud identity |
 | `lint.compromised_actions` | `-` | lint | Compromised actions of your own list |
 | `lint.enabled` | `-` | lint | Linter on |
 | `lint.evaluate.enabled` | `-` | lint | Evaluate expressions and matrices |
@@ -435,6 +443,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
 | `lint.phone_home_actions` | `-` | lint | Actions of your own that call home |
 | `lint.phone_home_allowed` | `-` | lint | Actions whose destination you accept |
+| `lint.phone_home_mirrors` | `-` | lint | Copies of actions whose tags move |
 | `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
 | `lint.refresh_seconds` | `-` | lint | Scan every |
 | `lint.rules.action_metadata.enabled` | `-` | lint | lint.rules.action_metadata.enabled |
@@ -558,6 +567,10 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lint.rules.oidc_exchange.severity` | `-` | lint | lint.rules.oidc_exchange.severity |
 | `lint.rules.oidc_identity.enabled` | `-` | lint | lint.rules.oidc_identity.enabled |
 | `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
+| `lint.rules.oidc_subject.enabled` | `-` | lint | lint.rules.oidc_subject.enabled |
+| `lint.rules.oidc_subject.severity` | `-` | lint | lint.rules.oidc_subject.severity |
+| `lint.rules.oidc_untrusted_action.enabled` | `-` | lint | lint.rules.oidc_untrusted_action.enabled |
+| `lint.rules.oidc_untrusted_action.severity` | `-` | lint | lint.rules.oidc_untrusted_action.severity |
 | `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
 | `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
 | `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |
@@ -816,6 +829,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `posture.profile` | `"basic"` | posture | Profile |
 | `posture.refresh_hours` | `24` | posture | Hours between reads |
 | `posture.release_branches` | `["release/*", "release-*", "hotfix/*"]` | posture | Release branches |
+| `posture.release_stale_days` | `0` | posture | Days after which an unprotected release branch is old |
 | `posture.release_window` | `""` | posture | Hours for releases |
 | `posture.releases` | `true` | posture | Watch published releases |
 | `posture.repos_per_cycle` | `3` | posture | Repositories per cycle |
@@ -1041,6 +1055,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sentinel.readiness.pins.refresh_seconds` | `-` | readiness | Pins reading |
 | `sentinel.readiness.pins.sources` | `-` | readiness | Pin sources |
 | `sentinel.readiness.warn_below` | `-` | readiness | Warn below this score |
+| `sentinel.recheck_min_seconds` | `-` | sentinel | Least time between two readings of the same repository |
+| `sentinel.recheck_on_change` | `-` | sentinel | Read again at once after a push |
 | `sentinel.refresh_seconds` | `-` | sentinel | Sentinel cycle |
 | `sentinel.require_verified_signature` (secure) | `-` | sentinel | Verified signature |
 | `sentinel.required_files` | `-` | sentinel | Required files |

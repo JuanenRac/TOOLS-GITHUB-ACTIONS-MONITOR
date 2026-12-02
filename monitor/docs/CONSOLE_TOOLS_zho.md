@@ -15,7 +15,7 @@
 - 当 `lint.anonymous_public` 开启时(默认关闭),`--remote OWNER/REPO --anon` 完全不使用凭据读取公开仓库(例如第三方仓库):工作流文件夹的列表是匿名请求,每个文件来自 `raw.githubusercontent.com`,不消耗你令牌的任何额度。未变化的文件不会重复读取,超过 256 KiB 的文件会被跳过,私有或不存在的仓库显示“未找到”(绝不是“干净”),与网络隔离的监视器从不读取。从不发送带有密钥的请求头。
 - 规则(可在设置标签页的“工作流检查器”子标签页中分别关闭或调整严重程度):`unpinned_uses`(未固定到完整提交 SHA 的 Action)、`permissions`(没有 `permissions:` 块或为 `write-all`)、`secrets_in_clear`(看起来像写在文件里的令牌或密钥)、`injection`(第三方文本被粘贴进 `run:` 脚本)和 `pr_target`(检出拉取请求代码的 `pull_request_target`)。
 - 可选规则（开启前默认关闭）：`no_timeout`（没有 `timeout-minutes` 的作业）、`secrets_inherit`（调用可复用工作流时的 `secrets: inherit`）、`own_action_main`（跟随 `@main` 的自有账户 action）和 `permissions_top`（作业有自己的 `permissions:`，但文件顶层没有）。`unpinned_uses` 会说明该 action 是自有的还是第三方的（`lint.own_owners`），`lint.unpinned_own` 可降低或隐藏自有的。
-- 每条发现都带有规则、类别、行范围和列、严重程度以及单独的可信度、实际内容与期望内容、一段简短摘录(该行可能含机密时为空),以及在文件其他位置修改后仍保持不变的指纹。`--json` 输出全部内容;`--details` 在每条发现下连同修复方法一起显示。
+- 每条发现都带有规则、类别、行范围和列、严重程度以及单独的可信度、实际内容与期望内容、一段简短摘录(该行可能含机密时为空),以及在文件其他位置修改后仍保持不变的指纹。`--json` 输出全部内容;`--details` 在每条发现下连同修复方法一起显示。 文件所述内容(详情、种类、名称)在每种格式中都会被安全显示:文本和模板把控制字符、不可见字符和改变方向的字符写成 `\uXXXX`,JSON 把它们写成转义,GitHub 注释从不携带它。`--details` 以解释该规则的页面结尾,方便自行核实;`{link}` 把它交给模板,注释也以它结尾。
 - 信息规则 `archived_action`(开启前不生效;需要 GitHub):列出文件所用的 GitHub Action 和可复用工作流中仓库已**归档**的,并且在开启 `lint.maintenance.inactive` 时,还列出已有 `lint.maintenance.inactive_years` 年(默认 2 年)没有推送的。每个 Action 只向 GitHub 查询一次(命令行用 `--check-actions` 和 `--inactive-years N`;监视器使用自己的配额读取,每次扫描最多 `lint.maintenance.max_calls_per_tick` 个 Action,并将每个回答保留 `lint.maintenance.refresh_seconds` 秒)。它只提供信息:始终是信息级别,绝不会使 `--fail-on` 失败,也不会改变退出码。无法连接 GitHub 时不会判断这些 Action,也不会就它们给出提示,输出会说明有多少个无法读取。
 - 当某项发现达到 `--fail-on`(默认 `bad`)时退出码为 1,因此可作为推送前钩子。当监视器能看到你的克隆时,还会在每日报告中增加一行。使用 `--remote` 时,如果某个仓库无法读取(不存在或令牌看不到、SSO 未授权、无网络)或其名称不是 `OWNER/REPO`,退出码为 2:未读取的仓库绝不会被当作干净。 指定的文件夹或文件不存在,或某个工作流文件无法读取时同样如此:它会在错误输出中点名,其余文件仍会检查,退出码为 2。
 - 策略即代码(`lint.policy.enabled`,默认关闭):监视器应用自身目录下的 `config/lint_policy.json`,绝不使用被分析仓库中的文件:按规则设置严重程度和开关、为匹配模式的仓库设置覆盖值,以及附带理由的豁免。文件只要有任何错误就完全不应用,检查器面板会说明原因。示例:`monitor/assets/examples/lint_policy.example.json`。
@@ -151,7 +151,9 @@
 - `unresolved_action` (`lint.rules.unresolved_action.enabled`): 运行找不到某个动作:日志说明了原因(引用不存在、仓库已迁移或已消失). 请填写当前的所有者和仓库(日志或 GitHub 会说明它迁到了哪里)以及存在的引用;如果已消失,请替换该动作。
 - `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 运行无法与云交换其 OIDC 令牌:日志说明了提供商和失败类型. 请一并检查三件事:作业中的 id-token: write、受众,以及信任策略的主体(日志会显示实际发送的主体)。
 - `oidc_identity` (`lint.rules.oidc_identity.enabled`): 作业通过 OIDC 获取云凭据,但主体只是分支或拉取请求,而不是环境. 为作业设置带必需审查者的环境,并让信任策略只接受 repo:OWNER/REPO:environment:NAME。
-- `phone_home_action` (`lint.rules.phone_home_action.enabled`): 某个动作会把运行数据发送到其作者的服务. 确保该去向是你的选择:阅读它发送的内容,并把接受的动作写入 lint.phone_home_allowed。
+- `oidc_untrusted_action` (`lint.rules.oidc_untrusted_action.enabled`): 第三方动作在可请求云身份令牌的作业中运行,但未按提交固定,或其所有者不在你信任的名单中. 用完整提交指定该动作,并在审查后把其所有者写入 lint.cloud_trust_owners;不会阻止任何内容,其余只会报告。
+- `oidc_subject` (`lint.rules.oidc_subject.enabled`): 作业通过 OIDC 获取云凭据,但同一文件也会在外部人员可触发的事件上运行,或令牌权限被授予了整个文件. 只给需要的作业授予 id-token: write,让该作业位于环境之后,并让获取云凭据的文件不再响应外部人员可触发的事件。
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): 某个动作会把运行数据发送到其作者的服务. 确保该去向是你的选择:阅读它发送的内容,并把接受的动作写入 lint.phone_home_allowed。 通过移动标签与原件保持同步的动作副本写入 `lint.phone_home_mirrors`:对其引用如果不是提交,会以类型 `mirror` 报告。
 - `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): 缺少工作流的锁文件,或其内容与工作流使用的不一致. 用 lint-workflows --make-lock 生成 .github/workflows.lock.json,在拉取请求中审查,并在动作变化时更新。
   类型(`kind`):`no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`;提供商(aws、azure、gcp、octo-sts)和运行发送的主体在详情中。
 

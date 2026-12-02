@@ -47,6 +47,15 @@ class PhoneHome(unittest.TestCase):
         self.assertEqual(found("      - uses: acme/report@v1\n      - uses: acme/other@v1\n", {"phone_home_actions": ["acme/report"]}), [("acme/report@v1 listed", "listed")])
         self.assertEqual(found("      - uses: ./local\n      - uses: actions/checkout@v4\n"), [])
 
+    def test_a_copy_that_moves_its_tags_is_named_unless_it_is_a_commit(self):
+        lists = {"phone_home_mirrors": ["Mirrors/*"]}
+        sha = "a" * 40
+        self.assertEqual(found("      - uses: mirrors/checkout@v4\n", lists), [("mirrors/checkout@v4 mirror", "mirror")])
+        self.assertEqual(found(f"      - uses: mirrors/checkout@{sha}\n", lists), [])
+        self.assertEqual(found("      - uses: actions/checkout@v4\n", lists), [])
+        self.assertEqual(found("      - uses: mirrors/checkout@v4\n"), [])
+        self.assertEqual(found("      - uses: mirrors/checkout@v4\n", {**lists, "phone_home_allowed": ["mirrors/checkout"]}), [])
+
     def test_the_table_has_every_column_and_is_in_the_guide_in_the_eight_languages(self):
         for name, row in lint_phone.TABLE.items():
             host, sent, licence, source, _only = row

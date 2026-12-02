@@ -138,7 +138,7 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
-LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions")      # lists of `lint` that some rules read
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions", "phone_home_mirrors", "cloud_trust_owners")      # lists of `lint` that some rules read
 
 
 ASK_RULES = ("unresolved_action", "workflow_lockfile")      # rules of the logs that may also ask GitHub, with the same limit of calls
@@ -356,7 +356,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_hygiene.scan(lines, add, {rule for rule in lint_hygiene.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
-    lint_identity.scan(lines, add, {rule for rule in lint_identity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_identity.scan(lines, add, {rule for rule in lint_identity.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
     lint_phone.scan(lines, add, {rule for rule in lint_phone.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
     lint_online.scan(lines, add, {rule for rule in lint_online.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_online"))
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
@@ -803,8 +803,11 @@ def _gh_json(endpoint):
 def details(finding):
     """The lines `--details` prints under a finding: the exact span, what the file says, what it should say, how sure the linter is and how to fix it."""
     where = f"{finding['line']}:{finding['col']}-{finding['end_line']}:{finding['end_col']}"
-    return [f"{where}  {finding['category']}  {i18n.t('lint.confidence', level=finding['confidence'])}  {finding['fingerprint']}",
-            i18n.t("lint.observed", text=finding["observed"] or "-"), i18n.t("lint.expected", text=finding["expected"]), i18n.t(lint_registry.fix_key(finding["rule"]))]
+    lines = [f"{where}  {finding['category']}  {i18n.t('lint.confidence', level=finding['confidence'])}  {finding['fingerprint']}",
+             i18n.t("lint.observed", text=lint_output.plain(finding["observed"] or "-")), i18n.t("lint.expected", text=lint_output.plain(finding["expected"])), i18n.t(lint_registry.fix_key(finding["rule"]))]
+    if lint_output.link(finding):
+        lines.append(i18n.t("lint.verify", url=lint_output.link(finding)))      # where a person checks the claim by themselves
+    return lines
 
 
 MAX_TOPIC_READS = 20
@@ -1147,7 +1150,7 @@ def main(argv=None):
         for group, row in lint_groups.breakdown(findings).items():
             print(i18n.t("lint.group_row", group=group, **row), file=sys.stderr)
     if args.json or args.format == "json":
-        print(json.dumps(findings, ensure_ascii=False, indent=1))
+        print(lint_output.dump_json(findings))
     elif args.template:
         for f in findings:
             print(lint_output.template(args.template, f))
@@ -1156,7 +1159,7 @@ def main(argv=None):
             sys.stdout.write(lint_output.github(f, i18n.t("lint.rule." + lint_output.safe_rule(f))) + "\n")      # the annotation carries the rule name, the place and the title of the rule, never what the file says
     else:
         for f in findings:
-            print(f"{f['file']}:{f['line']}: [{f['severity']}] {i18n.t('lint.rule.' + f['rule'])}" + (f" ({f['detail']}{', ' + f['kind'] if f.get('kind') else ''})" if f["detail"] and f["detail"] != "missing" else ""))
+            print(lint_output.text_line(f, i18n.t("lint.rule." + f["rule"])))      # what the file says is shown with the hidden characters written out
             if args.details:
                 for text in details(f):
                     print("    " + text)

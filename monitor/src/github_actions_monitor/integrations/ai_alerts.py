@@ -80,7 +80,8 @@ def settings(config):
                      "max_per_hour": per_hour if isinstance(per_hour, int) and not isinstance(per_hour, bool) and 1 <= per_hour <= 60 else 6},
             # reads logs of GitHub (the allowance): OFF until you turn it on
             "diagnose": {"enabled": diagnose.get("enabled") is True, "max_per_cycle": _num(diagnose, "max_per_cycle", 1, 10, 3), "log_lines": _num(diagnose, "log_lines", 3, 40, 10),
-                         "max_bytes": _num(diagnose, "max_bytes", 200, 4000, 1500)},
+                         "max_bytes": _num(diagnose, "max_bytes", 200, 4000, 1500),
+                         "startup_lint": diagnose.get("startup_lint") is True, "executed_refs": diagnose.get("executed_refs") is True},
             # only a way of showing the alerts: on. `map` = {"base-repo": ["client-repo", ...]} for the cascades that a log does not name
             "cascade": {"enabled": cascade.get("enabled", True) is True,
                         "map": {str(k)[:100]: [str(v)[:100] for v in vs if isinstance(v, str)][:50] for k, vs in list(links.items())[:50] if isinstance(vs, list)}},
@@ -89,7 +90,10 @@ def settings(config):
             "heartbeat": {"enabled": beat.get("enabled", True) is True, "window_minutes": _num(beat, "window_minutes", 1, 1440, 15)},
             # the gate script `ai_hook.py` (installed with `monitor_cli.py ai-hook install`): it injects the brief; blocking the end of a turn is OFF until you turn it on
             "client_hook": {"enabled": client.get("enabled", True) is True, "block_on_stop": client.get("block_on_stop") is True, "cooldown_minutes": _num(client, "cooldown_minutes", 1, 1440, 20),
-                            "stale_hours": _num(client, "stale_hours", 1, 168, 3), "max_lines": _num(client, "max_lines", 1, 40, 12), "max_chars": _num(client, "max_chars", 400, 8000, 2400)}}
+                            "stale_hours": _num(client, "stale_hours", 1, 168, 3), "max_lines": _num(client, "max_lines", 1, 40, 12), "max_chars": _num(client, "max_chars", 400, 8000, 2400),
+                            "repeat_minutes": _num(client, "repeat_minutes", 0, 1440, 30)},
+            # repositories whose name starts with one of these (an ecosystem, an owner's other project) are left out of the brief; the feed keeps them all. Empty by default
+            "brief_skip_prefixes": [p for p in (cfg.get("brief_skip_prefixes") if isinstance(cfg.get("brief_skip_prefixes"), list) else []) if isinstance(p, str) and 0 < len(p) <= 100][:40]}
 
 
 def in_use(folder_text):
@@ -148,7 +152,7 @@ def build_panel_alert(row):
     """An alert that comes from a panel of the Sentinel tab (A1..A13, the second sentinel): "real" when the panel says act ("bad"), "watch" when it says keep an eye on it ("warn")."""
     real = row.get("level") == "bad"
     return {"id": row_id(row), "account_id": account_id(), "severity": "high" if real else "warn", "class": "real" if real else "watch", "repo": redact(row["repo"], 200), "workflow": redact(row["workflow"], 200),
-            "conclusion": "panel", "since": None, "streak": 1, "url": _clean_url(row.get("url")), "cause": redact(str(row.get("detail") or ""), 240), "panel": redact(row.get("panel"), 40),
+            "conclusion": "panel", "since": None, "streak": 1, "url": _clean_url(row.get("url")), "cause": redact(str(row.get("detail") or ""), 420 if row.get("panel") == "a6" else 240), "panel": redact(row.get("panel"), 40),
             "action": f"open the panel {str(row.get('panel')).upper()} of the Sentinel tab and deal with it"}
 
 
@@ -156,6 +160,8 @@ def build_alert(row, patterns, text=""):
     if row.get("conclusion") == "panel":
         return build_panel_alert(row)
     kind, cause = classify(row.get("conclusion"), text, patterns)
+    if row.get("manual_runs"):
+        cause += f"; {int(row['manual_runs'])} run(s) started by hand are not counted in the streak"
     streak = int(row.get("streak") or 1)
     severity = "info" if kind == "transient" and streak < 3 else ("high" if streak >= 3 or kind == "real" and row.get("conclusion") == "failure" else "warn")
     action = "re-run once and look again" if kind == "transient" and streak < 3 else "open the log of the run, find the first failing step and fix it"
@@ -242,6 +248,31 @@ def diagnose(owner, repo, url, runner, count=10, max_bytes=1500):
     return result
 
 
+def _forensics(block, owner, row, runner, found, folder):
+    """The diagnosis plus what `ai_alerts.diagnose.startup_lint` (the file of a run that did not start) and `ai_alerts.diagnose.executed_refs` (a reference that ran another commit) can add; both off."""
+    if not (block.get("startup_lint") or block.get("executed_refs")):
+        return found
+    from github_actions_monitor.integrations import run_forensics
+    if block.get("startup_lint") and row.get("conclusion") == "startup_failure":
+        explained = run_forensics.startup(owner, row["repo"], row.get("url"), runner, block["log_lines"], block["max_bytes"])
+        if explained:
+            return explained
+    if block.get("executed_refs") and isinstance(found, dict) and found.get("lines"):
+        said = run_forensics.moved_action(runner, found["lines"])
+        if said:
+            found = {**found, "lines": found["lines"] + said}
+    if block.get("executed_refs") and row.get("conclusion") not in ("startup_failure", "panel"):
+        more = run_forensics.executed(owner, row["repo"], row.get("url"), runner, folder, block["log_lines"], block["max_bytes"])
+        if more:
+            base = found if isinstance(found, dict) and not found.get("unavailable") else {"run": more["run"], "step": more["step"], "lines": []}
+            lines = (base.get("lines") or []) + more["lines"]
+            base = {**base, "lines": lines}
+            while lines and len(json.dumps(base, ensure_ascii=False).encode("utf-8")) > block["max_bytes"]:
+                lines.pop(0)
+            return base
+    return found
+
+
 def _words(text):
     return {w.lower() for w in re.findall(r"[A-Za-z0-9._-]{4,100}", str(text or ""))}
 
@@ -276,9 +307,19 @@ def group_cascades(alerts, links=None):
     return alerts
 
 
-def brief(alerts, limit, now=None, panels=None, sections="", status=""):
+def skipped(repo, prefixes):
+    """True when the repository name starts with one of the prefixes of `ai_alerts.brief_skip_prefixes` (case does not matter)."""
+    name = str(repo or "").lower()
+    return bool(prefixes) and any(name.startswith(p.lower()) for p in prefixes)
+
+
+def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=()):
     """The Markdown an AI reads when it starts: open alerts, the real ones first, within `limit` bytes. An alert that is red because of another one is listed under that one."""
     live = [a for a in alerts if a["state"] != "resolved"]
+    left_out = [a for a in live if skipped(a.get("repo"), skip)]
+    if left_out:      # the brief of an AI that works on some repositories only: the others stay in the feed, and the brief says how many it left out
+        live = [a for a in live if not skipped(a.get("repo"), skip)]
+        panels = [dict(p, rows=[r for r in p.get("rows") or [] if not skipped(r.get("repo"), skip)]) for p in panels or []] or panels
     live.sort(key=lambda a: (a["state"] == "acknowledged", a["class"] != "real", a["repo"], a["workflow"]))
     real = sum(1 for a in live if a["class"] == "real" and a["state"] == "open")
     followers = {}
@@ -289,6 +330,7 @@ def brief(alerts, limit, now=None, panels=None, sections="", status=""):
     stamp = time.time() if now is None else now
     suppressed = sum(1 for a in live if a["state"] == "acknowledged")
     head = f"{real} real alert(s) open, {len(live)} in total" + (f", {suppressed} suppressed (acknowledged, still counted)" if suppressed else "") + (f", in {sum(1 for a in roots if a['class'] == 'real' and a['state'] == 'open')} independent group(s)" if followers else "")
+    head += f" ({len(left_out)} of other repositories left out by ai_alerts.brief_skip_prefixes)" if left_out else ""
     lines = ["# CI alerts", "", head + ". Transient ones usually clear by themselves; re-run once before you dig.", f"Updated: {tzdisplay.stamp(stamp)}", f"updated_epoch: {int(stamp)}"] + ([f"Monitor: {status}"] if status else []) + [""]
     for a in roots:
         mark = {"open": "", "acknowledged": " (acknowledged)"}[a["state"]]
@@ -379,6 +421,7 @@ def update(config, red_rows, now=None, texts=None, opener=None, runner=None, own
                 budget -= 1
                 try:
                     found = diagnose(owner, row["repo"], row.get("url"), runner, cfg["diagnose"]["log_lines"], cfg["diagnose"]["max_bytes"])
+                    found = _forensics(cfg["diagnose"], owner, row, runner, found, folder)
                     if found:
                         fresh[ident] = found
                 except Exception as error:   # noqa: BLE001 - a diagnosis that fails never stops the feed
@@ -438,7 +481,7 @@ def _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, se
     state = redact_data(state)      # nothing is kept in the state file that the cleaner would not let out
     _write(folder / STATE, json.dumps(state, ensure_ascii=False, indent=1) + "\n")
     alerts = sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
-    _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, panels, sections, status))
+    _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, panels, sections, status, cfg["brief_skip_prefixes"]))
     return {"opened": opened, "resolved": resolved, "alerts": alerts}
 
 
@@ -455,7 +498,7 @@ def monitor_status(config, status, now=None):
         with locks.os_lock(folder / STATE, LOCK_WAIT):
             state = _read(folder / STATE, {})
             alerts = sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
-            _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, None, "", status))
+            _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, None, "", status, cfg["brief_skip_prefixes"]))
     except (OSError, TimeoutError):
         return False
     return True
