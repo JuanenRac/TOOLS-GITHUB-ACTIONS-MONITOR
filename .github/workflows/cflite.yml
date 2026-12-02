@@ -1,0 +1,51 @@
+# Coverage-guided fuzzing of the reader of workflow files (atheris, the engine of ClusterFuzzLite). The target is monitor/tools/fuzz_lint_atheris.py; its seeds are the corpus of the linter tests
+# and one example of each rule. A pull request that touches the reader runs a short fuzz; a weekly run and a manual one run longer. Only actions that this repository allows are used
+# (checkout and setup-python, pinned by their full commit); the job has read access to the contents only. `.clusterfuzzlite/` holds the same target for ClusterFuzzLite itself, should its action be allowed.
+
+name: cflite
+
+on:
+  pull_request:
+    paths:
+      - "monitor/src/github_actions_monitor/cli/lint_workflows.py"
+      - "monitor/src/github_actions_monitor/security/lint_*.py"
+      - "monitor/tools/fuzz_lint.py"
+      - "monitor/tools/fuzz_lint_atheris.py"
+      - "monitor/tests/fixtures/lint_*.json"
+      - ".clusterfuzzlite/**"
+      - ".github/workflows/cflite.yml"
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cflite-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  fuzz:
+    name: Fuzzing of the reader of workflow files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The fuzzing engine
+        run: python -m pip install atheris==2.3.0
+      - name: The seeds
+        run: python monitor/tools/fuzz_lint_atheris.py --write-seeds "$RUNNER_TEMP/seeds"
+      - name: Fuzz
+        env:
+          SECONDS_TO_RUN: ${{ github.event_name == 'pull_request' && '180' || '600' }}
+        run: python monitor/tools/fuzz_lint_atheris.py -max_total_time="$SECONDS_TO_RUN" -timeout=10 -rss_limit_mb=2048 "$RUNNER_TEMP/seeds"
