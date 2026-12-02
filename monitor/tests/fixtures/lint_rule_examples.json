@@ -1,4 +1,5 @@
 {
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
  "_license": "GPL-3.0-or-later - see LICENSE",
  "_note": "One workflow text per rule that reports from the text alone, run with every rule on (test_223_lint_rule_examples.py). A rule that needs more than the text (a local folder, GitHub, a log, an external tool, a policy or your own lists) is named under `_context` with the test file that runs it.",
  "adhoc_install": {
