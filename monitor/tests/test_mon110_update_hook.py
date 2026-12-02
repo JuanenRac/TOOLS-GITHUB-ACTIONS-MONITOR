@@ -166,7 +166,7 @@ class Restart(unittest.TestCase):
         self.env = dict(clean_env(), STUB_PID_FILE=str(self.pid_file), PYTHONDONTWRITEBYTECODE="1")
 
     def spawn(self, *more):
-        return subprocess.Popen([sys.executable, "-I", str(TOOL), "apply", "--dir", str(self.root), "--to", "2.1.90", "--zip", str(self.zip), "--yes", "--backups", str(Path(self.tmp.name) / "backups"), "--json", *more],
+        return subprocess.Popen([sys.executable, "-I", str(TOOL), "apply", "--dir", str(self.root), "--to", "2.1.90", "--zip", str(self.zip), "--allow-unsigned", "--yes", "--backups", str(Path(self.tmp.name) / "backups"), "--json", *more],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=self.env, creationflags=0x08000000 if os.name == "nt" else 0)
 
     def finish(self, proc):
@@ -220,7 +220,7 @@ class TwoProcesses(unittest.TestCase):
             backups = Path(tmp) / "backups"
             zip_path = base.build_zip(Path(tmp) / "m.zip", "2.1.90")
             before = base.tree_hash(root)
-            code, out = run_tool("apply", "--dir", str(root), "--to", "2.1.90", "--zip", str(zip_path), "--yes", "--backups", str(backups), "--json")
+            code, out = run_tool("apply", "--dir", str(root), "--to", "2.1.90", "--zip", str(zip_path), "--allow-unsigned", "--yes", "--backups", str(backups), "--json")
             self.assertEqual(code, 0, out[-1500:])
             self.assertEqual(mu.read_tool_version(root), "2.1.90")
             code, out = run_tool("rollback", "--dir", str(root), "--yes", "--backups", str(backups), "--json")
@@ -234,7 +234,7 @@ class TwoProcesses(unittest.TestCase):
             bad = Path(tmp) / "bad.zip"
             bad.write_bytes(b"not a zip")
             before = base.tree_hash(root)
-            code, out = run_tool("apply", "--dir", str(root), "--to", "2.1.90", "--zip", str(bad), "--yes", "--backups", str(Path(tmp) / "b"), "--json")
+            code, out = run_tool("apply", "--dir", str(root), "--to", "2.1.90", "--zip", str(bad), "--allow-unsigned", "--yes", "--backups", str(Path(tmp) / "b"), "--json")
             self.assertNotEqual(code, 0)
             self.assertEqual(base.tree_hash(root), before)
 

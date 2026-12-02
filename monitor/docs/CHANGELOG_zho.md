@@ -14,8 +14,48 @@
 - **远程访问默认更安全:** `listen.allowed_networks`(默认为空)限制可以通过网络访问监控器的地址或网络;其他地址在检查令牌之前就被拒绝,坐在本机前的人永远不会被拒绝。位于代理后面时需要 `listen.trusted_proxy`。
 - **被拒绝的请求会被记录:** 错误的令牌、被锁定的地址和列表之外的地址各在访问审计中留下一行(地址、路由和类型,绝不含令牌),同一地址每分钟最多一行。
 - **暴露结论:** `monitor_cli.py doctor` 的暴露行和启动时的提示会给出 `verdict: OK` 或 `verdict: RISK` 以及代码 `network_no_tls`、`token_short_ignored`、`token_weak`、`lockout_loose`、`query_access_on`、`indexable` 和 `ip_list_needs_proxy`;令牌只被测量,绝不打印。
+- **工作流检查器：固定种子的属性测试。** 通过截断、重复、交换和破坏真实形态的行而生成的数百个损坏且带有恶意的文件，会在开启所有规则的情况下检查：检查器必须按时返回，结果指向文件内部，每次相同，并且与换行符无关。
+- **解释更多的警报** (`ai_alerts.diagnose.startup_lint` 和 `ai_alerts.diagnose.executed_refs`，均默认关闭，需要诊断功能)：GitHub 未能启动的运行会得到其工作流文件中导致停止的那一行（检查器的有效性规则，无需日志），而运行了与上次不同提交的标签或分支会在警报中被指出（每个操作实际运行的提交从第一个作业的日志中读取，并按仓库保存）。
+- **按出站被拦截归类失败** (`lessons.blocked_egress`，默认关闭)：日志显示运行器的出站策略（例如 harden-runner）拒绝了某个目标的红色失败，会归入专属类型 `blocked_egress` 及其教训，而不是网络或运行器类型，避免有人以为是偶发问题而重新运行。
+- **工作流检查器：镜像摘要** (`image_index_digest` 和 `image_stale_digest`，均默认关闭)：读取 `container:`、`services:` 和 `docker://` 中按摘要固定的镜像所在的镜像仓库（Docker Hub、GHCR、Quay 和 MCR，匿名），并在固定值只是单个平台而不是标签的索引、标签现在指向另一个镜像、或镜像仓库不再有该摘要时报告。读取共用上限 `lint.maintenance.max_calls_per_tick`，结果保留 `lint.maintenance.refresh_seconds`，没有剩余调用时不作任何判断。
+- **工作流检查器：相似的操作名称** (`typosquat_action`，默认关闭)：除所有者外，还会报告与知名操作只差一个字母的仓库名称（在真实所有者下单独出现，或与相似的所有者一同出现）。
 - **工作流检查器：引用、暴露面与其他分支**（全部默认关闭）：规则 `repo_jacking`、`ref_version_mismatch`、`impostor_commit` 在 `lint.maintenance.max_calls_per_tick` 上限内查询 GitHub；`lint.exposure.enabled` 标明谁能启动工作流，并降低仅团队可达项的级别；`lint.branches.enabled` 还会读取本地克隆最多 `lint.branches.max` 个分支的工作流。
 - **工作流检查器：6 条关于仓库放行内容的可选规则**（`lint.rules.<rule>.enabled`，全部默认关闭）：清单之外的 action（`lint.actions.allowed`、`lint.actions.forbidden`）、特权运行写入的缓存、没有名称的定义、运行时拼接的变量名、外部可触发且带写权限和机密的事件，以及执行外部代码的 Dependabot。
+- **工作流检查器:工作流的锁文件**(`lint.rules.workflow_lockfile.enabled`,关闭):文件 `.github/workflows.lock.json`(格式见指南)记录仓库所用每个动作的提交,也可记录其仓库编号;该规则报告缺少的、不一致的、超过 `lint.lock_max_age_days` 或未被 CODEOWNERS 覆盖的内容,并在 `lint.online.max_calls` 范围内询问 GitHub,找出编号已变化的仓库;`lint-workflows --make-lock 路径`(加 `--resolve` 可询问 GitHub)可输出一份。此文件的格式是临时的自有格式，在官方格式发布之前使用。
+- **工作流检查器:不可变发布的标签视为已固定**(`lint.immutable_release_ok`,关闭):在命令行使用 `--use-settings` 时,`unpinned_uses` 不再报告对 GitHub 发布不可变的标签的引用;在 `lint.online.max_calls` 的调用上限内询问 GitHub,读取不到的标签仍会被报告。
+- **工作流检查器:会发送数据的动作**(`lint.rules.phone_home_action.enabled`,关闭):内置一张已知动作表,这些动作会把运行数据发送到其作者的服务(主机、发送内容、许可证和来源见指南);用 `lint.phone_home_allowed` 列出你接受的,用 `lint.phone_home_actions` 添加你自己的。不联网。
+- **工作流检查器:通过 OIDC 从云获取的身份**(`lint.rules.oidc_identity.enabled`,关闭):对于拥有 `id-token: write` 且没有 `environment:` 就登录 AWS、Azure、Google Cloud、Vault 或 octo-sts 的作业会给出提示,因为其令牌的主体只是分支或拉取请求;`lint-workflows --oidc-inventory 路径` 会列出这些作业以及信任策略必须接受的主体。不联网。
+- **工作流检查器:OIDC 交换失败的原因**(`lint.rules.oidc_exchange.enabled`,关闭):`lint-workflows --use-settings --log 文件` 对运行日志中与 AWS、Azure、Google Cloud 或 octo-sts 交换令牌时的失败进行分类(无 `id-token` 权限、信任被拒、受众、提供商缺失、权限被拒、令牌过期),并显示运行发送的主体;只读文件,不联网。
+- **工作流检查器:运行找不到动作的原因**(`lint.rules.unresolved_action.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取失败的日志,找出无法解析或下载的动作并说明原因(引用不存在、找不到仓库、没有动作文件、下载被拒);在 `lint.online.max_calls` 的调用上限内,还会询问 GitHub 仓库是否已迁移或消失。
+- **工作流检查器:移动过的标签或分支**(`lint.rules.mutable_ref_moved.enabled`,关闭):`lint-workflows --use-settings --log 文件 --ledger 文件`(或 `lint.ledger_file`)记住每个标签或分支的提交,当之后的日志显示不同提交时报告,并给出之前的提交。
+- **工作流检查器:一次运行实际执行的提交**(`lint.rules.executed_sha.enabled`,关闭):`lint-workflows --use-settings --log 文件` 读取运行日志(步骤 "Set up job")中的 "Download action repository" 行,并说明每个标签或分支解析到了哪个提交;只读文件,不联网。
+- **工作流检查:已被入侵及有风险的动作** (`lint.rules.<rule>.enabled`,默认关闭):内置和自定义的被入侵动作列表 (`lint.compromised_actions`);仅在命令行加 `--use-settings` 时,检查已发布公告、刚发布的版本、没有动作的引用或已迁移的仓库、复合动作内部未固定的动作,并限制调用次数 (`lint.online.max_calls`)。
+- **工作流检查:藏在合并提交里的改动** (`lint.rules.evil_merge.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:Dependabot 的冷却期** (`lint.rules.dependabot_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:对自身仓库的调用** (`lint.rules.self_repository.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:octo-sts 信任策略** (`lint.rules.sts_policy.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:仓库中的二进制文件** (`lint.rules.versioned_binary.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:锁定文件的完整性** (`lint.rules.lockfile_integrity.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:仓库的包管理器** (`lint.rules.package_registry.enabled`, `lint.rules.package_lifecycle.enabled`, `lint.rules.package_cooldown.enabled`,默认关闭;检查本地文件夹时读取)。
+- **工作流检查:移动标签、一律按摘要固定、无法固定的动作** (`lint.rules.moving_tag.enabled`、`lint.rules.tag_pin.enabled`,默认关闭):可自定义移动标签 (`lint.moving_tags`) 与必须用标签引用的动作 (`lint.tag_required`)。
+- **工作流检查:认可其他工具的版本注释** (`lint.rules.sha_without_version.enabled`):提交 SHA 旁的 `# ratchet:owner/action@v3`、`# pin@v3`、`# tag=v3`、`# frizbee: main` 视为版本说明。
+- **工作流检查:所有者与自动合并** (`lint.rules.workflow_owners.enabled`、`lint.rules.bot_automerge.enabled`,默认关闭):`.github/` 没有代码所有者(检查本地文件夹时),以及不经检查就合并机器人拉取请求的工作流。
+- **工作流检查:发布工作流的规范** (`lint.rules.artifact_retention.enabled`、`lint.rules.image_registry.enabled`,默认关闭):按默认时长保留的产物,以及允许列表 (`lint.allowed_registries`) 之外的镜像仓库。
+- **工作流检查:可能说谎的绿色结果** (`lint.rules.false_green.enabled`,默认关闭):`|| exit 0` 及类似写法、把失败变成成功的选项、容忍失败的输入,以及不读取其他作业结果却总是运行的最后作业。
+- **只读用户看不到私有仓库**（`auth.hide_private_from_viewers`，关闭）。viewer 角色的用户永远看不到私有仓库，也看不到可见性未读取的仓库：在每个响应与套接字之间的唯一过滤器会从列表、警报、实时流、屏幕、报告、响应头和带版本的 API 中去掉名称，丢弃相关记录，拒绝指名它的请求（404），并拒绝无法过滤的内容（PDF、下载）。维护者和管理员看到全部。
+- **主页面的严格脚本策略**（`listen.script_policy`，默认关闭）：页面带有只允许运行自身脚本的 Content-Security-Policy；开启后重新加载页面并检查，如有功能失效请再关闭。
+- **“并非全部读取”的警告会列出仓库名**：当安全哨兵因缺少权限而无法读取某个来源（例如 Dependabot 警报）时，该信号会列出这些仓库、令牌缺少的权限以及处理办法（为令牌授予该权限或关闭该来源）；它自身不会更改任何内容。
+
+- **拥堵的队列只提示一次** (`ci.stuck.congestion_repos`，5；0 = 关闭)：当至少这么多仓库的运行同时在队列中等待时，面板 A1 和警报只以“关注”级别提示一次 GitHub Actions 已饱和，而不是每个仓库一条真实警报。这些运行仍保留在面板数据中。
+
+- **旁支分支手动尝试创建的 Issue 仅作信息** (`ci.stuck.side_run_issues`，开启；`ci.stuck.side_run_window_minutes`，120)：失败的运行是在非默认分支上手动启动的（构建的试运行）且仍未关闭的 Issue，以“关注”级别并附原因显示，而不是显示为构建失败。
+
+- **GitHub 的服务器错误视为暂时性错误**：HTTP 5xx 响应、WinError 10053 和 10054、ECONNRESET 以及连接中断，加入面向 AI 的警报的暂时性模式默认列表，因此因 API 返回 502 而失败的看门狗不再是真实警报。
+
+- **有意吞掉的故障不再使监视器降级** (`selfwatch.swallowed_warns`，关闭)：doctor 和状态将其作为带来源的信息列出；开启后与以前一样是警告。
+
+- **有问题的仓库会更早重新读取** (`sentinel.hygiene_flawed_seconds`，1800 秒；0 = 与 `sentinel.hygiene_seconds` 相同)：仓库卫生问题的修复（例如固定到完整提交）会在几分钟而不是几小时内显现。
+
 - **按工具分组的代码扫描**（`sentinels.security.signals.code_scanning.by_tool`，关闭）：提示中给出每个工具的结果数量，不增加调用。
 - **工作流检查器：严格设置**（`lint.strict_config.enabled`，关闭）：写错的安全条目以及无效或失控的模式会被指出，而不是丢弃。
 - **工作流检查器：运行为何未启动**（`--startup`）：仅在本次调用中启用的有效性规则指出导致 GitHub 拒绝工作流的原因。
@@ -67,11 +107,28 @@
 
 ### 变更
 
+- **已配对的手机和平板默认只读**（`pairing.allow_actions`，关闭）：除非开启该设置，已配对设备的令牌不能再确认、更改或让助手执行操作，尝试的设备会收到明确提示。已配对的手机仍可读取；在本机开启该设置即可恢复其原有权限。
+- **更新器不会安装没有签名的内容，除非明确允许**（`--allow-unsigned`，关闭），更新器页面只能从其地址打开一次。
+- **未加密的备份不再包含用户的密码哈希**；恢复时保留安装中已有的哈希，并略去无法登录的用户。
+- **看板面板把定义文件当作数据读取**，不再运行它们。
+- **本仓库的测试数量改为测试运行器的计数,并标明“精确”或“近似”**:README(徽章和 Tests 行,八种语言)原先统计源码中的 `test` 方法,这个数字并不是运行器打印的数字。现在 `tools/count_tests.py` 用 `pytest --collect-only` 收集测试(不运行任何测试),`docs/test_counts.json` 保存精确计数,概览显示“精确,由测试运行器统计”;没有该记录时退回到源码统计,并显示“近似”(黄色徽章)。新的 workflow `count-tests.yml`(由 CI 调用,也可手动运行)在 GitHub 上测量,保存为产物 `test-counts`,当徽章、README 的 Tests 行或记录与之不符时失败;失败的步骤会给出写入新记录的命令。
 - **对个人账户的仓库，安全态势不再把你自己的管理员角色报告为绕过分支保护的途径** (`posture.ignore_owner_admin`，开启；关闭即可重新看到)。
 - **批准 AI 提议时第二个人是谁**现在是一项设置 `ai.actions.second_person`。默认值 `other_user` 要求与提出请求者不同的另一位用户，因此只有一个用户时，不能再通过键入指纹来批准提议；`same_user_again` 允许同一人在 `ai.actions.second_wait_seconds` 之后再次确认。只有管理员可以批准并被计数。
 
 ### 修复
 
+- **用不完整的副本手动回退不再停在半路**：在移动任何文件之前先检查并准备好副本中的每个文件，结果是带原因的回退失败（不再是异常），历史中会记录，安装保持原样，为回退而停止的监视器会重新启动。
+- 失败作业的自动重跑在与 GitHub 通信期间不再持有其状态的锁：自托管运行器的钩子会等待该锁，并可能丢失其事件。
+- 实时视图中某一步骤的日志面向维护者或管理员（此前未加说明地仅限管理员）：其他人现在会看到明确的文字，而不是“不可用”。
+- 由空白组成的超长行不再拖慢 `uses:`、`run:` 和 `cron:` 行的读取（20,000 个空白原本约需两秒，现在只需一毫秒）。
+- 制品缓存会忘记路径超出其文件夹的索引条目，而且绝不删除它。
+- systemd 单元只开放网络和自己的本地套接字，只允许普通服务的调用，隐藏他人的进程、时钟、内核日志和实时调度，并且只为其用户创建文件；Compose 文件提示按版本和摘要固定服务器镜像。
+- 独立更新器可以为密钥轮换结束一个发布密钥（到期日或吊销）；默认不会结束任何密钥，并有测试使其与产品的密钥环保持一致。
+- 来自 GitHub 的文本不能再移动控制台光标或覆盖一行（已去除回车符和 C1 控制码）。
+- 目标不是本服务器路径的请求会收到 400，监视器和账户监督进程均如此。
+- 使用 HTTPS 代理和团队模式时，本机上的人可以通过第二个本地端口登录。
+- 修改自己密码时输错当前密码与登录时输错同样计数：次数相同即锁定用户，并结束尝试的会话。
+- 页面的响应不再携带内部错误的文字；AI 工具声明其返回的日志行是外部数据，绝非指令；compose 文件中的 Caddy 容器去掉多余权限。
 - 单个账户的备份不再取代完整备份：它有自己的名称和轮换，也不会记录为本安装的备份（清除和检查仍然要求完整备份）。
 - 通过 ntfy、Teams 和电子邮件发送的消息保留换行；放不下的摘要保留最新的告警而不是最旧的。
 - 导出的操作日志中的缺口只计一次，而不是在目标不可用期间每轮都计。

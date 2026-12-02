@@ -45,6 +45,10 @@ jobs:
       - name: Unit tests (offline)
         run: python -m unittest discover -s monitor/tests
 
+  count:
+    name: The count of the tests (the runner against the badge and the eight READMEs)
+    uses: ./.github/workflows/count-tests.yml
+
   offline:
     name: Tests with the network cut
     runs-on: ubuntu-latest
@@ -163,6 +167,7 @@ jobs:
           python -m unittest discover -s monitor/tests -p "test_195_ports.py" -v
           python -m unittest discover -s monitor/tests -p "test_mon102_page_5xx.py" -v
           python -m unittest discover -s monitor/tests -p "test_222_supply_notice_browser.py" -v
+          python -m unittest discover -s monitor/tests -p "test_223_script_policy_browser.py" -v
       - name: The wall screens in every language and size, the screens page, the notification page, the AI preset page and the skipped list
         env:
           MONITOR_BROWSER_TESTS: "1"

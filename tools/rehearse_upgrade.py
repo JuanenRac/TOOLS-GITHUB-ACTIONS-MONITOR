@@ -629,10 +629,10 @@ def scenario_signed_next(ctx):
 
         # going down to a release that was never signed: refused unless asked for, and then said
         refused(install, None, ctx["old"], "downgrade", "downgrade not asked for")
-        status, plan, said = install.updater("--json", "--allow-downgrade", "--zip", ctx["old"] / ZIP, "plan")
+        status, plan, said = install.updater("--json", "--allow-downgrade", "--allow-unsigned", "--zip", ctx["old"] / ZIP, "plan")
         codes = {c["code"]: c["severity"] for c in plan.get("checks", [])}
         check("downgrade to an unsigned release is allowed with a warning", status == 0 and codes.get("sig_unsigned") == "warn" and not plan.get("blocked"), said)
-        status, report, said = install.updater("--yes", "--json", "--allow-downgrade", "--start", "--zip", ctx["old"] / ZIP, "apply")
+        status, report, said = install.updater("--yes", "--json", "--allow-downgrade", "--allow-unsigned", "--start", "--zip", ctx["old"] / ZIP, "apply")
         need("downgrade to the published version succeeds", status == 0 and report.get("ok"), said + install.log_tail())
         install.serving(ctx["old_version"], "downgraded")
     finally:

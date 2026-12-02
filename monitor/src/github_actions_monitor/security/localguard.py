@@ -23,6 +23,17 @@ from github_actions_monitor.security import envguard
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
 #: on EVERY answer, of a monitor of one account and of the supervisor alike: the page cannot be put in a frame of another site (clickjacking) and the browser does not guess a type
 SECURITY_HEADERS = (("X-Frame-Options", "DENY"), ("Content-Security-Policy", "frame-ancestors 'none'"), ("X-Content-Type-Options", "nosniff"))
+def script_policy_on(config):
+    """`listen.script_policy`: the main page carries a Content-Security-Policy that lets only its own scripts run (off unless it is a real true)."""
+    listen = config.get("listen") if isinstance(config, dict) else None
+    return isinstance(listen, dict) and listen.get("script_policy") is True
+
+
+def script_policy(nonce):
+    """The policy of the page when `listen.script_policy` is on: its scripts carry this nonce and nothing else runs (no inline handler, no script of another site, no plug-in, no `<base>`)."""
+    return f"frame-ancestors 'none'; script-src 'nonce-{nonce}' 'self'; object-src 'none'; base-uri 'none'"
+
+
 STATE = {"network": False, "host": "127.0.0.1", "token": "", "allowed": set(), "secure": False, "proxy_host": "", "trusted_proxy": False, "behind_proxy": False, "proxy_nets": (), "allowed_nets": ()}
 #: the public name of an HTTPS proxy that forwards `Host` without a port (the proxy on port 443): a plain host name, never an address with a port, a path or a user
 PROXY_HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9.-]{0,98}[a-z0-9])?\Z")
@@ -279,6 +290,22 @@ def access_ok(headers, query_token=""):
         if candidate and DEVICE_CHECK["fn"] is not None and str(candidate).startswith("dev_") and DEVICE_CHECK["fn"](str(candidate)):
             return True
     return False
+
+
+DEVICE_ACTIONS = {"fn": lambda: False}      # set by the server: True when `pairing.allow_actions` is on (a paired device may then act as the access token does)
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+OPEN_TO_DEVICES = ("/api/access", "/api/pair/redeem")      # the way in itself; the routes of /api/auth/ have their own roles
+
+
+def read_only_device(method, path, headers, query_token=""):
+    """True when the request is let in only by the token of a paired device (not the access token) and asks to change something while `pairing.allow_actions` is off: a paired phone reads by default."""
+    if not STATE["network"] or method in SAFE_METHODS or path in OPEN_TO_DEVICES or path.startswith("/api/auth/") or DEVICE_ACTIONS["fn"]():
+        return False
+    wanted = STATE["token"].encode()
+    candidates = [c for c in (presented(headers), query_token) if c]
+    if any(hmac.compare_digest(str(c).encode(), wanted) for c in candidates):
+        return False
+    return any(str(c).startswith("dev_") and DEVICE_CHECK["fn"] is not None and DEVICE_CHECK["fn"](str(c)) for c in candidates)
 
 
 def from_this_computer(client_address):

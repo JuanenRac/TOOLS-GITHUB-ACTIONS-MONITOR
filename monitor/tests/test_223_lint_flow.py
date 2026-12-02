@@ -129,5 +129,16 @@ class Flow(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 30)
 
 
+class OtherTools(unittest.TestCase):
+    def test_the_version_comment_of_another_tool_counts(self):
+        rules = lw.settings(None)["rules"]
+        rules["sha_without_version"]["enabled"] = True
+        head = "on: [push]\njobs:\n  t:\n    runs-on: x\n    steps:\n      - uses: a/b@" + "a" * 40
+        for note in (" # ratchet:a/b@v3", " # pin@release", " # tag=stable", " # frizbee: main", " # v1.2.3"):
+            self.assertEqual([f for f in lw.lint_text(head + note + "\n", rules=rules) if f["rule"] == "sha_without_version"], [], note)
+        for note in ("", " # pinned", " # ratchet:exclude"):
+            self.assertEqual(len([f for f in lw.lint_text(head + note + "\n", rules=rules) if f["rule"] == "sha_without_version"]), 1, note)
+
+
 if __name__ == "__main__":
     unittest.main()

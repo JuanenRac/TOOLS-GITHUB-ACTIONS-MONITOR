@@ -143,7 +143,7 @@ class Base(unittest.TestCase):
 
     def updater(self, root, versions=("2.0.8",), wrong_sha=(), probe=NO_MONITOR, **kw):
         source = FakeSource({v: self.zip_of(v) for v in versions}, wrong_sha)
-        return mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=probe, **kw)
+        return mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=probe, allow_unsigned=True, **kw)
 
 
 class Detection(Base):
@@ -548,7 +548,7 @@ class PlanAndApply(Base):
             for n, d in data.items():
                 zf.writestr(n, d)
         source.zips["2.0.8"] = self.tmp / "nolite2.zip"
-        plan = mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=NO_MONITOR).plan("2.0.8", {})
+        plan = mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True).plan("2.0.8", {})
         self.assertIn("edition", [c["code"] for c in plan["checks"]])
 
     def test_a_downgrade_warns_and_needs_the_flag(self):
@@ -684,15 +684,15 @@ class OfflineAndSources(Base):
         source = mu.LocalZipSource(zip_path, hashlib.sha256(zip_path.read_bytes()).hexdigest())
         self.assertEqual(source.releases()[0]["version"], "2.0.8")
         root = make_install(self.tmp / "i", "2.0.4", config_from_defaults("2.0.4"))
-        report = mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=NO_MONITOR).apply(None, {})
+        report = mu.Updater(root, source, backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True).apply(None, {})
         self.assertTrue(report["ok"], report)
 
     def test_a_local_zip_with_a_bad_sha_is_refused_and_one_without_any_only_warns(self):
         zip_path = self.zip_of("2.0.8")
         root = make_install(self.tmp / "i", "2.0.4", config_from_defaults("2.0.4"))
-        bad = mu.Updater(root, mu.LocalZipSource(zip_path, "1" * 64), backups=self.tmp / "copies", env={}, probe=NO_MONITOR).plan(None, {})
+        bad = mu.Updater(root, mu.LocalZipSource(zip_path, "1" * 64), backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True).plan(None, {})
         self.assertIn("sha", [c["code"] for c in bad["checks"]])
-        plain = mu.Updater(root, mu.LocalZipSource(zip_path), backups=self.tmp / "copies", env={}, probe=NO_MONITOR).plan(None, {})
+        plain = mu.Updater(root, mu.LocalZipSource(zip_path), backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True).plan(None, {})
         self.assertIn(("unverified", "warn"), [(c["code"], c["severity"]) for c in plain["checks"]])
         self.assertFalse(plain["blocked"])
 
@@ -700,7 +700,7 @@ class OfflineAndSources(Base):
         zip_path = self.zip_of("2.0.8")
         (self.tmp / "SHA256SUMS").write_text(f"{hashlib.sha256(zip_path.read_bytes()).hexdigest()}  {zip_path.name}\n", encoding="utf-8")
         root = make_install(self.tmp / "i", "2.0.4", config_from_defaults("2.0.4"))
-        plan = mu.Updater(root, mu.LocalZipSource(zip_path), backups=self.tmp / "copies", env={}, probe=NO_MONITOR).plan(None, {})
+        plan = mu.Updater(root, mu.LocalZipSource(zip_path), backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True).plan(None, {})
         self.assertEqual(plan["verified"], "sums")
 
     def test_releases_are_marked_installed_newer_older_and_latest(self):

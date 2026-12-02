@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "Masquer le journal",
  "ui.follow.log_empty": "Cette étape n'a aucune ligne.",
  "ui.follow.log_unavailable": "Le journal ne peut pas être lu pour le moment.",
+ "ui.follow.log_denied": "Seul un mainteneur ou un administrateur peut lire le journal d'une étape.",
  "ui.follow.reading": "Lecture…",
  "ui.follow.read_at": "Données lues à {time}",
  "ui.follow.resume_at": "relit à {time}",

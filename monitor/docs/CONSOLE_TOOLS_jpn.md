@@ -32,6 +32,18 @@
 
 実際の攻撃に関する任意のルールです。設定タブ（ワークフローリンターのサブタブ）か `lint.rules.<rule>.enabled` で有効にするまで、すべてオフです。ワークフローファイルの文章を読むだけで、何も呼び出さず、何も書き込みません。必要なものだけを有効にし、個々の検出は `# monitor-lint: ignore <rule>` で黙らせます。
 
+`--use-settings`: actions_monitor.json の lint 設定 (任意ルール、リスト、除外) を適用します。指定しない場合は既定値を使います.
+
+`--log FILE`: 実行ログ(ファイル、または標準入力の -)をログ用ルールで読みます。--use-settings とルールの有効化が必要です。複数のログには繰り返し指定します
+
+`--ledger FILE`: ログで見たタグとブランチのコミットを記憶するファイル(mutable_ref_moved ルールに必要)。lint.ledger_file より優先されます
+
+`--oidc-inventory`: OIDC でクラウドの認証情報を取得するワークフローのジョブを、信頼ポリシーが受け入れるべきサブジェクトとともに JSON で一覧表示します(検査も問い合わせもしません)
+
+`--make-lock PATH`: PATH 以下のワークフローのロックファイル(.github/workflows.lock.json)を出力します。各アクションのコミットは参照自体、--log で渡したログ、または --resolve 指定時は GitHub から得ます
+
+`--resolve`: --make-lock と併用し、他で解決できない参照のコミットとリポジトリ番号を GitHub に尋ねます(呼び出し上限内。エアギャップ環境では行いません)
+
 - `hidden_unicode` (`lint.rules.hidden_unicode.enabled`): ファイル内の不可視文字や双方向制御文字. 削除してください。人とランナーが同じ内容を読める必要があります。
 - `self_hosted_fork` (`lint.rules.self_hosted_fork.enabled`): セルフホストランナーがフォークのプルリクエストを実行する. プルリクエストには GitHub ホストのランナーを使うか、承認を必須にして使い捨てランナーを使ってください。
 - `cache_poisoning` (`lint.rules.cache_poisoning.enabled`): キャッシュキーにフォークが操作できる文字列が入っている. キーはロックファイルと OS から作り、プルリクエストのブランチ名やタイトルは使わないでください。
@@ -77,7 +89,7 @@
 - `duplicate_step_id` (`lint.rules.duplicate_step_id.enabled`): ジョブ内の 2 つのステップが同じ id を持っています. ステップごとに別の id を付けてください。
 - `invalid_cron` (`lint.rules.invalid_cron.enabled`): このままでは GitHub が守れないスケジュールです. 正しい 5 つのフィールドを使い、実行の間隔を 5 分以上あけてください。
 - `outdated_action` (`lint.rules.outdated_action.enabled`): よく使われるアクションが廃止された Node を使うバージョンです. アクションの現行のメジャーバージョンに移してください。
-- `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名が有名な所有者と 1 文字違いです. 信用する前に所有者名を 1 文字ずつ確認してください。
+- `typosquat_action` (`lint.rules.typosquat_action.enabled`): アクションの所有者名またはリポジトリ名が有名なものと 1 文字違いです. 信用する前に所有者名とリポジトリ名を 1 文字ずつ確認してください。
 - `forbidden_action` (`lint.rules.forbidden_action.enabled`): リストで許可されていないアクション. 許可されたアクションを使うか、確認のうえ lint.actions.allowed に追加してください。 (`lint.actions.allowed`, `lint.actions.forbidden`)
 - `cache_write_privileged` (`lint.rules.cache_write_privileged.enabled`): 特権または公開を行う実行がキャッシュに書き込みます. そこではキャッシュを読み取り専用にする (cache-mode: read または lookup-only: true) か、使わないでください。
 - `unnamed_definition` (`lint.rules.unnamed_definition.enabled`): 名前のないワークフローまたはジョブ. 何をするかが分かる名前を付けてください。
@@ -87,6 +99,27 @@
 - `repo_jacking` (`lint.rules.repo_jacking.enabled`): アクションの所有者が存在しないか、リポジトリ名が変わっています. 現在その名前を持つのが誰かを確認し、本来のリポジトリをコミットで固定してください。
 - `ref_version_mismatch` (`lint.rules.ref_version_mismatch.enabled`): 固定したコミットがコメントのバージョンと一致しません. そのタグのコミットを固定するか、コメントを直してください。
 - `impostor_commit` (`lint.rules.impostor_commit.enabled`): 固定したコミットがタグ・ブランチ先端・既定ブランチのいずれにもありません. フォークにしか存在しない可能性があります。公開されたタグのコミットを固定してください。
+- `false_green` (`lint.rules.false_green.enabled`): 嘘をつく可能性のある成功表示です。失敗を無視するコマンド、オプション、または最後のジョブがあります. 失敗がステップの結果に反映されるようにするか、依存するジョブの結果を読み取ってください。
+- `artifact_retention` (`lint.rules.artifact_retention.enabled`): 公開を行うワークフローが成果物を既定の期間のまま保存しています. アップロードするすべての成果物に retention-days を指定してください。
+- `image_registry` (`lint.rules.image_registry.enabled`): 公開を行うワークフローが許可されていないイメージレジストリを使っています. 許可されたレジストリを使うか、lint.allowed_registries に追加してください。
+- `workflow_owners` (`lint.rules.workflow_owners.enabled`): ワークフローの変更を確認するコードオーナーがいません. CODEOWNERS で .github/ にオーナーを割り当て、レビューを必須にしてください。
+- `bot_automerge` (`lint.rules.bot_automerge.enabled`): ワークフローが、チェックを待たず更新の種類も限定せずにボットのプルリクエストをマージします. 必須チェック付きの自動マージを使い、--admin は使わず、更新の種類で限定してください。
+- `moving_tag` (`lint.rules.moving_tag.enabled`): アクションが、設計上移動するタグやブランチで指定されています. コミット、少なくとも公開済みのバージョンに固定してください。
+- `tag_pin` (`lint.rules.tag_pin.enabled`): すべてダイジェスト固定: アクションがコミットに固定されていません. コミットに固定してください。タグ指定が必要なアクションは lint.tag_required に登録します。
+- `package_registry` (`lint.rules.package_registry.enabled`): リポジトリのパッケージマネージャーに安全でないレジストリ設定があります. https を使い、トークンは環境から渡し、インデックスは一つにしてください。
+- `package_lifecycle` (`lint.rules.package_lifecycle.enabled`): パッケージのインストール時にコードを実行するファイルがリポジトリにあります. 実行内容を確認し、可能な場合はスクリプトを無効にしてインストールしてください。
+- `package_cooldown` (`lint.rules.package_cooldown.enabled`): パッケージマネージャーが公開直後のバージョンをそのまま取り込みます. 設定でリリースの最小経過日数を指定してください。
+- `lockfile_integrity` (`lint.rules.lockfile_integrity.enabled`): ロックファイルがないか、その中のパッケージにチェックサムがありません. すべてのパッケージにチェックサムがあるロックファイルを https で取得して保持してください。
+- `versioned_binary` (`lint.rules.versioned_binary.enabled`): コンパイル済みバイナリがリポジトリに保存されています. CI でビルドするか、sha256 を付けて lint.allowed_binaries に登録してください。
+- `sts_policy` (`lint.rules.sts_policy.enabled`): octo-sts の信頼ポリシーが広すぎる、書き込みを許可している、または利用するワークフロー用が存在しません. subject を正確に指定し、必要な権限だけを与え、使う ID ごとにポリシーを用意してください。
+- `self_repository` (`lint.rules.self_repository.enabled`): ワークフローが自分のリポジトリを完全名と参照で呼び出しています. 同じコミットが実行されるように ./パス の形式を使ってください。
+- `dependabot_cooldown` (`lint.rules.dependabot_cooldown.enabled`): Dependabot が公開直後のバージョンを提案します. dependabot.yml の各エコシステムに cooldown を追加してください。
+- `evil_merge` (`lint.rules.evil_merge.enabled`): マージコミットが競合のないファイルを変更しています. マージが追加した内容を確認し、実際の変更はレビュー済みのコミットに移してください。
+- `compromised_action` (`lint.rules.compromised_action.enabled`): 侵害されたことが知られているアクションです. 自分で確認したコミットに固定するか置き換え、実行で読めたシークレットを更新してください。
+- `advisory_action` (`lint.rules.advisory_action.enabled`): アクションのこのバージョンにはセキュリティ勧告が公開されています. 勧告が示す修正版に移行し、指示があればシークレットを更新してください。
+- `composite_action` (`lint.rules.composite_action.enabled`): 複合アクションが内部で固定されていないアクションを使っています. 内部の参照を固定しているアクションを選ぶか、作者に依頼してください。
+- `fresh_action` (`lint.rules.fresh_action.enabled`): 数日前に公開されたばかりのアクションのバージョンです. 待機期間を過ぎてから採用し、コミットで固定してください。
+- `missing_action` (`lint.rules.missing_action.enabled`): 参照先にアクションがないか、アクションのリポジトリが移動しています. 現在の所有者とリポジトリ、action.yml を含む参照を指定してください。
 - `lint.scripts.enabled`: `hidden_unicode` がオンのとき、実行されるスクリプトと `.github` 配下のスクリプトも読みます。
 - `no_actions_updates` (`lint.rules.no_actions_updates.enabled`)：リポジトリのアクションを最新に保つ仕組みがありません。.github/dependabot.yml に github-actions の項目を追加するか、Renovate を使ってください
 - `unknown_key` (`lint.rules.unknown_key.enabled`)：この場所で GitHub が知らないキーがあります。キーの綴りとインデントを確認してください
@@ -111,6 +144,42 @@
 - `shellcheck` (`lint.rules.shellcheck.enabled`)：shellcheck の指摘（このコンピューターにインストール済み）。shellcheck のコードの説明に従ってください
 - `--startup` は開始しなかった実行（STARTUP_FAILURE）向けで、妥当性ルールだけをすべて実行します。
 - `lint.strict_config.enabled`: 誤記された安全設定や無効・暴走するパターンを黙って捨てず指摘します。
+- `image_index_digest` (`lint.rules.image_index_digest.enabled`): イメージのダイジェストがタグのインデックスではなく 1 つのプラットフォームのものです. 各アーキテクチャが自分のイメージを見つけられるよう、(タグの) インデックスのダイジェストを固定してください。
+- `image_stale_digest` (`lint.rules.image_stale_digest.enabled`): イメージのタグが別のイメージを指しているか、レジストリにそのダイジェストがもうありません. タグのダイジェストを読み直して固定を更新するか、まだ存在するイメージを選んでください。
+- `executed_sha` (`lint.rules.executed_sha.enabled`): 実行がタグまたはブランチでアクションを取得しました。ログに実際に動いたコミットが記録されています. 示されたコミットにアクションを固定し、バージョンをコメントに書いて、そのコミットを一度確認してください。
+- `mutable_ref_moved` (`lint.rules.mutable_ref_moved.enabled`): タグまたはブランチが、前回読んだ実行時とは別のコミットに解決されました. 攻撃の可能性として扱ってください。2つのコミットを比較し、確認した方に固定し、それらの実行が読めたシークレットを更新してください。
+- `unresolved_action` (`lint.rules.unresolved_action.enabled`): 実行がアクションを見つけられませんでした。ログに理由があります(存在しない参照、移動または消えたリポジトリ). 現在の所有者とリポジトリ(移動先はログか GitHub で分かります)と、存在する参照を指定してください。なくなった場合はアクションを置き換えてください。
+- `oidc_exchange` (`lint.rules.oidc_exchange.enabled`): 実行が OIDC トークンをクラウドと交換できませんでした。ログにプロバイダーと失敗の種類があります. 次の3点を合わせて確認してください。ジョブの id-token: write、audience、信頼ポリシーのサブジェクト(送信されたものはログに出ます)。
+- `oidc_identity` (`lint.rules.oidc_identity.enabled`): ジョブが OIDC でクラウドの認証情報を取得しますが、サブジェクトが環境ではなくブランチまたはプルリクエストだけです. ジョブに必須レビュアー付きの環境を設定し、信頼ポリシーが repo:OWNER/REPO:environment:NAME だけを受け入れるようにしてください。
+- `phone_home_action` (`lint.rules.phone_home_action.enabled`): アクションが実行に関するデータを作成元のサービスへ送信します. その送信先が自分の選択であることを確認してください。送信内容を読み、受け入れるアクションを lint.phone_home_allowed に書いてください。
+- `workflow_lockfile` (`lint.rules.workflow_lockfile.enabled`): ワークフローのロックファイルがないか、ワークフローが使うものと一致しません. lint-workflows --make-lock で .github/workflows.lock.json を作り、プルリクエストでレビューし、アクションが変わったら更新してください。
+  種類(`kind`): `no_token_permission`、`trust_denied`、`provider_missing`、`audience_mismatch`、`permission_denied`、`token_expired`。プロバイダー(aws、azure、gcp、octo-sts)と実行が送ったサブジェクトは詳細に入ります。
+
+
+## データを送信するアクション(`phone_home_action` の内蔵表)
+
+| アクション | ホスト | 送信されるもの | ライセンス | 出典 |
+|---|---|---|---|---|
+| `step-security/harden-runner` | stepsecurity.io | 実行がネットワークとファイルで行うこと(サービスの Insights ページ用) | Apache-2.0 | https://github.com/step-security/harden-runner |
+| `codecov/codecov-action` | codecov.io | カバレッジレポートとコミットのデータ | MIT | https://github.com/codecov/codecov-action |
+| `coverallsapp/github-action` | coveralls.io | テストスイートのカバレッジデータ | MIT | https://github.com/coverallsapp/github-action |
+| `getsentry/action-release` | sentry.io | リリースと、指定時はソースマップ | Apache-2.0 | https://github.com/getsentry/action-release |
+| `ossf/scorecard-action` | securityscorecards.dev | 分析結果(`publish_results: true` の場合のみ) | Apache-2.0 | https://github.com/ossf/scorecard-action |
+
+ライセンスは GitHub がアクションのリポジトリについて示すもの、出典はそのページです。この表は既知の例の一覧であり、検査ではありません。載っていないアクションが安全だという意味ではありません。
+
+
+## ワークフローのロックファイル(`workflow_lockfile`)
+
+ファイルは `.github/workflows.lock.json`(JSON、最大 512 KiB)です。`lint-workflows --make-lock PATH` で出力できます。リポジトリに置き、コードと同じようにレビューしてください。このファイルの形式は暫定の独自形式で、公式の形式ができるまでの間のものです。
+
+```json
+{"format": 1, "locked_at": "YYYY-MM-DD", "actions": {"owner/action@v4": {"sha": "<40 hex>", "repo_id": 123456}}}
+```
+
+`format` は 1。`locked_at` は作成または更新した日。`actions` の各キーは `uses:` の書かれたとおりの文字列(小文字。フォルダ内のアクションや再利用可能ワークフローのパスを含む)。`sha` は参照が指していたコミット。`repo_id`(任意)はリポジトリ番号で、名前変更では変わらず、別の人がリポジトリを削除して作り直すと変わります。
+
+ルールは次を報告します。`missing`(外部アクションがあるのにファイルがない)、`unreadable`、`unlocked`(ファイルにない `uses:`)、`sha_mismatch`(コミットの参照が別のコミットを示す)、`bad_entry`、`stale`(`lint.lock_max_age_days` より古い)、`unowned`(CODEOWNERS がファイルを含まない)、そして `lint.online.max_calls` の範囲で GitHub に尋ねた場合の `repo_changed` と `repo_gone`(リポジトリ番号がファイルと異なる)。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

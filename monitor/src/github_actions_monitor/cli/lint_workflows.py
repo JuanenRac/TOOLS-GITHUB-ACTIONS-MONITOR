@@ -3,7 +3,7 @@
 # GPL-3.0-or-later - see LICENSE
 """A small linter for the workflow files of a repository (`.github/workflows/*.yml`), to run BEFORE you push. Read-only and local: it opens files, nothing else.
 
-  py -3 bin/lint_workflows.py [PATH ...] [--remote OWNER/REPO ... [--anon]] [--check-actions] [--inactive-years N] [--details] [--json] [--fail-on info|warn|bad] [--lang CODE]
+  py -3 bin/lint_workflows.py [PATH ...] [--use-settings] [--remote OWNER/REPO ... [--anon]] [--check-actions] [--inactive-years N] [--details] [--json] [--fail-on info|warn|bad] [--lang CODE]
 
 With no PATH it looks at `.github/workflows` of the current folder. A PATH is a workflow file or a folder that holds them (or a repository root). `--remote OWNER/REPO` reads the workflow
 files of a repository from GitHub through `gh` instead (no clone; one call for the list and one for each file) and says why when it cannot (SSO not authorised, no access). With `--anon` (and
@@ -47,6 +47,22 @@ Validity rules, all optional too (`security/lint_validity.py`):
 
   unknown_needs unknown_step_ref duplicate_step_id invalid_cron outdated_action typosquat_action
 
+Identity rules, optional too (`security/lint_identity.py`): oidc_identity; `--oidc-inventory` lists the jobs that take cloud credentials by OIDC and the subject that the trust policy has to accept.
+
+Actions that send data about the run to a service of their maker, optional too (`security/lint_phone.py`, a table of known cases): phone_home_action
+
+Hygiene rules, all optional too (`security/lint_hygiene.py`):
+
+  false_green artifact_retention image_registry bot_automerge moving_tag tag_pin compromised_action
+
+Rules that read the log of a run, only from the command line, with `--use-settings --log FILE` (`security/lint_runlog.py`; no network): executed_sha mutable_ref_moved (this one also needs `--ledger FILE` or `lint.ledger_file`) unresolved_action (asks GitHub only when it may, with the same limit of calls) oidc_exchange
+
+The lockfile of the workflows (`.github/workflows.lock.json`, format in the guide), only when a local folder is linted: workflow_lockfile (asks GitHub only for the numbers of the repositories, with the same limit); `--make-lock PATH` prints one
+
+Rules that ask GitHub, only from the command line (`security/lint_online.py`, at most `lint.online.max_calls` calls): advisory_action composite_action fresh_action missing_action
+
+About other files of the repository, only when a local folder is linted (`security/lint_repo.py`): workflow_owners evil_merge dependabot_cooldown self_repository sts_policy versioned_binary lockfile_integrity package_registry package_lifecycle package_cooldown
+
 `unpinned_uses` tells an action of your own account (`lint.own_owners`, plus `github_owner`) from one of a third party in the `kind` of the finding; `lint.unpinned_own` can lower the own ones to
 information (`info`) or leave them out (`ignore`); the default (`same`) treats them like the rest.
 
@@ -65,13 +81,15 @@ import sys
 from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
-from github_actions_monitor.integrations import action_health, action_refs, external_linters  # noqa: E402
+from github_actions_monitor.integrations import action_health, action_refs, external_linters, image_digests  # noqa: E402
 from github_actions_monitor.util import paths  # noqa: E402
-from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_supply, lint_uses, lint_validity  # noqa: E402
+from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_images, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_supply, lint_uses, lint_validity  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
+from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_lock, lint_model, lint_online, lint_phone, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_baseline, lint_catalog, lint_collect, lint_context, lint_custom, lint_decision, lint_exempt, lint_flow, lint_groups, lint_ignore, lint_model, lint_output, lint_policy, lint_registry, lint_run, lint_safe, lint_select, lint_validity  # noqa: E402
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
+USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")      # no two neighbouring `\s*`: on a line of thousands of spaces they took seconds
 SEVERITIES = ("info", "warn", "bad")
 EXIT_NOT_READ = 2      # `--remote` could not read a repository (or its name is not OWNER/REPO): never "clean"
@@ -120,6 +138,12 @@ def classify_value(value):
 UNTRUSTED = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pages\.\*\.page_name)\s*\}\}")
 
 
+LIST_KEYS = ("allowed_registries", "moving_tags", "tag_required", "allowed_binaries", "compromised_actions", "phone_home_allowed", "phone_home_actions")      # lists of `lint` that some rules read
+
+
+ASK_RULES = ("unresolved_action", "workflow_lockfile")      # rules of the logs that may also ask GitHub, with the same limit of calls
+
+ONLINE_RANGES = {"max_calls": (1, 500), "cooldown_days": (1, 365)}      # `lint.online`
 def _on(user, key):
     block = user.get(key)
     return isinstance(block, dict) and block.get("enabled") is True
@@ -169,6 +193,20 @@ def settings(config):
         out["rules"]["_own"]["owners"] += [x.lower() for x in user["own_owners"] if isinstance(x, str) and OWNER_RE.match(x)]
     if user.get("unpinned_own") in OWN_MODES:
         out["rules"]["_own"]["unpinned"] = user["unpinned_own"]
+    if isinstance(user.get("lock_max_age_days"), int) and not isinstance(user.get("lock_max_age_days"), bool) and 1 <= user["lock_max_age_days"] <= 1000:
+        out["rules"].setdefault("_options", {})["lock_max_age_days"] = user["lock_max_age_days"]
+    if isinstance(user.get("immutable_release_ok"), bool):
+        out["rules"].setdefault("_options", {})["immutable_release_ok"] = user["immutable_release_ok"]
+    if isinstance(user.get("ledger_file"), str) and 0 < len(user["ledger_file"].strip()) <= 260:
+        out["rules"].setdefault("_options", {})["ledger_file"] = user["ledger_file"].strip()
+    for key in LIST_KEYS:
+        if isinstance(user.get(key), list):
+            out["rules"].setdefault("_lists", {})[key] = [x.strip() for x in user[key][:200] if isinstance(x, str) and 0 < len(x.strip()) <= 300]
+    given = user.get("online")
+    for key, (low, high) in ONLINE_RANGES.items():
+        value = given.get(key) if isinstance(given, dict) else None
+        if isinstance(value, int) and not isinstance(value, bool) and low <= value <= high:
+            out["rules"].setdefault("_limits", {})[key] = value
     if isinstance(user.get("ignore"), list):
         good = lambda x: isinstance(x, str) and bool(IGNORE_PATTERN_RE.match(x))      # noqa: E731
         lint_safe.safety_list(user["ignore"], good, "lint.ignore", out["ignore_errors"])      # a mistake is said; the good entries still apply (an exemption less, never one more)
@@ -292,7 +330,7 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
                     add("secrets_in_clear", number, assign.group(1), severity="warn", kind="unknown_value", span=assign.span(1))
                 elif kind == "filler":
                     add("secrets_in_clear", number, assign.group(1), severity="info", kind="filler", span=assign.span(1))
-        run = re.match(r"^(\s*)-?\s*run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
+        run = re.match(r"^(\s*)(?:-\s*)?run:\s*(\|[+-]?|>[+-]?)?\s*(.*)$", line)
         if run:
             in_run = True
             run_indent = len(run.group(1))
@@ -317,6 +355,10 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             add("no_timeout", start, job, end_line=block_end(lines, start))
     lint_attack.scan(lines, add, {rule for rule in lint_attack.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_flow.scan(lines, add, {rule for rule in lint_flow.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_hygiene.scan(lines, add, {rule for rule in lint_hygiene.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
+    lint_identity.scan(lines, add, {rule for rule in lint_identity.RULES if (rules.get(rule) or {}).get("enabled", False)})
+    lint_phone.scan(lines, add, {rule for rule in lint_phone.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_lists"))
+    lint_online.scan(lines, add, {rule for rule in lint_online.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_online"))
     lint_validity.scan(lines, add, {rule for rule in lint_validity.RULES if (rules.get(rule) or {}).get("enabled", False)}, rules.get("_actions"))
     lint_schema.scan(lines, add, {rule for rule in lint_schema.RULES if (rules.get(rule) or {}).get("enabled", False)})
     lint_places.scan(lines, add, {rule for rule in lint_places.RULES if (rules.get(rule) or {}).get("enabled", False)})
@@ -326,6 +368,11 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
     lint_reach.scan(lines, add, {rule for rule in lint_reach.RULES if (rules.get(rule) or {}).get("enabled", False)})
     if rules.get("_simulate"):
         found = lint_reach.behind_gates(found, lines)
+    if maintenance is not None and any((rules.get(r) or {}).get("enabled", False) for r in image_digests.RULES):
+        asked = [r for r in image_digests.RULES if (rules.get(r) or {}).get("enabled", False)]
+        for number, image, span in lint_images.refs(lines):
+            for rule, what, why in maintenance.images.findings(image, asked):
+                add(rule, number, what, kind=why, span=span)
     if rules.get("_exposure"):
         by_exposure(found, lint_attack.triggers(lines))
     if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):
@@ -511,7 +558,9 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
             out += lint_model.seal(traps)
     if ((rules or {}).get("dependabot_exec") or {}).get("enabled", False):
         out += lint_dependabot(_read_text(Path(root or path) / ".github" / "dependabot.yml"), rules)
+    out += repository_findings(root or path, rules)
     return out, problems
+
 
 
 def _read_text(path):
@@ -534,6 +583,18 @@ def lint_dependabot(text, rules):
     return lint_model.seal(found)
 
 
+def repository_findings(root, rules):
+    """The findings of the rules about files that are not workflows, for a local folder; nothing is read when none of them is on."""
+    wanted = {rule for rule in lint_repo.RULES if ((rules or {}).get(rule) or {}).get("enabled", False)}
+    if not wanted or Path(root).is_file():
+        return []
+    found = []
+
+    def add(rule, file, line, detail="", kind=""):
+        found.append(lint_model.finding(file, line, rule, rules[rule].get("severity", DEFAULT_SEVERITY[rule]), detail, kind))
+
+    lint_repo.scan(root, add, wanted, rules.get("_lists"), rules.get("_online"), rules.get("_options"))
+    return lint_model.seal(found)
 def repo_root(path, root=None):
     """The folder of the repository a linted path belongs to, or None when it cannot be told."""
     if root:
@@ -649,6 +710,71 @@ def anonymous_allowed(config):
     """`lint.anonymous_public` (off by default): true only when the person switched the anonymous read of public repositories on."""
     block = (config or {}).get("lint") if isinstance((config or {}).get("lint"), dict) else {}
     return block.get("anonymous_public") is True
+
+
+def make_lock(path, logs, resolve):
+    """Prints the lockfile of the workflows under `path` (`security/lint_lock.py`) and says how many references it could not lock (a commit comes from the reference itself, from a log or, with `resolve`, from GitHub)."""
+    if not (Path(path) / ".github" / "workflows").is_dir():
+        print(i18n.t("lint.path_unread", name=str(path), reason=i18n.t("lint.reason.not_found")), file=sys.stderr)
+        return EXIT_NOT_READ
+    shas = {}
+    for name in logs or []:
+        text = ""
+        try:
+            with open(name, "r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(lint_runlog.MAX_CHARS)
+        except OSError:
+            print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason.error")), file=sys.stderr)
+        for _number, spec, sha, _raw in lint_runlog.executed(lint_runlog.bounded(text)):
+            shas.setdefault(spec.lower(), sha)
+    online = None
+    if resolve:
+        from github_actions_monitor.app import toolconfig, updatecheck
+        if updatecheck.settings(toolconfig.raw_config())["airgapped"]:
+            print(i18n.t("lint.lock_airgapped"), file=sys.stderr)
+        else:
+            online = lint_online.Online(_gh_json)
+    data, missing = lint_lock.make(path, shas, online)
+    print(json.dumps(data, ensure_ascii=False, indent=1))
+    if online is not None:
+        print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
+    if missing:
+        print(i18n.t("lint.lock_not_locked", n=len(missing), first=missing[0]), file=sys.stderr)
+    return EXIT_NOT_READ if missing else 0
+
+
+def oidc_inventory(paths):
+    """Prints the jobs of the workflows under `paths` that sign in to a cloud with an OIDC token, as JSON: file, job, line, provider, environment and the subject that the trust policy has to accept."""
+    out, unread = [], 0
+    for path in paths:
+        if not Path(path).exists():
+            print(i18n.t("lint.path_unread", name=str(path), reason=i18n.t("lint.reason.not_found")), file=sys.stderr)
+            unread += 1
+            continue
+        for file in workflow_files(path):
+            try:
+                with open(file, "r", encoding="utf-8", errors="replace") as handle:
+                    lines = bounded(handle.read(MAX_TEXT))
+            except OSError:
+                print(i18n.t("lint.path_unread", name=str(file), reason=i18n.t("lint.reason.error")), file=sys.stderr)
+                unread += 1
+                continue
+            out += [{"file": file.name, **item} for item in lint_identity.inventory(lines)]
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return EXIT_NOT_READ if unread else 0
+
+
+def lint_log_file(name, rules, ledger=None):
+    """`(findings, reason)` for one run log (a file, or `-` for the standard input). `reason` is None when it was read, otherwise why not; what is not read is never a clean log."""
+    try:
+        if name == "-":
+            text = sys.stdin.read(lint_runlog.MAX_CHARS)
+        else:
+            with open(name, "r", encoding="utf-8", errors="replace") as handle:
+                text = handle.read(lint_runlog.MAX_CHARS)
+    except OSError as error:
+        return [], "not_found" if isinstance(error, FileNotFoundError) else "error"
+    return lint_runlog.lint_log(text, "stdin" if name == "-" else Path(name).name, rules, ledger), None
 
 
 def lint_remote_name(name, read=None):
@@ -777,6 +903,7 @@ def main(argv=None):
     ap.add_argument("--anon", action="store_true", help=i18n.t("lint.help_anon"))
     ap.add_argument("--check-actions", action="store_true", help=i18n.t("lint.help_check_actions"))
     ap.add_argument("--inactive-years", type=int, metavar="N", default=None, help=i18n.t("lint.help_inactive_years"))
+    ap.add_argument("--use-settings", action="store_true", help=i18n.t("lint.help_use_settings"))
     ap.add_argument("--sensitivity", choices=lint_select.SENSITIVITIES, help=i18n.t("lint.help_sensitivity"))
     ap.add_argument("--min-confidence", choices=lint_registry.CONFIDENCES, help=i18n.t("lint.help_min_confidence"))
     ap.add_argument("--ignore", action="append", metavar="FILE:RULE[:LINE[:COL]]", default=[], help=i18n.t("lint.help_ignore"))
@@ -806,10 +933,19 @@ def main(argv=None):
     ap.add_argument("--explain-diff", nargs=2, metavar=("OLD", "NEW"), help=i18n.t("lint.help_explain_diff"))
     ap.add_argument("--decision", action="store_true", help=i18n.t("lint.help_decision"))
     ap.add_argument("--advisory", action="store_true", help=i18n.t("lint.help_advisory"))
+    ap.add_argument("--make-lock", metavar="PATH", help=i18n.t("lint.help_make_lock"))
+    ap.add_argument("--resolve", action="store_true", help=i18n.t("lint.help_resolve"))
+    ap.add_argument("--oidc-inventory", action="store_true", help=i18n.t("lint.help_oidc_inventory"))
+    ap.add_argument("--log", action="append", metavar="FILE", help=i18n.t("lint.help_log"))
+    ap.add_argument("--ledger", metavar="FILE", help=i18n.t("lint.help_ledger"))
     ap.add_argument("--lang", metavar="CODE", help=i18n.t("cli.help_lang"))
     args = ap.parse_args(argv)
     if args.lang:
         i18n.set_language(args.lang)
+    if args.make_lock:      # prints a lockfile for the folder: from commits, from the logs given with --log and, only with --resolve, from GitHub with a limit of calls
+        return make_lock(args.make_lock, args.log, args.resolve)
+    if args.oidc_inventory:      # a list of what the files say, not a check: nothing is switched on and nothing is asked
+        return oidc_inventory(args.paths or ["."])
     if args.questions:      # read-only and local: the three questions of every job, nothing is judged
         return show_questions(args.paths or ["."], args.json)
     if args.uses:
@@ -862,12 +998,24 @@ def main(argv=None):
             return EXIT_NOT_READ
     findings = []
     unread = 0
-    health, rules = None, None
+    health, rules, ignore = None, None, None
+    if args.use_settings:      # asked on purpose: the optional rules and lists of actions_monitor.json
+        from github_actions_monitor.app import toolconfig
+        mine = settings(toolconfig.raw_config())
+        rules, ignore = mine["rules"], mine["ignore"]
     if args.check_actions or args.inactive_years:      # the information rule about archived actions: asked on purpose, it reads GitHub through `gh`
-        rules = settings(None)["rules"]
+        rules = rules or settings(None)["rules"]
         rules["archived_action"]["enabled"] = True
         health = action_health.Health(_gh_json, inactive=bool(args.inactive_years), inactive_years=min(10, max(1, args.inactive_years or 2)))
         health.begin(100)
+    online = None
+    accept = bool(((rules or {}).get("_options") or {}).get("immutable_release_ok"))
+    if rules and (accept or any((rules.get(rule) or {}).get("enabled") for rule in lint_online.RULES + ASK_RULES)):      # switched on in the settings and asked with --use-settings
+        from github_actions_monitor.app import toolconfig, updatecheck
+        if not updatecheck.settings(toolconfig.raw_config())["airgapped"]:
+            limits = rules.get("_limits") or {}
+            online = lint_online.Online(_gh_json, limits.get("max_calls", lint_online.MAX_CALLS), limits.get("cooldown_days", lint_online.COOLDOWN_DAYS))
+            rules = dict(rules, _online=online)
     if args.check_with:      # asked on purpose: the action.yml of third-party actions is read through `gh`, capped, and kept when it is at a commit
         from github_actions_monitor.integrations import action_inputs
         rules = rules or settings(None)["rules"]
@@ -887,7 +1035,7 @@ def main(argv=None):
         rules = rules or settings(None)["rules"]
         for name in RULES:
             rules[name]["enabled"] = name in args.select if args.select else True
-    paths = args.paths or ([] if args.remote or args.repos_file else ["."])
+    paths = args.paths or ([] if args.remote or args.repos_file or args.log else ["."])
     if args.root_aware:      # from any folder inside a repository, its own workflows
         paths = [str((lint_collect.find_root(p) or Path(p)) if not workflow_files(p) else p) for p in paths]
     if args.branches:
@@ -901,11 +1049,32 @@ def main(argv=None):
             return EXIT_NOT_READ
     for path in paths:
         found, problems = lint_path_status(path, rules, None, health)
-        findings += found
+        findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
         skipped += problems
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
             print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
             unread += 1
+    ledger = None
+    if (rules or {}).get("mutable_ref_moved", {}).get("enabled") and args.log:      # the ledger of the commits that mutable references had: the rule says nothing without it
+        where = args.ledger or (rules.get("_options") or {}).get("ledger_file")
+        ledger = lint_runlog.Ledger(where) if where else None
+        if ledger is None or ledger.error:
+            print(i18n.t("lint.ledger_missing" if ledger is None else "lint.ledger_unread", name=where or ""), file=sys.stderr)
+            unread += 1
+            ledger = None
+    for name in args.log or []:      # the log of a run, read with the rules that read logs: none switched on says so, it is never a clean log
+        if not any((rules or {}).get(rule, {}).get("enabled") for rule in lint_runlog.RULES):
+            print(i18n.t("lint.log_no_rule", rules=" ".join(lint_runlog.RULES), name=name), file=sys.stderr)
+            unread += 1
+            continue
+        found, reason = lint_log_file(name, rules, ledger)
+        findings += found
+        if reason:
+            print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
+            unread += 1
+    if ledger is not None and not ledger.save():
+        print(i18n.t("lint.ledger_unsaved", name=str(ledger.path)), file=sys.stderr)
+        unread += 1
     config = None
     if args.anon:
         from github_actions_monitor.app import toolconfig
@@ -923,6 +1092,11 @@ def main(argv=None):
         if failure:
             skipped.append((name, failure))
         calls += 0 if args.anon else 1
+    if online is not None and accept:      # a tag of an immutable release is as good as a commit
+        findings, accepted = lint_online.accept_immutable(findings, online)
+        print(i18n.t("lint.immutable_accepted", n=accepted), file=sys.stderr)
+    if online is not None:      # what was not asked is said: never read as clean
+        print(i18n.t("lint.online_summary", calls=online.calls, unread=online.unread), file=sys.stderr)
     if health is not None:
         _say_maintenance(health.summary())
     if args.trigger_class:      # a file whose events cannot be read is kept, never dropped

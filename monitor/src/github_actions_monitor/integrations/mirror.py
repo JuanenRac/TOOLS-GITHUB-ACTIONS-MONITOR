@@ -76,7 +76,9 @@ def prune(folder, index, cfg, now=None):
     for key, value in entries:
         if now - value.get("at", 0) > cfg["keep_days"] * 86400 or total > limit:
             try:
-                (Path(folder) / value["path"]).unlink()
+                target = (Path(folder) / str(value.get("path") or "")).resolve()
+                if Path(folder).resolve() in target.parents:      # the index is a file on disk: a path that leaves the folder is forgotten, never deleted
+                    target.unlink()
             except FileNotFoundError:
                 pass
             except OSError:

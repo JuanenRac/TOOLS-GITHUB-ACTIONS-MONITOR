@@ -45,7 +45,9 @@ VIA = ("stream", "mcp", "hook", "endpoint")
 ACCOUNT = {"id": ""}      # set by account_child.py: this process is the monitor of ONE account of an installation with several (empty = the single account of the product folder)
 LOCK_WAIT = 10.0      # seconds an operation on the state of the feed waits for another one (of this process or of another process that shares the folder)
 TRANSIENT_DEFAULT = [r"\b50[234]\b", r"bad gateway", r"service unavailable", r"gateway time-?out", r"timed? ?out", r"rate limit", r"secondary rate", r"tls", r"connection (?:reset|refused|closed)",
-                     r"unexpected eof", r"codeql.*download", r"download.*codeql", r"could not resolve host", r"no space left", r"the runner has received a shutdown signal"]
+                     r"unexpected eof", r"codeql.*download", r"download.*codeql", r"could not resolve host", r"no space left", r"the runner has received a shutdown signal",
+                     r"\bhttp(?: error)? ?5\d\d\b", r"\b5\d\d server error", r"internal server error", r"winerror 1005[34]", r"econnreset", r"etimedout", r"connection aborted", r"remote end closed",
+                     r"server returned 5\d\d"]      # the answer of the server of GitHub (HTTP 5xx) and a cut connection are the platform, not the code
 LOOP_RE = re.compile(r"^http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]{2,5}(/[A-Za-z0-9._~/%-]{0,100})?\Z")
 
 from github_actions_monitor.security.redactor import _SECRETS, fit_json, redact, redact_data, redact_json  # noqa: F401 - the one cleaner lives in security/redactor.py; these names stay here for the callers

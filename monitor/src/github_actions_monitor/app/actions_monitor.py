@@ -34,6 +34,7 @@ import json
 import os
 import random
 import re
+import secrets
 import signal
 import ssl
 import subprocess
@@ -62,6 +63,7 @@ from github_actions_monitor.data_pipeline import graphql_checks
 from github_actions_monitor import i18n
 from github_actions_monitor import families
 from github_actions_monitor.security import auth_http
+from github_actions_monitor.security import viewer_privacy
 from github_actions_monitor.security import envguard
 from github_actions_monitor.security import localguard
 from github_actions_monitor.security import exposure
@@ -110,7 +112,7 @@ DEFAULTS = {
     "workspace_root": "", "audit_dir": "", "signed_dir": "",      # "" = look for them (the environment, then the folder that holds the repositories): workspace.py
     "alerts": {"silences_expire_days": 0, "silences": [], "service": {"enabled": False, "failures": 3, "rate_percent": 0, "workflows": []}, "group": {"by_commit": False, "min": 3}, "digest": {"minutes": 0, "threshold": 10}},      # what reaches the channels when there are many alerts (alertflow.py): all off or empty
     "ci": {"red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"], "count_fork_runs": False, "automation_counts": False, "inactive_days": 90, "dormant_repos": True, "forks_need_own_ci": True, "fork_own_ci_days": 90, "red_ages": True, "red_age_days": 30, "stale_result_hours": 0, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False, "extra_branches": [], "branches_by_repo": [], "rerun_timing": False, "group": {"reusable": False, "min": 2}, "failed_jobs": {"enabled": False, "max_per_cycle": 4, "group_by": "auto"},
-           "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False}},      # which runs may make a branch red (redrule.py)
+           "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False, "congestion_repos": 5, "side_run_issues": True, "side_run_window_minutes": 120}},      # which runs may make a branch red (redrule.py)
     "watchdog_minutes": 10,      # a refresh cycle that runs longer than this is dumped to the log and restarted in a new thread (0 = off)
     "watchdog_max_abandoned": 8,      # calls to GitHub that gave up waiting but never returned: with this many still alive no new call is started and the health check says so (0 = no limit)
     "runs_per_repo": 20,
@@ -135,7 +137,7 @@ DEFAULTS = {
     "expected_red": {"enabled": False, "max_days": 30},      # a workflow known to be red for a while, marked with a reason, an owner and an end (data_pipeline/expected_red.py): listed apart, not alerted until the mark runs out
     "audit_feed": {"clone_alert": {"enabled": False, "threshold": 5, "window_hours": 24, "bot_patterns": ["-bot", "_bot", "deploy", "guardian"], "check_minutes": 30}},      # one person who clones many different repositories (sentinels/clone_anomaly.py)
     "pwa": {"enabled": False, "refresh_on_return": True},      # the monitor as an installable app (surfaces/pwa.py): manifest, service worker (only the offline page and the icons) and a refresh when the app returns to the front
-    "pairing": {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90},      # phones and tablets that join the network mode with a one-use code shown as a QR code (security/devices.py)
+    "pairing": {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90, "allow_actions": False},      # phones and tablets that join the network mode with a one-use code shown as a QR code (security/devices.py)
     "startup": {"resume_max_age_hours": 12},   # the last picture is shown at once after a restart, with its age (lastpicture.py); 0 = off
     "display": {"timezone": "local", "blink_red_tiles": True, "live_throttle_s": 30, "whats_new": True, "density": "normal", "reduce_motion": "auto", "palette": "default"},   # blink_red_tiles: the red tiles and red items of the bar blink softly until the cause is solved; zone of the times written for people (log, reports, command line, notifications): local | utc | an IANA name such as Europe/Madrid
     "report_export": {"txt": True, "pdf": True, "json": False, "name": "monitor-{tab}-{date}", "paper": "a4", "pdf_path": "auto", "limits": True},      # save and print the report of a tab (reporting/tab_report.py): boxes marked at the start, suggested file name, paper of the PDF, way the PDF is made
@@ -153,7 +155,7 @@ DEFAULTS = {
     "sound": {"enabled": True, "on_new_red": True, "on_connection_lost": True, "on_warning": True, "on_resolved": True, "on_report": True, "on_lesson": True, "on_sentinel": True, "on_stuck": True, "on_score_drop": True, "on_info": True, "on_live_recovered": True, "cooldown_seconds": 30, "volume": 40, "server_beep": False, "theme": "classic", "quiet_enabled": False, "quiet_from_hour": 22, "quiet_to_hour": 7, "voices": "", "ambient": False, "ambient_volume": 10, "tick": False, "tick_seconds": 1},   # the "bing bing" of the page (soundalert.py: server_beep is the one for when the page is closed, off)
     "mcp": {"prompts": True, "write_tools": False},      # the MCP server (bin/mcp_server.py): guided prompts on, the governed write tool OFF (integrations/mcp_extras.py)
     "siem": {"queue_max": 500, "sinks": []},      # OFF: events towards Elasticsearch, Splunk, Loki, Sentinel, BigQuery or an HTTP receiver; each sink is enabled by hand in the file (integrations/siem.py)
-    "selfwatch": {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100},      # the monitor watches its own memory and threads (app/selfwatch.py)
+    "selfwatch": {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100, "swallowed_warns": False},      # the monitor watches its own memory and threads (app/selfwatch.py)
     "updates": {"check": True, "systemd_helper": False},    # tell when a newer version is published (read only, updatecheck.py); never installs anything
     "airgapped": False,            # True: nothing is requested from the network except GitHub's data you asked for; the update check is off
     "open_browser": True,
@@ -162,8 +164,8 @@ DEFAULTS = {
     "quota": {"billing_api": False, "chip": True, "warn_percent": 75, "alert_percent": 90, "default_runner": "linux", "failover": False, "failover_max_age_minutes": 60},
     "session_guard": True,         # the page asks for a one-use token before it changes a setting or confirms an action
     "discovery": {"events": True, "suggest_groups": True, "auto_frequency": False, "hide": [], "skip_archived": True, "fork_policy": "show", "fork_ci_days": 90, "fork_checks_per_pass": 30},
-    "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
-    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "allowed_networks": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False},     # OFF: only this computer. On: a private address, with an access token for every request
+    "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10, "hide_private_from_viewers": False},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
+    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "allowed_networks": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False},     # OFF: only this computer. On: a private address, with an access token for every request
     "github_token": {"enabled": False, "store": "auto"},       # OFF: the monitor uses your own `gh login`. On: a token kept in the store of the system (secretstore.py)
     "github_actions": {"enabled": False, "allowed": ["rerun_failed", "cancel"], "merge_method": "squash", "require_reason": True, "operator": "", "comment_on_target": False, "preflight": True, "writer_lock": True},      # OFF: actions on GitHub, each one confirmed on its own (ghactions.py)
     "act": {"enabled": False, "allowed": [], "timeout_seconds": 900, "allow_symlinks": False},
@@ -191,7 +193,7 @@ DEFAULTS = {
     "savings": {"webhook_first": False, "webhook_live_per_repo": False, "webhook_window_minutes": 60, "webhook_full_minutes": 360, "feeds": {"enabled": False, "method": "atom", "max_age_minutes": 240}},      # read less: OFF (savings.py)
     "logs": {"failed_step": {"enabled": False, "lines": 12, "max_bytes": 2000, "max_per_minute": 10}},      # the log of the failed step in the page: OFF, one press of a button, steplog.py
     "reports": {"workflow_hygiene": {"enabled": False}, "queue": {"enabled": False}, "release_view": {"enabled": False}, "supply_chain": {"enabled": False}, "max_calls_per_cycle": 4},      # four optional reports, all OFF (reports.py)
-    "lessons": {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2},      # the book of failures and the library of lessons (lessons.py): local, read only; writing a lesson is OFF
+    "lessons": {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2, "blocked_egress": False},      # the book of failures and the library of lessons (lessons.py): local, read only; writing a lesson is OFF
     "live": {"sse": {"enabled": False, "max_seconds": 3600, "max_clients": 3}},      # OFF: GET /api/live-events/stream, the live events as server-sent events (webhook.py)
     "ai_alerts": {"enabled": False, "folder": "", "brief_max_bytes": 2048, "hook": {"enabled": False, "url": "", "max_per_hour": 6},
                   "diagnose": {"enabled": False, "max_per_cycle": 3, "log_lines": 10, "max_bytes": 1500},      # OFF: reads logs of GitHub (the allowance)
@@ -278,6 +280,15 @@ def _device_token_ok(token):
 
 
 localguard.DEVICE_CHECK["fn"] = _device_token_ok
+
+
+def _devices_may_act():
+    """`pairing.allow_actions`: off by default, a paired phone or tablet only reads."""
+    from github_actions_monitor.security import devices
+    return devices.settings(LIVE_CONFIG or toolconfig.raw_config())["allow_actions"]
+
+
+localguard.DEVICE_ACTIONS["fn"] = _devices_may_act
 AUTOSAVE = None                           # report_history.AutoSaver, created in main()
 ETAG = {"cache": None}                    # etagcache.EtagCache (None = plain reads)
 LINK = resilience.Link()                  # the connection: offline since..., back online
@@ -681,6 +692,23 @@ def read_visibility(config, force=False):
     PRIVATE.clear()
     PRIVATE.update(item["name"] for item in data if isinstance(item, dict) and item.get("isPrivate"))
     VISIBILITY["known"] = {item["name"] for item in data if isinstance(item, dict) and isinstance(item.get("name"), str) and "isPrivate" in item}
+
+
+def hidden_repo_names():
+    """The repositories whose name a user who only looks never sees (`auth.hide_private_from_viewers`): the private ones and every watched repository whose visibility was never read (it counts as private, as on
+    the screens). The set of the last cycle plus the list of the configuration, so a repository that has not been read yet is hidden too."""
+    names = set(PRIVATE)
+    seen = set(list(RUN_CACHE))
+    with LOCK:
+        data = dict(STATE.get("data") or {})
+    for item in data.get("repos") or []:
+        seen.add(item.get("name") if isinstance(item, dict) else item)
+    wanted = toolconfig.raw_config().get("repos")
+    if isinstance(wanted, list):
+        seen.update(wanted)
+    known = VISIBILITY["known"]
+    names.update(n for n in seen if isinstance(n, str) and n and n not in known)
+    return names
 
 
 def switched_on(names):
@@ -2236,7 +2264,7 @@ def ai_state(lang=None, data=None, panels=None):
     except Exception as error:   # noqa: BLE001
         degraded.note("loop.extra", error)
     swallowed = degraded.read(state_dir())[0] if hasattr(degraded, "read") else 0
-    if swallowed:
+    if swallowed and selfwatch.settings(config)["swallowed_warns"]:      # off by default: a failure swallowed on purpose is no reason to call the monitor degraded (the doctor lists it as information)
         warnings.append(f"degraded: {swallowed} failure(s) swallowed on purpose")
     stale = age is not None and age > 3 * int(data.get("refresh_seconds") or 120) + 60
     central = None
@@ -3133,8 +3161,8 @@ def github_host():
     return host if HOST_RE.match(host) else "github.com"
 
 
-def render_page():
-    """actions_monitor.html with the catalogues of the interface (keys "ui.*") for the 8 languages and the default language inlined."""
+def render_page(nonce=""):
+    """actions_monitor.html with the catalogues of the interface (keys "ui.*") for the 8 languages and the default language inlined. With a `nonce` every script of the page carries it (listen.script_policy)."""
     page = (paths.STATIC / "actions_monitor.html").read_text(encoding="utf-8")
     data = {"default": i18n.language(), "langs": list(i18n.LANGS), "names": i18n.NATIVE_NAMES, "html": i18n.HTML_LANG, "locale": i18n.BROWSER_LOCALE, "catalogues": i18n.ui_catalogues(),
             "ecosystems": {**{"other": i18n.t("ui.eco_other")}, **{key: item["label"] for key, item in toolconfig.ecosystems().items()}}, "owner": toolconfig.github_owner(), "tz": tzdisplay.setting(), "screens": {k: v for k, v in (toolconfig.raw_config().get("ui") or {}).items() if k in DEFAULTS["ui"] and k != "theme"}, "kiosk": ({} if LITE["on"] else __import__("github_actions_monitor.surfaces.kiosk", fromlist=["_"]).public(toolconfig.raw_config())), "theme": screens.global_theme(toolconfig.raw_config()), "screen_menu": {k: v for k, v in screenmenu.menu_settings(toolconfig.raw_config()).items() if k in ("menu", "menu_target", "menu_max_windows")}, "blink": (toolconfig.raw_config().get("display") or {}).get("blink_red_tiles", True) is not False, "sound": {k: v for k, v in __import__("github_actions_monitor.integrations.soundalert", fromlist=["_"]).settings(toolconfig.raw_config()).items() if k != "server_beep"}, "host": github_host(), "lite": LITE["on"], "network": localguard.public_state(), "version": TOOL_VERSION, "author": AUTHOR, "license": LICENSE_ID}
@@ -3155,7 +3183,8 @@ def render_page():
         extras += "\n" + pwa.REGISTER_JS
     page = page.replace("/*EXTRAS_JS*/", extras, 1)
     page = page.replace("/*I18N_DATA*/null", blob, 1)
-    return page if LITE["on"] else families.inject_page(page)
+    page = page if LITE["on"] else families.inject_page(page)
+    return re.sub(r"<script(?=[\s>])", f'<script nonce="{nonce}"', page) if nonce else page
 
 
 def render_screen(kind, query):
@@ -3306,8 +3335,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
 
     def end_headers(self):
         """Every answer: the page cannot be put in a frame of another site (clickjacking) and the browser does not guess a type."""
+        sent = {line.split(b":", 1)[0].decode("latin-1").lower() for line in getattr(self, "_headers_buffer", []) if b":" in line}
         for name, value in localguard.SECURITY_HEADERS:
-            self.send_header(name, value)
+            if name.lower() not in sent:      # the policy of the page (listen.script_policy) already says frame-ancestors too
+                self.send_header(name, value)
         if getattr(self, "deprecated_access", False):
             self.send_header("Deprecation", "true")      # the ?access= address is deprecated: POST /api/access keeps the token out of the address bar
         if noindex_on(LIVE_CONFIG or DEFAULTS):      # no search engine indexes a monitor, whatever it is behind (`listen.noindex`, on by default)
@@ -3316,10 +3347,12 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             self.send_header(api_v1.VERSION_HEADER, api_v1.API_VERSION)
         super().end_headers()
 
-    def reply(self, body, kind):
+    def reply(self, body, kind, policy=""):
         payload = body.encode("utf-8")
         try:
             self.send_response(200)
+            if policy:
+                self.send_header("Content-Security-Policy", policy)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Cache-Control", "no-store")
@@ -3543,7 +3576,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             if not self.guard() or not self.this_computer():
                 return True
             cfg = devices.settings(raw)
-            self.json_reply({"enabled": cfg["enabled"], "network": bool(localguard.STATE["network"]), "open": devices.is_open(), "max_devices": cfg["max_devices"], "code_minutes": cfg["code_minutes"],
+            self.json_reply({"enabled": cfg["enabled"], "network": bool(localguard.STATE["network"]), "open": devices.is_open(), "max_devices": cfg["max_devices"], "code_minutes": cfg["code_minutes"], "read_only": not cfg["allow_actions"],
                              "devices": devices.list_devices() if cfg["enabled"] else []})
             return True
         cfg = pwa.settings(raw)
@@ -3675,6 +3708,9 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 if not self.is_local():
                     exposure.refuse("token", peer, self.path)
             self.json_reply({"error": "access"}, 401)
+            return False
+        if localguard.read_only_device(self.command, self.path.split("?")[0], self.headers, query_token):
+            self.json_reply({"ok": False, "code": "read_only_device", "error": i18n.t("mon.device_read_only")}, 403)
             return False
         self.deprecated_access = bool(query_token) and not localguard.presented(self.headers)      # the token came in the address: every answer says that way is deprecated
         # the token of the ADDRESS must be right by itself: a request that is let in by its cookie or header must not put whatever the address says into the cookie
@@ -3828,7 +3864,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     self.json_reply({"ok": False, "error": "forbidden", "code": "read_only_strict", "message": i18n.t("ui.compliance.refused")}, 403)
                 else:
                     try:
-                        self.handle_post()
+                        self.filtered_for_viewer(self.handle_post)
                     except Exception as error:      # noqa: BLE001 - see storage_failure
                         if not self.storage_failure(error):
                             raise
@@ -3973,7 +4009,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     return
                 self.json_reply({"ok": True, "hot_only": set_hot_only(request["on"], LIVE_CONFIG or DEFAULTS)})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.hot", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path == "/api/webhook":   # off unless configured; no Host check (a tunnel changes it), but every request must carry a valid HMAC
             from github_actions_monitor.security import webhook
@@ -4064,7 +4101,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 request = request if isinstance(request, dict) else {}
                 self.json_reply(handle_action_post(path, request, auth_http.acting_user(self)), 200)
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.action", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path in THIS_COMPUTER_ADVANCED:
             if not self.guard() or not self.this_computer():
@@ -4126,7 +4164,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 done = SENTINEL["obj"].refresh_repos(names) if SENTINEL["obj"] is not None else []
                 self.json_reply({"ok": True, "repos": done})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.refresh", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path != "/api/sentinel/ai" or not self.guard():
             if path != "/api/sentinel/ai":
@@ -4149,7 +4188,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 return
             self.json_reply(sentinel.ai_explain(request) if sentinel else {"ok": False, "error": i18n.t("mon.sentinel_unavailable")})
         except Exception as error:
-            self.json_reply({"ok": False, "error": str(error)[:200]})
+            degraded.note("api.explain", error)      # the detail stays here: it may name folders of this computer
+            self.json_reply({"ok": False, "error": "failed"})
 
     def do_GET(self):
         self.reply_status = 0
@@ -4197,10 +4237,31 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             return
         viewers.touch(self.path)      # a page, a wall screen or a live stream asking for data is somebody looking (modes.idle_minutes)
         with i18n.use_language(self.request_language()):
-            if self.v1 and self.path.split("?")[0] in api_v1.OWN_ROUTES:
-                self.handle_v1()
-            else:
-                self.handle_get()
+            self.filtered_for_viewer(self.serve_routes)
+
+    def serve_routes(self):
+        if self.v1 and self.path.split("?")[0] in api_v1.OWN_ROUTES:
+            self.handle_v1()
+        else:
+            self.handle_get()
+
+    def filtered_for_viewer(self, call):
+        """Runs `call` (what answers a request). For a `viewer` with `auth.hide_private_from_viewers` on, ONE filter stands between every answer and the socket (security/viewer_privacy.py): a request that names a
+        private repository is a 404, and what is written has the private names taken out, whichever route wrote it."""
+        if not viewer_privacy.applies(self, toolconfig.raw_config()):
+            return call()
+        hider = viewer_privacy.Hider(hidden_repo_names())
+        if hider.names_request(self.path):
+            viewer_privacy.not_found(self)
+            return None
+        real = self.wfile
+        gate = viewer_privacy.Gate(real, hider, self.path)
+        self.wfile = gate
+        try:
+            return call()
+        finally:
+            gate.finish()
+            self.wfile = real
 
     def v1_enter(self):
         """The prefix `/api/v1/` (app/api_v1.py): 404 while `api.v1_enabled` is off (or "auto" outside the service mode), in the lite edition and for any other version. A route that already exists is served under its old path (so the
@@ -4662,7 +4723,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 panels = panel_list(lang)
                 self.json_reply({"data": {"panels": panels, "act": sum(1 for p in panels if p["level"] == "bad"), "watch": sum(1 for p in panels if p["level"] == "warn")}, "error": None})
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": str(error)[:200]})
+                degraded.note("api.panels", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": "failed"})
         elif path == "/api/runners/model":      # the model of the runners (kinds, queue and cost by kind, runaway workflows, self-hosted queues), read only; {"enabled": false} while it is off
             if not self.guard():
                 return
@@ -4873,7 +4935,11 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         elif path in ("/", "/index.html") or re.fullmatch(r"/screen/[1-3]/?", path):
             if not self.guard():      # the page checks the Host like the API does (a rebinding page gets a 403, not the monitor)
                 return
-            self.reply(render_page(), "text/html; charset=utf-8")
+            if localguard.script_policy_on(LIVE_CONFIG or toolconfig.raw_config()):
+                nonce = secrets.token_urlsafe(18)
+                self.reply(render_page(nonce), "text/html; charset=utf-8", localguard.script_policy(nonce))
+            else:
+                self.reply(render_page(), "text/html; charset=utf-8")
         else:
             self.send_response(404)
             self.end_headers()

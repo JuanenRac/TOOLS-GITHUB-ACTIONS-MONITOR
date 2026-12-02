@@ -48,6 +48,7 @@
  "ui.follow.log_hide": "Ocultar registro",
  "ui.follow.log_empty": "Este paso no tiene líneas.",
  "ui.follow.log_unavailable": "El registro no se puede leer ahora.",
+ "ui.follow.log_denied": "Solo un mantenedor o un administrador puede leer el registro de un paso.",
  "ui.follow.reading": "Leyendo…",
  "ui.follow.read_at": "Datos leídos a las {time}",
  "ui.follow.resume_at": "vuelve a leer a las {time}",

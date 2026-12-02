@@ -62,8 +62,8 @@ CASES = {
         (uses("actions/checkout@v3"), uses("actions/upload-artifact@v3.1.2"), uses("actions/cache/restore@v3"), uses("actions/setup-python@" + SHA + " # v4.7.0")),
         (uses("actions/checkout@v4"), uses("actions/checkout@" + SHA), uses("actions/checkout@" + SHA + " # v5.0.0"), uses("actions/checkout@main"), uses("someone/checkout@v1"))),
     "typosquat_action": (
-        (uses("action/checkout@v4"), uses("actoins/setup-node@v4"), uses("dockers/login-action@v3")),
-        (uses("actions/checkout@v4"), uses("actions/chekout@v4"), uses("my-org/checkout@v1"), uses("./actions/checkout"), uses("docker://alpine:3"))),
+        (uses("action/checkout@v4"), uses("actoins/setup-node@v4"), uses("dockers/login-action@v3"), uses("actions/chekout@v4"), uses("actoins/chekout@v4"), uses("docker/login-actoin@v3")),
+        (uses("actions/checkout@v4"), uses("my-org/checkout@v1"), uses("actions/cache@v4"), uses("my-org/chekout@v1"), uses("actions/setup-go@v5"), uses("./actions/checkout"), uses("docker://alpine:3"))),
 }
 
 
@@ -85,6 +85,10 @@ class ValidityRules(unittest.TestCase):
         self.assertEqual((found[0]["detail"], found[0]["kind"]), ("biuld", "missing"))
         self.assertEqual(lint_validity.cron_problem("* * * * *"), "too_often")
         self.assertEqual(lint_validity.cron_problem("61 * * * *"), "invalid")
+
+    def test_a_look_alike_name_says_which_part_is_wrong(self):
+        kinds = {spec: [f["kind"] for f in lw.lint_text(uses(spec), "ci.yml", only("typosquat_action"))] for spec in ("actoins/setup-node@v4", "actions/chekout@v4", "actoins/chekout@v4", "actions/checkout@v4")}
+        self.assertEqual(kinds, {"actoins/setup-node@v4": ["actions/setup-node"], "actions/chekout@v4": ["name:actions/checkout"], "actoins/chekout@v4": ["both:actions/checkout"], "actions/checkout@v4": []})
 
     def test_the_guide_names_every_rule_in_the_eight_languages(self):
         for suffix in ("", "_spa", "_deu", "_fra", "_ita", "_jpn", "_zho", "_por"):

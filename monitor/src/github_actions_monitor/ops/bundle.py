@@ -6,6 +6,8 @@ It is the package of `storage/backup.py` (the dump of every account and the glob
 lists every member with its size and its SHA-256 (and the version of the product, the schema and the edition). It is built from the storage with the atomic reads of the backend: nothing is ever
 copied "raw" from a database that is being written.
 
+The password hashes of the users travel only in an encrypted package; from one that is not, a restore keeps the users whose password the target already holds and leaves the others to be created again.
+
 What never travels: the sessions, the tokens and keys of GitHub or of an App, passwords, the value of any `*_env` variable, the secrets of the webhook and of the AI providers, and the content of the
 secret store. The settings go through a WHITE LIST (the keys of `settings_api.SCHEMA`, the same ones the page may show), then through a scrub that drops any key that looks like a secret and any
 value that looks like a token or a private key. Secrets are named only by the variable that holds them. A restore does not bring credentials back: its checklist says so.
@@ -205,7 +207,7 @@ def create(inst, dest, config=None, folder=None, include_config=None, level=None
     plain = dest.with_name(dest.name + f".{os.getpid()}.plain") if encrypt else dest
     try:
         manifest = backup.write_package(inst, plain, fmt=FORMAT, payload_filter=_filter(include_config), extra_members={FILES: (json.dumps(files, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")},
-                                        level=level, info=info, only_account=account)
+                                        level=level, info=info, only_account=account, password_hashes=bool(encrypt))
         if encrypt:
             sealing.seal(plain, dest, secret)
             manifest["sealed"] = True
