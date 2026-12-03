@@ -18,9 +18,14 @@
     const q=new URLSearchParams(location.search).get("compact"),m=q==="1"?"on":q==="0"?"off":(SC.compact||"auto");
     return m!=="off"&&(compactNow()||window.matchMedia("(orientation: landscape) and (max-height: 500px) and (max-width: 1000px)").matches);
   }
-  function compactApply(){root.classList.toggle("compact",compactNow());root.classList.toggle("phone",phoneNow())}
+  /* German, Japanese and Chinese have longer labels, so the figures of the header take several rows: on a desktop window lower than 900 px they are folded behind the same button as on a phone */
+  function lowFoldNow(){
+    return ["de","ja","zh"].includes(String(root.lang||"en").slice(0,2).toLowerCase())&&!compactNow()&&window.matchMedia("(min-width: 701px) and (max-height: 900px)").matches;
+  }
+  function compactApply(){root.classList.toggle("compact",compactNow());root.classList.toggle("phone",phoneNow());root.classList.toggle("lowfold",lowFoldNow())}
   compactApply();
   window.addEventListener("resize",compactApply);
+  new MutationObserver(compactApply).observe(root,{attributes:true,attributeFilter:["lang"]});
 
   /* ---- the figures of the header on a phone: folded until asked for, and the choice is remembered in this browser ---- */
   const fold=document.getElementById("tiles-fold");
