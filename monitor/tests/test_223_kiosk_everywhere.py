@@ -206,11 +206,14 @@ class EveryRouteOfTheDemoAsAKiosk(unittest.TestCase):
 NEEDS_BROWSER = bool(os.environ.get("MONITOR_REQUIRE_BROWSER"))
 LOCAL_ONLY = unittest.skipIf(os.environ.get("CI") and not os.environ.get("MONITOR_BROWSER_TESTS"), "the browser tests run on your computer (or with MONITOR_BROWSER_TESTS=1)")
 TABS = ("now", "al", "charts", "sent", "sci", "scol", "ssec", "team", "fleet", "repos", "rep", "hist")
-LOOK = r"""(()=>{const words=%s,where=[],say=(kind,node,text,w)=>{const i=text.indexOf(w);where.push(kind+" <"+(node.tagName||"").toLowerCase()+(node.id?"#"+node.id:"")+"> ..."+text.slice(Math.max(0,i-40),i+w.length+30).replace(/\s+/g," "))};
+LOOK = r"""(async()=>{const words=%s,where=[],say=(kind,node,text,w)=>{const i=text.indexOf(w);where.push(kind+" <"+(node.tagName||"").toLowerCase()+(node.id?"#"+node.id:"")+"> ..."+text.slice(Math.max(0,i-40),i+w.length+30).replace(/\s+/g," "))};
 const body=document.body.innerText||"";words.forEach(w=>{if(body.indexOf(w)>=0)say("text",document.body,body,w)});
 document.querySelectorAll("*").forEach(e=>{for(const a of e.attributes){words.forEach(w=>{if(a.value.indexOf(w)>=0)say("attr "+a.name,e,a.value,w)})}});
 const found=words.filter(w=>where.some(x=>x.indexOf(w)>=0));
-return {kiosk:document.body.classList.contains("kiosk"),found:found,where:where.slice(0,6)}})()""" % json.dumps(list(PRIVATE_NAMES))
+const diag={};if(found.length){diag.requests=performance.getEntriesByType("resource").map(e=>e.name.replace(location.origin,"")).filter(n=>n.indexOf("/api/")===0).slice(0,12);
+try{const t=await (await fetch("/api/compare?window=7&days=all&baseline=previous")).text();diag.compare_again_has=words.filter(w=>t.indexOf(w)>=0)}catch(e){diag.err=String(e)}
+diag.fetch=String(window.fetch).slice(0,140)}
+return {kiosk:document.body.classList.contains("kiosk"),found:found,where:where.slice(0,6),diag:diag}})()""" % json.dumps(list(PRIVATE_NAMES))
 
 
 @LOCAL_ONLY
@@ -259,7 +262,7 @@ class EveryTabOfTheKioskInABrowser(unittest.TestCase):
             return found
         found = asyncio.run(go())
         self.assertTrue(all(v["kiosk"] for v in found.values()), "the page did not take the kiosk profile: " + str(found))
-        self.assertEqual({tab: v["found"] for tab, v in found.items() if v["found"]}, {}, "where it stands: " + str({tab: v.get("where") for tab, v in found.items() if v["found"]}))
+        self.assertEqual({tab: v["found"] for tab, v in found.items() if v["found"]}, {}, "where it stands: " + str({tab: [v.get("where"), v.get("diag")] for tab, v in found.items() if v["found"]}))
 
 
 if __name__ == "__main__":
