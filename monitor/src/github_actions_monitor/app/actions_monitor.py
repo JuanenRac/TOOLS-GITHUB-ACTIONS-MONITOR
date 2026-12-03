@@ -4254,6 +4254,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             from github_actions_monitor.surfaces import kiosk as kiosk_profile
             with LOCK:
                 picture = STATE.get("data")
+            wanted = toolconfig.raw_config().get("repos")      # the list of the configuration and the cache of runs close the gap of a monitor whose first cycle has not finished: see kiosk.picture_with
+            picture = kiosk_profile.picture_with(picture, wanted if isinstance(wanted, list) else (), list(RUN_CACHE), PRIVATE)
             hider = kiosk_profile.hider(toolconfig.raw_config(), self.path, picture) if self.command == "GET" else None
             if hider is None:
                 return call()

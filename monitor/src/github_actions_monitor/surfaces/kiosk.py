@@ -153,6 +153,23 @@ class Hider(viewer_privacy.Hider):
 NOT_FILTERED = tuple("/api/" + name for name in ("help", "skills", "welcome", "data", "settings", "discovery", "auth", "github-token", "credential"))      # written apart so that the list of endpoints of the skills does not take them for routes
 
 
+def picture_with(data, configured=(), cached=(), private=()):
+    """The picture the filter reads its repositories from, closed on the side of privacy: the last picture of the monitor PLUS the repositories of the configuration, those of the run cache and the ones known to be
+    private. Before the first cycle has finished (a monitor that has just started, a wall that asks at once) the last picture is empty, and a filter built from an empty picture would hide nothing: a repository
+    that is not known to be public is hidden, as on the wall screens."""
+    data = dict(data) if isinstance(data, dict) else {}
+    repos = {r for r in (data.get("repos") or []) if isinstance(r, str) and r}
+    for group in (configured, cached, private):
+        repos.update(r for r in (group or ()) if isinstance(r, str) and r)
+    meta = dict(data.get("repo_meta") or {})
+    for name in private or ():
+        if isinstance(name, str) and name:
+            meta[name] = {**(meta.get(name) or {}), "private": True}
+    data["repos"] = sorted(repos)
+    data["repo_meta"] = meta
+    return data
+
+
 def hider(raw, path, data):
     """The filter for a request that asks as a kiosk (`kiosk=1`, the profile on), or None: the request is not one of the data routes (`/api/...`), the profile is off, the address does not ask, or no
     repository is hidden by `screens.show_repo_names`. `path` is the address with its query; `data` is the last picture of the monitor (its repositories and what is known of their visibility)."""

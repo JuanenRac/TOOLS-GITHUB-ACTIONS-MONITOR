@@ -89,6 +89,31 @@ class TheFilterOfAKiosk(unittest.TestCase):
         self.assertIn(b"demo-alpha-core", sink.getvalue())
 
 
+class AMonitorThatHasNotFinishedItsFirstCycle(unittest.TestCase):
+    """Without a browser: the filter of a kiosk is closed on the side of privacy. Before the first cycle there is no picture, and a filter built from nothing hid nothing: the names of the configuration
+    and of the cache of runs are hidden too until their visibility has been read as public."""
+
+    def test_with_no_picture_the_configured_repositories_are_hidden(self):
+        data = kiosk.picture_with(None, ["demo-beta-fw", "demo-alpha-core"], ["demo-gamma-api"], ["demo-secret-one"])
+        found = kiosk.hider(RAW_ON, "/api/compare?window=7&kiosk=1", data)
+        self.assertIsNotNone(found, "an empty picture must not turn the filter off")
+        body = json.dumps({"changes": {"better": [{"repo": "demo-gamma-api", "red_rate_base": 0.5}], "worse": [{"repo": "demo-secret-one"}]}}).encode("utf-8")
+        out = found.filter_json(body).decode("utf-8")
+        for name in ("demo-gamma-api", "demo-secret-one", "demo-beta-fw"):
+            self.assertNotIn(name, out)
+
+    def test_a_repository_read_as_public_keeps_its_name(self):
+        data = kiosk.picture_with({"repos": ["demo-alpha-core", "demo-beta-fw"], "repo_meta": {"demo-alpha-core": {"private": False}}}, ["demo-beta-fw"])
+        found = kiosk.hider(RAW_ON, "/api/alerts?kiosk=1", data)
+        out = found.filter_json(json.dumps({"a": "demo-alpha-core", "b": "demo-beta-fw"}).encode("utf-8")).decode("utf-8")
+        self.assertIn("demo-alpha-core", out)
+        self.assertNotIn("demo-beta-fw", out)
+
+    def test_the_handler_builds_the_picture_with_the_configuration_and_the_cache(self):
+        source = (HERE / "src" / "github_actions_monitor" / "app" / "actions_monitor.py").read_text(encoding="utf-8")
+        self.assertIn("kiosk_profile.picture_with(picture, wanted", source)
+
+
 class WhenTheFilterApplies(unittest.TestCase):
     def test_only_a_data_route_asked_as_a_kiosk_with_the_profile_on_and_a_hidden_repository(self):
         data = {"repos": DATA["repos"], "repo_meta": DATA["repo_meta"]}
