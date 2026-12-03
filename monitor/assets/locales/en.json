@@ -5747,6 +5747,7 @@
  "ui.pair_page_title": "Pair this device",
  "ui.pair_page_text": "This gives this device its own access to the monitor.",
  "ui.pair_page_button": "Pair this device",
+ "ui.pair_page_app": "Open in the Android app",
  "ui.pair_qr_alt": "QR code to pair a phone",
  "ui.pal_title": "Palette",
  "ui.pal_ph": "Search a tab, a repository or an action",

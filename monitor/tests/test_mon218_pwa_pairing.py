@@ -312,6 +312,8 @@ class Server(unittest.TestCase):
         status, page, _ = self.j("/pair?c=" + code)      # no access token: the code is the proof
         self.assertEqual(status, 200)
         self.assertIn('id="go"', page)
+        self.assertIn('id="app"', page)      # the link that opens the Android app: ghamon://pair?u=<address>&c=<code>, made by the page itself
+        self.assertIn('"ghamon://pair?u="', page)
         self.assertEqual(self.j("/api/data")[0], 401)      # nothing else opens without a token
         status, _, _ = self.j("/api/pair/redeem", {"code": "WRONGWRONGWR"})
         self.assertEqual(status, 403)
@@ -324,6 +326,7 @@ class Server(unittest.TestCase):
         token = cookie.split("monitor_access=")[1].split(";")[0]
         self.assertNotEqual(token, self.token)
         self.assertEqual(self.j("/api/pair/redeem", {"code": code})[0], 403)      # one use
+        self.assertNotIn("token", answer)      # a browser has its cookie: the token is in the answer only when the app asks for it
         phone = {"Cookie": "monitor_access=" + token}
         self.assertEqual(self.j("/api/health", headers=phone)[0], 200)
         self.assertEqual(self.j("/api/data", headers=phone)[0], 200)
@@ -334,6 +337,12 @@ class Server(unittest.TestCase):
         self.assertEqual(self.sensitive("/api/devices/revoke", {"id": listing["devices"][0]["id"]})[0], 200)
         self.assertEqual(self.j("/api/data", headers=phone)[0], 401)      # taken away: its token is dead, the access token of the monitor still works
         self.assertEqual(self.j("/api/health", headers=key)[0], 200)
+        code = self.sensitive("/api/pair/start")[1]["code"]      # an app asks for its token in the answer ("client": "api") and sends it as the access header
+        status, answer, _ = self.j("/api/pair/redeem", {"code": code, "client": "api"})
+        self.assertEqual(status, 200, answer)
+        self.assertTrue(answer["token"].startswith("dev_"))
+        self.assertEqual(self.j("/api/health", headers={"X-Monitor-Access": answer["token"]})[0], 200)
+        self.assertEqual(self.j("/api/pair/redeem", {"code": code, "client": "api"})[0], 403)      # one use here too
 
     def test_pairing_switched_off_later_closes_the_paired_devices_too(self):
         self.start({"pairing": {"enabled": True}})
