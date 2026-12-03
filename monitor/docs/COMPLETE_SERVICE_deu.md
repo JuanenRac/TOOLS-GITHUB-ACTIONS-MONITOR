@@ -26,5 +26,5 @@ Für einen Monitor, der dauerhaft auf einem Server oder in einem Container läuf
 
 ## Über Monate
 
-- Wähle Dateien oder SQLite und die Aufbewahrung in [STORAGE_deu.md](STORAGE_deu.md), sichere vor jedem Upgrade und lies [MIGRATING_deu.md](MIGRATING_deu.md).
+- Wählen Sie Dateien oder SQLite und die Aufbewahrung in [STORAGE_deu.md](STORAGE_deu.md), sichere vor jedem Upgrade und lies [MIGRATING_deu.md](MIGRATING_deu.md).
 - Für Personen, die sich anmelden, ist der Teammodus in [COMPLETE_TEAM_deu.md](COMPLETE_TEAM_deu.md) beschrieben; der Vertrag, auf den sich Programme verlassen können, steht in [API_deu.md](API_deu.md).

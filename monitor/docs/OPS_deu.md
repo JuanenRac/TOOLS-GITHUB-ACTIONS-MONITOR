@@ -94,7 +94,7 @@ Für eine verschlüsselte Sicherung tragen Sie die von `ops.backup.key_env` gena
 
 ## Einstellungen
 
-Alle stehen im Tab Einstellungen (Ordner und Dateien) und in [SETTINGS_deu.md](SETTINGS_deu.md): `ops.backup.*` (enabled, dir, interval_hours, keep, include_config, compress_level, encrypt, key_env), `ops.purge.*` (enabled, require_backup_hours) und `ops.doctor.*` (strict_exit, backup_max_age_days, min_free_mb, sqlite_check, sqlite_timeout_s, webhook_min_length). Jeder Schalter beginnt aus oder konservativ, und die sicherheitsrelevanten (die geplante Sicherung, das Einschließen der Einstellungen, die Verschlüsselung, die Bereinigung) sind als solche markiert.
+Alle stehen im Tab Einstellungen (Ordner und Dateien) und in [SETTINGS_deu.md](SETTINGS_deu.md): `ops.backup.*` (enabled, Ihnen, interval_hours, keep, include_config, compress_level, encrypt, key_env), `ops.purge.*` (enabled, require_backup_hours) und `ops.doctor.*` (strict_exit, backup_max_age_days, min_free_mb, sqlite_check, sqlite_timeout_s, webhook_min_length). Jeder Schalter beginnt aus oder konservativ, und die sicherheitsrelevanten (die geplante Sicherung, das Einschließen der Einstellungen, die Verschlüsselung, die Bereinigung) sind als solche markiert.
 
 Siehe auch [STORAGE_deu.md](STORAGE_deu.md) (die Backends und die Aufbewahrung), [DEPLOYMENT_deu.md](DEPLOYMENT_deu.md) (Dienst, Container, TLS) und [CLI_deu.md](CLI_deu.md).
 

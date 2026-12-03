@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6868_passing-brightgreen.svg" alt="6868 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6877_passing-brightgreen.svg" alt="6877 tests (exact)">
 </p>
 
 > Vigia os workflows de todos os seus repositórios e diz-lhe, numa página local, o que está a vermelho, o que está encravado e o que o espera.
@@ -142,7 +142,7 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 | | |
 |---|---|
 | **Maturidade** | functional |
-| **Testes** | 6868 testes, exato, contado pelo executor de testes (`python -m unittest discover -s monitor/tests`) |
+| **Testes** | 6877 testes, exato, contado pelo executor de testes (`python -m unittest discover -s monitor/tests`) |
 | **Definições** | 1306 definições, todas com ajuda |
 | **Idiomas** | 8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português) |
 | **Testado no CI em** | ubuntu, windows, Python 3.11, 3.13 |
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_por.md`](monitor/docs/API_V1_por.md): A API de leitura v1, passo a passo
 - [`monitor/docs/ASSISTANT_por.md`](monitor/docs/ASSISTANT_por.md): O assistente: perguntas fixas só de leitura à sua IA
 - [`monitor/docs/NOTIFICATIONS_por.md`](monitor/docs/NOTIFICATIONS_por.md): notificações e o contrato dos adaptadores
+
+- [`monitor/docs/SKILLS_por.md`](monitor/docs/SKILLS_por.md): as duas skills para IA, como são feitas e como instalá-las
+- [`monitor/docs/SCREENS_por.md`](monitor/docs/SCREENS_por.md): tamanhos, orientação e vários ecrãs
+- [`monitor/docs/LESSONS_por.md`](monitor/docs/LESSONS_por.md): o livro de falhas, a biblioteca de lições e o resumo antes de um push
 - [`monitor/docs/AI_por.md`](monitor/docs/AI_por.md): o assistente de IA: fornecedores, segurança e ações
 - [`monitor/docs/ANALYTICS_por.md`](monitor/docs/ANALYTICS_por.md): análises, leituras condicionais e ligação perdida
 - [`monitor/docs/CONSOLE_TOOLS_por.md`](monitor/docs/CONSOLE_TOOLS_por.md): o linter de workflows e a vista de consola

@@ -37,7 +37,7 @@ python bin/monitor_cli.py watch alerts --exit-on-change --format ndjson
 - `--no-clear`: den Bildschirm zwischen zwei Abfragen nicht löschen (er wird nur in einem Terminal und nur in `text` und `table` gelöscht).
 - Ein Monitor, der nicht gelesen werden kann, wird mit immer längerer Pause erneut versucht (das Intervall verdoppelt, höchstens eine Minute), und der Fehler geht auf die Standardfehlerausgabe. **Strg-C** beendet die Schleife mit dem Code 0.
 
-## `watch branch`: der Commit, den du gerade hochgeladen hast
+## `watch branch`: der Commit, den Sie gerade hochgeladen haben
 
 ```
 git push && python bin/monitor_cli.py watch branch
@@ -50,7 +50,7 @@ python bin/monitor_cli.py watch branch --single-pass --format json
 - `--repo BESITZER/NAME` und `--branch NAME` ersetzen, was Git sagt. Mit einem von beiden (oder ohne Commit) wird statt der Läufe eines Commits der neueste Lauf jedes Workflows des Branches verfolgt.
 - `--single-pass` (oder `--once`): einmal lesen und beenden, mit dem Code dieses Moments (1, solange die Läufe nicht fertig sind).
 - `--wait SEKUNDEN`: wie lange auf das Ende der Läufe gewartet wird, bevor mit 1 aufgegeben wird (10 bis 86400). Ohne sie gilt die Einstellung `cli.watch.branch_timeout_seconds` (900).
-- Ein losgelöster Commit hat keinen Branch: gib `--branch` an. Ein Ordner ohne Remote namens `origin` auf GitHub braucht `--repo`.
+- Ein losgelöster Commit hat keinen Branch: geben Sie `--branch` an. Ein Ordner ohne Remote namens `origin` auf GitHub braucht `--repo`.
 
 ## `monitor N`: ein Bildschirm, der sich aktualisiert
 

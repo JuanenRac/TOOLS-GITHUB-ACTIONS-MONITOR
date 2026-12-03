@@ -86,6 +86,7 @@ Sans commande, la page s'ouvre. Les commandes répondent une fois (ajoutez `--js
 | `--adopt-new-defaults` | déplace aussi vers la nouvelle valeur les réglages qui ont encore l'ancienne |
 | `--start` | démarrer ensuite le moniteur et le vérifier |
 | `--handover` | le moniteur qui a lancé ce processus s'arrête de lui-même : l'attendre, appliquer, le redémarrer (si le démarrage échoue, la version précédente revient) |
+| `--systemd-unit` | le service UTILISATEUR systemd qui exécute le moniteur (`systemctl --user`) : il est arrêté avant l'application et démarré après, au lieu de démarrer directement le moniteur. Jamais avec sudo ; un service système n'est pas touché |
 | `--status-file` | écrit la progression dans ce fichier JSON (le menu Mises à jour le lit) |
 | `--edition` | complete ou lite, si on ne peut pas la déduire |
 | `--allow-downgrade` | autoriser une version plus basse |
