@@ -9,7 +9,7 @@ Everything on this page is **off until you switch it on** in *Settings > Advance
 
 ## Listen on the network
 
-By default the page answers only on `127.0.0.1`. With `listen.network` on (restart needed) it also listens on `listen.host`: a private address of this computer, or `0.0.0.0` for every interface. A public address is refused.
+By default the page answers only on `127.0.0.1`. With `listen.network` on (restart needed) it also listens on `listen.host`: a private address of this computer (also one of the `100.64.0.0/10` range that a VPN such as Tailscale gives it), or `0.0.0.0` for every interface. A public address is refused.
 
 - **Every request needs the access token** (cookie, `X-Monitor-Access` header or `Authorization: Bearer`). The token is the value of the environment variable named in `listen.token_env` (16 characters or more); without one, a random token is made at each start and shown once in the console. Open the address printed there once: it sets the cookie and goes to the clean address.
 - The one-use token of the page is forced on, the page shows a red bar on every tab while the mode is on, and the keys of `listen.*`, `github_token.*`, `act.*` and `github_actions.*` can only be changed from the computer itself.

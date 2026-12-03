@@ -128,7 +128,7 @@
 - `action_metadata` (`lint.rules.action_metadata.enabled`)：自有 action 的 action.yml 不完整或已过时。提供 name、description 和受支持的 runs.using；复合 action 的每个 run 步骤都需要 shell
 - `context_unavailable` (`lint.rules.context_unavailable.enabled`)：GitHub 在此键中不提供的上下文。把值移到支持该上下文的键中，或通过 env、outputs 传递
 - `unknown_function` (`lint.rules.unknown_function.enabled`)：GitHub 没有、或不能在此键使用的函数。检查名称；状态函数用于 if:，hashFiles 用于步骤
-- `lint.evaluate.enabled`: （`lint.evaluate.enabled`，关闭）：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
+- `lint.evaluate.enabled`：依据文件中写明的条件和矩阵值，去掉不可能发生的注入告警。
 - `unreachable_job` (`lint.rules.unreachable_job.enabled`)：工作流的任何事件都无法启动的作业。修正其 if: 或所依赖的作业，或删除它
 - `attack_path` (`lint.rules.attack_path.enabled`)：外部人员存在从触发器到机密、可写令牌或你的运行器的路径。切断其中一环：为作业设置门槛、不引入其内容，或不留下可触及的目标
 - `lint.simulate.enabled`：外部人员无法通过的门槛之后的告警仅作提示。
@@ -210,6 +210,8 @@
 ## 规则分组
 
 分组包括 `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance`。示例：`--group secrets --breakdown`。
+
+`lint_workflows.py` 的其他选项： `--check-with` (按 action 的 action.yml 校验 with:；通过 gh 读取第三方定义（最多 20 次调用）)；`--never-suppress RULE` (任何过滤条件或基线都无法隐藏的规则)；`--exempt-topic TOPIC` (配合 --remote：跳过带有此主题的仓库)；`--skip-group GROUP` (略去此规则组)。
 
 ## 入门
 

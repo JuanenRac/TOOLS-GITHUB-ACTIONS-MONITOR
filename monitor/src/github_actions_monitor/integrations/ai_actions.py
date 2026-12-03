@@ -35,8 +35,8 @@ JOB_RE = re.compile(r"^[A-Za-z0-9_-]{1,60}\Z")
 CLOSED_LIST = ("rerun_failed", "rerun", "close_issue", "act_local")
 RUNNABLE = ("rerun_failed", "rerun", "close_issue")        # act_local is only a suggestion
 DEFAULTS = {"enabled": False, "execute": False, "require_approval": True, "allowed": ["rerun_failed", "close_issue"], "max_per_hour": 5, "ttl_seconds": 600,
-            "second_person": "other_user", "second_wait_seconds": 60}
-SECOND_PERSON = ("other_user", "same_user_again")      # who the second person is when a person approves
+            "second_person": "auto", "second_wait_seconds": 60}
+SECOND_PERSON = ("auto", "other_user", "same_user_again")      # who the second person is when a person approves
 LOCK_AFTER = 2
 STORE_NAME = "ai_proposals.json"
 CODE_CHARS = 8                     # how many characters of the hash a person types to approve when there is nobody else to approve
@@ -242,7 +242,8 @@ class Actions:
         A decision is final: a proposal that was approved or rejected is not changed again. Nothing is run here. One person may reject.
 
         `people` is the number of users who can decide, when a person answers, and `ai.actions.second_person` of `config` says who the second person is:
-        "other_user" (default): a user other than the one who asked; without a name of who asked, two different users. Reasons: `who` (no name), `creator` (the one who asked cannot approve), `twice`,
+        "auto" (default): with one administrator the fingerprint typed approves it, as it always did; with two or more it is "other_user".
+        "other_user": a user other than the one who asked; without a name of who asked, two different users. Reasons: `who` (no name), `creator` (the one who asked cannot approve), `twice`,
         `alone` (there is nobody else here to approve it).
         "same_user_again": the same person confirms a second time after `second_wait_seconds`. Reasons: `who`, `wait` (with "wait_s"), `same` (another person gave the first confirmation); with one user,
         `confirm` must be the first eight characters of the hash each time (reason `confirm`).
@@ -279,7 +280,15 @@ class Actions:
     def _second(self, proposal, who, confirm, people, rules):
         """With the lock held, one approval of a person: (why it is refused or "", whether the proposal now has all it needs)."""
         approvers = proposal.setdefault("approvers", [])
-        if rules["second_person"] == "same_user_again":
+        mode = rules["second_person"]
+        if mode == "auto":      # the default: with one administrator the fingerprint, typed, approves it as it always did; with two or more, another user
+            mode = "other_user" if people >= 2 else "fingerprint"
+        if mode == "fingerprint":
+            if not proposal.get("hash") or str(confirm or "").strip().lower() != proposal["hash"][:CODE_CHARS]:
+                return "confirm", False
+            approvers[:] = [who]
+            return "", True
+        if mode == "same_user_again":
             if people < 2 and (not proposal.get("hash") or str(confirm or "").strip().lower() != proposal["hash"][:CODE_CHARS]):
                 return "confirm", False
             if people >= 2 and not who:

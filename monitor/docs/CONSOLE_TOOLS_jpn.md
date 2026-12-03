@@ -211,6 +211,8 @@
 
 グループは `supply_chain`、`permissions`、`secrets`、`injection`、`triggers`、`reliability`、`maintenance` です。例: `--group secrets --breakdown`。
 
+`lint_workflows.py` のその他のオプション： `--check-with` (with: をアクションの action.yml と照合する。外部アクションの分は gh で読む（最大 20 回）)；`--never-suppress RULE` (フィルターやベースラインで隠せない規則)；`--exempt-topic TOPIC` (--remote 使用時、このトピックを持つリポジトリを省略)；`--skip-group GROUP` (この規則グループを除外)。
+
 ## はじめに
 
 `--list-rules` は全規則を表示し、`--select injection --select pr_target` はそれだけを実行します。`--repos-file repos.txt` は複数リポジトリを読み、`--init lint_policy.json` は最初のポリシーを書き出します。

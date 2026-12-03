@@ -17,7 +17,8 @@ from github_actions_monitor.app import actions_monitor  # noqa: E402
 from github_actions_monitor.integrations import ai_actions  # noqa: E402
 
 BASE = {"enabled": True, "execute": True}
-OTHER = {"ai": {"actions": dict(BASE)}}
+OTHER = {"ai": {"actions": dict(BASE, second_person="other_user")}}
+AUTO = {"ai": {"actions": dict(BASE)}}
 SAME = {"ai": {"actions": dict(BASE, second_person="same_user_again", second_wait_seconds=30)}}
 
 
@@ -36,9 +37,18 @@ class Approval(unittest.TestCase):
     def approve(self, ident, who="", people=1, config=None, confirm="", actions=None):
         return (actions or self.actions).review(ident, "approve", who, confirm, people=people, config=config or OTHER)
 
-    def test_the_default_is_another_user(self):
-        self.assertEqual(ai_actions.settings({})["second_person"], "other_user")
-        self.assertEqual(ai_actions.settings({"ai": {"actions": {"second_person": "anybody"}}})["second_person"], "other_user")
+    def test_the_default_keeps_the_way_of_the_previous_version(self):
+        self.assertEqual(ai_actions.settings({})["second_person"], "auto")
+        self.assertEqual(ai_actions.settings({"ai": {"actions": {"second_person": "anybody"}}})["second_person"], "auto")
+
+    def test_by_default_a_single_user_approves_with_the_fingerprint_and_two_need_another_user(self):
+        ident = self.propose()
+        code = self.actions.listing(AUTO)[0]["hash"][:8]
+        self.assertEqual(self.approve(ident, "", config=AUTO)["reason"], "confirm")
+        self.assertEqual(self.approve(ident, "", config=AUTO, confirm=code)["status"], "approved")
+        self.actions.pending.clear()
+        self.assertEqual(self.approve(self.propose(creator="ana"), "ana", people=2, config=AUTO)["reason"], "creator")
+        self.assertEqual(self.approve(self.propose(creator="vic"), "ana", people=2, config=AUTO)["status"], "approved")
 
     def test_with_a_single_user_it_cannot_be_approved(self):
         ident = self.propose()
