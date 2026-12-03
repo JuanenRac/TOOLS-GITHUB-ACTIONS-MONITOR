@@ -46,7 +46,7 @@ class SlowReadsOutsideTheLock(unittest.TestCase):
                 return value
             return run
 
-        with mock.patch.object(sentinel, "_lint", side_effect=probe("lint", None)), mock.patch.object(sentinel, "_pins", side_effect=probe("pins", {})), \
+        with mock.patch.object(sentinel, "_lint_view", side_effect=probe("lint", None)), mock.patch.object(sentinel, "_pins", side_effect=probe("pins", {})), \
                 mock.patch.object(sentinel, "_local", side_effect=probe("local", {})), mock.patch.object(sentinel, "_audits", side_effect=probe("audits", {})), \
                 mock.patch.object(sl, "compute_snapshot", return_value=None):
             sentinel.snapshot()

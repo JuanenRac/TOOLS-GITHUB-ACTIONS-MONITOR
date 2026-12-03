@@ -1905,7 +1905,11 @@ $("t-sent").addEventListener("click",async e=>{
 });
 /* the Alerts tab: the alerts of every sentinel in one list, a filter by origin and level, and local silences with an end (the monitor never writes to GitHub) */
 var ALERTS=null;const ALF={s:QS.get("sentinel")||store.get("am-al-s")||"",l:"",c:"",m:store.get("am-al-m")==="1"};
-async function alertsTick(){if(LITE)return;try{const r=await fetch("/api/alerts?"+qlang(),{cache:"no-store"});if(r.ok)ALERTS=await r.json()}catch(e){}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
+/* a request of the Sentinel views is cut after SENT_FETCH_MS and a new round never starts while the last one runs: a slow answer used to pile up requests until the browser had no connection left for the data of the page */
+const SENT_FETCH_MS=20000,SENT_ROUND_MS=120000;var ALERTS_BUSY=0,DIFF_BUSY=0,SENT_BUSY=0;
+async function fetchJ(url,ms){const ctl=typeof AbortController==="function"?new AbortController():null,to=ctl?setTimeout(()=>ctl.abort(),ms):0;try{const r=await fetch(url,{cache:"no-store",signal:ctl?ctl.signal:undefined});return{ok:r.ok,json:await r.json()}}finally{clearTimeout(to)}}
+function roundFree(busy){return !busy||nowMs()-busy>SENT_ROUND_MS}
+async function alertsTick(){if(LITE)return;if(!roundFree(ALERTS_BUSY))return;ALERTS_BUSY=nowMs();try{const r=await fetchJ("/api/alerts?"+qlang(),SENT_FETCH_MS);if(r.ok)ALERTS=r.json}catch(e){}finally{ALERTS_BUSY=0}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
 /* the assistant (assistant.py): a panel of fixed questions, drawn only when ai.assistant.enabled answers; it reads, never acts, and always shows its sources and what it sent */
 var ASST=null;
 async function assistantTick(){
@@ -2195,14 +2199,21 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 $("rh-close").addEventListener("click",()=>dlgClose("rh"));
 async function sentTick(){alertsTick();
   if(LITE)return;
-  try{const r=await fetch("/api/analytics",{cache:"no-store"});if(r.ok)ANA=await r.json()}catch(e){}
-  try{const r=await fetch("/api/sentinel?"+qlang(),{cache:"no-store"});const j=await r.json();SENT_ERR=j.error||null;if(j.data)SENT=j.data}
-  catch(e){SENT_ERR=T("ui.err_sentinel_down",{msg:e})}
-  try{const r=await fetch("/api/sentinel/collab?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();COLLAB=j.data||null}}catch(e){COLLAB=null}
-  try{const r=await fetch("/api/sentinel/security?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();SECUR=j.data||null}}catch(e){SECUR=null}
-  try{const r=await fetch("/api/sentinel/delivery?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();SDEL=j.data||null}}catch(e){SDEL=null}
-  try{const r=await fetch("/api/sentinel/supply?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();SSUP=j.data||null}}catch(e){SSUP=null}
-  try{renderSent()}catch(e){SENT_ERR=T("ui.err_sentinel_draw",{msg:e.message});const b=$("s-err");b.style.display="block";b.textContent=T("ui.s_warn")+SENT_ERR}
+  if(!roundFree(SENT_BUSY))return;SENT_BUSY=nowMs();
+  /* the Sentinel answers from what it holds, but a slow one must not leave the tab empty: the tab says it is loading, draws every part as soon as it arrives and says when it asked again */
+  if(!SENT)try{$("s-stamp").textContent=T("ui.sent_wait")}catch(e){}
+  const part=async(url,set)=>{try{set(await fetchJ(url+"?"+qlang(),SENT_FETCH_MS))}catch(e){}};
+  try{
+    try{const r=await fetchJ("/api/analytics",SENT_FETCH_MS);if(r.ok)ANA=r.json}catch(e){}
+    try{const r=await fetchJ("/api/sentinel?"+qlang(),SENT_FETCH_MS);SENT_ERR=r.json.error||null;if(r.json.data)SENT=r.json.data}
+    catch(e){SENT_ERR=e&&e.name==="AbortError"?T("ui.sent_slow",{s:SENT_FETCH_MS/1000,n:15}):T("ui.err_sentinel_down",{msg:e})}
+    try{renderSent()}catch(e){}
+    await part("/api/sentinel/collab",r=>{if(r&&r.ok)COLLAB=r.json.data||null});
+    await part("/api/sentinel/security",r=>{if(r&&r.ok)SECUR=r.json.data||null});
+    await part("/api/sentinel/delivery",r=>{if(r&&r.ok)SDEL=r.json.data||null});
+    await part("/api/sentinel/supply",r=>{if(r&&r.ok)SSUP=r.json.data||null});
+    try{renderSent()}catch(e){SENT_ERR=T("ui.err_sentinel_draw",{msg:e.message});const b=$("s-err");b.style.display="block";b.textContent=T("ui.s_warn")+SENT_ERR}
+  }finally{SENT_BUSY=0}
 }
 /* side panel of a repo: only data the page already has (monitor and Sentinel snapshots), no new GitHub calls */
 var PANEL=null;
@@ -2243,7 +2254,7 @@ function renderDiff(j){
   const part=(t,o)=>`<div style="margin:4px 0"><b>${esc(t)}</b> <span class="mut">${esc(T("ui.df_now",{n:o.now.length}))}</span><div class="dif">${o.appeared.map(a=>`<span class="chip new" title="${esc(T("ui.df_appears"))}">+ ${esc(a)}</span>`).join("")}${o.disappeared.map(a=>`<span class="chip gone" title="${esc(T("ui.df_disappears"))}">${esc(a)}</span>`).join("")}${o.appeared.length||o.disappeared.length?"":`<span class="mut">${esc(T("ui.df_nochange"))}</span>`}</div></div>`;
   el.innerHTML=`<div class="mut" style="font-size:12px">${esc(T("ui.df_base",{day:x.base_day,when:x.is_yesterday?T("ui.df_yesterday"):T("ui.df_lastday"),n:x.days_saved}))}</div>`+part(T("ui.df_red"),x.red)+part(T("ui.df_pending"),x.pending_sign)+(x.budget&&!x.budget.no_base?part(T("ui.df_budget"),x.budget):"")+(x.parte&&!x.parte.no_base?part(T("ui.df_lines"),x.parte):"");
 }
-async function diffTick(){if(LITE)return;try{const r=await fetch("/api/sentinel/historial?"+qlang(),{cache:"no-store"});renderDiff(await r.json())}catch(e){renderDiff({error:T("ui.err_monitor",{msg:e})})}}
+async function diffTick(){if(LITE)return;if(!roundFree(DIFF_BUSY))return;DIFF_BUSY=nowMs();try{const r=await fetchJ("/api/sentinel/historial?"+qlang(),SENT_FETCH_MS);renderDiff(r.json)}catch(e){renderDiff({error:T("ui.err_monitor",{msg:e})})}finally{DIFF_BUSY=0}}
 var _rs=renderSent;renderSent=function(){_rs();updateKpis();if(PANEL)renderPanel();tipRows()};
 
 /* settings menu: sub-tabs built from what /api/settings says; only the values that changed are sent */
