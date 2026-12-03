@@ -138,6 +138,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **La pagina non resta più ferma dietro una sentinella lenta**: la scansione dei file di workflow dei cloni (il linter) girava dentro la richiesta di chi la trovava dovuta (la pagina, i pannelli, il ciclo) e la prima dopo un avvio richiedeva minuti su un computer occupato. Ora gira in un thread proprio, una alla volta, e l'istantanea serve subito l'ultima immagine. Nella pagina ogni vista della sentinella e degli avvisi viene interrotta dopo 20 secondi e non viene richiesta di nuovo finché l'ultimo giro è in corso; la scheda dice «caricamento dei pannelli della Sentinella…», disegna ogni parte appena arriva e dice quando chiederà di nuovo.
+
 - In tedesco, giapponese e cinese, con etichette più lunghe, una finestra desktop sotto i 900 px ripiega le cifre dell'intestazione dietro il pulsante della vista telefono (il pannello delle impostazioni restava alto circa 270 px); la scelta resta nel browser e le altre lingue non cambiano.
 - Il tedesco si rivolge ovunque alla persona con il «Sie» di cortesia: i testi della pagina, della riga di comando e dell'aggiornatore, le guide e i README che dicevano «du» sono stati cambiati (il testo per un'IA mantiene «du», perché parla all'IA); un test lo mantiene così.
 - L'ascolto sull'indirizzo di una rete privata (VPN) ora funziona: `listen.host` accetta l'intervallo `100.64.0.0/10`, che Tailscale e altre VPN assegnano al computer (veniva rifiutato e il monitor ascoltava solo su questo computer, quindi la via che la guida all'accesso remoto consiglia per prima non funzionava). La pagina delle impostazioni, il doctor e l'avvio lo accettano; gli indirizzi pubblici restano rifiutati.

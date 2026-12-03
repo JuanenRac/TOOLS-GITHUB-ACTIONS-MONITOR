@@ -138,6 +138,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **A página já não fica parada atrás de uma Sentinela lenta**: a análise dos ficheiros de workflow dos clones (o linter) corria dentro do pedido de quem a encontrava em atraso (a página, os painéis, o ciclo) e a primeira depois de um arranque demorava minutos num computador ocupado. Agora corre num fio próprio, uma de cada vez, e o instantâneo serve logo a última imagem. Na página, cada vista da Sentinela e dos alertas é cortada aos 20 segundos e não é pedida de novo enquanto a última ronda decorre; o separador diz «a carregar os painéis da Sentinela…», desenha cada parte assim que chega e diz quando voltará a perguntar.
+
 - Em alemão, japonês e chinês, cujas etiquetas são mais longas, uma janela de secretária com menos de 900 px recolhe os números do cabeçalho atrás do botão da vista de telemóvel (o painel de definições ficava com cerca de 270 px de altura); a escolha fica guardada no navegador e os outros idiomas não mudam.
 - O alemão trata a pessoa por «Sie» em todo o lado: os textos da página, da linha de comandos e do atualizador, os guias e os README que diziam «du» foram alterados (o texto para uma IA mantém «du», porque fala com a IA); um teste mantém-no assim.
 - A escuta no endereço de uma rede privada (VPN) já funciona: `listen.host` aceita o intervalo `100.64.0.0/10`, que o Tailscale e outras VPN atribuem ao computador (era recusado e o monitor escutava só neste computador, pelo que a via que o guia de acesso remoto recomenda primeiro não funcionava). A página de definições, o doctor e o arranque aceitam-no; os endereços públicos continuam recusados.
