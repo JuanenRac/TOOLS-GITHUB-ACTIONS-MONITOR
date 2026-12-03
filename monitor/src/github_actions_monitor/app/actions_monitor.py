@@ -3610,11 +3610,11 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         esc = lambda text: str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")      # noqa: E731
         page = ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>%s</title>'
                 '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;background:#0d1117;color:#e6edf3;text-align:center;padding:24px}'
-                'button{margin-top:16px;padding:12px 24px;min-height:44px;font:inherit;border:0;border-radius:8px;background:#2f81f7;color:#fff}#out{margin-top:12px;min-height:1.4em}</style></head>'
-                '<body><main><h1>%s</h1><p>%s</p><button id="go" type="button">%s</button><p id="out" role="status"></p></main>'
-                '<script>const code=%s,bad=%s;document.getElementById("go").onclick=async()=>{const o=document.getElementById("out");try{const r=await fetch("/api/pair/redeem",{method:"POST",'
+                'button{margin-top:16px;padding:12px 24px;min-height:44px;font:inherit;border:0;border-radius:8px;background:#2f81f7;color:#fff}#out{margin-top:12px;min-height:1.4em}a{color:#58a6ff}</style></head>'
+                '<body><main><h1>%s</h1><p>%s</p><button id="go" type="button">%s</button><p><a id="app" href="#">%s</a></p><p id="out" role="status"></p></main>'
+                '<script>const code=%s,bad=%s,app=document.getElementById("app");if(code){app.href="ghamon://pair?u="+encodeURIComponent(location.origin)+"&c="+encodeURIComponent(code)}else{app.hidden=true}document.getElementById("go").onclick=async()=>{const o=document.getElementById("out");try{const r=await fetch("/api/pair/redeem",{method:"POST",'
                 'headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});const j=await r.json();if(j.ok){location.href="/"}else{o.textContent=bad[j.error]||bad.wrong}}catch(e){o.textContent=bad.wrong}}</script></body></html>') % (
-            esc(i18n.language()), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_text")), esc(i18n.t("ui.pair_page_button")), json.dumps(code).replace("</", "<\\/"),
+            esc(i18n.language()), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_text")), esc(i18n.t("ui.pair_page_button")), esc(i18n.t("ui.pair_page_app")), json.dumps(code).replace("</", "<\\/"),
             json.dumps({k: i18n.t("ui.pair_err_" + k) for k in ("closed", "wrong", "full", "locked", "off")}).replace("</", "<\\/"))
         self.reply(page, "text/html; charset=utf-8")
 
@@ -3649,7 +3649,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 self.json_reply({"ok": False, "error": answer}, 403)
                 return
             audit_log.note(answer["id"])
-            body = json.dumps({"ok": True, "device": answer}).encode("utf-8")
+            body = json.dumps({"ok": True, "device": answer, **({"token": token} if request.get("client") == "api" else {})}).encode("utf-8")      # an app keeps the token of its device (the one the cookie carries); a browser only needs the cookie
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

@@ -122,7 +122,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/otlp` | GET | viewer | state of the OpenTelemetry export |
 | `/api/outputs` | GET | viewer | Prometheus, Grafana JSON and dashboard outputs |
 | `/api/pair` | GET,POST | viewer / admin | prefix of the pairing of a phone (see the routes below) |
-| `/api/pair/redeem` | POST | admin | a phone spends the one-use pairing code ({code}) and gets its own access cookie (the code is its proof; needs `pairing.enabled` and the network mode) |
+| `/api/pair/redeem` | POST | admin | a phone spends the one-use pairing code ({code}) and gets its own access cookie, and with `client: api` the token of the device in the answer (the code is its proof; needs `pairing.enabled` and the network mode) |
 | `/api/pair/start` | POST | admin | open a one-use pairing code and answer its address and QR code (this computer only; needs `pairing.enabled` and the network mode) |
 | `/api/pair/status` | GET | viewer | the same answer as /api/devices (this computer only) |
 | `/api/paths` | GET | viewer | the folders and files of this monitor in use and what is left in the old places |
