@@ -5,6 +5,7 @@ given the real name of a private repository. The page of a kiosk now asks every 
 import asyncio
 import io
 import json
+import re
 import os
 import socket
 import subprocess
@@ -123,11 +124,28 @@ def read(port, route):
 
 
 ROUTES = ("/api/data", "/api/traffic", "/api/team/fleet", "/api/team/health", "/api/sentinel", "/api/sentinel/security", "/api/sentinel/collab", "/api/score", "/api/live-status", "/api/runners", "/api/statusbar",
-          "/api/alerts", "/api/compare?window=7", "/api/accounts")
+          "/api/alerts", "/api/compare?window=7", "/api/accounts", "/api/analytics", "/api/score/history", "/api/mode", "/api/screens/menu", "/api/discovery")
 PRIVATE_NAMES = ("demo-beta-fw", "demo-gamma-api")
 
 
 @unittest.skipUnless(DEMO.is_file(), "the tools of the repository are not in this copy")
+class TheSettingsNeverReachTheKioskPage(unittest.TestCase):
+    """Without a browser: /api/settings is left alone by the filter (it is what a person edits and saves back), so the page of a kiosk must not ask for it at all."""
+
+    def test_the_page_of_a_kiosk_does_not_load_the_settings(self):
+        start = PAGE.index("async function cfgLoad(){")
+        head = PAGE[start:start + 600]
+        self.assertIn('document.body.classList.contains("kiosk")', head)
+        self.assertLess(head.index('classList.contains("kiosk")'), head.index('fetch("/api/settings'))
+
+    def test_the_kiosk_class_is_put_on_the_body_before_the_settings_would_be_asked_for(self):
+        self.assertLess(PAGE.index('document.body.classList.add("kiosk")'), PAGE.index("applyStatic();fillThemes();applyTheme(theme);applySide();applyGroups();setViewTitle();applyDense(DENSE);cfgLoad();"))
+
+    def test_nothing_else_in_the_page_asks_for_the_settings_by_reading(self):
+        reads = [m.start() for m in re.finditer(r'fetch\("/api/settings\?"\+qlang\(\),\{cache:"no-store"\}', PAGE)]
+        self.assertEqual(len(reads), 2, "the readers of the settings (the menu and the presets) are known: a new one must be checked for a kiosk")
+
+
 class EveryRouteOfTheDemoAsAKiosk(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

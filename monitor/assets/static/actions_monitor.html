@@ -2535,7 +2535,8 @@ function quotaTabBox(){
   [["ui.qt_recommended",{"modes.auto_low":true,"network.etag":true}],["ui.qt_defaults",Object.assign({"central.source":"off","extra_reader.enabled":false,"github_app.enabled":false},QT_DEFAULTS)]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=T(k);b.addEventListener("click",()=>apply(v));bar.appendChild(b)});
   box.appendChild(bar);box.appendChild(out);return box;
 }
-async function cfgLoad(){try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
+async function cfgLoad(){if(document.body.classList.contains("kiosk"))return;      /* a kiosk shows no settings: /api/settings holds every repository the monitor watches, with the real names, and none of it may reach the page of a wall */
+  try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
 function cfgMsg(cls,t){const m=$("cfg-msg");m.className=cls;m.textContent=t}
 $("cfg-save").addEventListener("click",async()=>{
   const changes={};cfgDirty().forEach(k=>{changes[k]=CFG.cur[k]});if(!Object.keys(changes).length){cfgMsg("",T("ui.cfg_nochange"));return}
