@@ -9,7 +9,7 @@ Tudo nesta página está **desligado até o ligar** em *Definições > Avançado
 
 ## Escutar na rede
 
-Por defeito a página responde apenas em `127.0.0.1`. Com `listen.network` ligado (requer reinício) também escuta em `listen.host`: um endereço privado deste computador, ou `0.0.0.0` para todas as interfaces. Um endereço público é recusado.
+Por defeito a página responde apenas em `127.0.0.1`. Com `listen.network` ligado (requer reinício) também escuta em `listen.host`: um endereço privado deste computador (também um do intervalo `100.64.0.0/10` que uma VPN como o Tailscale lhe atribui), ou `0.0.0.0` para todas as interfaces. Um endereço público é recusado.
 
 - **Cada pedido precisa do token de acesso** (cookie, cabeçalho `X-Monitor-Access` ou `Authorization: Bearer`). O token é o valor da variável de ambiente indicada em `listen.token_env` (16 caracteres ou mais); sem ela, é criado um token aleatório em cada arranque e mostrado uma vez na consola. Abra uma vez o endereço impresso aí: define o cookie e passa para o endereço limpo.
 - O token de uso único da página fica forçado, a página mostra uma barra vermelha em todos os separadores enquanto o modo estiver ligado, e as chaves de `listen.*`, `github_token.*`, `act.*` e `github_actions.*` só podem ser alteradas a partir do próprio computador.

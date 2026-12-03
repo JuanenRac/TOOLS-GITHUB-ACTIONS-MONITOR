@@ -21,12 +21,12 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6872_passing-brightgreen.svg" alt="6872 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6877_passing-brightgreen.svg" alt="6877 tests (exact)">
 </p>
 
-> Überwacht die Workflows aller deiner Repositories und zeigt dir auf einer lokalen Seite, was rot ist, was hängt und was auf dich wartet.
+> Überwacht die Workflows aller Ihrer Repositories und zeigt Ihnen auf einer lokalen Seite, was rot ist, was hängt und was auf Sie wartet.
 
-**GitHub Actions Monitor** ist ein kleines Programm, das auf deinem eigenen Rechner läuft. Es fragt GitHub über dein eigenes `gh`-Login nach den letzten Läufen jedes Workflows deiner Repositories, entscheidet, was wirklich rot ist, meldet Wichtiges (Sicherheit, Hygiene, fertige Releases, Kontingent) und zeigt alles auf einer Webseite, die nur dein Rechner öffnen kann. Es braucht nur Python und `gh`, speichert standardmäßig kein Token und liest nur.
+**GitHub Actions Monitor** ist ein kleines Programm, das auf Ihrem eigenen Rechner läuft. Es fragt GitHub über Ihr eigenes `gh`-Login nach den letzten Läufen jedes Workflows Ihrer Repositories, entscheidet, was wirklich rot ist, meldet Wichtiges (Sicherheit, Hygiene, fertige Releases, Kontingent) und zeigt alles auf einer Webseite, die nur Ihr Rechner öffnen kann. Es braucht nur Python und `gh`, speichert standardmäßig kein Token und liest nur.
 
 ## Was es ist
 
@@ -133,7 +133,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 | **Voraussetzung** | Python 3.11+ und die GitHub-CLI (`gh auth login`); sonst nichts (die Konsolenansicht nutzt das optionale Paket `rich`) |
 | **Öffnet** | eine Seite nur auf `127.0.0.1`, in acht Sprachen |
 | **Schreibt auf GitHub** | nie durch einen Sentinel; Aktionen der Seite und der KI und Stapelbefehle verlangen Ihre Bestätigung; wenige Automatiken gibt es, alle aus ([Liste](#writes)) |
-| **Exportiert** | `ci_red.json`, Prometheus-Metriken und JSON für Grafana (alles aus, bis du es einschaltest) |
+| **Exportiert** | `ci_red.json`, Prometheus-Metriken und JSON für Grafana (alles aus, bis Sie es einschalten) |
 
 <!-- glance:begin -->
 
@@ -142,7 +142,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 | | |
 |---|---|
 | **Reifegrad** | functional |
-| **Tests** | 6872 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
+| **Tests** | 6877 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
 | **Einstellungen** | 1306 Einstellungen, alle mit Hilfe |
 | **Sprachen** | 8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch) |
 | **Im CI getestet auf** | ubuntu, windows, Python 3.11, 3.13 |
@@ -184,13 +184,13 @@ Das Konsolenfenster nennt die laufende Ausgabe in Titel und erster Zeile. Noch u
 
 ## Schnellstart
 
-1. Installiere Python 3.11 oder neuer und die [GitHub-CLI](https://cli.github.com/) und führe `gh auth login` aus.
-2. Lade dieses Repository (oder das Zip des neuesten Releases) herunter und öffne den Ordner `monitor`.
-3. Starte es: Windows `MONITOR_GITHUB_ACTIONS.bat`, Linux `./MONITOR_GITHUB_ACTIONS.sh`, macOS Doppelklick auf `MONITOR_GITHUB_ACTIONS.command`, oder überall `python bin/actions_monitor.py`.
-4. Öffne die ausgegebene Adresse (`http://127.0.0.1:<Port>`). Beim ersten Start entsteht `actions_monitor.json` aus dem Beispiel.
-5. Öffne **Einstellungen**, um dein GitHub-Konto, die Ökosysteme (Gruppen von Repositories nach Namenspräfix) und alles Weitere festzulegen.
+1. Installieren Sie Python 3.11 oder neuer und die [GitHub-CLI](https://cli.github.com/) und führen Sie `gh auth login` aus.
+2. Laden Sie dieses Repository (oder das Zip des neuesten Releases) herunter und öffnen Sie den Ordner `monitor`.
+3. Starten Sie es: Windows `MONITOR_GITHUB_ACTIONS.bat`, Linux `./MONITOR_GITHUB_ACTIONS.sh`, macOS Doppelklick auf `MONITOR_GITHUB_ACTIONS.command`, oder überall `python bin/actions_monitor.py`.
+4. Öffnen Sie die ausgegebene Adresse (`http://127.0.0.1:<Port>`). Beim ersten Start entsteht `actions_monitor.json` aus dem Beispiel.
+5. Öffnen Sie **Einstellungen**, um Ihr GitHub-Konto, die Ökosysteme (Gruppen von Repositories nach Namenspräfix) und alles Weitere festzulegen.
 
-> Aktualisierst du von einer Version vor 1.5.0? [`monitor/docs/MIGRATING_deu.md`](monitor/docs/MIGRATING_deu.md)
+> Aktualisierst Sie von einer Version vor 1.5.0? [`monitor/docs/MIGRATING_deu.md`](monitor/docs/MIGRATING_deu.md)
 
 ## Die Lite-Ausgabe
 
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_deu.md`](monitor/docs/API_V1_deu.md): Die Lese-API v1, Schritt für Schritt
 - [`monitor/docs/ASSISTANT_deu.md`](monitor/docs/ASSISTANT_deu.md): Der Assistent: feste, nur lesende Fragen an Ihre KI
 - [`monitor/docs/NOTIFICATIONS_deu.md`](monitor/docs/NOTIFICATIONS_deu.md): Benachrichtigungen und der Adapter-Vertrag
+
+- [`monitor/docs/SKILLS_deu.md`](monitor/docs/SKILLS_deu.md): die zwei Skills für KIs, wie sie entstehen und wie man sie installiert
+- [`monitor/docs/SCREENS_deu.md`](monitor/docs/SCREENS_deu.md): Größen, Ausrichtung und mehrere Bildschirme
+- [`monitor/docs/LESSONS_deu.md`](monitor/docs/LESSONS_deu.md): das Fehlerbuch, die Lektionsbibliothek und die Kurzinfo vor einem Push
 - [`monitor/docs/AI_deu.md`](monitor/docs/AI_deu.md): der KI-Assistent: Anbieter, Sicherheit und Aktionen
 - [`monitor/docs/ANALYTICS_deu.md`](monitor/docs/ANALYTICS_deu.md): Analytik, bedingte Lesungen und verlorene Verbindung
 - [`monitor/docs/CONSOLE_TOOLS_deu.md`](monitor/docs/CONSOLE_TOOLS_deu.md): der Workflow-Linter und die Konsolenansicht
@@ -413,7 +417,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/COLLABORATION_deu.md`](monitor/docs/COLLABORATION_deu.md): Ansichten der Zusammenarbeit und optionale GitHub-Aktionen
 - [`monitor/docs/FLEET_APIS_deu.md`](monitor/docs/FLEET_APIS_deu.md): Flotte nach Rolle und Gruppe, CCTray- und Sicherheits-APIs, Berichts-Fingerabdruck, Demo-Seite
 - [`monitor/docs/AI_CONNECTION_deu.md`](monitor/docs/AI_CONNECTION_deu.md): Ein KI-Werkzeug verbinden: alles, was der Monitor sagt, als Signale, in der Zusammenfassung, im Endpunkt, in den MCP-Werkzeugen und im Hook
-- [`monitor/docs/AI_SETUP_PROMPT_deu.md`](monitor/docs/AI_SETUP_PROMPT_deu.md): Den Monitor mit einer KI einrichten: ein Prompt für deinen KI-Assistenten, der ihn installiert, dich fragt, was du möchtest, und die Konfiguration schreibt
+- [`monitor/docs/AI_SETUP_PROMPT_deu.md`](monitor/docs/AI_SETUP_PROMPT_deu.md): Den Monitor mit einer KI einrichten: ein Prompt für Ihren KI-Assistenten, der ihn installiert, Sie fragt, was Sie möchten, und die Konfiguration schreibt
 - [`monitor/docs/QUOTA_deu.md`](monitor/docs/QUOTA_deu.md): Mehr Kontingent, weniger Verbrauch: Sparmodus, das zentrale Panel, eine GitHub-App und wie man das Kontingent teilt
 - [`monitor/docs/EXTRAS_deu.md`](monitor/docs/EXTRAS_deu.md): Optionale Extras: das Protokoll des fehlgeschlagenen Schritts und ein schreibgeschütztes Token der GitHub-App
 - [`monitor/docs/SCORE_deu.md`](monitor/docs/SCORE_deu.md): Die Punktzahl eines Kontos: Teile, Zustände, API, der Chip in der Kopfzeile, die Warnung und die Einstellungen
@@ -428,7 +432,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 
 ## Mitwirken
 
-Lies [CONTRIBUTING.md](CONTRIBUTING.md). Melde Fehler und Ideen mit den Issue-Formularen; Sicherheitsprobleme wie in [SECURITY.md](SECURITY.md) beschrieben.
+Lesen Sie [CONTRIBUTING.md](CONTRIBUTING.md). Melden Sie Fehler und Ideen mit den Issue-Formularen; Sicherheitsprobleme wie in [SECURITY.md](SECURITY.md) beschrieben.
 
 ## Urheber
 

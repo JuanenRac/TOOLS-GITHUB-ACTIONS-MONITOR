@@ -21,15 +21,15 @@ Was erhalten bleibt: Ihre Konfiguration, der Zustand, die Protokolle, die Konten
 
 ## Vor 1.5.0
 
-Version 1.5.0 hat Dateien, Ordnern, Skripten und einer Einstellung englische Namen gegeben. Nichts geht verloren: Der Monitor LIEST die alten Namen weiterhin, du kannst also zuerst aktualisieren und danach aufräumen.
+Version 1.5.0 hat Dateien, Ordnern, Skripten und einer Einstellung englische Namen gegeben. Nichts geht verloren: Der Monitor LIEST die alten Namen weiterhin, Sie können also zuerst aktualisieren und danach aufräumen.
 
 ## Schritte
 
-1. Beende den Monitor und entpacke die neue Version über den alten Ordner (behalte deine `actions_monitor.json`).
-2. Sieh nach, was sich ändern würde: `python bin/migrate_state.py` (Probelauf, ändert nichts).
+1. Beenden Sie den Monitor und entpacke die neue Version über den alten Ordner (behalte Ihre `actions_monitor.json`).
+2. Sehen Sie nach, was sich ändern würde: `python bin/migrate_state.py` (Probelauf, ändert nichts).
 3. Ausführen: `python bin/migrate_state.py --apply` kopiert die alten Dateien auf die neuen Namen und behält die alten; mit `--move` werden sie stattdessen umbenannt. Vorhandenes wird nie überschrieben, und die Einstellung `parte_history_days` wird zu `report_history_days`, nachdem eine Kopie von `actions_monitor.json` gesichert wurde.
-4. Starte den Monitor mit `MONITOR_GITHUB_ACTIONS` (derselbe Starter wie bisher) und nutze `BATCH_GITHUB_ACTIONS` für die Stapelwerkzeuge.
-5. Lösche die alten Starter, die du noch hast: `LOTE_GITHUB_ACTIONS.bat`, `.sh` und `.command`.
+4. Starten Sie den Monitor mit `MONITOR_GITHUB_ACTIONS` (derselbe Starter wie bisher) und nutzen Sie `BATCH_GITHUB_ACTIONS` für die Stapelwerkzeuge.
+5. Löschen Sie die alten Starter, die Sie noch haben: `LOTE_GITHUB_ACTIONS.bat`, `.sh` und `.command`.
 
 ## Alte und neue Namen
 
@@ -45,7 +45,7 @@ Version 1.5.0 hat Dateien, Ordnern, Skripten und einer Einstellung englische Nam
 | `parte_history_days` | `report_history_days` |
 | `monitor_y_centinela` | `github_actions_monitor` |
 
-`ci_red.json`, sein Schema und die Dateien von `--export-status` haben sich nicht geändert. Die Sprache ist Englisch, bis du in den Einstellungen eine andere wählst.
+`ci_red.json`, sein Schema und die Dateien von `--export-status` haben sich nicht geändert. Die Sprache ist Englisch, bis Sie in den Einstellungen eine andere wählen.
 
 # Von 1.5.x auf 1.6.x
 
@@ -86,21 +86,21 @@ Es muss nichts umgewandelt werden. Was sich absichtlich anders verhält:
 
 Es muss nichts umgewandelt werden. Was sich absichtlich anders verhält:
 
-- **Netzwerkmodus hinter einem HTTPS-Proxy auf Port 443**: neue Einstellung `listen.proxy_public_host` (standardmäßig leer; wenn du sie leer lässt, ändert sich nichts). Trage dort den öffentlichen Hostnamen des Proxys ein, wenn er `Host` und `Origin` ohne Port weiterleitet; dieser eine Name wird dann unverändert akzeptiert, nur solange der Netzwerkmodus an ist und die Sitzung HTTPS nutzt. Sie lässt sich nur vom Rechner selbst ändern. Hinter einem Proxy, der den Port beibehält, ändert sich nichts.
+- **Netzwerkmodus hinter einem HTTPS-Proxy auf Port 443**: neue Einstellung `listen.proxy_public_host` (standardmäßig leer; wenn Sie sie leer lassen, ändert sich nichts). Tragen Sie dort den öffentlichen Hostnamen des Proxys ein, wenn er `Host` und `Origin` ohne Port weiterleitet; dieser eine Name wird dann unverändert akzeptiert, nur solange der Netzwerkmodus an ist und die Sitzung HTTPS nutzt. Sie lässt sich nur vom Rechner selbst ändern. Hinter einem Proxy, der den Port beibehält, ändert sich nichts.
 - Das Änderungsprotokoll (Hilfe > Änderungsprotokoll) ist jetzt für 1.6.7 und 1.6.5 in den anderen sieben Sprachen übersetzt; ältere Einträge zeigen weiterhin den englischen Text unter einem übersetzten Hinweis.
 
 # Von 1.6.7 auf 1.6.8
 
 Es muss nichts umgewandelt werden, und keine Einstellung ändert sich.
 
-- Neu im Repository (nicht im Paket): `python tools/manual_check_live.py proxy HOST [PORT] [VERBINDEN]` prüft deinen echten HTTPS-Proxy auf Port 443 gegen `listen.proxy_public_host`; setze vorher `MONITOR_ACCESS_TOKEN`, es wird gelesen und nie ausgegeben.
+- Neu im Repository (nicht im Paket): `python tools/manual_check_live.py proxy HOST [PORT] [VERBINDEN]` prüft Ihren echten HTTPS-Proxy auf Port 443 gegen `listen.proxy_public_host`; setzen Sie vorher `MONITOR_ACCESS_TOKEN`, es wird gelesen und nie ausgegeben.
 - Das Änderungsprotokoll (Hilfe > Änderungsprotokoll) ist jetzt in den anderen sieben Sprachen von 1.6.8 bis 1.6.3 übersetzt.
 
 # Von 1.6.8 auf 1.7.0
 
 Es muss nichts umgewandelt werden: Ohne einen Ordner `accounts/` arbeitet der Monitor genau wie bisher.
 
-- **Mehrere Konten** sind optional. Um sie zu nutzen, führe `python bin/actions_monitor.py --migrate-accounts` aus (ein Probelauf) und füge dann `--apply` hinzu, um deine Dateien nach `accounts/default/` zu kopieren; die Originale bleiben, bis du sie löschst. Weitere Konten legst du als `accounts/<id>/actions_monitor.json` an. Siehe `ACCOUNTS.md`.
+- **Mehrere Konten** sind optional. Um sie zu nutzen, führen Sie `python bin/actions_monitor.py --migrate-accounts` aus (ein Probelauf) und fügen Sie dann `--apply` hinzu, um Ihre Dateien nach `accounts/default/` zu kopieren; die Originale bleiben, bis Sie sie löschen. Weitere Konten legst Sie als `accounts/<id>/actions_monitor.json` an. Siehe `ACCOUNTS.md`.
 - Mit einem Ordner `accounts/` startet `python bin/actions_monitor.py` einen Supervisor, der pro Konto einen Monitor ausführt; `--account <id>` führt nur eines aus. Die Lite-Ausgabe hat nichts davon.
 - Neu: `?view=` und `?chrome=0` in der Adresse der Seite, `GET /api/accounts`, `GET /api/live-status` und ein einziger `POST /api/webhook` für alle Konten.
 
@@ -137,7 +137,7 @@ Zum Aktualisieren muss nichts migriert werden: Dateien bleiben der Standard. Wen
 
 Nichts muss umgewandelt werden. Eine Einstellung kann eine Änderung brauchen:
 
-- extra_reader.file zeigt außerhalb des Kontenordners, daher wird das zweite Konto NICHT verwendet. Verschiebe die Token-Datei in den Kontenordner (accounts/ oder den Ordner, den MONITOR_ACCOUNTS_DIR nennt) und lass ihren Pfad in extra_reader.file, oder schalte extra_reader.any_folder in Einstellungen > Kontingent ein.
+- extra_reader.file zeigt außerhalb des Kontenordners, daher wird das zweite Konto NICHT verwendet. Verschieben Sie die Token-Datei in den Kontenordner (accounts/ oder den Ordner, den MONITOR_ACCOUNTS_DIR nennt) und lass ihren Pfad in extra_reader.file, oder schalten Sie extra_reader.any_folder in Einstellungen > Kontingent ein.
 
 # Von 1.8.x auf 1.9.x
 

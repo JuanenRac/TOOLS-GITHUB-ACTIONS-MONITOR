@@ -42,8 +42,11 @@ COOKIE = "monitor_access"
 LOCAL_ONLY_PREFIXES = ("listen.", "github_token.", "act.", "github_actions.")
 
 
+SHARED_SPACE = ipaddress.ip_network("100.64.0.0/10")      # the range a private network (VPN) such as Tailscale gives to a computer: not public, not RFC 1918
+
+
 def host_ok(value):
-    """True for the loopback address, a private (RFC 1918) or link-local IPv4 address or 0.0.0.0 ("every interface"). A public address is refused, and so is every IPv6 literal: the
+    """True for the loopback address, a private (RFC 1918), link-local or shared-space (100.64.0.0/10, the addresses of a VPN such as Tailscale) IPv4 address or 0.0.0.0 ("every interface"). A public address is refused, and so is every IPv6 literal: the
     server is bound with IPv4 only, so an IPv6 address would be accepted by the settings and then never listen where the page says."""
     text = str(value or "").strip()
     if text in ("localhost", "0.0.0.0"):
@@ -52,7 +55,7 @@ def host_ok(value):
         address = ipaddress.IPv4Address(text)
     except ValueError:
         return False
-    return address.is_loopback or address.is_private or address.is_link_local
+    return address.is_loopback or address.is_private or address.is_link_local or address in SHARED_SPACE
 
 
 def display_host(bound):

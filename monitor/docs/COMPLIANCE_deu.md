@@ -5,7 +5,7 @@
 
 [🇺🇸 English](COMPLIANCE.md) | [🇪🇸 Español](COMPLIANCE_spa.md) | [🇫🇷 Français](COMPLIANCE_fra.md) | [🇮🇹 Italiano](COMPLIANCE_ita.md) | **🇩🇪 Deutsch** | [🇨🇳 简体中文](COMPLIANCE_zho.md) | [🇯🇵 日本語](COMPLIANCE_jpn.md) | [🇵🇹 Português](COMPLIANCE_por.md)
 
-# Compliance: was du über deine Installation belegen kannst
+# Compliance: was Sie über Ihre Installation belegen können
 
 Alles hier ist ab Werk aus und gilt für die vollständige Edition, außer den beiden Einschränkungen, die für jeden Prozess des Monitors gelten. Nichts davon ist eine Zertifizierung.
 
@@ -23,11 +23,11 @@ Alles hier ist ab Werk aus und gilt für die vollständige Edition, außer den b
 
 ## Aufbewahrung und Aufbewahrungssperre
 
-Ereignisse, Analysen und Bewertungen behalten ihre Einstellungen (`retention.events_days`, `retention.analytics_days`, `retention.mode`). Die übrigen Kategorien bleiben für immer, außer du gibst Tage an: `retention.audit_days` (ganze rotierte Dateien des Aktionsprotokolls), `retention.reports_days` (der neueste Bericht jedes Kontos bleibt), `retention.ai_log_days`, `retention.backups_days` (die neueste Sicherung bleibt). Jede Löschung hinterlässt eine Zeile im Aktionsprotokoll. `retention.legal_hold` stoppt jedes Entfernen: Ereignisse, Analysen, Bewertungen, Berichte, Sicherungen, das Kürzen des Feeds und des Prompt-Protokolls sowie Rotation und Bereinigung des Protokolls. KI-Vorschläge verfallen von selbst; gekoppelte Geräte bleiben, bis du sie entfernst; Postmortems, Vorfälle und Notizen speichert diese Version nicht.
+Ereignisse, Analysen und Bewertungen behalten ihre Einstellungen (`retention.events_days`, `retention.analytics_days`, `retention.mode`). Die übrigen Kategorien bleiben für immer, außer Sie geben Tage an: `retention.audit_days` (ganze rotierte Dateien des Aktionsprotokolls), `retention.reports_days` (der neueste Bericht jedes Kontos bleibt), `retention.ai_log_days`, `retention.backups_days` (die neueste Sicherung bleibt). Jede Löschung hinterlässt eine Zeile im Aktionsprotokoll. `retention.legal_hold` stoppt jedes Entfernen: Ereignisse, Analysen, Bewertungen, Berichte, Sicherungen, das Kürzen des Feeds und des Prompt-Protokolls sowie Rotation und Bereinigung des Protokolls. KI-Vorschläge verfallen von selbst; gekoppelte Geräte bleiben, bis Sie sie entfernen; Postmortems, Vorfälle und Notizen speichert diese Version nicht.
 
 ## Signierte Prüfpunkte des Aktionsprotokolls
 
-`audit_checkpoints.enabled` (aus) signiert die Kette (HMAC-SHA256) mit einem Schlüssel der Installation: `config/audit_checkpoint.key` oder die Datei aus `MONITOR_AUDIT_KEY_FILE`, um ihn getrennt zu halten. Ein Prüfpunkt bei der ersten Zeile, dann mindestens stündlich und alle 1000 Zeilen; auch der Anker wird signiert, und ein Abschneiden des Endes mit anschließender neuer Zeile wird in der Kette festgehalten. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint` und `audit purge --older-than-days N` (`--dry-run`), das ganze rotierte Dateien entfernt und signiert, wo die Kette weitergeht. Wer den Schlüssel lesen kann, kann signieren: halte ihn von Schreibern des Protokolls fern. Der letzte Prüfpunkt wird außerdem neben dem Schlüssel gemerkt, sodass das Entfernen von Prüfpunkten auffällt; wenn Sie das Protokoll absichtlich löschen oder wiederherstellen, löschen Sie die zugehörige Datei mit `.last-` und einem Code am Ende.
+`audit_checkpoints.enabled` (aus) signiert die Kette (HMAC-SHA256) mit einem Schlüssel der Installation: `config/audit_checkpoint.key` oder die Datei aus `MONITOR_AUDIT_KEY_FILE`, um ihn getrennt zu halten. Ein Prüfpunkt bei der ersten Zeile, dann mindestens stündlich und alle 1000 Zeilen; auch der Anker wird signiert, und ein Abschneiden des Endes mit anschließender neuer Zeile wird in der Kette festgehalten. `python bin/monitor_cli.py audit verify` (`--audit-from N`), `audit checkpoint` und `audit purge --older-than-days N` (`--dry-run`), das ganze rotierte Dateien entfernt und signiert, wo die Kette weitergeht. Wer den Schlüssel lesen kann, kann signieren: halten Sie ihn von Schreibern des Protokolls fern. Der letzte Prüfpunkt wird außerdem neben dem Schlüssel gemerkt, sodass das Entfernen von Prüfpunkten auffällt; wenn Sie das Protokoll absichtlich löschen oder wiederherstellen, löschen Sie die zugehörige Datei mit `.last-` und einem Code am Ende.
 
 ## Export des Aktionsprotokolls
 

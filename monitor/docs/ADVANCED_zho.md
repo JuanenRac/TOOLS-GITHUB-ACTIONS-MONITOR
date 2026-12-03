@@ -9,7 +9,7 @@
 
 ## 监听网络
 
-默认页面只在 `127.0.0.1` 上响应。开启 `listen.network`(需重启)后,它还会监听 `listen.host`:本机的私有地址,或代表所有接口的 `0.0.0.0`。公网地址会被拒绝。
+默认页面只在 `127.0.0.1` 上响应。开启 `listen.network`(需重启)后,它还会监听 `listen.host`:本机的私有地址(也可以是 Tailscale 等 VPN 分配的 `100.64.0.0/10` 范围内的地址),或代表所有接口的 `0.0.0.0`。公网地址会被拒绝。
 
 - **每个请求都需要访问令牌**(Cookie、`X-Monitor-Access` 头或 `Authorization: Bearer`)。令牌是 `listen.token_env` 所指环境变量的值(16 个字符或更多);没有时每次启动会生成随机令牌,仅在控制台显示一次。打开那里打印的地址一次:它会设置 Cookie 并跳转到干净的地址。
 - 页面的一次性令牌被强制启用,模式开启期间每个标签页都会显示红色提示条,`listen.*`、`github_token.*`、`act.*` 和 `github_actions.*` 的键只能从本机修改。
@@ -17,7 +17,7 @@
 - **向互联网开放(先用专用网络)。** `listen.allowed_networks` 限制可以访问监控器的地址(空 = 任意;位于代理后面时需要 `listen.trusted_proxy`)。错误的令牌会锁定地址(`listen.max_failed_attempts`),每次错误令牌、锁定和列表之外的地址,都会每个地址每分钟一次记录到访问审计(`auth_audit.jsonl`,绝不含令牌)。`monitor_cli.py doctor` 在暴露行末尾给出 `verdict: OK` 或 `verdict: RISK (代码)`,监控器启动时也会这样提示。优先使用专用网络(VPN)或隧道;在 HTTPS 代理后面使用长随机令牌的开放端口是最后的办法。
 - **风险。** 流量是明文 HTTP:能监听你网络的人可以读取令牌和数据。只在可信网络中使用,或在前面放置带 HTTPS 的反向代理(见 `DEPLOYMENT.md`)。切勿暴露到互联网。精简版绝不会监听本机以外。
 - **HTTPS。** 使用自己的证书和密钥(`listen.tls_cert_file`、`listen.tls_key_file`),监视器会自己提供 HTTPS;在替你处理 HTTPS 的代理之后,请设置 `listen.secure_cookie`。两种情况下,浏览器每次更改都会发送 `Origin: https://主机:端口`,检查只接受会话的协议(另一种协议、其他主机、其他端口或格式错误的来源都会被拒绝)。浏览器使用的地址必须带有监视器的端口,但如果位于默认 443 端口上、转发不带端口的 `Host` 和 `Origin` 的 HTTPS 代理之后,请把它的公开名称填入 `listen.proxy_public_host`(仅限主机名,默认为空)。它只在 HTTPS 下生效,只有这一个名称可以不带端口被接受,并且只能在本机上更改。
-- **用 POST 打开会话。** 除了带 `?access=` 的地址已弃用:默认被拒绝(开启 `listen.query_access` 才会接受),接受时也只对 `GET` 有效,但令牌会留在历史记录、日志和 `Referer` 中,监视器会用 `Deprecation` 响应头回应。保持关闭(默认)时,只用 `POST /api/access` 或请求头 `X-Monitor-Access` 打开会话。带 `?access=` 的地址仍然可用。当 `listen.host` 为 `0.0.0.0` 时,设置页顶部会显示红色横幅提醒。架构中标记为安全的所有设置(不仅是 `listen.*`、`github_token.*`、`act.*` 和 `github_actions.*`,还有 Webhook、AI 操作、通知、OpenTelemetry、镜像、runner 和输出)只能在本机修改。
+- **用 POST 打开会话。** 除了带 `?access=` 的地址,还可以发送 `POST /api/access` 并附上 JSON `{"token": "..."}`:令牌不会出现在地址栏、历史记录和日志中,Cookie 在响应中返回。带 `?access=` 的地址已弃用:默认被拒绝(开启 `listen.query_access` 才会接受),接受时也只对 `GET` 有效,但令牌会留在历史记录、日志和 `Referer` 中,监视器会用 `Deprecation` 响应头回应。保持关闭(默认)时,只用 `POST /api/access` 或请求头 `X-Monitor-Access` 打开会话。当 `listen.host` 为 `0.0.0.0` 时,设置页顶部会显示红色横幅提醒。架构中标记为安全的所有设置(不仅是 `listen.*`、`github_token.*`、`act.*` 和 `github_actions.*`,还有 Webhook、AI 操作、通知、OpenTelemetry、镜像、runner 和输出)只能在本机修改。
 - **在网络上监听时的第一步。** 保持 `listen.query_access` 为默认的关闭状态 (这样令牌就不会出现在地址、历史记录或日志中; 用 `POST /api/access` 或请求头打开会话), 并在前面加上 HTTPS (`listen.tls_cert_file` 中的证书或 HTTPS 代理) 或 VPN。若你开启了旧地址,网络模式启动时, 控制台会重复这条提示。
 
 ## 团队模式：用户与角色
