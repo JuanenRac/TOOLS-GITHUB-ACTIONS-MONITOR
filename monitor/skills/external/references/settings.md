@@ -829,6 +829,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `posture.profile` | `"basic"` | posture | Profile |
 | `posture.refresh_hours` | `24` | posture | Hours between reads |
 | `posture.release_branches` | `["release/*", "release-*", "hotfix/*"]` | posture | Release branches |
+| `posture.release_stale_days` | `0` | posture | Days after which an unprotected release branch is old |
 | `posture.release_window` | `""` | posture | Hours for releases |
 | `posture.releases` | `true` | posture | Watch published releases |
 | `posture.repos_per_cycle` | `3` | posture | Repositories per cycle |
