@@ -5747,6 +5747,7 @@
  "ui.pair_page_title": "このデバイスをペアリング",
  "ui.pair_page_text": "このデバイスにモニターへの専用アクセスを与えます。",
  "ui.pair_page_button": "このデバイスをペアリング",
+ "ui.pair_page_app": "Androidアプリで開く",
  "ui.pair_qr_alt": "スマートフォンをペアリングするQRコード",
  "ui.pal_title": "コマンドパレット",
  "ui.pal_ph": "タブ、リポジトリ、操作を検索",

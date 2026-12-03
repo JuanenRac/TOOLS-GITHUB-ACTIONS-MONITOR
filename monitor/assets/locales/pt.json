@@ -5747,6 +5747,7 @@
  "ui.pair_page_title": "Emparelhar este dispositivo",
  "ui.pair_page_text": "Isto dá a este dispositivo um acesso próprio ao monitor.",
  "ui.pair_page_button": "Emparelhar este dispositivo",
+ "ui.pair_page_app": "Abrir na aplicação Android",
  "ui.pair_qr_alt": "Código QR para emparelhar um telemóvel",
  "ui.pal_title": "Paleta",
  "ui.pal_ph": "Procurar um separador, um repositório ou uma ação",
