@@ -5747,6 +5747,7 @@
  "ui.pair_page_title": "配对此设备",
  "ui.pair_page_text": "这会让此设备获得访问监视器的独立权限。",
  "ui.pair_page_button": "配对此设备",
+ "ui.pair_page_app": "在 Android 应用中打开",
  "ui.pair_qr_alt": "用于配对手机的二维码",
  "ui.pal_title": "命令面板",
  "ui.pal_ph": "搜索标签页、仓库或操作",
