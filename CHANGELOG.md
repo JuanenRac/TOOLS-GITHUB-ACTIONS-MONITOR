@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **Less noise from your own bot and from old release branches in the posture** (`posture.types` has a new kind, `automation`, for a repository whose own bot approves and merges its pull requests: the check that workflows can approve pull requests is not asked of it; `posture.release_stale_days`, 0 = off: unprotected release branches older than that many days go in ONE note, `branch.release_stale`, never hidden, and a branch whose age cannot be read stays a warning).
 - **The time of the last reading is on the cards, and a fix is seen sooner** (A3 and A6 of the Sentinel show `read HH:MM`; the panels answer carries `read_at`): a reading that failed keeps the time of the good one before it, it no longer looks fresh and is tried again in five minutes; a repository with an open alert or a setting to fix that was pushed after its last reading is read again in the next turn (`sentinel.recheck_on_change`, on; at least `sentinel.recheck_min_seconds`, 120 seconds apart).
 - **The streak of a red workflow counts failing commits, not runs** (`ci.streak_by_commit`, on): the number after a red workflow (x2, x3) counts the different commits that failed in a row; a re-run of the same commit does not add to it and a run started by hand is not counted (the alert says how many were left out).
 

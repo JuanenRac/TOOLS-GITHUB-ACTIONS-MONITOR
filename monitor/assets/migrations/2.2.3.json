@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "adf1ca4b6045d80fc53bd466b024083044fadf56ddd75b17806c46618200d4ea",
+ "digest": "82976c282df16486a5bdd61de8f37187ee51bf24919ed089e8d298953b4a5f84",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -1663,6 +1663,15 @@
     "default": true
    },
    {
+    "key": "posture.release_stale_days",
+    "kind": "int",
+    "bounds": [
+     0,
+     3650
+    ],
+    "default": 0
+   },
+   {
     "key": "selfwatch.repeated_failure_after",
     "kind": "int",
     "bounds": [
@@ -1702,7 +1711,21 @@
    }
   ],
   "removed": [],
-  "changed": []
+  "changed": [
+   {
+    "key": "posture.types",
+    "old": {
+     "bounds": {
+      "re": "^[A-Za-z0-9._*?-]{1,100}=(standard|library|internal|sandbox)\\Z"
+     }
+    },
+    "new": {
+     "bounds": {
+      "re": "^[A-Za-z0-9._*?-]{1,100}=(standard|automation|library|internal|sandbox)\\Z"
+     }
+    }
+   }
+  ]
  },
  "manual": {}
 }
