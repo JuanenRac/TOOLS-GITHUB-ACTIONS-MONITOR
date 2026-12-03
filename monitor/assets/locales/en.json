@@ -2506,6 +2506,8 @@
  "ui.a12_h_saved": "Time saved (an estimate)",
  "ui.pw_hide": "Hide the password",
  "ui.pw_show": "Show the password",
+ "ui.sent_slow": "The Sentinel did not answer in {s} s: the page shows what it already has and asks again in {n} s.",
+ "ui.sent_wait": "loading the Sentinel panels…",
  "ui.ts_off": "Not calculated. Switch it on in Settings, Analytics, and write how long the tasks took without the monitor.",
  "ui.ts_task_watch": "Watching the workflows and deciding what is red",
  "ui.ts_task_triage": "Finding the cause of a failed run",

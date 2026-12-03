@@ -2506,6 +2506,8 @@
  "ui.a12_h_saved": "Tempo risparmiato (una stima)",
  "ui.pw_hide": "Nascondi la password",
  "ui.pw_show": "Mostra la password",
+ "ui.sent_slow": "La Sentinella non ha risposto entro {s} s: la pagina mostra ciò che ha già e richiede tra {n} s.",
+ "ui.sent_wait": "caricamento dei pannelli della Sentinella…",
  "ui.ts_off": "Non calcolato. Attivalo in Impostazioni, Analisi, e scrivi quanto tempo richiedevano le attività senza il monitor.",
  "ui.ts_task_watch": "Sorvegliare i workflow e decidere cosa è rosso",
  "ui.ts_task_triage": "Trovare la causa di un'esecuzione fallita",

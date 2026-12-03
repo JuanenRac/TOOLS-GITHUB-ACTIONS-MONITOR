@@ -2506,6 +2506,8 @@
  "ui.a12_h_saved": "Temps gagné (une estimation)",
  "ui.pw_hide": "Masquer le mot de passe",
  "ui.pw_show": "Afficher le mot de passe",
+ "ui.sent_slow": "La Sentinelle n'a pas répondu en {s} s : la page affiche ce qu'elle a déjà et redemande dans {n} s.",
+ "ui.sent_wait": "chargement des panneaux de la Sentinelle…",
  "ui.ts_off": "Non calculé. Activez-le dans Réglages, Analyses, et écrivez combien de temps prenaient les tâches sans le moniteur.",
  "ui.ts_task_watch": "Surveiller les workflows et décider ce qui est rouge",
  "ui.ts_task_triage": "Trouver la cause d'une exécution échouée",
