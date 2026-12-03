@@ -2502,6 +2502,8 @@
  "ui.a12_title": "A12 · Análises: durações, tempo em fila, passos e workflows instáveis",
  "ui.cfg_b_time_saved": "Tempo poupado",
  "ui.a12_h_saved": "Tempo poupado (uma estimativa)",
+ "ui.sent_slow": "A Sentinela não respondeu em {s} s: a página mostra o que já tem e volta a perguntar dentro de {n} s.",
+ "ui.sent_wait": "a carregar os painéis da Sentinela…",
  "ui.ts_off": "Por calcular. Ligue-o em Definições, Análises, e escreva quanto tempo levavam as tarefas sem o monitor.",
  "ui.ts_task_watch": "Vigiar os fluxos de trabalho e decidir o que está vermelho",
  "ui.ts_task_triage": "Achar a causa de uma execução falhada",
