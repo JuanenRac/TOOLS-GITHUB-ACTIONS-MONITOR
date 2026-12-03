@@ -730,6 +730,9 @@ function T(k,v){const c=I18N.catalogues[LANG]||{},e=I18N.catalogues.en||{};let s
 const LOC=()=>I18N.locale[LANG]||"en-GB";
 const OWNER=I18N.owner||"";
 const LITE=!!I18N.lite;if(LITE)document.body.classList.add("lite");
+/* every read of the page asks as a kiosk, not only /api/data: the boxes of the other tabs are given the names the wall screens give (screens.show_repo_names). Installed here, before anything of the page runs:
+   opening the tab of the address already reads from the API (the comparison of the charts tab), and a read made before this line would be answered with the real names */
+if((I18N.kiosk||{}).enabled===true&&QS.get("kiosk")==="1"){const kf=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("/api/")===0&&!/[?&]kiosk=/.test(u))u+=(u.indexOf("?")<0?"?":"&")+"kiosk=1";return kf.call(this,u,o)}}
 function applyStatic(){
   document.documentElement.lang=I18N.html[LANG]||LANG;document.title=T("ui.title")+(I18N.version?" v"+I18N.version:"");const verEl=document.getElementById("ver");if(verEl)verEl.textContent=(I18N.version?"v"+I18N.version:"")+(LITE?" · "+T("ui.lite_badge"):"");
   document.querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=T(e.dataset.i18n)});
@@ -1083,8 +1086,6 @@ if(QS.get("chrome")==="0")document.body.classList.add("kiosk");
   /* the type size is a percent of a window of 1080 px on its short side; with kiosk.scale_with_window (?fit=1) it grows with the window, so a 4K television looks like a Full HD one */
   const zoom=()=>{const f=fitOn?Math.max(.5,Math.min(window.innerWidth,window.innerHeight)/1080):1,hz=fitOn?(parseFloat(getComputedStyle(document.documentElement).zoom)||1):1,z=fitOn?Math.max(.5,Math.min(8,s/100*f/hz)):s/100;document.body.style.zoom=String(z);document.body.style.setProperty("--z",String(z))};      /* with fit the page already doubles its type on a big window (html zoom 1.25 or 1.6): that part is divided out so the total is what the setting asks for */
   zoom();document.body.classList.add("kiosk");if(fitOn)window.addEventListener("resize",zoom);
-  /* every read of the page asks as a kiosk, not only /api/data: the boxes of the other tabs are given the names the wall screens give (screens.show_repo_names) */
-  const kf=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("/api/")===0&&!/[?&]kiosk=/.test(u))u+=(u.indexOf("?")<0?"?":"&")+"kiosk=1";return kf.call(this,u,o)};
   if(sf>0){document.documentElement.style.setProperty("--safe",String(sf));document.body.classList.add("kiosk-safe")}
   if(QS.get("contrast")==="1"||(k.high_contrast===true&&QS.get("contrast")!=="0"))document.body.classList.add("kiosk-hc");
   /* the monitor was updated or restarted under this page: reload (screens.version_check_seconds, 0 = never; at least 30). Only a valid answer that differs from the first one reloads, so a server that does not answer never makes a loop */const every=Number(k.version_check_seconds)||0;if(every>=30){let base=null;const look=async()=>{try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||typeof j.version!=="string"||typeof j.started!=="number")return;if(base===null){base=j;return}if(j.version!==base.version||j.started!==base.started)location.reload()}catch(e){}};look();setInterval(look,every*1000)}})();

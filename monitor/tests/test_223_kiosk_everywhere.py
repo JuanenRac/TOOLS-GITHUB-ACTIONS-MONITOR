@@ -133,6 +133,15 @@ class WhenTheFilterApplies(unittest.TestCase):
         self.assertIn('u.indexOf("/api/")===0', block)
         self.assertIn("kiosk=1", block)
 
+    def test_the_reads_made_while_the_page_opens_ask_as_a_kiosk_too(self):
+        """Opening the tab of the address reads from the API at once (the comparison of the charts tab): the wrapper must be in place before the first call that can read, or that read is answered with the real names."""
+        installed = PAGE.index("return kf.call(this,u,o)")
+        self.assertEqual(PAGE.count("return kf.call(this,u,o)"), 1)
+        for first_reader in ("showTab(tabOf(", "cfgLoad();", "accTick();"):
+            self.assertLess(installed, PAGE.index(first_reader), first_reader)
+        before = PAGE[PAGE.index("const QS=new URLSearchParams"):installed]
+        self.assertNotIn('fetch("/api/', before, "nothing reads the API between the address being known and the wrapper being installed")
+
 
 def free_port():
     with socket.socket() as probe:
