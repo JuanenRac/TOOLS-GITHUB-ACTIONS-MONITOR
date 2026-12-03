@@ -10,6 +10,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+- **Every password field has an eye:** the sign-in page, the change-password panel, the add-user form and the GitHub token field of the Advanced tab can show what was typed and hide it again; the button starts hidden, its label says what the next press does, and it is translated in the eight languages. A new check in the repository fails when a password field is added without one.
 ### Added
 
 - **The skills for AIs cover what is new:** the hand-written part of both skills now says how to read the newer figures and notices (the streak by commits, a saturated queue, the time of the last reading of a card, the live view, hidden repositories), the exposure verdict of the doctor and the settings of a monitor reached from outside, the workflow linter as a check before a push, and what an AI of the monitor may propose and who approves it. The external skill gains `references/reading-the-data.md`, `references/lint-before-push.md` and `references/remote-access.md`; the internal one, `references/judging.md` and `references/proposals.md`.
