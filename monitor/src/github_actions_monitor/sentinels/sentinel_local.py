@@ -1217,6 +1217,8 @@ class Sentinel:
         self.pins_cache = {"at": 0.0, "value": None}
         self.lint_cache = {"at": 0.0, "value": None, "version": -1}
         self.lint_busy = threading.Lock()      # one scan at a time: the cycle and every request of the AI state ask for it
+        self.lint_spawn = threading.Lock()      # one thread of the scan at a time (see _lint_view)
+        self.lint_thread = None
         self.read_lock = threading.Lock()      # one reading at a time of the files the picture needs (pins, audits, signed folders); never taken while holding self.lock
         self.action_health = None      # the look-up of archived actions of the rule `archived_action` (lint.maintenance), made on the first scan that needs it
         self.remote = remote_workflows.Reader(lambda endpoint: self._gh("api", endpoint, retries=1), toolconfig.github_owner)      # workflow files read without a clone (lint.source)
@@ -1379,6 +1381,28 @@ class Sentinel:
             finally:
                 self.lint_busy.release()
         return self.lint_cache["value"]
+
+    def _lint_view(self, repos):
+        """What the snapshot shows of the linter: the last picture, at once. A scan that is due runs in a thread of its own (one at a time) and replaces the picture when it ends, so nobody who asks
+        for the snapshot (the page, the panels, the cycle) waits for the reading of every clone: the first scan after a start took minutes on a busy computer and the page showed nothing behind it.
+        None until the first scan ends. `_lint` is the same scan for whoever wants to wait for it (the commands and the tests)."""
+        cfg = lint_workflows.settings(self.config)
+        if not cfg["enabled"] or (not workspace.has_workspace() and cfg["source"] == "clone"):
+            return None
+        cache = self.lint_cache
+        due = cache["value"] is None or time.time() - cache["at"] > cfg["refresh_seconds"] or cache.get("version") != (self.remote.version, self.sparse["version"])
+        if due:
+            with self.lint_spawn:
+                if not (self.lint_thread and self.lint_thread.is_alive()) and not self.lint_busy.locked():
+                    self.lint_thread = threading.Thread(target=self._lint_background, args=(list(repos),), daemon=True, name="lint-scan")
+                    self.lint_thread.start()
+        return self.lint_cache["value"]
+
+    def _lint_background(self, repos):
+        try:
+            self._lint(repos)
+        except Exception as error:   # noqa: BLE001 - a scan that fails leaves the previous picture
+            degraded.note("sentinel.lint", error)
 
     def _action_health(self, cfg):
         """The look-up of archived and unmaintained actions for this scan of the linter (rule `archived_action`, information only), or None when the rule is off. Reading costs calls of the shared allowance:
@@ -2093,7 +2117,7 @@ class Sentinel:
         # request of the page and the refresh cycle behind it until the watchdog restarted the loop.
         with self.read_lock:
             pins, audits, local = self._pins(repos, eco), self._audits(), self._local()
-        lint = self._lint(repos)
+        lint = self._lint_view(repos)      # the last picture at once; a scan that is due runs in its own thread
         roadmaps, data = self.roadmaps.get(), self.ctx["data_fn"]()
         with self.lock:
             inp = {
