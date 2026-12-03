@@ -9,6 +9,8 @@
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### 追加
 
 - **AI 向けスキルが新しい内容をカバー:** 両方のスキルの手書き部分が、新しい数値と通知の読み方(コミット単位の連続失敗、キュー飽和、カードの最終読み取り時刻、ライブ表示、非表示のリポジトリ)、doctor の公開状態の判定と外部から到達するモニターの設定、プッシュ前の確認としてのワークフローのリンター、そしてモニターの AI が提案できることと承認者を説明するようになりました。外部スキルに `references/reading-the-data.md`、`references/lint-before-push.md`、`references/remote-access.md` が加わり、内部スキルに `references/judging.md` と `references/proposals.md` が加わります。

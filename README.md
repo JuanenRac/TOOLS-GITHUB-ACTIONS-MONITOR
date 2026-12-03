@@ -129,7 +129,7 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 
 | | |
 |---|---|
-| **Version** | **2.2.1** · [all releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Version** | **2.2.3** · [all releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Needs** | Python 3.11+ and the GitHub CLI (`gh auth login`); nothing else (the terminal view uses the optional package `rich`) |
 | **Opens** | a page on `127.0.0.1` only, in eight languages |
 | **Writes to GitHub** | never from a sentinel; page and AI actions and batch commands need your confirmation; a few automations exist, all off ([list](#writes)) |
@@ -137,7 +137,7 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 
 <!-- glance:begin -->
 
-**Measured today** (v2.2.1)
+**Measured today** (v2.2.3)
 
 | | |
 |---|---|

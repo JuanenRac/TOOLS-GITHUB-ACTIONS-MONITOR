@@ -9,6 +9,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### Adicionado
 
 - **As skills para IA cobrem as novidades:** a parte escrita à mão das duas skills explica agora como ler os números e avisos mais recentes (a sequência por commits, uma fila saturada, a hora da última leitura de um cartão, a vista em direto, os repositórios ocultos), o veredicto de exposição do doctor e as definições de um monitor acedido a partir de fora, o linter de workflows como verificação antes de um push e o que uma IA do monitor pode propor e quem o aprova. A skill externa passa a ter `references/reading-the-data.md`, `references/lint-before-push.md` e `references/remote-access.md`; a interna, `references/judging.md` e `references/proposals.md`.

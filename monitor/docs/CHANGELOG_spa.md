@@ -9,6 +9,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### Añadido
 
 - **Las skills para IA cubren lo nuevo:** la parte escrita a mano de ambas skills explica ahora cómo leer las cifras y avisos nuevos (la racha por commits, una cola saturada, la hora de la última lectura de una tarjeta, la vista en vivo, los repositorios ocultos), el veredicto de exposición del doctor y los ajustes de un monitor al que se accede desde fuera, el linter de workflows como comprobación antes de un push y qué puede proponer una IA del monitor y quién lo aprueba. La skill externa incorpora `references/reading-the-data.md`, `references/lint-before-push.md` y `references/remote-access.md`; la interna, `references/judging.md` y `references/proposals.md`.

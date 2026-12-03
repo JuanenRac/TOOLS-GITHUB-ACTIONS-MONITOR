@@ -9,6 +9,8 @@
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### 新增
 
 - **面向 AI 的技能包涵盖新内容：** 两份技能包的手写部分现在说明如何阅读较新的数字和通知(按提交计数的连续失败、队列饱和、卡片的最后读取时间、实时视图、被隐藏的仓库)、doctor 的暴露结论和从外部访问监视器的设置、作为推送前检查的工作流检查器，以及监视器的 AI 可以提出什么、由谁批准。外部技能包新增 `references/reading-the-data.md`、`references/lint-before-push.md` 和 `references/remote-access.md`；内部技能包新增 `references/judging.md` 和 `references/proposals.md`。

@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### Ajouté
 
 - **Les skills pour IA couvrent les nouveautés :** la partie écrite à la main des deux skills explique désormais comment lire les chiffres et avis récents (la série par commits, une file saturée, l'heure de la dernière lecture d'une carte, la vue en direct, les dépôts masqués), le verdict d'exposition du doctor et les réglages d'un moniteur atteint de l'extérieur, le linter de workflows comme contrôle avant un push, et ce qu'une IA du moniteur peut proposer et qui l'approuve. La skill externe gagne `references/reading-the-data.md`, `references/lint-before-push.md` et `references/remote-access.md` ; l'interne, `references/judging.md` et `references/proposals.md`.

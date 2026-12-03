@@ -9,6 +9,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### Aggiunto
 
 - **Le skill per IA coprono le novità:** la parte scritta a mano di entrambe le skill spiega ora come leggere le cifre e gli avvisi più recenti (la serie per commit, una coda satura, l'ora dell'ultima lettura di una scheda, la vista in tempo reale, i repository nascosti), il verdetto di esposizione del doctor e le impostazioni di un monitor raggiunto dall'esterno, il linter dei workflow come controllo prima di un push e cosa può proporre un'IA del monitor e chi lo approva. La skill esterna aggiunge `references/reading-the-data.md`, `references/lint-before-push.md` e `references/remote-access.md`; quella interna, `references/judging.md` e `references/proposals.md`.
