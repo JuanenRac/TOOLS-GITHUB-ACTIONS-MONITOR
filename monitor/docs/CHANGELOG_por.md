@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **A hora da última leitura está nos cartões e uma correção vê-se mais cedo** (A3 e A6 da sentinela mostram `lido HH:MM`; a resposta dos painéis leva `read_at`): uma leitura que falhou guarda a hora da boa anterior, já não parece recente e é repetida passados cinco minutos; um repositório com um alerta aberto ou uma definição por corrigir que recebeu um push depois da última leitura é lido de novo na volta seguinte (`sentinel.recheck_on_change`, ativo; com pelo menos `sentinel.recheck_min_seconds`, 120 segundos de distância).
 - **A sequência de um workflow vermelho conta commits que falham, não execuções** (`ci.streak_by_commit`, ativado): o número depois de um workflow vermelho (x2, x3) conta os commits diferentes que falharam seguidos; repetir a execução do mesmo commit não soma e uma execução iniciada à mão não é contada (o alerta diz quantas ficaram de fora).
 
 - **O resumo pode deixar de fora repositórios** (`ai_alerts.brief_skip_prefixes`, vazio): os repositórios cujo nome começa por uma das palavras ficam fora do resumo dos alertas, que diz quantos; o registo e a página guardam todos. A porta dos clientes de IA não entrega os mesmos alertas a cada mensagem (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = sempre).
