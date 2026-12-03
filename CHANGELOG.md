@@ -10,6 +10,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+- **Every password field has an eye:** the sign-in page, the change-password panel, the add-user form and the GitHub token field of the Advanced tab can show what was typed and hide it again; the button starts hidden, its label says what the next press does, and it is translated in the eight languages. A new check in the repository fails when a password field is added without one.
 ### Added
 
 - **The Android app can pair with the one-use code:** `/api/pair/redeem` answers with the token of the device when the request says `"client": "api"` (the cookie is still set; a browser gets no token in the body), and the page that the QR code opens has a link, `ghamon://pair`, that opens the Android app with the address and the code filled in. The app keeps the token sealed and sends it as the access header, so a phone no longer needs the long access token typed by hand. Nothing changes for a browser, for the access token or for the paired devices already listed.
