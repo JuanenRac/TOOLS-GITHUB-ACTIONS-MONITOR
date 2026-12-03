@@ -2,9 +2,11 @@
 # GPL-3.0-or-later - see LICENSE
 """A kiosk names the repositories the way the wall screens do on EVERY route it reads, not only on /api/data: the boxes of the other tabs (sentinels, fleet, posture, traffic, the live view) were
 given the real name of a private repository. The page of a kiosk now asks every read with `kiosk=1`, and the answer of each one goes through the filter of surfaces/kiosk.py."""
+import asyncio
 import io
 import json
 import re
+import os
 import socket
 import subprocess
 import sys
@@ -24,6 +26,11 @@ import _testenv  # noqa: F401,E402
 from github_actions_monitor.app import screens  # noqa: E402
 from github_actions_monitor.security import viewer_privacy  # noqa: E402
 from github_actions_monitor.surfaces import kiosk  # noqa: E402
+
+try:
+    import check_parts  # noqa: E402
+except ImportError:      # the tools folder does not travel in the zip of a release
+    check_parts = None
 
 PAGE = (HERE / "assets" / "static" / "actions_monitor.html").read_text(encoding="utf-8")
 DATA = {"repos": ["demo-beta-fw", "demo-alpha-core"], "repo_meta": {"demo-beta-fw": {"private": True}, "demo-alpha-core": {"private": False}}}
@@ -194,6 +201,68 @@ class EveryRouteOfTheDemoAsAKiosk(unittest.TestCase):
             for name in PRIVATE_NAMES:
                 self.assertNotIn(name, body, f"{joined} answered {status} and gave away {name}")
         self.assertTrue(plain_has_names, "the check would pass for nothing: without kiosk=1 some route must hold a private name")
+
+
+NEEDS_BROWSER = bool(os.environ.get("MONITOR_REQUIRE_BROWSER"))
+LOCAL_ONLY = unittest.skipIf(os.environ.get("CI") and not os.environ.get("MONITOR_BROWSER_TESTS"), "the browser tests run on your computer (or with MONITOR_BROWSER_TESTS=1)")
+TABS = ("now", "al", "charts", "sent", "sci", "scol", "ssec", "team", "fleet", "repos", "rep", "hist")
+LOOK = r"""(async()=>{const words=%s,where=[],say=(kind,node,text,w)=>{const i=text.indexOf(w);where.push(kind+" <"+(node.tagName||"").toLowerCase()+(node.id?"#"+node.id:"")+"> ..."+text.slice(Math.max(0,i-40),i+w.length+30).replace(/\s+/g," "))};
+const body=document.body.innerText||"";words.forEach(w=>{if(body.indexOf(w)>=0)say("text",document.body,body,w)});
+document.querySelectorAll("*").forEach(e=>{for(const a of e.attributes){words.forEach(w=>{if(a.value.indexOf(w)>=0)say("attr "+a.name,e,a.value,w)})}});
+const found=words.filter(w=>where.some(x=>x.indexOf(w)>=0));
+const diag={};if(found.length){diag.requests=performance.getEntriesByType("resource").map(e=>e.name.replace(location.origin,"")).filter(n=>n.indexOf("/api/")===0).slice(0,12);
+try{const t=await (await fetch("/api/compare?window=7&days=all&baseline=previous")).text();diag.compare_again_has=words.filter(w=>t.indexOf(w)>=0)}catch(e){diag.err=String(e)}
+diag.fetch=String(window.fetch).slice(0,140)}
+return {kiosk:document.body.classList.contains("kiosk"),found:found,where:where.slice(0,6),diag:diag}})()""" % json.dumps(list(PRIVATE_NAMES))
+
+
+@LOCAL_ONLY
+class EveryTabOfTheKioskInABrowser(unittest.TestCase):
+    """The page itself, in a browser: the boxes that the optional parts add to the tabs are drawn without the name of a private repository."""
+
+    @classmethod
+    def setUpClass(cls):
+        if check_parts is None:
+            raise unittest.SkipTest("the tools folder does not travel in the zip of a release")
+        cls.browser = check_parts.browser_here()
+        if not cls.browser:
+            if NEEDS_BROWSER:
+                raise AssertionError("no browser or no websockets package, and MONITOR_REQUIRE_BROWSER is set")
+            raise unittest.SkipTest("no browser here")
+        cls.port = free_port()
+        cls.demo = subprocess.Popen([sys.executable, "-I", str(DEMO), str(cls.port), "--kiosk", "--parts", "--rich"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(120):
+            try:
+                socket.create_connection(("127.0.0.1", cls.port), 0.5).close()
+                break
+            except OSError:
+                time.sleep(0.5)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.demo.terminate()
+        try:
+            cls.demo.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            cls.demo.kill()
+
+    def test_no_tab_of_the_kiosk_shows_a_private_name(self):
+        async def go():
+            session = check_parts.Session(self.browser)
+            found = {}
+            try:
+                await session.start()
+                await session.size(1920, 1080)
+                for tab in TABS:
+                    await session.open(f"http://127.0.0.1:{self.port}/?tab={tab}&chrome=0&kiosk=1&scale=150&lang=en&theme=dark&nowizard=1", "")
+                    await asyncio.sleep(6)
+                    found[tab] = await session.evaluate(LOOK)
+            finally:
+                await session.close()
+            return found
+        found = asyncio.run(go())
+        self.assertTrue(all(v["kiosk"] for v in found.values()), "the page did not take the kiosk profile: " + str(found))
+        self.assertEqual({tab: v["found"] for tab, v in found.items() if v["found"]}, {}, "where it stands: " + str({tab: [v.get("where"), v.get("diag")] for tab, v in found.items() if v["found"]}))
 
 
 if __name__ == "__main__":
