@@ -1083,6 +1083,8 @@ if(QS.get("chrome")==="0")document.body.classList.add("kiosk");
   /* the type size is a percent of a window of 1080 px on its short side; with kiosk.scale_with_window (?fit=1) it grows with the window, so a 4K television looks like a Full HD one */
   const zoom=()=>{const f=fitOn?Math.max(.5,Math.min(window.innerWidth,window.innerHeight)/1080):1,hz=fitOn?(parseFloat(getComputedStyle(document.documentElement).zoom)||1):1,z=fitOn?Math.max(.5,Math.min(8,s/100*f/hz)):s/100;document.body.style.zoom=String(z);document.body.style.setProperty("--z",String(z))};      /* with fit the page already doubles its type on a big window (html zoom 1.25 or 1.6): that part is divided out so the total is what the setting asks for */
   zoom();document.body.classList.add("kiosk");if(fitOn)window.addEventListener("resize",zoom);
+  /* every read of the page asks as a kiosk, not only /api/data: the boxes of the other tabs are given the names the wall screens give (screens.show_repo_names) */
+  const kf=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("/api/")===0&&!/[?&]kiosk=/.test(u))u+=(u.indexOf("?")<0?"?":"&")+"kiosk=1";return kf.call(this,u,o)};
   if(sf>0){document.documentElement.style.setProperty("--safe",String(sf));document.body.classList.add("kiosk-safe")}
   if(QS.get("contrast")==="1"||(k.high_contrast===true&&QS.get("contrast")!=="0"))document.body.classList.add("kiosk-hc");
   /* the monitor was updated or restarted under this page: reload (screens.version_check_seconds, 0 = never; at least 30). Only a valid answer that differs from the first one reloads, so a server that does not answer never makes a loop */const every=Number(k.version_check_seconds)||0;if(every>=30){let base=null;const look=async()=>{try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||typeof j.version!=="string"||typeof j.started!=="number")return;if(base===null){base=j;return}if(j.version!==base.version||j.started!==base.started)location.reload()}catch(e){}};look();setInterval(look,every*1000)}})();
@@ -2544,7 +2546,8 @@ function quotaTabBox(){
   [["ui.qt_recommended",{"modes.auto_low":true,"network.etag":true}],["ui.qt_defaults",Object.assign({"central.source":"off","extra_reader.enabled":false,"github_app.enabled":false},QT_DEFAULTS)]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=T(k);b.addEventListener("click",()=>apply(v));bar.appendChild(b)});
   box.appendChild(bar);box.appendChild(out);return box;
 }
-async function cfgLoad(){try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
+async function cfgLoad(){if(document.body.classList.contains("kiosk"))return;      /* a kiosk shows no settings: /api/settings holds every repository the monitor watches, with the real names, and none of it may reach the page of a wall */
+  try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
 function cfgMsg(cls,t){const m=$("cfg-msg");m.className=cls;m.textContent=t}
 $("cfg-save").addEventListener("click",async()=>{
   const changes={};cfgDirty().forEach(k=>{changes[k]=CFG.cur[k]});if(!Object.keys(changes).length){cfgMsg("",T("ui.cfg_nochange"));return}
@@ -2855,7 +2858,7 @@ async function advancedExtras(){
   const [rn,mi,ot,dc,rm]=await Promise.all([pick("/api/runners"),pick("/api/mirror"),pick("/api/otlp"),pick("/api/discovery"),pick("/api/runners/model")]);
   const tk=st.token||{},gh=st.github_actions||{},ac=st.act||{};let h=`<h3>${esc(T("ui.adv_title"))}</h3>`;
   h+=`<h4>${esc(T("ui.adv_token_h"))}</h4><div class="inl"><span>${esc(tk.enabled?(tk.stored?T("ui.adv_token_where",{backend:tk.backend})+(tk.weak?" · "+T("ui.adv_token_weak"):""):T("ui.adv_token_empty")):T("ui.adv_token_none"))}</span>`;
-  if(tk.enabled)h+=`<input id="adv-token" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(T("ui.adv_token_ph"))}"> <button type="button" id="adv-token-save">${esc(T("ui.adv_token_save"))}</button>`;
+  if(tk.enabled)h+=`<input id="adv-token" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(T("ui.adv_token_ph"))}"><span id="adv-token-eye"></span> <button type="button" id="adv-token-save">${esc(T("ui.adv_token_save"))}</button>`;
   h+=`<button type="button" id="adv-token-del"${tk.stored?"":" disabled"}>${esc(T("ui.adv_token_delete"))}</button></div>`;
   h+=`<h4>${esc(T("ui.adv_gh_h"))}</h4>`;
   if(gh.enabled)h+=`<div class="inl"><select id="adv-gh-action">${(gh.allowed||[]).map(a=>`<option>${esc(a)}</option>`).join("")}</select><input id="adv-gh-repo" placeholder="${esc(T("ui.adv_gh_repo"))}" size="22"><input id="adv-gh-num" placeholder="${esc(T("ui.adv_gh_number"))}" size="14"><input id="adv-gh-reason" placeholder="${esc(T("ui.adv_gh_reason"))}" size="30" maxlength="200"><button type="button" id="adv-gh-go">${esc(T("ui.adv_prepare"))}</button></div>`;
@@ -2880,6 +2883,7 @@ async function advancedExtras(){
   h+=`<h4>${esc(T("ui.adv_orgs_h"))}</h4><div class="mut">${esc(dc&&dc.organizations&&dc.organizations.enabled?((dc.organizations.orgs||[]).join(", ")||"–")+" · "+T("ui.adv_orgs_hint"):T("ui.adv_off"))}</div>`;
   box.innerHTML=h;
   const on=(id,fn)=>{const e=box.querySelector("#"+id);if(e)e.addEventListener("click",fn)};
+  {const tin=box.querySelector("#adv-token"),slot=box.querySelector("#adv-token-eye");if(tin&&slot)slot.replaceWith(pwEye(tin))}
   on("adv-token-save",async()=>{const i=box.querySelector("#adv-token"),j=await advPost("/api/github-token",{token:i.value});i.value="";cfgMsg(j.ok?"ok":"bad",j.ok?T("ui.adv_token_saved"):T("ui.adv_token_bad",{why:advWhy(j)}));advancedExtras()});
   on("adv-token-del",async()=>{await advPost("/api/github-token",{action:"delete"});advancedExtras()});
   on("adv-gh-go",async()=>{const p=await advPost("/api/gh-action/plan",{action:box.querySelector("#adv-gh-action").value,repo:box.querySelector("#adv-gh-repo").value.trim(),number:box.querySelector("#adv-gh-num").value.trim(),reason:box.querySelector("#adv-gh-reason").value.trim()});
@@ -2908,6 +2912,8 @@ async function basicExtras(){
 
 /* team mode: who is signed in, the menu, the change of password and the administration of users and the audit. Nothing is drawn in the individual mode or in the lite edition. */
 let AUTHME=null;
+// An eye beside a password field: shows what was typed and hides it again; its label says what the next press does.
+function pwEye(input){const b=document.createElement("button");b.type="button";b.className="ib pw-eye";b.setAttribute("aria-pressed","false");const set=on=>{const l=T(on?"ui.pw_hide":"ui.pw_show");b.setAttribute("aria-label",l);b.title=l;b.textContent=on?"\u{1F648}":"\u{1F441}";b.setAttribute("aria-pressed",on?"true":"false")};set(false);b.onclick=()=>{const on=input.type==="password";input.type=on?"text":"password";set(on)};return b}
 const ae=(tag,attrs,text)=>{const e=document.createElement(tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e};
 const authPost=async(path,body)=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j}};
 async function authInit(){if(LITE)return;try{AUTHME=await window.AUTHSESSION();authRender()}catch(e){}}
@@ -2930,7 +2936,7 @@ function authPassword(){const p=authPanel(T("ui.auth_change_pw")),msg=ae("div",{
   const cur=ae("input",{type:"password",autocomplete:"current-password",maxlength:"200","aria-label":T("ui.auth_pw_current"),placeholder:T("ui.auth_pw_current")}),nw=ae("input",{type:"password",autocomplete:"new-password",maxlength:"200","aria-label":T("ui.auth_pw_new"),placeholder:T("ui.auth_pw_new")});
   const go=ae("button",{type:"button",class:"authact"},T("ui.auth_pw_save"));
   go.onclick=async()=>{const r=await authPost("/api/auth/password",{current:cur.value,new:nw.value});msg.className="authmsg"+(r.ok?"":" bad");msg.textContent=r.ok?T("ui.auth_pw_done"):T("ui.auth_pw_fail")+(r.j&&r.j.code?" ("+r.j.code+")":"");if(r.ok){cur.value=nw.value=""}};
-  p.append(cur,document.createTextNode(" "),nw,document.createTextNode(" "),go,msg)}
+  p.append(cur,pwEye(cur),document.createTextNode(" "),nw,pwEye(nw),document.createTextNode(" "),go,msg)}
 async function authNotify(){const p=authPanel(T("ui.auth_notify")),msg=ae("div",{class:"authmsg",role:"status"});
   const say=(ok,t)=>{msg.className="authmsg"+(ok?"":" bad");msg.textContent=t};
   let j=null;try{const r=await fetch("/api/auth/me/notify",{cache:"no-store"});j=await r.json()}catch(e){}
@@ -2973,7 +2979,7 @@ async function authUsers(){const p=authPanel(T("ui.auth_users")),msg=ae("div",{c
     try{const r=await fetch("/api/auth/audit",{cache:"no-store"}),a=await r.json();log.textContent=(a.audit||[]).slice(-30).reverse().map(e=>[e.at,e.user||"-",e.action,e.result,e.code||""].join("  ")).join("\n")||T("ui.auth_audit_empty")}catch(e){log.textContent=T("ui.auth_audit_empty")}};
   const nm=ae("input",{maxlength:"40","aria-label":T("ui.auth_user_name"),placeholder:T("ui.auth_user_name"),autocomplete:"off"}),pw=ae("input",{type:"password",maxlength:"200",autocomplete:"new-password","aria-label":T("ui.auth_pw_new"),placeholder:T("ui.auth_pw_new")}),rl=roleSel("viewer"),ac=ae("input",{maxlength:"300","aria-label":T("ui.auth_user_accounts"),placeholder:T("ui.auth_user_accounts"),value:"default"}),add=ae("button",{type:"button",class:"authact"},T("ui.auth_user_add"));
   add.onclick=async()=>{const r=await act("/api/auth/users",{username:nm.value,password:pw.value,role:rl.value,accounts:ac.value.split(",").map(s=>s.trim()).filter(Boolean)});if(r.ok){nm.value=pw.value=""}};
-  p.append(msg,tbl,ae("h3",{},T("ui.auth_user_add")),nm," ",pw," ",rl," ",ac," ",add,ae("h3",{},T("ui.auth_audit")),log);await load()}
+  p.append(msg,tbl,ae("h3",{},T("ui.auth_user_add")),nm," ",pw,pwEye(pw)," ",rl," ",ac," ",add,ae("h3",{},T("ui.auth_audit")),log);await load()}
 applyStatic();fillThemes();applyTheme(theme);applySide();applyGroups();setViewTitle();applyDense(DENSE);cfgLoad();authInit();
 diffTick();setInterval(diffTick,60000);
 /* the Updates menu (Complete only): the updater of the monitor from the page. Looking is free for whoever sees the About panel; applying needs an administrator at the computer where the monitor runs, the explicit

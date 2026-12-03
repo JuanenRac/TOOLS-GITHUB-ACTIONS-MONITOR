@@ -6,7 +6,7 @@
 # =============================================================================
 """Photographs the monitor with invented data (tools/demo_monitor.py), in the light and the dark theme, for docs/screenshots/.
 
-    python tools/make_screenshots.py [--only NAME ...] [--console] [--web] [--viewport 1920x1080]
+    python tools/make_screenshots.py [--only NAME ...] [--console] [--web] [--viewport 1920x1080] [--shard I/N]
 
 The page: Microsoft Edge in headless mode with a temporary profile (it never touches a browser that is open). The console tools (read_report.py, migrate_state.py,
 gha_dispatch_all.py plan, lint_workflows.py, tui.py) run against the demo with the invented catalogue and their text is drawn as a terminal page, also in two themes. Local paths are
@@ -24,6 +24,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import zlib
 import time
 from pathlib import Path
 
@@ -65,7 +66,8 @@ EXTENSIONS = '(function(){var b=document.getElementById("plugins-catalog");if(!b
 SHOW = 'var s=b.querySelector("button");if(!s)return "missing";s.click();'
 PARTS_WEB = [("extensions", "tab=cfg&cfgtab=plugins", V, EXTENSIONS), ("proposals", "tab=al", V, only_box("assistant-proposals")), ("assistant_chat", "tab=al", V, only_box("assistant-chat", ASK)),
              ("collaboration", "tab=scol", V, only_box("actions-box")), ("roles_groups", "tab=fleet", V, only_box("fleet-columns")), ("posture", "tab=ssec", V, only_box("posture-box")),
-             ("compliance", "tab=ssec", V, only_box("compliance-box", SHOW)), ("external_ci", "tab=sci", V, only_box("extci-box"))]
+             ("compliance", "tab=ssec", V, only_box("compliance-box", SHOW)), ("external_ci", "tab=sci", V, only_box("extci-box")),
+             ("traffic", "tab=repos", V, only_box("traffic-box")), ("follow", "tab=now", V, only_box("follow-box"))]      # downloads and traffic of the repositories; the runs followed live, job by job
 
 
 LITE_WEB = [("lite_about", "tab=now&dlg=about", V), ("lite_basic", "tab=cfg&cfgtab=basic", V), ("lite_now", "tab=now", V), ("lite_charts", "tab=charts", V), ("lite_history", "tab=hist", V), ("lite_settings", "tab=cfg&cfgtab=general", V)]
@@ -331,6 +333,7 @@ def main():
     ap.add_argument("--viewport", default="1920x1080", help="the window of the pictures of a page, WIDTHxHEIGHT (default 1920x1080 = 1080p); the device sizes (4K, ultrawide, portrait, phone, wall screens) keep their own")
     ap.add_argument("--web", action="store_true")
     ap.add_argument("--console", action="store_true")
+    ap.add_argument("--shard", default="", help="I/N: take only the I-th (from 0) of N equal parts of the pictures, so that several runners can share the work")
     args = ap.parse_args()
     both = not (args.web or args.console)
     try:
@@ -365,7 +368,8 @@ def main():
         else:
             print("The demo monitor did not start on port %d (run `python tools/demo_monitor.py %d` by hand to see why)." % (port, port), flush=True)
             return 1
-        wanted = lambda name: not args.only or name in args.only   # noqa: E731
+        part = [int(n) for n in args.shard.split("/")] if args.shard else [0, 1]      # a name always falls in the same part, whatever the other names are
+        wanted = lambda name: (not args.only or name in args.only) and zlib.crc32(name.encode("utf-8")) % part[1] == part[0]   # noqa: E731
         if args.web or both:
             import urllib.request
             try:

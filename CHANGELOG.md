@@ -12,6 +12,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [2.2.3]
 
+- **Every password field has an eye:** the sign-in page, the change-password panel, the add-user form and the GitHub token field of the Advanced tab can show what was typed and hide it again; the button starts hidden, its label says what the next press does, and it is translated in the eight languages. A new check in the repository fails when a password field is added without one.
 ### Added
 
 - **The Android app can pair with the one-use code:** `/api/pair/redeem` answers with the token of the device when the request says `"client": "api"` (the cookie is still set; a browser gets no token in the body), and the page that the QR code opens has a link, `ghamon://pair`, that opens the Android app with the address and the code filled in. The app keeps the token sealed and sends it as the access header, so a phone no longer needs the long access token typed by hand. Nothing changes for a browser, for the access token or for the paired devices already listed.
@@ -128,6 +129,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Workflow linter: stable fingerprint of a finding.** Each finding has an identifier with a versioned recipe that survives edits elsewhere in the file and a new tag of the same action; no secret is ever part of it.
 - **Workflow linter: observed and expected, with the exact span.** Each finding says what the file has and what it should have, and the columns of what was matched. `lint_workflows.py --details` prints it with how to fix the rule.
 - **Workflow linter: policy as code.** Optional (`lint.policy.enabled`, off): `config/lint_policy.json` of the monitor sets severity and switch per rule, overrides per repository and exemptions with their reason. It is never read from the analysed repository, and a file with any mistake is not applied and is reported.
+- **Pictures of the downloads and traffic box and of the live view of the runs:** `docs/screenshots` holds both, in the light and the dark theme, taken from the invented data of the demo, and the gallery of the README shows them. `tools/make_screenshots.py --shard I/N` takes only one part of the pictures, so that several runners can share the work.
 
 ### Changed
 
@@ -141,6 +143,7 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **The demo with several accounts drew every account as stuck:** the demo monitors have no refresh loop and the deep health check read that as a dead one, so the pictures showed "stuck (cycle not advancing)" on each card.
 - **The page no longer stands still behind a slow Sentinel**: the scan of the workflow files of the clones (the linter) ran inside the request of whoever found it due (the page, the panels, the cycle) and the first one after a start took minutes on a busy computer. It now runs in a thread of its own, one at a time, and the snapshot serves the last picture at once. In the page, every view of the Sentinel and the alerts is cut after 20 seconds and is not asked again while the last round runs; the tab says "loading the Sentinel panels…", draws each part as soon as it arrives and says when it will ask again.
 
 - In German, Japanese and Chinese, whose labels are longer, a desktop window lower than 900 px folds the figures of the header behind the button of the phone view (the Settings panel was left about 270 px high); the choice is remembered in the browser and the other languages are unchanged.
@@ -184,6 +187,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **Posture:** the audit log of a busy organization is read one action at a time until the start of the week instead of stopping at one page.
 - **Downloads and traffic panel:** it says when the history on this computer cannot be read, is damaged or a damaged copy was set aside, instead of looking empty.
 - **Plugins of other people on Linux are held tighter.** A system call filter keeps whatever a plugin starts inside the group that is ended with it, and while the monitor is restricted it also refuses the sockets that are files; where the filter cannot be set, a restricted plugin is not run.
+- **A kiosk gave the name of a private repository from every route but the data of the page:** the boxes of the other tabs (sentinels, fleet, posture, traffic, the live view, alerts) were drawn with the real name. Every read of the page now asks as a kiosk (`kiosk=1`) and the answer of each route goes through one filter that names a hidden repository the way the wall screens do (`private-N`, or `repo-N`) and leaves out the texts that tell what it holds. Nothing is removed from the answers and no request is refused; a page that does not ask as a kiosk, or with the profile off, is not changed.
+- **A logo drawn for a dark wall was lost on a light wall screen (and the other way round):** the screen now measures how much of the logo is too close to its own colour and, from 15 percent, puts the logo on a plate of the opposite tone.
 
 ## [2.2.1]
 

@@ -125,6 +125,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Linter de workflows : empreinte stable d'un constat.** Chaque constat a un identifiant à la recette versionnée qui survit aux modifications ailleurs dans le fichier et à une nouvelle étiquette de la même action ; aucun secret n'en fait jamais partie.
 - **Linter de workflows : observé et attendu, avec la portion exacte.** Chaque constat dit ce que le fichier contient et ce qu'il devrait contenir, et les colonnes de ce qui a correspondu. `lint_workflows.py --details` l'affiche avec la façon de corriger la règle.
 - **Linter de workflows : la politique sous forme de code.** Facultative (`lint.policy.enabled`, désactivée) : `config/lint_policy.json` du moniteur fixe la gravité et l'interrupteur de chaque règle, les dérogations par dépôt et les exemptions avec leur motif. Elle n'est jamais lue dans le dépôt analysé, et un fichier comportant la moindre erreur n'est pas appliqué et il est signalé.
+- **Captures du cadre des téléchargements et du trafic et de la vue en temps réel des exécutions :** `docs/screenshots` contient les deux, en thème clair et en thème sombre, prises avec les données inventées de la démonstration, et la galerie du README les montre. `tools/make_screenshots.py --shard I/N` ne prend qu'une partie des captures, pour que plusieurs exécuteurs se partagent le travail.
 
 ### Modifié
 
@@ -138,6 +139,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **La démonstration à plusieurs comptes dessinait chaque compte comme bloqué :** les moniteurs de la démonstration n'ont pas de boucle de rafraîchissement et le contrôle profond de santé le lisait comme une boucle morte, si bien que les captures montraient « bloqué (le cycle n'avance pas) » sur chaque carte.
 - **La page ne reste plus figée derrière une sentinelle lente** : l'analyse des fichiers de workflow des clones (le linter) s'exécutait dans la requête de celui qui la trouvait due (la page, les panneaux, le cycle) et la première après un démarrage prenait des minutes sur une machine chargée. Elle tourne maintenant dans un fil à part, une à la fois, et l'instantané sert aussitôt la dernière image. Dans la page, chaque vue de la sentinelle et des alertes est coupée après 20 secondes et n'est pas redemandée tant que la dernière ronde dure ; l'onglet affiche « chargement des panneaux de la Sentinelle… », dessine chaque partie dès son arrivée et dit quand il redemandera.
 
 - En allemand, japonais et chinois, dont les libellés sont plus longs, une fenêtre de bureau de moins de 900 px replie les chiffres de l'en-tête derrière le bouton de la vue téléphone (le panneau des réglages ne mesurait qu'environ 270 px) ; le choix est retenu dans le navigateur et les autres langues ne changent pas.
@@ -181,6 +183,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Posture :** le journal d'audit d'une organisation très active est lu action par action jusqu'au début de la semaine au lieu de s'arrêter à une page.
 - **Panneau des téléchargements et du trafic :** il indique quand l'historique de cet ordinateur est illisible, endommagé ou qu'une copie endommagée a été mise de côté, au lieu de paraître vide.
 - **Les plugins de tiers sous Linux sont tenus plus fermement.** Un filtre d'appels système maintient tout ce qu'un plugin lance dans le groupe qui se termine avec lui et, tant que le moniteur est restreint, il refuse aussi les sockets qui sont des fichiers ; là où le filtre ne peut pas être posé, un plugin restreint n'est pas exécuté.
+- **Un kiosque donnait le nom d'un dépôt privé par toutes les routes sauf celle des données de la page :** les cadres des autres onglets (sentinelles, parc, posture, trafic, vue en temps réel, alertes) étaient dessinés avec le vrai nom. Chaque lecture de la page demande désormais en tant que kiosque (`kiosk=1`) et la réponse de chaque route passe par un seul filtre qui nomme un dépôt caché comme le font les écrans muraux (`private-N`, ou `repo-N`) et laisse de côté les textes qui disent ce qu'il contient. Rien n'est retiré des réponses et aucune requête n'est refusée ; une page qui ne demande pas en tant que kiosque, ou avec le profil éteint, n'est pas modifiée.
+- **Un logo dessiné pour un mur sombre se perdait sur un écran mural clair (et inversement) :** l'écran mesure maintenant quelle part du logo est trop proche de sa propre couleur et, à partir de 15 pour cent, place le logo sur une plaque de ton opposé.
 
 ## [2.2.1]
 

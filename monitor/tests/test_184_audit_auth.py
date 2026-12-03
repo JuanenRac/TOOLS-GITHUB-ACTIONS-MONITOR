@@ -92,8 +92,8 @@ class ChildAnswersOnlyToItsSupervisor(unittest.TestCase):
         def local_open(request, timeout=0):
             seen["headers"] = {k.lower(): v for k, v in request.header_items()}
             return Opened()
-        sup.Child("alpha", 18998, [sys.executable, "-c", "pass"], key=self.KEY)
-        with mock.patch.object(sup.netguard, "local_open", local_open):
+        with mock.patch.dict(sup.CHILD_KEYS, {}, clear=True), mock.patch.object(sup.netguard, "local_open", local_open):      # the children another test left behind must not answer for this port
+            sup.Child("alpha", 18998, [sys.executable, "-c", "pass"], key=self.KEY)
             sup.fetch("http://127.0.0.1:18998/api/data")
             self.assertEqual(seen["headers"].get(auth_http.SUPERVISOR_KEY_HEADER.lower()), self.KEY)
             sup.fetch("http://127.0.0.1:18997/api/data")      # not a port of a child: no key leaves the supervisor

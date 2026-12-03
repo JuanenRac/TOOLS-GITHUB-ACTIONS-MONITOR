@@ -153,6 +153,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+      - name: The package of the browser protocol, pinned (the logo-plate and kiosk tests drive the browser with it)
+        run: python -m pip install websockets==15.0.1
       - name: Open the page, go through every tab and raise nothing (a page broken on purpose must fail; the lamps move, or stand still when asked)
         env:
           MONITOR_BROWSER_TESTS: "1"
@@ -181,6 +183,8 @@ jobs:
           python -m unittest discover -s monitor/tests -p "test_screens_rotation_browser.py" -v
           python -m unittest discover -s monitor/tests -p "test_mon218_wall_life_browser.py" -v
           python -m unittest discover -s monitor/tests -p "test_mon230_phone_wall.py" -v
+          python -m unittest discover -s monitor/tests -p "test_223_logo_plate.py" -v
+          python -m unittest discover -s monitor/tests -p "test_223_kiosk_everywhere.py" -v
 
   screens:
     name: The wall screens fit (every language, every kind of data, one size at a time)

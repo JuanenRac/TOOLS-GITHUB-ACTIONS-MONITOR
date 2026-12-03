@@ -125,6 +125,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Workflow-Linter: stabiler Fingerabdruck eines Befunds.** Jeder Befund hat eine Kennung mit versioniertem Rezept, die Änderungen an anderen Stellen der Datei und ein neues Tag derselben Action übersteht; ein Geheimnis ist nie Teil davon.
 - **Workflow-Linter: Vorgefundenes und Erwartetes, mit der genauen Spanne.** Jeder Befund sagt, was die Datei hat und was sie haben sollte, und nennt die Spalten des Treffers. `lint_workflows.py --details` gibt es zusammen mit der Behebung der Regel aus.
 - **Workflow-Linter: Richtlinie als Code.** Optional (`lint.policy.enabled`, aus): `config/lint_policy.json` des Monitors setzt je Regel Schweregrad und Schalter, Abweichungen je Repository und Ausnahmen mit Begründung. Sie wird nie aus dem analysierten Repository gelesen, und eine Datei mit irgendeinem Fehler wird nicht angewendet und gemeldet.
+- **Bilder des Kastens für Downloads und Datenverkehr und der Echtzeitansicht der Runs:** `docs/screenshots` enthält beide, im hellen und im dunklen Thema, aufgenommen mit den erfundenen Daten der Demo; die Galerie der README zeigt sie. `tools/make_screenshots.py --shard I/N` nimmt nur einen Teil der Bilder auf, damit sich mehrere Runner die Arbeit teilen können.
 
 ### Geändert
 
@@ -138,6 +139,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Die Demo mit mehreren Konten zeichnete jedes Konto als hängend:** die Demo-Monitore haben keine Aktualisierungsschleife und die tiefe Gesundheitsprüfung las das als tote Schleife, daher zeigten die Bilder auf jeder Karte "hängt (Zyklus kommt nicht voran)".
 - **Die Seite bleibt nicht mehr hinter einem langsamen Wächter stehen**: Der Scan der Workflow-Dateien der Klone (der Linter) lief in der Anfrage dessen, der ihn fällig fand (Seite, Felder, Zyklus), und der erste nach einem Start brauchte auf einem ausgelasteten Rechner Minuten. Er läuft jetzt in einem eigenen Thread, einer nach dem anderen, und der Schnappschuss liefert sofort das letzte Bild. In der Seite wird jede Ansicht des Wächters und der Warnungen nach 20 Sekunden abgebrochen und nicht erneut angefragt, solange die letzte Runde läuft; der Reiter zeigt „Wächter-Felder werden geladen …“, zeichnet jeden Teil, sobald er ankommt, und sagt, wann er erneut fragt.
 
 - Auf Deutsch, Japanisch und Chinesisch, deren Beschriftungen länger sind, klappt ein Desktop-Fenster unter 900 px die Zahlen der Kopfzeile hinter der Schaltfläche der Handy-Ansicht ein (das Einstellungsfeld blieb nur etwa 270 px hoch); die Wahl bleibt im Browser gespeichert, die anderen Sprachen ändern sich nicht.
@@ -181,6 +183,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Sicherheitslage:** Das Audit-Protokoll einer sehr aktiven Organisation wird Aktion für Aktion bis zum Wochenbeginn gelesen, statt nach einer Seite aufzuhören.
 - **Feld Downloads und Traffic:** Es sagt, wenn der Verlauf auf diesem Computer nicht lesbar oder beschädigt ist oder eine beschädigte Kopie beiseitegelegt wurde, statt leer zu wirken.
 - **Fremde Plugins unter Linux werden fester gehalten.** Ein Filter für Systemaufrufe hält alles, was ein Plugin startet, in der Gruppe, die mit ihm beendet wird, und solange der Monitor eingeschränkt ist, weist er auch die Sockets ab, die Dateien sind; wo der Filter nicht gesetzt werden kann, wird ein eingeschränktes Plugin nicht ausgeführt.
+- **Ein Kiosk gab den Namen eines privaten Repositorys auf jeder Route außer den Daten der Seite preis:** die Kästen der anderen Tabs (Sentinels, Flotte, Haltung, Datenverkehr, Echtzeitansicht, Alarme) wurden mit dem echten Namen gezeichnet. Jede Abfrage der Seite fragt jetzt als Kiosk (`kiosk=1`), und die Antwort jeder Route läuft durch einen einzigen Filter, der ein verborgenes Repository so benennt wie die Wandbildschirme (`private-N` oder `repo-N`) und die Texte weglässt, die verraten, was es enthält. Aus den Antworten wird nichts entfernt und keine Anfrage abgelehnt; eine Seite, die nicht als Kiosk fragt, oder bei ausgeschaltetem Profil bleibt unverändert.
+- **Ein für eine dunkle Wand gezeichnetes Logo ging auf einem hellen Wandbildschirm verloren (und umgekehrt):** der Bildschirm misst jetzt, wie viel vom Logo seiner eigenen Farbe zu ähnlich ist, und setzt das Logo ab 15 Prozent auf eine Platte im gegenteiligen Ton.
 
 ## [2.2.1]
 
