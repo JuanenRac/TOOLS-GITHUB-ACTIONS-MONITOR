@@ -193,6 +193,13 @@ def _protection(get, base, branch, own_admin=False):
     return protected, reviews, bypass
 
 
+def _branch_age_days(get, base, name, ctx):
+    """Days since the last commit of a branch, or None when GitHub does not say (then the branch is judged like a recent one)."""
+    commit = _dict(_dict(_dict(_optional(get, f"{base}/branches/{urllib.parse.quote(name, safe='')}")).get("commit")).get("commit"))
+    changed = epoch(_dict(commit.get("committer")).get("date") or _dict(commit.get("author")).get("date"))
+    return int((ctx.get("now", time.time()) - changed) // 86400) if changed else None
+
+
 def branch(get, base, ctx):
     out = []
     default = ctx["repo_info"].get("default_branch") or "main"
@@ -206,10 +213,17 @@ def branch(get, base, ctx):
             out.append(finding("branch.bypass", default, "; ".join(bypass)))
     patterns = ctx["cfg"].get("release_branches") or []
     if patterns:
+        stale_days, stale = ctx["cfg"].get("release_stale_days") or 0, []
         names = [b.get("name") for b in _pages(get, f"{base}/branches", partial=out)]
         for name in [n for n in names if isinstance(n, str) and n != default and any(fnmatch.fnmatchcase(n, p) for p in patterns)][:10]:
             if not _protection(get, base, name)[0]:
-                out.append(finding("branch.release_unprotected", name))
+                age = _branch_age_days(get, base, name, ctx) if stale_days else None
+                if age is not None and age > stale_days:
+                    stale.append((name, age))      # old and unprotected: said in ONE note, never left out
+                else:
+                    out.append(finding("branch.release_unprotected", name))      # recent, or the age cannot be read: a warning as always
+        if stale:
+            out.append(finding("branch.release_stale", len(stale), "; ".join(f"{n} {a} d" for n, a in stale)))
     return out
 
 

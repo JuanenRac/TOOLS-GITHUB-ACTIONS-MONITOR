@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6779_passing-brightgreen.svg" alt="6779 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6889_passing-brightgreen.svg" alt="6889 tests (exact)">
 </p>
 
 > Vigila los workflows de todos tus repositorios y te dice, en una página local, qué está en rojo, qué está atascado y qué te espera.
@@ -142,8 +142,8 @@ Método, supuestos y cómo medirlo en tu propio uso: [`monitor/docs/PRODUCTIVITY
 | | |
 |---|---|
 | **Madurez** | functional |
-| **Tests** | 6779 tests, exacto, contado por el ejecutor de tests (`python -m unittest discover -s monitor/tests`) |
-| **Ajustes** | 1293 ajustes, todos con ayuda |
+| **Tests** | 6889 tests, exacto, contado por el ejecutor de tests (`python -m unittest discover -s monitor/tests`) |
+| **Ajustes** | 1306 ajustes, todos con ayuda |
 | **Idiomas** | 8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués) |
 | **Probado en el CI en** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_spa.md`](monitor/docs/API_V1_spa.md): La API de lectura v1, paso a paso
 - [`monitor/docs/ASSISTANT_spa.md`](monitor/docs/ASSISTANT_spa.md): El asistente: preguntas fijas de solo lectura a tu IA
 - [`monitor/docs/NOTIFICATIONS_spa.md`](monitor/docs/NOTIFICATIONS_spa.md): notificaciones y el contrato de los adaptadores
+
+- [`monitor/docs/SKILLS_spa.md`](monitor/docs/SKILLS_spa.md): las dos skills para IA, cómo se hacen y cómo instalarlas
+- [`monitor/docs/SCREENS_spa.md`](monitor/docs/SCREENS_spa.md): tamaños, orientación y varias pantallas
+- [`monitor/docs/LESSONS_spa.md`](monitor/docs/LESSONS_spa.md): el libro de fallos, la biblioteca de lecciones y el resumen antes de subir cambios
 - [`monitor/docs/AI_spa.md`](monitor/docs/AI_spa.md): el asistente de IA: proveedores, seguridad y acciones
 - [`monitor/docs/ANALYTICS_spa.md`](monitor/docs/ANALYTICS_spa.md): analítica, lecturas condicionales y conexión perdida
 - [`monitor/docs/CONSOLE_TOOLS_spa.md`](monitor/docs/CONSOLE_TOOLS_spa.md): el linter de workflows y la vista de consola

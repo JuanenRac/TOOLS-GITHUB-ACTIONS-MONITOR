@@ -192,7 +192,7 @@ LIB = r"""
     },
     async header_fold(out){
       await tab("now");const b=$id("tiles-fold"),tiles=$id("tiles1"),visible=e=>!!e&&e.getClientRects().length>0,root=document.documentElement;
-      if(!aPhone()){if(visible(b))bad(out,"fold-button-shown","#tiles-fold");if(!visible(tiles))bad(out,"figures-hidden","#tiles1");return}
+      if(!aPhone()&&!root.classList.contains("lowfold")){if(visible(b))bad(out,"fold-button-shown","#tiles-fold");if(!visible(tiles))bad(out,"figures-hidden","#tiles1");return}
       if(!visible(b)){bad(out,"no-fold-button","#tiles-fold");return}
       if(root.classList.contains("tiles-open"))b.click();
       if(visible(tiles)||b.getAttribute("aria-expanded")!=="false")bad(out,"figures-not-folded","#tiles1");

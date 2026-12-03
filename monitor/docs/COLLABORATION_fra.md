@@ -23,7 +23,7 @@ Rien n'est écrit sauf si `github_actions.enabled` est activé, l'action figure 
 
 ## La seule action automatique
 
-`teamwork.auto_rerun` (désactivé) relance une fois les jobs en échec d'une exécution non démarrée ou expirée, avec les mêmes contrôles. Jamais une seconde fois ; en cas de nouvel échec, une alerte est levée.
+`teamwork.auto_rerun` (désactivé) relance une fois les jobs en échec d'une exécution non démarrée ou expirée, avec les mêmes contrôles (elle ne fait rien tant que les actions sont désactivées ou que `rerun_failed` n'est pas autorisé). Jamais une seconde fois ; en cas de nouvel échec, une alerte est levée.
 
 ## Maintenir une planification active
 

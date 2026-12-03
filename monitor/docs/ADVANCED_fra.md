@@ -9,7 +9,7 @@ Tout ce qui figure sur cette page est **désactivé tant que vous ne l'activez p
 
 ## Écouter sur le réseau
 
-Par défaut la page ne répond que sur `127.0.0.1`. Avec `listen.network` activé (redémarrage nécessaire) elle écoute aussi sur `listen.host` : une adresse privée de cet ordinateur, ou `0.0.0.0` pour toutes les interfaces. Une adresse publique est refusée.
+Par défaut la page ne répond que sur `127.0.0.1`. Avec `listen.network` activé (redémarrage nécessaire) elle écoute aussi sur `listen.host` : une adresse privée de cet ordinateur (aussi une de la plage `100.64.0.0/10` que lui donne un VPN comme Tailscale), ou `0.0.0.0` pour toutes les interfaces. Une adresse publique est refusée.
 
 - **Chaque requête exige le jeton d'accès** (cookie, en-tête `X-Monitor-Access` ou `Authorization: Bearer`). Le jeton est la valeur de la variable d'environnement nommée dans `listen.token_env` (16 caractères ou plus) ; sans elle, un jeton aléatoire est créé à chaque démarrage et montré une fois dans la console. Ouvrez une fois l'adresse qui y est affichée : elle pose le cookie et passe à l'adresse propre.
 - Le jeton à usage unique de la page est imposé, la page affiche une barre rouge sur chaque onglet tant que le mode est actif, et les clés de `listen.*`, `github_token.*`, `act.*` et `github_actions.*` ne peuvent être modifiées que depuis l'ordinateur lui-même.

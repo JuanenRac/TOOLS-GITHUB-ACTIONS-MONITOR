@@ -19,7 +19,7 @@ Vom selben Rechner ohne Netzwerkmodus ist kein Token nötig. Im Netzwerkmodus tr
 
 ## 3. Die Befehle
 
-In dieser Reihenfolge: wer du bist und die Version des Vertrags (`/api/v1/me`), die Beschreibung jeder eingefrorenen Route (`/api/v1/openapi.json`), die Repositories seitenweise (`state`, `ecosystem` und `q` filtern; `limit`; `fields` oder `profile=compact` für kürzere Zeilen; `cursor` ist der `next_cursor` der vorigen Seite, bis er `null` ist), die mit gzip komprimierte Antwort und zwei Routen der alten API, die das Präfix mit derselben Antwort ebenfalls liefert.
+In dieser Reihenfolge: wer Sie sind und die Version des Vertrags (`/api/v1/me`), die Beschreibung jeder eingefrorenen Route (`/api/v1/openapi.json`), die Repositories seitenweise (`state`, `ecosystem` und `q` filtern; `limit`; `fields` oder `profile=compact` für kürzere Zeilen; `cursor` ist der `next_cursor` der vorigen Seite, bis er `null` ist), die mit gzip komprimierte Antwort und zwei Routen der alten API, die das Präfix mit derselben Antwort ebenfalls liefert.
 
 ```
 curl -s -H "X-Monitor-Access: $(cat token.txt)" http://127.0.0.1:8765/api/v1/me
@@ -48,4 +48,4 @@ Drei Zugänge liefern dieselben Dokumente, und ein Test vergleicht sie: HTTP wie
 
 ## 6. Einen Server prüfen, bevor man sich auf ihn verlässt
 
-`python tools/api_contract_suite.py --url URL --token-file token.txt` nimmt das Dokument, das der Server liefert, als Beschreibung dessen, was zu prüfen ist, und gibt eine Zeile je Prüfung sowie `API_CONTRACT=PASS` oder `API_CONTRACT=FAIL` aus. `python tools/check_api_contract.py --v1` führt dieselbe Suite aus und vergleicht zusätzlich die Antworten mit dem eingefrorenen Vertrag. Führe eines davon nach jedem Update des Monitors oder deines Clients aus; die CI des Monitors führt die Suite gegen eine Demo im Dienstmodus aus.
+`python tools/api_contract_suite.py --url URL --token-file token.txt` nimmt das Dokument, das der Server liefert, als Beschreibung dessen, was zu prüfen ist, und gibt eine Zeile je Prüfung sowie `API_CONTRACT=PASS` oder `API_CONTRACT=FAIL` aus. `python tools/check_api_contract.py --v1` führt dieselbe Suite aus und vergleicht zusätzlich die Antworten mit dem eingefrorenen Vertrag. Führen Sie eines davon nach jedem Update des Monitors oder Ihres Clients aus; die CI des Monitors führt die Suite gegen eine Demo im Dienstmodus aus.

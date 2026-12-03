@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6779_passing-brightgreen.svg" alt="6779 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6889_passing-brightgreen.svg" alt="6889 tests (exact)">
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
@@ -142,8 +142,8 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 | | |
 |---|---|
 | **Maturité** | functional |
-| **Tests** | 6779 tests, exact, compté par l'exécuteur de tests (`python -m unittest discover -s monitor/tests`) |
-| **Réglages** | 1293 réglages, tous avec aide |
+| **Tests** | 6889 tests, exact, compté par l'exécuteur de tests (`python -m unittest discover -s monitor/tests`) |
+| **Réglages** | 1306 réglages, tous avec aide |
 | **Langues** | 8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais) |
 | **Testé dans le CI sur** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_fra.md`](monitor/docs/API_V1_fra.md): L'API de lecture v1, pas à pas
 - [`monitor/docs/ASSISTANT_fra.md`](monitor/docs/ASSISTANT_fra.md): L'assistant : des questions fixes en lecture seule à votre IA
 - [`monitor/docs/NOTIFICATIONS_fra.md`](monitor/docs/NOTIFICATIONS_fra.md): notifications et contrat des adaptateurs
+
+- [`monitor/docs/SKILLS_fra.md`](monitor/docs/SKILLS_fra.md): les deux skills pour les IA, comment elles sont faites et comment les installer
+- [`monitor/docs/SCREENS_fra.md`](monitor/docs/SCREENS_fra.md): tailles, orientation et plusieurs écrans
+- [`monitor/docs/LESSONS_fra.md`](monitor/docs/LESSONS_fra.md): le livre des échecs, la bibliothèque de leçons et le résumé avant un push
 - [`monitor/docs/AI_fra.md`](monitor/docs/AI_fra.md): l'assistant IA : fournisseurs, sécurité et actions
 - [`monitor/docs/ANALYTICS_fra.md`](monitor/docs/ANALYTICS_fra.md): analyses, lectures conditionnelles et connexion perdue
 - [`monitor/docs/CONSOLE_TOOLS_fra.md`](monitor/docs/CONSOLE_TOOLS_fra.md): le linter de workflows et la vue console

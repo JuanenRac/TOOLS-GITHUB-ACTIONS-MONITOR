@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6779_passing-brightgreen.svg" alt="6779 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6889_passing-brightgreen.svg" alt="6889 tests (exact)">
 </p>
 
 > 监视你所有仓库的工作流，并在一个本地页面上告诉你：哪些是红的、哪些卡住了、哪些在等你处理。
@@ -142,8 +142,8 @@
 | | |
 |---|---|
 | **成熟度** | functional |
-| **测试** | 6779 个测试,精确,由测试运行器统计(`python -m unittest discover -s monitor/tests`) |
-| **设置** | 1293 个设置,均有帮助 |
+| **测试** | 6889 个测试,精确,由测试运行器统计(`python -m unittest discover -s monitor/tests`) |
+| **设置** | 1306 个设置,均有帮助 |
 | **语言** | 8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语) |
 | **CI 测试平台** | ubuntu, windows,Python 3.11, 3.13 |
 
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_zho.md`](monitor/docs/API_V1_zho.md): 只读 API v1 分步指南
 - [`monitor/docs/ASSISTANT_zho.md`](monitor/docs/ASSISTANT_zho.md): 助手：向您的 AI 提出的只读固定问题
 - [`monitor/docs/NOTIFICATIONS_zho.md`](monitor/docs/NOTIFICATIONS_zho.md): 通知与适配器约定
+
+- [`monitor/docs/SKILLS_zho.md`](monitor/docs/SKILLS_zho.md): 面向 AI 的两个技能、它们的构成与安装方法
+- [`monitor/docs/SCREENS_zho.md`](monitor/docs/SCREENS_zho.md): 尺寸、方向和多块屏幕
+- [`monitor/docs/LESSONS_zho.md`](monitor/docs/LESSONS_zho.md): 失败记录、经验库和推送前的简报
 - [`monitor/docs/AI_zho.md`](monitor/docs/AI_zho.md): AI 助手:提供方、安全与操作
 - [`monitor/docs/ANALYTICS_zho.md`](monitor/docs/ANALYTICS_zho.md): 分析、条件读取与连接丢失
 - [`monitor/docs/CONSOLE_TOOLS_zho.md`](monitor/docs/CONSOLE_TOOLS_zho.md): 工作流检查器与终端视图

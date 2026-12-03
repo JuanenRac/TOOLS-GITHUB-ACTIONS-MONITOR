@@ -9,7 +9,7 @@ Tutto in questa pagina è **spento finché non lo attivi** in *Impostazioni > Av
 
 ## Ascolto in rete
 
-Di default la pagina risponde solo su `127.0.0.1`. Con `listen.network` attivo (serve il riavvio) ascolta anche su `listen.host`: un indirizzo privato di questo computer, oppure `0.0.0.0` per tutte le interfacce. Un indirizzo pubblico viene rifiutato.
+Di default la pagina risponde solo su `127.0.0.1`. Con `listen.network` attivo (serve il riavvio) ascolta anche su `listen.host`: un indirizzo privato di questo computer (anche uno dell'intervallo `100.64.0.0/10` che gli assegna una VPN come Tailscale), oppure `0.0.0.0` per tutte le interfacce. Un indirizzo pubblico viene rifiutato.
 
 - **Ogni richiesta richiede il token di accesso** (cookie, intestazione `X-Monitor-Access` o `Authorization: Bearer`). Il token è il valore della variabile d'ambiente indicata in `listen.token_env` (16 caratteri o più); senza, a ogni avvio se ne crea uno casuale mostrato una volta nella console. Apri una volta l'indirizzo stampato lì: imposta il cookie e passa all'indirizzo pulito.
 - Il token monouso della pagina è forzato, la pagina mostra una barra rossa su ogni scheda finché la modalità è attiva, e le chiavi di `listen.*`, `github_token.*`, `act.*` e `github_actions.*` si cambiano solo dal computer stesso.

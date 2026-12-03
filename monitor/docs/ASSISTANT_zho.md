@@ -37,7 +37,7 @@
 
 ## 由人批准的提议
 
-AI 提议的每条命令（`ai.actions.enabled`）都标记为来自 AI，带有将要执行内容的指纹（SHA-256），并保留到过期，重启后依然保留。绝不会自行执行。批准是人的决定：第二人是谁由 `ai.actions.second_person` 决定：`other_user`（默认）要求提问者以外的用户（没有提问者姓名时需两个不同用户），因此只有一个用户时无法批准；`same_user_again` 允许同一人在 `ai.actions.second_wait_seconds` 之后再次确认（单人时两次都要输入指纹前八位）。只有管理员可以批准。一人即可拒绝。开启 `ai.assistant.can_propose`（默认关闭）后，聊天回答也可能成为提议。它们显示在告警页。
+AI 提议的每条命令（`ai.actions.enabled`）都标记为来自 AI，带有将要执行内容的指纹（SHA-256），并保留到过期，重启后依然保留。绝不会自行执行。批准是人的决定：第二人是谁由 `ai.actions.second_person` 决定：`auto`（默认）在只有一名管理员时输入指纹即可批准（与以往一致），有两名或以上时要求提问者以外的用户；`other_user` 始终要求提问者以外的用户（没有提问者姓名时需两个不同用户），因此只有一个用户时无法批准；`same_user_again` 允许同一人在 `ai.actions.second_wait_seconds` 之后再次确认（单人时两次都要输入指纹前八位）。只有管理员可以批准。一人即可拒绝。开启 `ai.assistant.can_propose`（默认关闭）后，聊天回答也可能成为提议。它们显示在告警页。
 
 ## 自由聊天
 

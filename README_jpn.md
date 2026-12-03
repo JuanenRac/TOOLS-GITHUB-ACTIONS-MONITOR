@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6779_passing-brightgreen.svg" alt="6779 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6889_passing-brightgreen.svg" alt="6889 tests (exact)">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -142,8 +142,8 @@
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テスト 6779 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
-| **設定** | 設定 1293 件、すべてヘルプ付き |
+| **テスト** | テスト 6889 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
+| **設定** | 設定 1306 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
 
@@ -381,6 +381,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_jpn.md`](monitor/docs/API_V1_jpn.md): 読み取り API v1 をステップごとに
 - [`monitor/docs/ASSISTANT_jpn.md`](monitor/docs/ASSISTANT_jpn.md): アシスタント: あなたの AI への読み取り専用の定型の質問
 - [`monitor/docs/NOTIFICATIONS_jpn.md`](monitor/docs/NOTIFICATIONS_jpn.md): 通知とアダプターの取り決め
+
+- [`monitor/docs/SKILLS_jpn.md`](monitor/docs/SKILLS_jpn.md): AI 向けの 2 つのスキル、その作り方とインストール方法
+- [`monitor/docs/SCREENS_jpn.md`](monitor/docs/SCREENS_jpn.md): サイズ、向き、複数の画面
+- [`monitor/docs/LESSONS_jpn.md`](monitor/docs/LESSONS_jpn.md): 失敗の記録、教訓ライブラリ、プッシュ前の要約
 - [`monitor/docs/AI_jpn.md`](monitor/docs/AI_jpn.md): AI アシスタント:プロバイダー、安全性、アクション
 - [`monitor/docs/ANALYTICS_jpn.md`](monitor/docs/ANALYTICS_jpn.md): 分析、条件付き読み取り、接続の喪失
 - [`monitor/docs/CONSOLE_TOOLS_jpn.md`](monitor/docs/CONSOLE_TOOLS_jpn.md): ワークフロー Lint とターミナル表示

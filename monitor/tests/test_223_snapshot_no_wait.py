@@ -15,6 +15,7 @@ import _testenv  # noqa: F401
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "src"))
+from github_actions_monitor.app import actions_monitor as am  # noqa: E402
 from github_actions_monitor.sentinels import sentinel_local as sl  # noqa: E402
 
 PAGE = (HERE / "assets" / "static" / "actions_monitor.html").read_text(encoding="utf-8")
@@ -90,6 +91,20 @@ class SnapshotDoesNotWait(unittest.TestCase):
         with mock.patch.object(sl.workspace, "has_workspace", return_value=False), mock.patch.object(sl.Sentinel, "_lint") as scan:
             self.assertIsNone(s._lint_view(list(REPOS)))
         scan.assert_not_called()
+
+    def test_the_views_that_read_the_snapshot_do_not_wait_for_the_scan(self):
+        """The panels, the health of the team and the alerts of the page all read the snapshot: none of them waits for a scan that is running."""
+        s, scan = sentinel(), SlowScan()
+        self.addCleanup(scan.release.set)
+        s.loading = ""
+        calls = {"panels": lambda: am.panel_list("en"), "health": lambda: am.health_views(), "red": lambda: am.actions_red_rows({})}
+        with mock.patch.object(sl.workspace, "has_workspace", return_value=True), mock.patch.object(sl.Sentinel, "_lint", lambda self, repos: scan(self, repos)),                 mock.patch.dict(am.SENTINEL, {"obj": s, "registry": None}), mock.patch.dict(am.LITE, {"on": False}):
+            for name, call in calls.items():
+                done = []
+                runner = threading.Thread(target=lambda c=call: done.append(c()), daemon=True)
+                runner.start()
+                runner.join(10)
+                self.assertTrue(done, f"{name} waited for the scan of the clones")
 
 
 class PageDoesNotWaitForEver(unittest.TestCase):
