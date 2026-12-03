@@ -181,6 +181,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Postura:** il registro di controllo di un'organizzazione molto attiva viene letto un'azione alla volta fino all'inizio della settimana invece di fermarsi a una pagina.
 - **Riquadro di download e traffico:** dice quando lo storico su questo computer non si può leggere, è danneggiato o ne è stata messa da parte una copia danneggiata, invece di sembrare vuoto.
 - **I plugin di terzi su Linux sono tenuti più stretti.** Un filtro sulle chiamate di sistema mantiene tutto ciò che un plugin avvia dentro il gruppo che termina con esso e, finché il monitor è limitato, rifiuta anche i socket che sono file; dove il filtro non si può impostare, un plugin limitato non viene eseguito.
+- **Un chiosco dava il nome di un repository privato da ogni route tranne quella dei dati della pagina:** i riquadri delle altre schede (sentinelle, flotta, postura, traffico, vista in tempo reale, avvisi) erano disegnati con il nome vero. Ora ogni lettura della pagina chiede come chiosco (`kiosk=1`) e la risposta di ogni route passa per un unico filtro che chiama un repository nascosto come fanno le schermate a parete (`private-N`, oppure `repo-N`) e lascia fuori i testi che dicono cosa contiene. Dalle risposte non si toglie nulla e nessuna richiesta viene rifiutata; una pagina che non chiede come chiosco, o con il profilo spento, non cambia.
+- **Un logo disegnato per una parete scura si perdeva su una schermata a parete chiara (e viceversa):** la schermata misura ora quanta parte del logo è troppo vicina al suo stesso colore e, dal 15 per cento, mette il logo su una piastra di tono opposto.
 
 ## [2.2.1]
 

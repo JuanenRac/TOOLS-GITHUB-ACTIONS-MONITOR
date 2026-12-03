@@ -1083,6 +1083,8 @@ if(QS.get("chrome")==="0")document.body.classList.add("kiosk");
   /* the type size is a percent of a window of 1080 px on its short side; with kiosk.scale_with_window (?fit=1) it grows with the window, so a 4K television looks like a Full HD one */
   const zoom=()=>{const f=fitOn?Math.max(.5,Math.min(window.innerWidth,window.innerHeight)/1080):1,hz=fitOn?(parseFloat(getComputedStyle(document.documentElement).zoom)||1):1,z=fitOn?Math.max(.5,Math.min(8,s/100*f/hz)):s/100;document.body.style.zoom=String(z);document.body.style.setProperty("--z",String(z))};      /* with fit the page already doubles its type on a big window (html zoom 1.25 or 1.6): that part is divided out so the total is what the setting asks for */
   zoom();document.body.classList.add("kiosk");if(fitOn)window.addEventListener("resize",zoom);
+  /* every read of the page asks as a kiosk, not only /api/data: the boxes of the other tabs are given the names the wall screens give (screens.show_repo_names) */
+  const kf=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("/api/")===0&&!/[?&]kiosk=/.test(u))u+=(u.indexOf("?")<0?"?":"&")+"kiosk=1";return kf.call(this,u,o)};
   if(sf>0){document.documentElement.style.setProperty("--safe",String(sf));document.body.classList.add("kiosk-safe")}
   if(QS.get("contrast")==="1"||(k.high_contrast===true&&QS.get("contrast")!=="0"))document.body.classList.add("kiosk-hc");
   /* the monitor was updated or restarted under this page: reload (screens.version_check_seconds, 0 = never; at least 30). Only a valid answer that differs from the first one reloads, so a server that does not answer never makes a loop */const every=Number(k.version_check_seconds)||0;if(every>=30){let base=null;const look=async()=>{try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||typeof j.version!=="string"||typeof j.started!=="number")return;if(base===null){base=j;return}if(j.version!==base.version||j.started!==base.started)location.reload()}catch(e){}};look();setInterval(look,every*1000)}})();
@@ -2544,7 +2546,8 @@ function quotaTabBox(){
   [["ui.qt_recommended",{"modes.auto_low":true,"network.etag":true}],["ui.qt_defaults",Object.assign({"central.source":"off","extra_reader.enabled":false,"github_app.enabled":false},QT_DEFAULTS)]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=T(k);b.addEventListener("click",()=>apply(v));bar.appendChild(b)});
   box.appendChild(bar);box.appendChild(out);return box;
 }
-async function cfgLoad(){try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
+async function cfgLoad(){if(document.body.classList.contains("kiosk"))return;      /* a kiosk shows no settings: /api/settings holds every repository the monitor watches, with the real names, and none of it may reach the page of a wall */
+  try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
 function cfgMsg(cls,t){const m=$("cfg-msg");m.className=cls;m.textContent=t}
 $("cfg-save").addEventListener("click",async()=>{
   const changes={};cfgDirty().forEach(k=>{changes[k]=CFG.cur[k]});if(!Object.keys(changes).length){cfgMsg("",T("ui.cfg_nochange"));return}

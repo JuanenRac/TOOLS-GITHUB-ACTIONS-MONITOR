@@ -181,6 +181,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Postura:** el registro de auditoría de una organización con mucha actividad se lee acción por acción hasta el principio de la semana en vez de detenerse en una página.
 - **Panel de descargas y tráfico:** dice cuándo el historial de este ordenador no se puede leer, está dañado o se apartó una copia dañada, en vez de verse vacío.
 - **Los plugins de terceros en Linux están más sujetos.** Un filtro de llamadas al sistema mantiene todo lo que un plugin arranca dentro del grupo que termina con él y, mientras el monitor está restringido, rechaza además los sockets que son ficheros; donde no se puede poner el filtro, un plugin restringido no se ejecuta.
+- **Un quiosco daba el nombre de un repositorio privado por todas las rutas menos la de los datos de la página:** los cuadros de las demás pestañas (centinelas, flota, postura, tráfico, la vista en tiempo real, alertas) se dibujaban con el nombre real. Ahora cada lectura de la página pregunta como quiosco (`kiosk=1`) y la respuesta de cada ruta pasa por un único filtro que llama a un repositorio oculto como lo hacen las pantallas de pared (`private-N`, o `repo-N`) y deja fuera los textos que dicen qué contiene. No se quita nada de las respuestas ni se rechaza ninguna petición; una página que no pregunta como quiosco, o con el perfil apagado, no cambia.
+- **Un logotipo dibujado para una pared oscura se perdía en una pantalla de pared clara (y al revés):** la pantalla mide ahora cuánto del logotipo se parece demasiado a su propio color y, a partir del 15 por ciento, lo pone sobre una placa del tono contrario.
 
 ## [2.2.1]
 

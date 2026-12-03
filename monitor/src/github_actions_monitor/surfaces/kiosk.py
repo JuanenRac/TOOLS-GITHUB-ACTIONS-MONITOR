@@ -10,6 +10,8 @@ import json
 import re
 from urllib.parse import parse_qs, urlencode
 
+from github_actions_monitor.security import viewer_privacy
+
 PRESETS = {"ops": ("now", "al", "charts"), "team": ("al", "team"), "release": ("now", "repos", "rep"), "quiet": ("al",)}
 SCALE_RANGE = (100, 400)
 ROTATE_RANGE = (5, 600)
@@ -106,3 +108,75 @@ def redact(picture, names):
     for old in sorted(swaps, key=len, reverse=True):
         text = re.sub(r"(?<![\w.-])" + re.escape(json.dumps(old)[1:-1]) + r"(?![\w.-])", lambda _m, new=swaps[old]: new, text)
     return text
+
+
+class Hider(viewer_privacy.Hider):
+    """What a kiosk page is given from EVERY route, not only from /api/data: the page of a kiosk asks for the boxes of its tabs (sentinels, fleet, posture, traffic, the live view, the streams) with
+    `kiosk=1` too, and each answer goes through this filter, the same one that stands between the handler and the socket for a viewer. It does not remove anything: a hidden repository keeps its place
+    and gets the name the wall screens give it (private-N, or repo-N), every other text that holds its name is renamed, the texts that tell what it holds are left out (HIDDEN_TEXT_KEYS), and a frame
+    of a stream is renamed, not dropped. `names` is a screens.Names; with no hidden repository the filter is not used."""
+
+    def __init__(self, names):
+        self.screen = names
+        aliases = {}
+        for repo in names.repos:
+            if names.hidden(repo):
+                aliases[repo] = names.name(repo)
+                short = repo.rsplit("/", 1)[-1]
+                if len(short) >= 3:
+                    aliases.setdefault(short, names.name(repo))
+        super().__init__(list(aliases))
+        self.alias_of = {name.lower(): alias for name, alias in aliases.items()}
+
+    def scrub_text(self, text):
+        if not self.pattern or not isinstance(text, str):
+            return text
+        return self.pattern.sub(lambda found: self.alias_of.get(found.group(1).lower(), found.group(1)), text)
+
+    def filter_json(self, raw):
+        try:
+            doc = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return self.filter_text(raw)
+        _blank(doc, self.screen)
+        return self.scrub_text(json.dumps(doc)).encode("utf-8")
+
+    def names_request(self, path):
+        return False      # a kiosk asks for what it shows: nothing is refused, only renamed
+
+    def frame(self, text):
+        return self.scrub_text(text)
+
+
+#: the routes that are left alone: the text the monitor writes itself (the help, the skills), where a repository whose short name is a common word must not rename it; the data of the page, which names
+#: the repositories itself (redact); and the ones a person edits the configuration with, which must never be given an alias to save back
+NOT_FILTERED = tuple("/api/" + name for name in ("help", "skills", "welcome", "data", "settings", "discovery", "auth", "github-token", "credential"))      # written apart so that the list of endpoints of the skills does not take them for routes
+
+
+def picture_with(data, configured=(), cached=(), private=()):
+    """The picture the filter reads its repositories from, closed on the side of privacy: the last picture of the monitor PLUS the repositories of the configuration, those of the run cache and the ones known to be
+    private. Before the first cycle has finished (a monitor that has just started, a wall that asks at once) the last picture is empty, and a filter built from an empty picture would hide nothing: a repository
+    that is not known to be public is hidden, as on the wall screens."""
+    data = dict(data) if isinstance(data, dict) else {}
+    repos = {r for r in (data.get("repos") or []) if isinstance(r, str) and r}
+    for group in (configured, cached, private):
+        repos.update(r for r in (group or ()) if isinstance(r, str) and r)
+    meta = dict(data.get("repo_meta") or {})
+    for name in private or ():
+        if isinstance(name, str) and name:
+            meta[name] = {**(meta.get(name) or {}), "private": True}
+    data["repos"] = sorted(repos)
+    data["repo_meta"] = meta
+    return data
+
+
+def hider(raw, path, data):
+    """The filter for a request that asks as a kiosk (`kiosk=1`, the profile on), or None: the request is not one of the data routes (`/api/...`), the profile is off, the address does not ask, or no
+    repository is hidden by `screens.show_repo_names`. `path` is the address with its query; `data` is the last picture of the monitor (its repositories and what is known of their visibility)."""
+    route, _, query = path.partition("?")
+    if not route.startswith("/api/") or route.startswith(NOT_FILTERED) or not asked(raw, query):
+        return None
+    from github_actions_monitor.app import screens
+    data = data if isinstance(data, dict) else {}
+    found = Hider(screens.Names(data.get("repos"), data.get("repo_meta"), screens.settings(raw)["show_repo_names"]))
+    return found if found else None
