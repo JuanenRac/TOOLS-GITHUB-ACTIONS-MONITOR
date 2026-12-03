@@ -38,7 +38,7 @@ def logo(letters):
 
 FOR_A_DARK_WALL = logo("#e2e8f0")
 FOR_A_LIGHT_WALL = logo("#0f172a")
-READ = 'new Promise(r=>setTimeout(()=>{const i=document.querySelector(".orglogo:not([hidden])");r(i?(i.complete&&i.naturalWidth>0?"plate="+(i.dataset.plate||""):"not loaded"):"no logo")},1500))'
+READ = ("new Promise(r=>{const t0=Date.now();(function tick(){const i=document.querySelector('.orglogo:not([hidden])');if(i&&i.complete&&i.naturalWidth>0){setTimeout(()=>r('plate='+(i.dataset.plate||'')),700);return}if(Date.now()-t0>25000){r(i?'not loaded':'no logo');return}setTimeout(tick,200)})()})")      # waits for the CONDITION (the logo is drawn), not for a fixed time: a slow runner draws it late
 
 
 class ThePageMeasuresTheLogo(unittest.TestCase):
