@@ -11,8 +11,8 @@ Mehrere Personen lesen denselben Monitor, jede mit Anmeldung und Rolle. Er ist s
 
 ## Erste Schritte
 
-- Mit eingeschaltetem `auth.enabled` ändert sich nichts, bis der erste Administrator existiert: Lege ihn auf dem Rechner an, der den Monitor ausführt (die Seite `/login` oder `python -m github_actions_monitor.security.auth_cli create-admin`). Im Netzwerkmodus startet der Monitor ohne ihn nicht.
-- Nutze im Netzwerk HTTPS oder ein VPN: Sonst liefen das Sitzungs-Cookie und die Passwörter im Klartext.
+- Mit eingeschaltetem `auth.enabled` ändert sich nichts, bis der erste Administrator existiert: Legen Sie ihn auf dem Rechner an, der den Monitor ausführt (die Seite `/login` oder `python -m github_actions_monitor.security.auth_cli create-admin`). Im Netzwerkmodus startet der Monitor ohne ihn nicht.
+- Nutzen Sie im Netzwerk HTTPS oder ein VPN: Sonst liefen das Sitzungs-Cookie und die Passwörter im Klartext.
 
 ## Rollen
 

@@ -43,7 +43,7 @@ Ein akzeptiertes Ereignis markiert nur das darin genannte Repository für eine A
 
 ## Abdeckung in der Zeit
 
-Die Live-Ansicht sagt, wie viel der Zeit die Ereignisse den Zustand abdecken: **durch Ereignisse abgedeckt** (das letzte Ereignis ist neuer als `savings.webhook_window_minutes`, standardmäßig 60 Minuten), **seit ... kein Ereignis** (älter: ein ruhiges Repository oder ein verlorener Tunnel) oder **warte auf das erste Ereignis**. Die Abfrage bleibt immer der Rückfall: Eine Lieferung, die nie ankam (Monitor aus, Tunnel unterbrochen), wird beim nächsten Lesen des Repositorys nachgeholt; Ereignisse senken also die Lesezugriffe, ersetzen sie aber nie. Dieselben Werte stehen in `GET /api/live-status` unter `coverage` und `secret_source` (`env`, `config` oder `none`; nie das Geheimnis).
+Die Live-Ansicht sagt, wie viel der Zeit die Ereignisse den Zustand abdecken: **durch Ereignisse abgedeckt** (das letzte Ereignis ist neuer als `savings.webhook_window_minutes`, standardmäßig 60 Minuten), **seit ... kein Ereignis** (älter: ein ruhiges Repository oder ein verlorener Tunnel) oder **warten Sie auf das erste Ereignis**. Die Abfrage bleibt immer der Rückfall: Eine Lieferung, die nie ankam (Monitor aus, Tunnel unterbrochen), wird beim nächsten Lesen des Repositorys nachgeholt; Ereignisse senken also die Lesezugriffe, ersetzen sie aber nie. Dieselben Werte stehen in `GET /api/live-status` unter `coverage` und `secret_source` (`env`, `config` oder `none`; nie das Geheimnis).
 
 ## Wenn es nicht funktioniert
 
@@ -52,7 +52,7 @@ Die Live-Ansicht sagt, wie viel der Zeit die Ereignisse den Zustand abdecken: **
 | `404` | Der Empfänger ist aus, oder das Geheimnis fehlt oder ist in der Umgebungsvariable kürzer als 32 Zeichen. |
 | `401` | Die Signatur stimmt nicht: auf beiden Seiten dasselbe Geheimnis und der Inhaltstyp `application/json`. |
 | `413` | Der Body ist größer als `webhook.max_body_kb` (standardmäßig 1 MiB). |
-| `503` | Die Warteschlange der Ereignisse ist voll: GitHub oder du sendet sie später erneut (`Retry-After`); die Zustellung wird nicht als Duplikat gemerkt. |
+| `503` | Die Warteschlange der Ereignisse ist voll: GitHub oder Sie sendet sie später erneut (`Retry-After`); die Zustellung wird nicht als Duplikat gemerkt. |
 | `400` | Keine gültige `X-GitHub-Delivery`-ID oder ein nicht verständlicher Inhalt. |
 | `202` | Angenommen und ignoriert: ein nicht beobachtetes Repository, ein Ereignis außerhalb der Liste, eine wiederholte Lieferung oder ein Repository über seinem Limit pro Minute. |
 | `429` | Eine Adresse hat mehr als 120 korrekt signierte Anfragen in einer Minute geschickt oder mehr als `webhook.max_bad_per_minute` (standardmäßig 120), deren Signatur nicht stimmt. |
@@ -81,8 +81,8 @@ GitHub kann einen Monitor zu Hause hinter einem Router nicht erreichen. Mit `web
 - `webhook.ws_targets` listet auf, was weitergeleitet wird: `owner/repo` für ein Repository oder `owner` für eine ganze Organisation (ein persönliches Konto braucht einen Eintrag je Repository, höchstens `webhook.ws_max_targets`). Standardmäßig leer: Allein den Transport zu ändern startet nichts. Der Empfänger muss aktiv sein (`webhook.enabled` und das gemeinsame Geheimnis) und der Monitor neu gestartet werden.
 - Es **schreibt in GitHub** (die temporären Hooks) und braucht ein Token, das Webhooks verwalten darf (`admin:repo_hook`, `admin:org_hook`). Mit einem Token, das das nicht darf, meldet der Zustand des Ziels `forbidden`, und es wird nur alle paar Minuten erneut versucht.
 - Die Zustellungen werden mit einem bei jedem Start erzeugten Geheimnis signiert, das im Speicher bleibt und `gh` auf der Kommandozeile übergeben wird; ein anderer Prozess desselben Benutzers auf diesem Rechner könnte es lesen, es erlaubt diesem Benutzer nur, Ereignisse an einen Empfänger auf diesem Rechner zu senden. Das gemeinsame Geheimnis selbst verlässt die Umgebung nie. GitHub signiert nicht jeden Frame des WebSockets einzeln: Die Verbindung wird durch das Token authentifiziert.
-- Ein beendeter Weiterleiter wird mit jeweils längerer Wartezeit neu gestartet (5 Sekunden bis 5 Minuten). Ein Hook nimmt einen Abonnenten an: Führe `gh webhook forward` nicht von Hand für dasselbe Ziel aus. Die Zustellungen dieses Transports erscheinen auf der Seite des Hooks in GitHub nicht als erneut sendbar, daher funktioniert die Wiederherstellung unten nur mit dem Transport `http`.
-- `webhook.ws_cleanup` (aus) löscht beim Start die Hooks, die in den angegebenen Zielen auf den Weiterleiter von GitHub zeigen, und räumt so auf, was ein Absturz hinterließ; es löscht Hooks, schalte es also nur ein, wenn keine andere Sitzung sie nutzt.
+- Ein beendeter Weiterleiter wird mit jeweils längerer Wartezeit neu gestartet (5 Sekunden bis 5 Minuten). Ein Hook nimmt einen Abonnenten an: Führen Sie `gh webhook forward` nicht von Hand für dasselbe Ziel aus. Die Zustellungen dieses Transports erscheinen auf der Seite des Hooks in GitHub nicht als erneut sendbar, daher funktioniert die Wiederherstellung unten nur mit dem Transport `http`.
+- `webhook.ws_cleanup` (aus) löscht beim Start die Hooks, die in den angegebenen Zielen auf den Weiterleiter von GitHub zeigen, und räumt so auf, was ein Absturz hinterließ; es löscht Hooks, schalten Sie es also nur ein, wenn keine andere Sitzung sie nutzt.
 - Der Zustand jedes Weiterleiters steht unter `forwarders` in `GET /api/live-status`.
 
 ## Zustellungen, die nie ankamen (standardmäßig aus)
@@ -96,7 +96,7 @@ Ein Monitor zu Hause ist nicht immer an: Der Rechner ist nachts aus, der Tunnel 
 
 ## Checkliste für die Live-Ansicht
 
-1. Lege ein Geheimnis mit mindestens 32 Zeichen in der Umgebungsvariable ab, die `webhook.secret_env` nennt, und schalte den Webhook ein.
-2. Leite den Port weiter (`gh webhook forward`) oder öffne einen Tunnel und trage dessen Adresse mit der Endung `/api/webhook` bei GitHub ein.
-3. Starte einen Workflow (oder pushe in ein beobachtetes Repository) und suche das Ereignis in `?view=live`. Der `ping` von GitHub beweist nur die Signatur: Er wird mit `200` beantwortet und nicht aufgelistet, und eine erneute Zustellung von GitHub wird als Wiederholung ignoriert.
-4. Beobachte das Kontingent in der Kopfzeile: Mit Webhooks genügt ein langsamerer Zyklus.
+1. Legen Sie ein Geheimnis mit mindestens 32 Zeichen in der Umgebungsvariable ab, die `webhook.secret_env` nennt, und schalten Sie den Webhook ein.
+2. Leite den Port weiter (`gh webhook forward`) oder öffnen Sie einen Tunnel und tragen Sie dessen Adresse mit der Endung `/api/webhook` bei GitHub ein.
+3. Starten Sie einen Workflow (oder pushe in ein beobachtetes Repository) und suche das Ereignis in `?view=live`. Der `ping` von GitHub beweist nur die Signatur: Er wird mit `200` beantwortet und nicht aufgelistet, und eine erneute Zustellung von GitHub wird als Wiederholung ignoriert.
+4. Beobachten Sie das Kontingent in der Kopfzeile: Mit Webhooks genügt ein langsamerer Zyklus.

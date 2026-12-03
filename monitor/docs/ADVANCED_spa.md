@@ -9,7 +9,7 @@ Todo lo de esta página está **apagado hasta que lo actives** en *Ajustes > Ava
 
 ## Escuchar en la red
 
-Por defecto la página responde solo en `127.0.0.1`. Con `listen.network` activado (requiere reinicio) también escucha en `listen.host`: una dirección privada de este equipo, o `0.0.0.0` para todas las interfaces. Una dirección pública se rechaza.
+Por defecto la página responde solo en `127.0.0.1`. Con `listen.network` activado (requiere reinicio) también escucha en `listen.host`: una dirección privada de este equipo (también una del rango `100.64.0.0/10` que le da una VPN como Tailscale), o `0.0.0.0` para todas las interfaces. Una dirección pública se rechaza.
 
 - **Cada petición necesita el token de acceso** (cookie, cabecera `X-Monitor-Access` o `Authorization: Bearer`). El token es el valor de la variable de entorno indicada en `listen.token_env` (16 caracteres o más); sin ella se crea un token aleatorio en cada arranque y se muestra una vez en la consola. Abre una vez la dirección que se imprime allí: guarda la cookie y pasa a la dirección limpia.
 - El token de un solo uso de la página queda forzado, la página muestra una barra roja en todas las pestañas mientras el modo esté activo, y las claves de `listen.*`, `github_token.*`, `act.*` y `github_actions.*` solo se pueden cambiar desde el propio equipo.
