@@ -18,6 +18,8 @@
 
 每份技能包都有一个简短的 `SKILL.md`(核心)和一个只在需要时才读取的 `references/` 文件夹，因此上下文很小的模型只需取核心：逐步场景(真正的红色、暂时的红色、配额不足、降级的监视器、重复的失败、新经验、无网络、多块屏幕)、自学习循环、提供商及其限制、安全(来自日志的提示注入、机密、最小权限、对 AI 所写内容的审计)，以及由代码生成的参考资料。
 
+手写部分还涵盖了人现在可以读取或开启的内容：`monitor_cli.py doctor` 的暴露结论和从外部访问监视器的设置(`listen.allowed_networks`、`listen.trusted_proxy`)、哨兵每张卡片的最后读取时间、进行中运行的实时视图、按提交计数的连续失败、队列饱和与目标被拒绝的通知、安全态势的新类型以及工作流检查器。外部技能包多了三份参考资料(`references/reading-the-data.md`、`references/lint-before-push.md` 和 `references/remote-access.md`)；内部技能包多了两份(`references/judging.md`，说明每条通知对回答意味着什么；`references/proposals.md`，说明它可以提出什么以及由谁批准)。
+
 ## 没有遗漏
 
 参考资料(`api.md`、`cli.md`、`settings.md`、`files.md`、`roles.md`、`tabs.md`)和 `skills/COVERAGE.md` 由 `python tools/make_skill_refs.py` 从代码中生成：每个端点及可调用它的最低角色、每个命令和选项、每个设置及其默认值、监视器写入的每个文件、每个角色和每个标签页。测试会从代码中读取同样的清单，若技能包中有未提及的内容就会失败，因此新的端点、命令、设置或文件不可能在未向 AI 说明的情况下出现(并且生成器会在写好说明之前停止)。
