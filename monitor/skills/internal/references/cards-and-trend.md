@@ -16,7 +16,7 @@ An alert carries the code of its signal, so reading the cards means reading the 
 - `sdel` (6): `release.unreleased_pending`, `release.tag_without_release`, `release.release_without_notes`, `release.version_mismatch`, `release.ecosystem_drift`, `release.assets_missing`.
 - `ssup` (5): `actions.supply.unpinned`, `actions.supply.mutable_ref`, `actions.supply.permissions_wide`, `actions.supply.permissions_missing`, `actions.supply.pr_target_checkout`.
 
-A signal GitHub cannot answer for (no access, SSO, allowance) is listed as unavailable: an empty card then does NOT mean clean. Say so when you report it.
+A signal GitHub cannot answer for (no access, SSO, allowance, a feature switched off in the repository) is listed as unavailable: an empty card then does NOT mean clean. Say so when you report it. Each card has the time of its last reading (`read_at`; a failed reading keeps the time of the last good one and does not look fresh): say how old a card is before you rely on it (`references/judging.md`).
 
 ## The daily trend
 

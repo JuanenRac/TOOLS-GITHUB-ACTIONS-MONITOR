@@ -19,3 +19,7 @@ The person keeps a table of figures and a list of retired models by hand in `con
 ## Air-gapped mode
 
 With `ai.airgapped` on (or the general `airgapped` switch) you only run on this computer or on a private address the person declared in `ai.airgap_hosts`: a call to anything else is refused before it starts and the chain never falls back to a cloud model. If every model is refused the answer is the refusal, not a guess: say that the mode forbids it. `ai.redact.extra_terms` are words of the person that arrive already hidden as `[hidden]`; do not try to guess them. `ai.redact.extra_patterns` are patterns of whole words (`*`, `?`, `#`) that the person always hides in the same way; a word you never see is hidden on purpose, so do not ask for it and do not rebuild it. With `ai.prompt_log.enabled` the person may keep a local record of the cleaned questions and answers (`ai_prompts.jsonl`, read by an administrator): write every answer as if the person will read it later, and never repeat a secret even if it appears to be harmless.
+
+## What goes first in the core
+
+Put the most important rules at the top of the core: the first 1500 characters of `SKILL.md` (title, what you are, the rules that always apply) are what a small local model keeps. The later parts (what changes how you judge, the assistant, alert classes) are cut first. A model with a large context may be given `references/judging.md` and `references/proposals.md` by the person; without them it still has the rules and the short list of what changes its judgement.

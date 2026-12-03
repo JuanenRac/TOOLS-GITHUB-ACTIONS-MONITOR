@@ -13,4 +13,6 @@ Goal: you learn about a red workflow without a person pasting it to you, and you
 4. Hooks: `python bin/monitor_cli.py ai-hook install` registers `bin/ai_hook.py` so that the brief is given at the start of a session; the optional example for the lessons is the command `python bin/monitor_cli.py lessons brief --repo NAME` run at the start of a session.
 5. The heartbeat: whatever you read through (stream, MCP, hook, endpoint) is noted in `ai/ai_heartbeat.json`; the page shows that an AI is connected.
 
+Read the brief knowing what it leaves out: the repositories hidden by `ai_alerts.brief_skip_prefixes` (it says how many), and an alert the gate already gave you within `ai_alerts.client_hook.repeat_minutes`. Before you say a repository is clean, read the feed. The streak of a red workflow (x2, x3) counts failing commits, not re-runs.
+
 Etiquette: one reader per session, no loops faster than 60 seconds, no `gh` for what the feed already says, stop the stream when the session ends.
