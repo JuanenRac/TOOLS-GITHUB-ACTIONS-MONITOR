@@ -5749,6 +5749,7 @@
  "ui.pair_page_title": "Dieses Gerät koppeln",
  "ui.pair_page_text": "Damit erhält dieses Gerät einen eigenen Zugang zum Monitor.",
  "ui.pair_page_button": "Dieses Gerät koppeln",
+ "ui.pair_page_app": "In der Android-App öffnen",
  "ui.pair_qr_alt": "QR-Code zum Koppeln eines Handys",
  "ui.pal_title": "Palette",
  "ui.pal_ph": "Tab, Repository oder Aktion suchen",

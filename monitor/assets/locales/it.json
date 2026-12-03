@@ -5749,6 +5749,7 @@
  "ui.pair_page_title": "Abbina questo dispositivo",
  "ui.pair_page_text": "Questo dà al dispositivo un accesso proprio al monitor.",
  "ui.pair_page_button": "Abbina questo dispositivo",
+ "ui.pair_page_app": "Apri nell'app Android",
  "ui.pair_qr_alt": "Codice QR per abbinare un telefono",
  "ui.pal_title": "Tavolozza",
  "ui.pal_ph": "Cerca una scheda, un repository o un'azione",

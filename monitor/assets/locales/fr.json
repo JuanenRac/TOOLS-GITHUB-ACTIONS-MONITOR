@@ -5749,6 +5749,7 @@
  "ui.pair_page_title": "Appairer cet appareil",
  "ui.pair_page_text": "Cet appareil recevra son propre accès au moniteur.",
  "ui.pair_page_button": "Appairer cet appareil",
+ "ui.pair_page_app": "Ouvrir dans l'application Android",
  "ui.pair_qr_alt": "Code QR pour appairer un téléphone",
  "ui.pal_title": "Palette",
  "ui.pal_ph": "Chercher un onglet, un dépôt ou une action",

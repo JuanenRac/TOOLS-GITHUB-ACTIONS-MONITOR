@@ -5749,6 +5749,7 @@
  "ui.pair_page_title": "Emparejar este dispositivo",
  "ui.pair_page_text": "Esto da a este dispositivo un acceso propio al monitor.",
  "ui.pair_page_button": "Emparejar este dispositivo",
+ "ui.pair_page_app": "Abrir en la app de Android",
  "ui.pair_qr_alt": "Código QR para emparejar un móvil",
  "ui.pal_title": "Paleta",
  "ui.pal_ph": "Busca una pestaña, un repositorio o una acción",
