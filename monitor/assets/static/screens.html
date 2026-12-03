@@ -340,7 +340,7 @@ function logoPaint(kind){
   document.querySelectorAll(".orglogo").forEach(e=>{e.hidden=true});
   if(!LG||!LG.show||!LG.show[kind])return;
   const img=$(LG_IDS[LG.corner]||"lg-tr");if(!img)return;
-  if(!img.getAttribute("src")){img.addEventListener("error",()=>{img.hidden=true});img.addEventListener("load",()=>logoPlate(img));img.setAttribute("src",LG.url)}
+  if(!img.getAttribute("src")){img.addEventListener("error",()=>{img.hidden=true;const n=(+img.dataset.tries||0)+1;if(n<=2){img.dataset.tries=n;setTimeout(()=>{img.setAttribute("src",LG.url+"&r="+n);img.hidden=false},1500*n)}});      /* a first request that fails (the monitor still starting) is asked again, twice at most, before the logo stays hidden */img.addEventListener("load",()=>logoPlate(img));img.setAttribute("src",LG.url)}
   else if(img.complete)logoPlate(img);
   img.style.setProperty("--lw",LG.max_width);img.style.setProperty("--lh",LG.max_height);img.hidden=false;
 }
