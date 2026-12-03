@@ -86,6 +86,7 @@ Senza comando si apre la pagina. I comandi rispondono una volta (aggiungi `--jso
 | `--adopt-new-defaults` | sposta al nuovo valore anche le impostazioni che hanno ancora il vecchio |
 | `--start` | avviare poi il monitor e verificarlo |
 | `--handover` | il monitor che ha avviato questo processo si ferma da solo: aspettarlo, applicare, riavviarlo (se l'avvio fallisce, torna la versione precedente) |
+| `--systemd-unit` | il servizio UTENTE di systemd che esegue il monitor (`systemctl --user`): viene fermato prima di applicare e avviato dopo, invece di avviare direttamente il monitor. Mai con sudo; un servizio di sistema non viene toccato |
 | `--status-file` | scrive l'avanzamento in questo file JSON (lo legge il menu Aggiornamenti) |
 | `--edition` | complete o lite, se non si può dedurre |
 | `--allow-downgrade` | consentire una versione inferiore |

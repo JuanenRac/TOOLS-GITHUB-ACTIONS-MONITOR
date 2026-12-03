@@ -79,7 +79,7 @@ Jede Zeile der Warteschlange hat ein `trust`: `verified` (Signatur gegen den öf
 
 ## Im Netzwerkmodus
 
-`/metrics` und `dashboard.json` listen deine Repositories und ihren Zustand auf: Es sind keine öffentlichen Seiten. Bei aktivem Netzwerkmodus brauchen sie das Zugriffstoken wie jeder andere Endpunkt; schalte `outputs.prometheus.enabled` / `outputs.dashboard.enabled` aus, wenn dieses Inventar gar nicht erreichbar sein soll.
+`/metrics` und `dashboard.json` listen Ihre Repositories und ihren Zustand auf: Es sind keine öffentlichen Seiten. Bei aktivem Netzwerkmodus brauchen sie das Zugriffstoken wie jeder andere Endpunkt; schalten Sie `outputs.prometheus.enabled` / `outputs.dashboard.enabled` aus, wenn dieses Inventar gar nicht erreichbar sein soll.
 
 ## Bericht eines Tabs speichern und drucken
 
@@ -126,9 +126,9 @@ Mit eingeschaltetem `outputs.prometheus.histograms` (und einem Webhook, der Job-
 `docs/grafana/` enthält neben den beiden Dashboards ein Paket zum Kopieren und Anpassen:
 
 - `ghamon_alert_rules.yml`: Regeln für Prometheus (auch vmalert) mit ihrem PromQL: ein Monitor, der nicht antwortet, rote Workflows und Serien, Kontingent und Abrechnung kurz vor dem Ende, ein langsamer oder stehender Zyklus, Repositories im Schutzkreis, zu lange wartende Lesevorgänge, Jobs, die auf einen Runner warten (`histogram_quantile(0.95, sum by (le, label) (rate(ghamon_job_wait_seconds_bucket[30m])))`), Runner offline und Nachfrage ohne freien Runner.
-- `alertmanager.example.yml`: Routen nach Schweregrad zu drei Empfängern (ein Standard-Webhook, Grafana OnCall und n8n). Alle Adressen sind `https://example.invalid/...`: nichts wird gesendet, bis du deine einträgst, und kein Geheimnis gehört in die Datei.
-- `n8n_ghamon_alerts.json`: ein n8n-Ablauf, der den Alertmanager-Webhook empfängt und je Alarm eine Nachricht schreibt; sein letzter Knoten tut nichts, bis du dort deinen Chat-, Mail- oder Ticket-Knoten einsetzt.
-- `prometheus.example.yml` und `docker-compose.observability.yml` starten Prometheus, Alertmanager und Grafana auf dem Rechner des Monitors, um das Paket auszuprobieren (die Container teilen das Netz des Hosts, die Ports liegen auf `127.0.0.1` und das Grafana-Passwort kommt aus deiner Shell, nie aus der Datei).
+- `alertmanager.example.yml`: Routen nach Schweregrad zu drei Empfängern (ein Standard-Webhook, Grafana OnCall und n8n). Alle Adressen sind `https://example.invalid/...`: nichts wird gesendet, bis Sie Ihre eintragen, und kein Geheimnis gehört in die Datei.
+- `n8n_ghamon_alerts.json`: ein n8n-Ablauf, der den Alertmanager-Webhook empfängt und je Alarm eine Nachricht schreibt; sein letzter Knoten tut nichts, bis Sie dort Ihren Chat-, Mail- oder Ticket-Knoten einsetzt.
+- `prometheus.example.yml` und `docker-compose.observability.yml` starten Prometheus, Alertmanager und Grafana auf dem Rechner des Monitors, um das Paket auszuprobieren (die Container teilen das Netz des Hosts, die Ports liegen auf `127.0.0.1` und das Grafana-Passwort kommt aus Ihrer Shell, nie aus der Datei).
 ## Wohin der Monitor ruft, und Ereignisse an ein SIEM
 
 - **Tabelle der Netzwerkziele**: `monitor_cli.py doctor --egress` (auch mit `--json`) listet jeden Host, den die AKTUELLE Konfiguration aufrufen kann, wozu er dient, die Einstellung, die ihn zum Ziel macht, und was bei einer Sperre ausfällt: `api.github.com`, `github.com`, `objects.githubusercontent.com` und `release-assets.githubusercontent.com` (Updates), `raw.githubusercontent.com` (`lint.anonymous_public`), ntfy, Telegram, die Chat-Webhooks, der gewählte KI-Anbieter, der OTLP-Collector und die SIEM-Senken. Mit `airgapped` ist nichts in Verwendung. Ein Test hält die Tabelle gleich den vom Code genannten Hosts.

@@ -86,6 +86,7 @@
 | `--adopt-new-defaults` | 同时把仍为旧默认值的设置改为新默认值 |
 | `--start` | 之后启动监视器并检查 |
 | `--handover` | 启动此进程的监视器会自行停止：等待它、应用更新、再启动它（启动失败则恢复之前的版本） |
+| `--systemd-unit` | 运行监视器的 systemd 用户服务（`systemctl --user`）：应用前停止、应用后启动，而不是直接启动监视器。从不使用 sudo；系统服务不会被触碰 |
 | `--status-file` | 把进度写入此 JSON 文件（“更新”菜单会读取它） |
 | `--edition` | complete 或 lite，无法推断时使用 |
 | `--allow-downgrade` | 允许较低版本 |

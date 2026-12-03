@@ -23,7 +23,7 @@ Nada é escrito a menos que `github_actions.enabled` esteja ativo, a ação este
 
 ## A única ação automática
 
-`teamwork.auto_rerun` (desligado) repete uma vez os trabalhos falhados de uma execução que não arrancou ou expirou, com as mesmas verificações. Nunca uma segunda vez; se voltar a falhar é gerado um alerta.
+`teamwork.auto_rerun` (desligado) repete uma vez os trabalhos falhados de uma execução que não arrancou ou expirou, com as mesmas verificações (não faz nada enquanto as ações estiverem desligadas ou `rerun_failed` não for permitido). Nunca uma segunda vez; se voltar a falhar é gerado um alerta.
 
 ## Manter vivo um agendamento
 
