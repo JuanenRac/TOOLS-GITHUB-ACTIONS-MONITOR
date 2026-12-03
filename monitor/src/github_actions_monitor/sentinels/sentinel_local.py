@@ -84,7 +84,7 @@ SCHEDULE_DISABLE_DAYS = 60      # GitHub switches the scheduled workflows of a P
 DEFAULTS = {
     "audit_files": dict(DEFAULT_AUDIT_FILES),
     "enabled": True, "refresh_seconds": 900, "alerts_hot_seconds": 900, "alerts_cold_seconds": 3600,
-    "hygiene_seconds": 21600, "hygiene_flawed_seconds": 1800, "max_calls_per_tick": 70, "budget_per_hour": 600, "workers": 8, "deadline_s": 30,
+    "hygiene_seconds": 21600, "hygiene_flawed_seconds": 1800, "recheck_on_change": True, "recheck_min_seconds": 120, "max_calls_per_tick": 70, "budget_per_hour": 600, "workers": 8, "deadline_s": 30,
     "trend_green_pct": 90, "trend_health": 70, "trend_quota_pct": 80,      # the lines of the daily trend: share of green workflows and health below which the line is crossed, share of the API quota above which it is
     "candidate_days": 2.0, "schedule_countdown_after_days": 45, "pending_sign_hours": 24, "notify_command": [], "candidate_min_entries": 5, "stale_pr_days": 7, "hot_hours": 3,
     "required_files": [["README.md"], ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-APACHE", "LICENSE-MIT", "COPYING"], ["CHANGELOG.md"], ["SECURITY.md"]],
@@ -132,6 +132,23 @@ def perms_flawed(perms):
     return p.get("sha_pinning_required") is False or bool(p.get("wf_disabled") or p.get("wf_manual"))
 
 
+def read_iso(entry):
+    """When a repository was last READ well (UTC ISO), from a stored reading of the alerts or of the settings; None when it never was. A reading that failed keeps the time of the one before it."""
+    at = (entry or {}).get("read_at") or (entry or {}).get("at")
+    if not isinstance(at, (int, float)) or isinstance(at, bool) or at <= 0:
+        return None
+    return datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def changed_since_read(info, entry, now, min_gap):
+    """True when the repository was pushed AFTER its last good reading and the last try is at least `min_gap` seconds old: what a person fixed shows up in the next turn, not at the end of a timer."""
+    pushed = parse_time((info or {}).get("pushed"))
+    read, tried = (entry or {}).get("read_at") or (entry or {}).get("at"), (entry or {}).get("at")
+    if pushed is None or not isinstance(read, (int, float)) or not isinstance(tried, (int, float)):
+        return False
+    return pushed.timestamp() > read and now - tried >= min_gap
+
+
 def sentinel_config(config):
     merged = dict(DEFAULTS)
     value = (config or {}).get("sentinel")
@@ -146,6 +163,11 @@ def sentinel_config(config):
     flawed = merged.get("hygiene_flawed_seconds")
     if not isinstance(flawed, int) or isinstance(flawed, bool) or not 0 <= flawed <= 604800:
         merged["hygiene_flawed_seconds"] = DEFAULTS["hygiene_flawed_seconds"]      # 0 = the same time for every repository
+    if not isinstance(merged.get("recheck_on_change"), bool):
+        merged["recheck_on_change"] = DEFAULTS["recheck_on_change"]      # read again at once the repository that has a finding and was pushed after its last reading
+    gap = merged.get("recheck_min_seconds")
+    if not isinstance(gap, int) or isinstance(gap, bool) or not 30 <= gap <= 86400:
+        merged["recheck_min_seconds"] = DEFAULTS["recheck_min_seconds"]      # never twice in less than this: a push after push does not spend the quota
     merged["surface"] = surface.settings(config)   # merged key by key: a partial block keeps the defaults of the rest
     merged["hygiene"] = hygiene_settings(config)
     merged["readiness"] = readiness.settings(config)
@@ -986,7 +1008,7 @@ def compute_snapshot(inp):
     rows = []
     for repo, t in sorted(totals.items()):
         if any(t[k] for k in ("codeql", "dependabot", "secret")):
-            rows.append({"repo": repo, **t})
+            rows.append({"repo": repo, **t, "read_at": read_iso(alerts.get(repo))})
     sev_high = lambda sev: sev.get("critical", 0) + sev.get("high", 0)  # noqa: E731
     codeql_list = []
     for repo, a in alerts.items():
@@ -1044,7 +1066,7 @@ def compute_snapshot(inp):
             countdown = None      # the check of the scheduled workflows is left out: its countdown too
         if countdown and any(code == "schedule" for code, _text in probs) and countdown["days_left"] == 0:
             countdown = None      # already switched off and already said
-        hyg_rows.append({"repo": repo, "problems": [{"code": c, "text": t} for c, t in probs], "unknown": [{"code": c, "text": t} for c, t in unk], "checked": bool(p),
+        hyg_rows.append({"repo": repo, "problems": [{"code": c, "text": t} for c, t in probs], "unknown": [{"code": c, "text": t} for c, t in unk], "checked": bool(p), "read_at": read_iso(p),
                          "protection": protection_source((p or {}).get("branch_rules")), **({"info": [countdown]} if countdown else {})})
     mins = minutes(runs_by_repo, now, caps)
     errors = [{"section": k, "message": v["message"], "at": v["at"]} for k, v in sorted(inp["errors"].items())]
@@ -1460,6 +1482,10 @@ class Sentinel:
         pushed = parse_time(info.get("pushed"))
         return bool(pushed and (datetime.now(timezone.utc) - pushed).total_seconds() < self.cfg["hot_hours"] * 3600)
 
+    def _has_finding(self, repo):
+        a = self.alerts.get(repo) or {}
+        return bool(a.get("codeql") or a.get("secret"))
+
     def _alerts_due(self):
         now, due = time.time(), []
         for repo in self.repo_info:
@@ -1468,10 +1494,13 @@ class Sentinel:
                 due.append((0, repo))
             elif now - at > (self.cfg["alerts_hot_seconds"] if self._hot(repo) else self.cfg["alerts_cold_seconds"]):
                 due.append((at, repo))
+            elif self.cfg["recheck_on_change"] and self._has_finding(repo) and changed_since_read(self.repo_info.get(repo), self.alerts.get(repo), now, self.cfg["recheck_min_seconds"]):
+                due.append((at, repo))      # a push after the last reading of a repository with an alert: it may be the fix
         return [r for _, r in sorted(due)]
 
     def _fetch_alerts(self, repo):
-        res = {"at": time.time(), "codeql": [], "secret": 0, "note": ""}
+        res, old = {"at": time.time(), "codeql": [], "secret": 0, "note": ""}, (self.alerts.get(repo) or {})
+        failed = False
         try:
             res["codeql"] = [slim_alert(a) for a in (self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/code-scanning/alerts?state=open&per_page=100", retries=1) or [])]
         except Exception as error:
@@ -1481,22 +1510,30 @@ class Sentinel:
             elif any(k in text for k in ("not enabled", "advanced security", "404", "403")):
                 res["codeql"], res["note"] = None, "codeql_off"
             else:
-                res["codeql"], res["note"] = (self.alerts.get(repo) or {}).get("codeql"), "error: " + str(error)[:80]
+                res["codeql"], res["note"], failed = old.get("codeql"), "error: " + str(error)[:80], True
         try:
             res["secret"] = len(self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/secret-scanning/alerts?state=open&per_page=100", retries=1) or [])
         except Exception:
-            res["secret"] = (self.alerts.get(repo) or {}).get("secret")
+            res["secret"], failed = old.get("secret"), True
+        if failed:      # what is shown is the old figure: it keeps the time of the reading that gave it (it never looks fresh) and the repository is asked again in five minutes
+            res["read_at"] = old.get("read_at") or old.get("at")
+            interval = self.cfg["alerts_hot_seconds"] if self._hot(repo) else self.cfg["alerts_cold_seconds"]
+            res["at"] = res["at"] - max(0, interval - 300)
+        else:
+            res["read_at"] = res["at"]
         return repo, res
 
     def _perms_due(self):
         now = time.time()
         flawed = self.cfg.get("hygiene_flawed_seconds") or self.cfg["hygiene_seconds"]      # a repository with a finding is read again sooner: the fix shows up in minutes, not hours
-        due = [r for r in self.repo_info if now - (self.perms.get(r) or {}).get("at", 0) > (flawed if perms_flawed(self.perms.get(r)) else self.cfg["hygiene_seconds"])]
+        due = [r for r in self.repo_info if now - (self.perms.get(r) or {}).get("at", 0) > (flawed if perms_flawed(self.perms.get(r)) else self.cfg["hygiene_seconds"])
+               or (self.cfg["recheck_on_change"] and perms_flawed(self.perms.get(r)) and changed_since_read(self.repo_info.get(r), self.perms.get(r), now, self.cfg["recheck_min_seconds"]))]
         return sorted(due, key=lambda r: (self.perms.get(r) or {}).get("at", 0))      # the ones never read first, then the oldest: a repository that fails does not keep its place at the head of the batch
 
     def _fetch_perms(self, repo):
         owner = toolconfig.github_owner()
         res = {"at": time.time()}
+        res["read_at"] = res["at"]
         try:
             try:
                 p = self._gh("api", f"repos/{owner}/{repo}/actions/permissions", retries=1) or {}
@@ -1526,7 +1563,9 @@ class Sentinel:
             if hyg["community_fallback"]:
                 res["community"] = self._fetch_community(owner, repo)
         except Exception as error:
-            res = {**(self.perms.get(repo) or {}), "at": time.time() - self.cfg["hygiene_seconds"] + 600, "error": str(error)[:80]}      # asked again in ten minutes, after the ones never read
+            before = self.perms.get(repo) or {}
+            interval = (self.cfg.get("hygiene_flawed_seconds") or self.cfg["hygiene_seconds"]) if perms_flawed(before) else self.cfg["hygiene_seconds"]      # the timer this repository runs on
+            res = {**before, "at": time.time() - max(0, interval - 600), "read_at": before.get("read_at") or before.get("at"), "error": str(error)[:80]}      # asked again in ten minutes, after the ones never read
         return repo, res
 
     def _fetch_branch_rules(self, owner, repo, branch):
