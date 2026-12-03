@@ -34,7 +34,7 @@ NOTES = {
     "/api/devices": ("GET", "the devices paired with a QR code and whether pairing is on (this computer only; empty while `pairing.enabled` is off)"),
     "/api/devices/revoke": ("POST", "take one paired device away ({id}); its token stops working at once (this computer only)"),
     "/api/pair": ("GET,POST", "prefix of the pairing of a phone (see the routes below)"),
-    "/api/pair/redeem": ("POST", "a phone spends the one-use pairing code ({code}) and gets its own access cookie (the code is its proof; needs `pairing.enabled` and the network mode)"),
+    "/api/pair/redeem": ("POST", "a phone spends the one-use pairing code ({code}) and gets its own access cookie, and with `client: api` the token of the device in the answer (the code is its proof; needs `pairing.enabled` and the network mode)"),
     "/api/pair/start": ("POST", "open a one-use pairing code and answer its address and QR code (this computer only; needs `pairing.enabled` and the network mode)"),
     "/api/pair/status": ("GET", "the same answer as /api/devices (this computer only)"),
     "/api/about": ("GET", "version, edition, folders, health and a text to paste in a support request"),
