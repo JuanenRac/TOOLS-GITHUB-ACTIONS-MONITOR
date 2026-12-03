@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.3",
  "previous": "2.2.1",
- "digest": "78613e8a71d1ee2942b14ba7bc4a72da0b4cbeec202f33e9ed9780c38e5d06b7",
+ "digest": "adf1ca4b6045d80fc53bd466b024083044fadf56ddd75b17806c46618200d4ea",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -1684,6 +1684,18 @@
      0,
      604800
     ]
+   },
+   {
+    "key": "sentinel.recheck_min_seconds",
+    "kind": "int",
+    "bounds": [
+     30,
+     86400
+    ]
+   },
+   {
+    "key": "sentinel.recheck_on_change",
+    "kind": "bool"
    },
    {
     "key": "sentinels.security.signals.code_scanning.by_tool",

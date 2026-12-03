@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **L'heure de la dernière lecture est sur les cartes et une correction se voit plus tôt** (A3 et A6 de la sentinelle affichent `lu HH:MM` ; la réponse des panneaux porte `read_at`) : une lecture qui a échoué garde l'heure de la bonne qui la précède, ne paraît plus récente et est retentée au bout de cinq minutes ; un dépôt avec une alerte ouverte ou un réglage à corriger qui a reçu un push après sa dernière lecture est relu au tour suivant (`sentinel.recheck_on_change`, activé ; au moins `sentinel.recheck_min_seconds`, 120 secondes d'écart).
 - **La série d'un workflow rouge compte les commits en échec, pas les exécutions** (`ci.streak_by_commit`, activé) : le nombre après un workflow rouge (x2, x3) compte les commits différents qui ont échoué d'affilée ; relancer le même commit n'ajoute rien et une exécution lancée à la main n'est pas comptée (l'alerte dit combien ont été laissées de côté).
 
 - **Le résumé peut laisser de côté des dépôts** (`ai_alerts.brief_skip_prefixes`, vide) : les dépôts dont le nom commence par l'un des mots sont exclus du résumé des alertes, qui dit combien ; le journal et la page les gardent tous. La porte des clients d'IA ne remet pas les mêmes alertes à chaque message (`ai_alerts.client_hook.repeat_minutes`, 30 ; 0 = toujours).

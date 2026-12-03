@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **La hora de la última lectura está en las tarjetas y un arreglo se ve antes** (A3 y A6 del Centinela muestran `leído HH:MM`; la respuesta de los paneles lleva `read_at`): una lectura que falló conserva la hora de la buena anterior, ya no parece reciente y se reintenta a los cinco minutos; un repositorio con una alerta abierta o un ajuste por arreglar que recibió un push después de su última lectura se lee de nuevo en el turno siguiente (`sentinel.recheck_on_change`, activo; con al menos `sentinel.recheck_min_seconds`, 120 segundos de distancia).
 - **La racha de un workflow en rojo cuenta commits que fallan, no ejecuciones** (`ci.streak_by_commit`, activado): el número tras un workflow en rojo (x2, x3) cuenta los commits distintos que fallaron seguidos; repetir la ejecución del mismo commit no suma y una ejecución lanzada a mano no se cuenta (la alerta dice cuántas quedaron fuera).
 
 - **El resumen puede dejar fuera repositorios** (`ai_alerts.brief_skip_prefixes`, vacío): los repositorios cuyo nombre empieza por alguna de las palabras quedan fuera del resumen de alertas, que dice cuántos dejó fuera; el registro y la página los conservan todos. La puerta de los clientes de IA no entrega las mismas alertas otra vez en cada mensaje (`ai_alerts.client_hook.repeat_minutes`, 30; 0 = siempre).

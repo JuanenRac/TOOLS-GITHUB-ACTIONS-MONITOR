@@ -1054,6 +1054,8 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sentinel.readiness.pins.refresh_seconds` | `-` | readiness | Pins reading |
 | `sentinel.readiness.pins.sources` | `-` | readiness | Pin sources |
 | `sentinel.readiness.warn_below` | `-` | readiness | Warn below this score |
+| `sentinel.recheck_min_seconds` | `-` | sentinel | Least time between two readings of the same repository |
+| `sentinel.recheck_on_change` | `-` | sentinel | Read again at once after a push |
 | `sentinel.refresh_seconds` | `-` | sentinel | Sentinel cycle |
 | `sentinel.require_verified_signature` (secure) | `-` | sentinel | Verified signature |
 | `sentinel.required_files` | `-` | sentinel | Required files |
