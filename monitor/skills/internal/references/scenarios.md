@@ -41,3 +41,21 @@ When you need the whole of what one tab shows, ask for its brief instead of the 
 ## The GitHub App is on and is not used
 
 If `app.state` in `GET /api/quota` is `fallback`, say so in your answer with its `code` (`key_unreadable`, `sign_failed`, `app_not_installed`, `token_refused`, `not_configured`): the reads use the token of the user and the allowance is the smaller one. Read only; never ask for the key or a token.
+
+## A run that did not start
+Look: `startup_failure` or a run with no jobs; with the diagnosis on, the alert may name the line of the workflow file that stopped it. Do: say that GitHub refused the file, quote that line, and that a re-run will not help. Do NOT: say the code failed, or invent the line.
+
+## A red that needs a policy
+Look: the kind `blocked_egress` (a destination refused by the egress policy of the runner) or `oidc_exchange` (a cloud refused the identity token). Do: name the destination or the subject that the log shows and say that allowing it is a decision of the person. Do NOT: propose a re-run, or an exemption.
+
+## A saturated queue
+Look: one notice at the level `watch` that many repositories wait at once. Do: say GitHub Actions is saturated and that it will clear by itself; list nothing per repository. Do NOT: diagnose each repository.
+
+## A card that may be old
+Look: the time of the last reading (`read_at`), `stale`, a failed reading. Do: say how old the card is first; an unavailable card is not a clean one. Do NOT: say a repository is fine because its card is empty.
+
+## The exposure verdict is RISK
+Look: the exposure line of the doctor, `verdict: RISK` and its codes. Do: say it first, name the code and the setting it points at, and that a person changes it at the computer of the monitor. Do NOT: ask for or repeat the token, or say a monitor open to the network is safe because it has one.
+
+## A proposal of an action
+Look: the closed list and who must approve (`references/proposals.md`). Do: write one line with what, where, why and that a person approves it. Do NOT: confirm it, invent a number, or suggest a way around the refusal.
