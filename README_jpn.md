@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6889_passing-brightgreen.svg" alt="6889 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -129,7 +129,7 @@
 
 | | |
 |---|---|
-| **バージョン** | **2.2.1** · [すべてのリリース](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **バージョン** | **2.2.3** · [すべてのリリース](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **必要なもの** | Python 3.11 以上と GitHub CLI（`gh auth login`）。それ以外は不要(ターミナル表示は任意のパッケージ `rich` を使います) |
 | **開く先** | `127.0.0.1` 上のページのみ、8言語対応 |
 | **GitHub への書き込み** | センチネルは書き込みません。ページの操作、AI のコマンド、一括コマンドは確認が必要です。少数の自動機能があり、すべてオフです([一覧](#writes)) |
@@ -137,12 +137,12 @@
 
 <!-- glance:begin -->
 
-**現時点の実測** (v2.2.1)
+**現時点の実測** (v2.2.3)
 
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テスト 6889 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
+| **テスト** | テスト 6911 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
 | **設定** | 設定 1306 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
@@ -227,6 +227,8 @@
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="このインストールのコンプライアンスレポート: 各行は確認済みか申告値" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="コラボレーションのビュー：人を待っているものと可能な対応" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="ワークフローの役割別・グループ別のフリート" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="ダウンロードとトラフィック：各リポジトリの30日間のダウンロード、閲覧、クローン" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="リアルタイムビュー：実行中のランを、ジョブごと・ステップごとに、タイマー付きで表示" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="1 つのグループの大画面" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="人が判断する AI の提案" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="読み取り専用ツールを使う AI チャットと参照元" width="92%"></picture></p>

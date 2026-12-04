@@ -9,6 +9,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### Aggiunto
 
 - **Le skill per IA coprono le novità:** la parte scritta a mano di entrambe le skill spiega ora come leggere le cifre e gli avvisi più recenti (la serie per commit, una coda satura, l'ora dell'ultima lettura di una scheda, la vista in tempo reale, i repository nascosti), il verdetto di esposizione del doctor e le impostazioni di un monitor raggiunto dall'esterno, il linter dei workflow come controllo prima di un push e cosa può proporre un'IA del monitor e chi lo approva. La skill esterna aggiunge `references/reading-the-data.md`, `references/lint-before-push.md` e `references/remote-access.md`; quella interna, `references/judging.md` e `references/proposals.md`.
@@ -123,6 +125,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Linter dei workflow: impronta stabile di un rilievo.** Ogni rilievo ha un identificativo con una ricetta versionata che resiste a modifiche in altre parti del file e a un nuovo tag della stessa action; nessun segreto ne fa mai parte.
 - **Linter dei workflow: osservato e atteso, con il tratto esatto.** Ogni rilievo dice che cosa ha il file e che cosa dovrebbe avere, e le colonne di ciò che ha trovato. `lint_workflows.py --details` lo stampa insieme a come correggere la regola.
 - **Linter dei workflow: politica come codice.** Facoltativa (`lint.policy.enabled`, disattivata): `config/lint_policy.json` del monitor stabilisce per ogni regola gravità e interruttore, eccezioni per repository ed esenzioni con il loro motivo. Non viene mai letta dal repository analizzato, e un file con un errore qualsiasi non viene applicato e viene segnalato.
+- **Immagini del riquadro dei download e del traffico e della vista in tempo reale delle esecuzioni:** `docs/screenshots` le contiene entrambe, nel tema chiaro e in quello scuro, prese con i dati inventati della demo, e la galleria del README le mostra. `tools/make_screenshots.py --shard I/N` prende solo una parte delle immagini, così più runner possono dividersi il lavoro.
 
 ### Modificato
 
@@ -136,6 +139,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **La demo con più account disegnava ogni account come bloccato:** i monitor della demo non hanno un ciclo di aggiornamento e il controllo profondo di salute lo leggeva come un ciclo morto, quindi le immagini mostravano «bloccato (il ciclo non avanza)» su ogni scheda.
 - **La pagina non resta più ferma dietro una sentinella lenta**: la scansione dei file di workflow dei cloni (il linter) girava dentro la richiesta di chi la trovava dovuta (la pagina, i pannelli, il ciclo) e la prima dopo un avvio richiedeva minuti su un computer occupato. Ora gira in un thread proprio, una alla volta, e l'istantanea serve subito l'ultima immagine. Nella pagina ogni vista della sentinella e degli avvisi viene interrotta dopo 20 secondi e non viene richiesta di nuovo finché l'ultimo giro è in corso; la scheda dice «caricamento dei pannelli della Sentinella…», disegna ogni parte appena arriva e dice quando chiederà di nuovo.
 
 - In tedesco, giapponese e cinese, con etichette più lunghe, una finestra desktop sotto i 900 px ripiega le cifre dell'intestazione dietro il pulsante della vista telefono (il pannello delle impostazioni restava alto circa 270 px); la scelta resta nel browser e le altre lingue non cambiano.
@@ -179,6 +183,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Postura:** il registro di controllo di un'organizzazione molto attiva viene letto un'azione alla volta fino all'inizio della settimana invece di fermarsi a una pagina.
 - **Riquadro di download e traffico:** dice quando lo storico su questo computer non si può leggere, è danneggiato o ne è stata messa da parte una copia danneggiata, invece di sembrare vuoto.
 - **I plugin di terzi su Linux sono tenuti più stretti.** Un filtro sulle chiamate di sistema mantiene tutto ciò che un plugin avvia dentro il gruppo che termina con esso e, finché il monitor è limitato, rifiuta anche i socket che sono file; dove il filtro non si può impostare, un plugin limitato non viene eseguito.
+- **Un chiosco dava il nome di un repository privato da ogni route tranne quella dei dati della pagina:** i riquadri delle altre schede (sentinelle, flotta, postura, traffico, vista in tempo reale, avvisi) erano disegnati con il nome vero. Ora ogni lettura della pagina chiede come chiosco (`kiosk=1`) e la risposta di ogni route passa per un unico filtro che chiama un repository nascosto come fanno le schermate a parete (`private-N`, oppure `repo-N`) e lascia fuori i testi che dicono cosa contiene. Dalle risposte non si toglie nulla e nessuna richiesta viene rifiutata; una pagina che non chiede come chiosco, o con il profilo spento, non cambia.
+- **Un logo disegnato per una parete scura si perdeva su una schermata a parete chiara (e viceversa):** la schermata misura ora quanta parte del logo è troppo vicina al suo stesso colore e, dal 15 per cento, mette il logo su una piastra di tono opposto.
 
 ## [2.2.1]
 

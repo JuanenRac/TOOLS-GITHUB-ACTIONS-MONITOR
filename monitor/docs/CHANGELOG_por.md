@@ -9,6 +9,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+## [2.2.3]
+
 ### Adicionado
 
 - **As skills para IA cobrem as novidades:** a parte escrita à mão das duas skills explica agora como ler os números e avisos mais recentes (a sequência por commits, uma fila saturada, a hora da última leitura de um cartão, a vista em direto, os repositórios ocultos), o veredicto de exposição do doctor e as definições de um monitor acedido a partir de fora, o linter de workflows como verificação antes de um push e o que uma IA do monitor pode propor e quem o aprova. A skill externa passa a ter `references/reading-the-data.md`, `references/lint-before-push.md` e `references/remote-access.md`; a interna, `references/judging.md` e `references/proposals.md`.
@@ -123,6 +125,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Linter de workflows: impressão digital estável de uma ocorrência.** Cada ocorrência tem um identificador com uma receita versionada que resiste a alterações noutros pontos do ficheiro e a uma nova etiqueta da mesma ação; nenhum segredo faz alguma vez parte dele.
 - **Linter de workflows: observado e esperado, com o troço exato.** Cada ocorrência diz o que o ficheiro tem e o que deveria ter, e as colunas do que foi encontrado. `lint_workflows.py --details` mostra-o juntamente com a forma de corrigir a regra.
 - **Linter de workflows: política como código.** Opcional (`lint.policy.enabled`, desligada): `config/lint_policy.json` do monitor define a gravidade e o interruptor de cada regra, exceções por repositório e isenções com o respetivo motivo. Nunca é lida do repositório analisado, e um ficheiro com qualquer erro não é aplicado e é comunicado.
+- **Imagens da caixa de transferências e tráfego e da vista em tempo real das execuções:** `docs/screenshots` guarda as duas, no tema claro e no escuro, feitas com os dados inventados da demonstração, e a galeria do README mostra-as. `tools/make_screenshots.py --shard I/N` tira só uma parte das imagens, para que vários executores repartam o trabalho.
 
 ### Alterado
 
@@ -136,6 +139,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **A demonstração com várias contas desenhava todas as contas como bloqueadas:** os monitores da demonstração não têm ciclo de atualização e a verificação profunda de saúde lia isso como um ciclo morto, pelo que as imagens mostravam «bloqueado (o ciclo não avança)» em cada cartão.
 - **A página já não fica parada atrás de uma Sentinela lenta**: a análise dos ficheiros de workflow dos clones (o linter) corria dentro do pedido de quem a encontrava em atraso (a página, os painéis, o ciclo) e a primeira depois de um arranque demorava minutos num computador ocupado. Agora corre num fio próprio, uma de cada vez, e o instantâneo serve logo a última imagem. Na página, cada vista da Sentinela e dos alertas é cortada aos 20 segundos e não é pedida de novo enquanto a última ronda decorre; o separador diz «a carregar os painéis da Sentinela…», desenha cada parte assim que chega e diz quando voltará a perguntar.
 
 - Em alemão, japonês e chinês, cujas etiquetas são mais longas, uma janela de secretária com menos de 900 px recolhe os números do cabeçalho atrás do botão da vista de telemóvel (o painel de definições ficava com cerca de 270 px de altura); a escolha fica guardada no navegador e os outros idiomas não mudam.
@@ -179,6 +183,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Postura:** o registo de auditoria de uma organização muito ativa é lido uma ação de cada vez até ao início da semana, em vez de parar numa página.
 - **Painel de transferências e tráfego:** indica quando o histórico deste computador não pode ser lido, está danificado ou uma cópia danificada foi posta de parte, em vez de parecer vazio.
 - **Os plugins de terceiros em Linux ficam mais contidos.** Um filtro de chamadas ao sistema mantém tudo o que um plugin inicia dentro do grupo que termina com ele e, enquanto o monitor estiver restringido, recusa também os sockets que são ficheiros; onde não for possível aplicar o filtro, um plugin restringido não é executado.
+- **Um quiosque dava o nome de um repositório privado por todas as rotas exceto a dos dados da página:** as caixas dos outros separadores (sentinelas, frota, postura, tráfego, vista em tempo real, alertas) eram desenhadas com o nome verdadeiro. Agora cada leitura da página pergunta como quiosque (`kiosk=1`) e a resposta de cada rota passa por um único filtro que chama a um repositório oculto como o fazem os ecrãs de parede (`private-N`, ou `repo-N`) e deixa de fora os textos que dizem o que contém. Não se retira nada das respostas nem se recusa nenhum pedido; uma página que não pergunta como quiosque, ou com o perfil desligado, não muda.
+- **Um logótipo desenhado para uma parede escura perdia-se num ecrã de parede claro (e vice-versa):** o ecrã mede agora que parte do logótipo é demasiado parecida com a sua própria cor e, a partir de 15 por cento, coloca o logótipo numa placa de tom oposto.
 
 ## [2.2.1]
 

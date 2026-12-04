@@ -524,7 +524,7 @@ def login_page(config=None):
     root_attr = ' data-theme="%s"%s' % (chosen, ' data-studio="1"' if studio else "") if chosen != "auto" else ""
     theme_css = screens.theme_css() + "\n:root[data-studio]{--fg:var(--text);--card:var(--panel)}" if studio else ""
     t = i18n.t
-    texts = {k: t("auth." + k) for k in ("title", "user", "password", "sign_in", "bootstrap_note", "create_admin", "wrong", "locked", "failed", "rate")}
+    texts = {k: t("auth." + k) for k in ("title", "user", "password", "sign_in", "bootstrap_note", "create_admin", "wrong", "locked", "failed", "rate", "pw_show", "pw_hide")}
     from html import escape
     e = {k: escape(v, quote=True) for k, v in texts.items()}
     texts_json = json.dumps(texts).replace("</", "<\\/")
@@ -540,17 +540,19 @@ def login_page(config=None):
 body{{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}}
 form{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;width:min(340px,86vw);display:grid;gap:12px}}
 h1{{font-size:18px;margin:0}}label{{display:grid;gap:4px;font-size:14px}}
+.pw{{display:flex;gap:6px}}.pw input{{flex:1;min-width:0}}#eye{{padding:9px;min-width:42px;background:transparent;border:1px solid var(--line);color:inherit}}
 input{{padding:9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:inherit}}
 button{{padding:10px;border:0;border-radius:6px;background:var(--acc);color:var(--on,#fff);font:inherit;cursor:pointer}}
 #msg{{min-height:1.2em;font-size:14px;color:var(--bad)}}#note{{font-size:13px;opacity:.8}}
 </style></head><body>
 <form id="f" autocomplete="on"><h1>{e['title']}</h1><div id="note" hidden>{e['bootstrap_note']}</div>
 <label>{e['user']}<input id="u" name="username" autocomplete="username" required maxlength="40"></label>
-<label>{e['password']}<input id="p" name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+<label>{e['password']}<span class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required maxlength="200"><button id="eye" type="button" aria-pressed="false" aria-label="{e['pw_show']}" title="{e['pw_show']}">&#128065;</button></span></label>
 <div id="msg" role="alert"></div><button id="b" type="submit">{e['sign_in']}</button></form>
 <script>
 const T={texts_json};
 const f=document.getElementById('f'),m=document.getElementById('msg');let boot=false;
+const eye=document.getElementById('eye');eye.onclick=()=>{{const p=document.getElementById('p'),on=p.type==='password';p.type=on?'text':'password';const l=on?T.pw_hide:T.pw_show;eye.setAttribute('aria-label',l);eye.title=l;eye.setAttribute('aria-pressed',on?'true':'false');eye.innerHTML=on?'&#128584;':'&#128065;'}};
 fetch('/api/auth/me',{{credentials:'same-origin'}}).then(r=>r.json()).then(s=>{{if(s.authenticated){{location.href='/';return}}
  boot=!!s.bootstrap;if(boot){{document.getElementById('note').hidden=false;document.getElementById('b').textContent=T.create_admin;document.getElementById('p').autocomplete='new-password'}}}}).catch(()=>{{}});
 f.addEventListener('submit',async ev=>{{ev.preventDefault();m.textContent='';

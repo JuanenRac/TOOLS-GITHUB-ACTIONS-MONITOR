@@ -15,3 +15,4 @@ Solo se soporta la última versión publicada. Las correcciones de seguridad sal
 - Por defecto el monitor no guarda ni muestra tokens; llama a tu propio cliente `gh` autenticado. El token opcional que guarda el monitor vive en el almacén seguro del sistema y nunca se escribe en un ajuste, un registro ni una respuesta.
 - Todo lo que escribe en GitHub o ejecuta un programa está apagado por defecto, cada acción se confirma por separado con un token de un solo uso, y el asistente de IA no puede iniciar ninguna.
 - La página de configuración solo escribe una lista fija de claves, validadas, tras guardar una copia de seguridad.
+- El actualizador no instala nada sin firma salvo que se lo pidas con `--allow-unsigned`, y una copia sin cifrar no lleva los hashes de las contraseñas de los usuarios.

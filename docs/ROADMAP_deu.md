@@ -4,7 +4,7 @@ Was erschienen ist, was als Nächstes kommt und was nur eine Idee ist, in dieser
 
 ## Wo der Monitor jetzt steht
 
-Version 2.2.1. Die Lite-Ausgabe zeigt, was läuft und was fehlgeschlagen ist. Die vollständige Ausgabe fügt drei Wächter (CI, Collab und Security), eine Liste der Warnungen, mehrere Konten und ein Team mit Rollen, die Bewertung jedes Kontos, die Gesundheit jedes Repositorys und des Teams, geplante Berichte, ein Aktionsprotokoll, Benachrichtigungen (ntfy, Teams, E-Mail und Apprise), einen optionalen KI-Assistenten mit Voreinstellungen kompatibler Dienste, den Dienstmodus mit Docker und eine Seite für jede Bildschirmgröße vom Telefon bis 4K hinzu. Ab dieser Version sind die Releases signiert, und Plugins, externe CI-Quellen, Absicherungsprüfungen, Zusammenarbeits- und Flottenansichten, ein strikter Nur-Lese-Modus und ein Compliance-Bericht sind vorhanden, alles aus, bis Sie es einschalten.
+Version 2.2.3. Die Lite-Ausgabe zeigt, was läuft und was fehlgeschlagen ist. Die vollständige Ausgabe fügt drei Wächter (CI, Collab und Security), eine Liste der Warnungen, mehrere Konten und ein Team mit Rollen, die Bewertung jedes Kontos, die Gesundheit jedes Repositorys und des Teams, geplante Berichte, ein Aktionsprotokoll, Benachrichtigungen (ntfy, Teams, E-Mail und Apprise), einen optionalen KI-Assistenten mit Voreinstellungen kompatibler Dienste, den Dienstmodus mit Docker und eine Seite für jede Bildschirmgröße vom Telefon bis 4K hinzu. Ab dieser Version sind die Releases signiert, und Plugins, externe CI-Quellen, Absicherungsprüfungen, Zusammenarbeits- und Flottenansichten, ein strikter Nur-Lese-Modus und ein Compliance-Bericht sind vorhanden, alles aus, bis Sie es einschalten.
 
 ## Geplant, in dieser Reihenfolge
 
@@ -14,7 +14,11 @@ Womit die optionalen Teile von 2.2.0 noch nicht erprobt sind (echte externe CI-S
 
 Die Workflows des Monitors selbst halten ein, was der Hygiene-Wächter von anderen verlangen wird: an einen Commit gebundene Actions, minimale Berechtigungen und ein Zeitlimit für jeden Job.
 
-## Erledigt in 1.8.2 bis 2.2.1
+## Erledigt in 1.8.2 bis 2.2.3
+
+### 2.2.3 - Alles seit 2.2.1: ein Workflow-Linter, Läufe live und sicherere Voreinstellungen
+
+Alles, was seit 2.2.1 gebaut wurde (2.2.2 inklusive). Ein Workflow-Linter mit über 100 optionalen Regeln, der Ihre Workflows sicher liest (Angriffspfade, festgesetzte Actions und Image-Digests, OIDC-Identitäten, eine Lockdatei, eigene Regeln, Baseline und Richtlinie als Code), laufende Läufe live verfolgt, gekoppelte Telefone, die standardmäßig nur lesen, sichereren Fernzugriff mit Expositionsurteil, Betrachter, die nie private Repositorys sehen, eine strenge Skript-Richtlinie für die Seite, für das Neue umgeschriebene KI-Skills, einen Aktualisierer, der nichts Unsigniertes installiert, wenn man es nicht verlangt, Release-Entwürfe, die erst bei prüfbaren Signaturen veröffentlicht werden, und weit weniger Fehlalarme und Neustarts. Zu beachten: Mit nur einem Benutzer verlangt das Freigeben eines KI-Vorschlags, dass ai.actions.second_person auf same_user_again steht.
 
 ### 2.2.1 - Korrekturen nach einer Prüfung von 2.2.0 und ihrem Einsatz
 

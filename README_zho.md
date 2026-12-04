@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6889_passing-brightgreen.svg" alt="6889 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > 监视你所有仓库的工作流，并在一个本地页面上告诉你：哪些是红的、哪些卡住了、哪些在等你处理。
@@ -129,7 +129,7 @@
 
 | | |
 |---|---|
-| **版本** | **2.2.1** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **版本** | **2.2.3** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **需要** | Python 3.11+ 和 GitHub CLI（`gh auth login`）；不需要其他东西(终端视图使用可选的 `rich` 包) |
 | **打开** | 仅在 `127.0.0.1` 上的页面，支持八种语言 |
 | **写入 GitHub** | 哨兵从不写入;页面操作、AI 命令和批量命令需要你确认;另有少数自动功能,全部默认关闭([清单](#writes)) |
@@ -137,12 +137,12 @@
 
 <!-- glance:begin -->
 
-**今日实测** (v2.2.1)
+**今日实测** (v2.2.3)
 
 | | |
 |---|---|
 | **成熟度** | functional |
-| **测试** | 6889 个测试,精确,由测试运行器统计(`python -m unittest discover -s monitor/tests`) |
+| **测试** | 6911 个测试,精确,由测试运行器统计(`python -m unittest discover -s monitor/tests`) |
 | **设置** | 1306 个设置,均有帮助 |
 | **语言** | 8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语) |
 | **CI 测试平台** | ubuntu, windows,Python 3.11, 3.13 |
@@ -227,6 +227,8 @@
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="本安装的合规报告:每一行标明已检查或仅声明" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="协作视图：等待人处理的事项以及可以采取的操作" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="按工作流角色和分组查看机群" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="下载与流量：每个仓库三十天的下载、访问和克隆" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="实时视图：正在运行的工作流运行，按作业和步骤逐项显示，并带有计时器" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="单个分组的大屏" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="由人来决定的 AI 建议" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="与 AI 聊天：只读工具及其读取的来源" width="92%"></picture></p>

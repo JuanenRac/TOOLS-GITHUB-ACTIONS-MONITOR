@@ -5,6 +5,7 @@ import hashlib
 import json
 import sys
 import unittest
+import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -124,7 +125,7 @@ class Judging(unittest.TestCase):
     def test_a_credential_is_only_asked_from_a_known_host_and_never_reported(self):
         registry = Registry(realm="https://evil.example/token")
         self.assertEqual(run("app:1@" + AMD, "image_index_digest", registry=registry), [])
-        self.assertFalse([c for c in registry.calls if c.startswith("https://evil.example")])
+        self.assertFalse([c for c in registry.calls if urllib.parse.urlsplit(c).hostname == "evil.example"])
         found = run("app:1@" + AMD, "image_index_digest")
         self.assertNotIn(SECRET, json.dumps(found))
 

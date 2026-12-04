@@ -300,6 +300,7 @@ def main():
     port = int(numbers[0]) if numbers else 18765
     now = datetime.now(timezone.utc).replace(microsecond=0)
     setup(now)
+    am.cycle_verdict = lambda: ""      # the demo has no refresh loop: without this the deep health check reads "no thread" as a dead loop, and the supervisor of the accounts demo drew every account as stuck
     am.LITE["on"] = lite       # the lite edition: no sentinel, no analytics, a short settings page
     data, runs, iso = build(now)
     snap = snapshot(now, data, runs, iso)
