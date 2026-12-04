@@ -133,6 +133,7 @@ class ReleaseKeyEnds(unittest.TestCase):
             self.assertEqual(self.mu.release_keys(date(2020, 1, 1)), ())
 
 
+@unittest.skipUnless((HERE.parent / ".github" / "workflows").is_dir(), "needs the repository root (deploy/), not part of the installed zip")
 class Unit(unittest.TestCase):
     def test_the_unit_of_systemd_closes_what_the_service_does_not_need(self):
         text = (HERE.parent / "deploy" / "github-actions-monitor.service").read_text(encoding="utf-8")

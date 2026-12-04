@@ -18,8 +18,10 @@ import _testenv  # noqa: F401,E402
 
 WORKFLOW = ROOT / ".github" / "workflows" / "cflite.yml"
 BUILD = ROOT / ".clusterfuzzlite" / "build.sh"
+HAS_REPO = (ROOT / ".github" / "workflows").is_dir()      # in the repository a missing file still fails
 
 
+@unittest.skipUnless(HAS_REPO, "needs the repository root (.github/workflows), not part of the installed zip")
 class Workflow(unittest.TestCase):
     def test_every_action_is_pinned_by_its_commit(self):
         text = WORKFLOW.read_text(encoding="utf-8")
@@ -41,6 +43,7 @@ class Workflow(unittest.TestCase):
 
 
 class Build(unittest.TestCase):
+    @unittest.skipUnless(HAS_REPO, "needs the repository root (.clusterfuzzlite), not part of the installed zip")
     def test_the_build_packs_a_file_that_exists_and_the_seeds_it_reads_exist(self):
         script = BUILD.read_text(encoding="utf-8")
         self.assertNotIn("\r", script)

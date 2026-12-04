@@ -180,6 +180,7 @@ class TheSettingsNeverReachTheKioskPage(unittest.TestCase):
         self.assertEqual(len(reads), 2, "the readers of the settings (the menu and the presets) are known: a new one must be checked for a kiosk")
 
 
+@unittest.skipUnless(DEMO.is_file(), "the tools of the repository are not in this copy")
 class EveryRouteOfTheDemoAsAKiosk(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -226,6 +227,7 @@ return {kiosk:document.body.classList.contains("kiosk"),found:found,where:where.
 
 
 @LOCAL_ONLY
+@unittest.skipUnless(DEMO.is_file(), "the tools of the repository are not in this copy")
 class EveryTabOfTheKioskInABrowser(unittest.TestCase):
     """The page itself, in a browser: the boxes that the optional parts add to the tabs are drawn without the name of a private repository."""
 
