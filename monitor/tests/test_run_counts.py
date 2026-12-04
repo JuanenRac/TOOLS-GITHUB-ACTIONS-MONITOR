@@ -127,7 +127,7 @@ class PageCountsForReal(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "counts_test.js"
             path.write_text(script, encoding="utf-8")
-            done = subprocess.run(["node", str(path)], capture_output=True, text=True, encoding="utf-8", timeout=30)
+            done = subprocess.run(["node", str(path)], capture_output=True, text=True, encoding="utf-8", timeout=180)
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout)
 

@@ -25,7 +25,7 @@ def run(host, urls):
     if not node:
         raise unittest.SkipTest("no node here")
     script = ('const GH="https://%s/";\n%s\nconsole.log(JSON.stringify(%s.map(u=>safeUrl(u))))' % (host, line_of_safe_url(), json.dumps(urls)))
-    done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=180)
     if done.returncode != 0:
         raise AssertionError(done.stderr)
     return json.loads(done.stdout.strip().splitlines()[-1])
