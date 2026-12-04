@@ -32,9 +32,9 @@ Public key (Ed25519, hex): `380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba
 
 **Coming from 2.1.x:** the updater you already have does not check signatures yet. To have this jump checked, download `monitor_updater.py` from the release you are going to and run `py -3 -I monitor_updater.py apply --dir <installation>`.
 
-Besides the zip, a release carries `monitor_updater.py`, two bills of materials (`github_actions_monitor.cdx.json` in CycloneDX and `github_actions_monitor.spdx.json` in SPDX), a signature next to each file and the attestations GitHub makes of the build, which you can check with `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR`. The signature proves who holds the key; the attestation proves which workflow built the file. They are two separate checks.
+Besides the zip, a release carries `monitor_updater.py`, two bills of materials (`github_actions_monitor.cdx.json` in CycloneDX and `github_actions_monitor.spdx.json` in SPDX), a signature next to each file and the attestations GitHub makes of the build, which you can check with `gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR --signer-workflow JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml --source-ref refs/heads/main`. The signature proves who holds the key; the attestation proves which workflow built the file. They are two separate checks.
 
-**Key rotation.** A new key travels in a release that carries both the old and the new one during an overlap; a key that is no longer trusted is dropped (or marked revoked) in a later release. A cosign bundle (`github_actions_monitor.zip.cosign.bundle`) records the keyless signature of the workflow; check it with `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.
+**Key rotation.** A new key travels in a release that carries both the old and the new one during an overlap; a key that is no longer trusted is dropped (or marked revoked) in a later release. The standalone `monitor_updater.py` can end a key too: its table `RELEASE_KEY_LIMITS` holds an `expires` day (the whole day counts) or `revoked` for a public key, written by the release that retires it; a key that is not in the table never ends, and a test keeps the table equal to the keyring of the product. A cosign bundle (`github_actions_monitor.zip.cosign.bundle`) records the keyless signature of the workflow; check it with `cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip`.
 
 ## The notice of a new version and the commands
 
@@ -86,9 +86,11 @@ Without a command the page opens. The commands answer once (add `--json` for a d
 | `--adopt-new-defaults` | also move the settings that still hold the old default to the new one |
 | `--start` | start the monitor afterwards and check it |
 | `--handover` | the monitor that started this process stops by itself: wait for it, apply, start it again (a failed start brings the previous version back) |
+| `--systemd-unit` | the systemd USER service that runs the monitor (`systemctl --user`): it is stopped before applying and started after, instead of starting the monitor directly. Never with sudo; a system service is not touched |
 | `--status-file` | write the progress to this JSON file (the Updates menu reads it) |
 | `--edition` | complete or lite, when it cannot be told |
 | `--allow-downgrade` | permit a lower version |
+| `--allow-unsigned` | install a zip that carries no signature (only versions before 2.2.0; without it nothing unsigned is installed) |
 | `--allow-container` | work inside a container anyway (the image is not replaced) |
 | `--no-gh` | do not use the `gh` program, only the public API |
 | `--backups` | folder of copies (default: update_backups in the installation) |

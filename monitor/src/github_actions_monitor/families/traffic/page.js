@@ -36,6 +36,8 @@
     body.textContent="";
     if(!j.enabled){body.append(el("p",T("ui.traffic.off")));return}
     body.append(el("p",T("ui.traffic.note")));
+    if(j.history&&j.history!=="ok")body.append(el("p",T("ui.traffic.history_"+j.history)));
+    if(j.set_aside)body.append(el("p",T("ui.traffic.history_set_aside")));
     if(!j.repos.length){body.append(el("p",T("ui.traffic.none")));return}
     j.repos.forEach(r=>{
       body.append(el("h3",r.repo));

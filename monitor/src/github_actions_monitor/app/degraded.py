@@ -26,6 +26,8 @@ WRITER = {"fn": None}      # a function that appends one line to the log of the 
 LINE_FULL = 20             # the first lines of each failure are all written; after that, one in LINE_EVERY (a failure that repeats every cycle does not fill the log)
 LINE_EVERY = 25
 _SEEN = {}
+_TIMES = {}                  # (origin, kind, place) -> (first, last) moment it was seen
+REPEAT_WINDOW = 3600         # a failure that has not come back for this long is no longer "still happening"
 _SECRET = re.compile(r"(?i)(gh[pousr]_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|bearer\s+\S+|(?:token|secret|password|key)=\S+)")
 
 
@@ -60,7 +62,12 @@ def note(origin, error=None):
             RECENT.append({"origin": name, "kind": kind, "text": clean(error) if error else "", "where": place, "at": int(time.time())})
             del RECENT[:-MAX_RECENT]
             key = (name, kind, place)
+            moment = int(time.time())
+            first, last = _TIMES.get(key, (moment, moment))
+            if moment - last > REPEAT_WINDOW:      # it had stopped: this is a new streak, not one more of weeks of scattered failures
+                _SEEN[key], first = 0, moment
             _SEEN[key] = _SEEN.get(key, 0) + 1
+            _TIMES[key] = (first, moment)
             write = _SEEN[key] <= LINE_FULL or _SEEN[key] % LINE_EVERY == 0
         LOG.warning("degraded origin=%s kind=%s count=%d", name, kind, COUNTS[name])
         if write and WRITER["fn"] is not None:      # always in the log file too: what failed, where and with which (cleaned) message, never a token
@@ -80,7 +87,23 @@ def reset():
     with LOCK:
         COUNTS.clear()
         _SEEN.clear()
+        _TIMES.clear()
         del RECENT[:]
+
+
+def repeated(threshold, now=None, window=REPEAT_WINDOW):
+    """[{"origin", "kind", "where", "count", "since", "last"}], one per origin (its most repeated failure): the failures of this process seen at least `threshold` times and still coming back.
+    A threshold of 0 or less gives nothing."""
+    if threshold <= 0:
+        return []
+    now = time.time() if now is None else now
+    out = {}
+    with LOCK:
+        for key, count in _SEEN.items():
+            first, last = _TIMES.get(key, (0, 0))
+            if count >= threshold and now - last <= window and count > out.get(key[0], {}).get("count", 0):
+                out[key[0]] = {"origin": key[0], "kind": key[1], "where": key[2], "count": count, "since": first, "last": last}
+    return [out[name] for name in sorted(out)]
 
 
 def attach(path):

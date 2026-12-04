@@ -34,7 +34,9 @@ FILE_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}\.ya?ml\Z")
 JOB_RE = re.compile(r"^[A-Za-z0-9_-]{1,60}\Z")
 CLOSED_LIST = ("rerun_failed", "rerun", "close_issue", "act_local")
 RUNNABLE = ("rerun_failed", "rerun", "close_issue")        # act_local is only a suggestion
-DEFAULTS = {"enabled": False, "execute": False, "require_approval": True, "allowed": ["rerun_failed", "close_issue"], "max_per_hour": 5, "ttl_seconds": 600}
+DEFAULTS = {"enabled": False, "execute": False, "require_approval": True, "allowed": ["rerun_failed", "close_issue"], "max_per_hour": 5, "ttl_seconds": 600,
+            "second_person": "auto", "second_wait_seconds": 60}
+SECOND_PERSON = ("auto", "other_user", "same_user_again")      # who the second person is when a person approves
 LOCK_AFTER = 2
 STORE_NAME = "ai_proposals.json"
 CODE_CHARS = 8                     # how many characters of the hash a person types to approve when there is nobody else to approve
@@ -70,7 +72,9 @@ def settings(config):
                 out[key] = user[key]
         if isinstance(user.get("allowed"), list):
             out["allowed"] = [a for a in user["allowed"] if a in CLOSED_LIST]
-        for key, low, high in (("max_per_hour", 1, 60), ("ttl_seconds", 30, 3600)):
+        if user.get("second_person") in SECOND_PERSON:
+            out["second_person"] = user["second_person"]
+        for key, low, high in (("max_per_hour", 1, 60), ("ttl_seconds", 30, 3600), ("second_wait_seconds", 5, 1800)):
             if isinstance(user.get(key), int) and not isinstance(user.get(key), bool) and low <= user[key] <= high:
                 out[key] = user[key]
     return out
@@ -120,6 +124,9 @@ class Actions:
                                                              repo=row["repo"], at=float(row["at"]), ttl=int(row["ttl"]), number=row.get("number"), origin="ia", hash=digest_of(command, row["repo"]),
                                                              status=row.get("status") if row.get("status") in ("pending", "approved", "rejected") else "pending",
                                                              approvers=[str(a)[:60] for a in row.get("approvers") or []][:5]))
+                first = row.get("first_at")
+                if isinstance(first, (int, float)) and not isinstance(first, bool):
+                    self.pending[str(row["id"])]["first_at"] = float(first)
             except (KeyError, TypeError, ValueError):
                 continue
 
@@ -230,11 +237,17 @@ class Actions:
                             "status": proposal.get("status", "pending"), "by": proposal.get("by", ""), "age_s": int(now - proposal["at"]), "expires_in_s": max(0, int(proposal["ttl"] - (now - proposal["at"])))})
         return out
 
-    def review(self, ident, decision, who="", confirm="", people=None):
+    def review(self, ident, decision, who="", confirm="", people=None, config=None):
         """Approves or rejects the proposal `ident` (decision "approve" or "reject"), recording who did it. Returns {"ok", "reason", "status"}; reasons: bad_decision, unknown, expired, decided, ok.
-        A decision is final: a proposal that was approved or rejected is not changed again. Nothing is run here.
-        `people` is the number of users who can decide, when a person answers: with two or more, reasons also `who` (no name), `creator` (the one who asked cannot approve), `twice` (that person already
-        approved) and the status stays pending (reason `needs_second`) until two persons are in; with one, `confirm` must be the first eight characters of the hash (reason `confirm`). One may reject."""
+        A decision is final: a proposal that was approved or rejected is not changed again. Nothing is run here. One person may reject.
+
+        `people` is the number of users who can decide, when a person answers, and `ai.actions.second_person` of `config` says who the second person is:
+        "auto" (default): with one administrator the fingerprint typed approves it, as it always did; with two or more it is "other_user".
+        "other_user": a user other than the one who asked; without a name of who asked, two different users. Reasons: `who` (no name), `creator` (the one who asked cannot approve), `twice`,
+        `alone` (there is nobody else here to approve it).
+        "same_user_again": the same person confirms a second time after `second_wait_seconds`. Reasons: `who`, `wait` (with "wait_s"), `same` (another person gave the first confirmation); with one user,
+        `confirm` must be the first eight characters of the hash each time (reason `confirm`).
+        Either way the status stays pending (reason `needs_second`) after a first approval that is not enough."""
         if decision not in ("approve", "reject"):
             return {"ok": False, "reason": "bad_decision"}
         who = str(who or "")[:60]
@@ -250,20 +263,51 @@ class Actions:
                 return {"ok": False, "reason": "decided", "status": proposal["status"]}
             status, reason = ("approved" if decision == "approve" else "rejected"), "ok"
             if decision == "approve" and people is not None:
-                if people >= 2:
-                    approvers = proposal.setdefault("approvers", [])
-                    why = "who" if not who else "creator" if who == proposal.get("creator") else "twice" if who in approvers else ""
-                    if why:
-                        return {"ok": False, "reason": why, "status": "pending"}
-                    approvers.append(who)
-                    if len(approvers) < (1 if proposal.get("creator") else 2):
-                        status, reason = "pending", "needs_second"
-                elif not proposal.get("hash") or str(confirm or "").strip().lower() != proposal["hash"][:CODE_CHARS]:
-                    return {"ok": False, "reason": "confirm", "status": "pending"}
+                rules = settings(config)
+                why, enough = self._second(proposal, who, confirm, people, rules)
+                if why:
+                    refused = {"ok": False, "reason": why, "status": "pending"}
+                    if why == "wait":
+                        refused["wait_s"] = max(1, int(proposal["first_at"] + rules["second_wait_seconds"] - self.clock() + 0.999))
+                    return refused
+                if not enough:
+                    status, reason = "pending", "needs_second"
             proposal["status"], proposal["by"] = status, who
             self._save()
         self._log({"action": proposal["action"], "repo": proposal["repo"], "command": proposal["command"], "review": decision if reason == "needs_second" else status, "by": who, "hash": proposal.get("hash", "")[:16]})
         return {"ok": True, "reason": reason, "status": status}
+
+    def _second(self, proposal, who, confirm, people, rules):
+        """With the lock held, one approval of a person: (why it is refused or "", whether the proposal now has all it needs)."""
+        approvers = proposal.setdefault("approvers", [])
+        mode = rules["second_person"]
+        if mode == "auto":      # the default: with one administrator the fingerprint, typed, approves it as it always did; with two or more, another user
+            mode = "other_user" if people >= 2 else "fingerprint"
+        if mode == "fingerprint":
+            if not proposal.get("hash") or str(confirm or "").strip().lower() != proposal["hash"][:CODE_CHARS]:
+                return "confirm", False
+            approvers[:] = [who]
+            return "", True
+        if mode == "same_user_again":
+            if people < 2 and (not proposal.get("hash") or str(confirm or "").strip().lower() != proposal["hash"][:CODE_CHARS]):
+                return "confirm", False
+            if people >= 2 and not who:
+                return "who", False
+            if "first_at" not in proposal:
+                proposal["first_at"] = self.clock()
+                approvers[:] = [who]
+                return "", False
+            if people >= 2 and approvers[:1] != [who]:
+                return "same", False
+            return ("wait", False) if self.clock() - proposal["first_at"] < rules["second_wait_seconds"] else ("", True)
+        creator = proposal.get("creator")
+        why = "who" if not who else "creator" if who == creator else "twice" if who in approvers else ""
+        if people < 2 and (why or not creator):
+            return "alone", False
+        if why:
+            return why, False
+        approvers.append(who)
+        return "", len(approvers) >= (1 if creator else 2)
 
     def unlock(self):
         with self.lock:

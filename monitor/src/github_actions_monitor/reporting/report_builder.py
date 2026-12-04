@@ -80,8 +80,14 @@ def build(account, snapshot, alerts, team, now, previous=None, top=10, compare=N
     part = compare_part(compare)
     if part is not None:      # only when the person asked for it (compare.include_in_report): a report without it is the same as before
         doc["compare"] = part
-    doc["report_digest"] = report_digest.digest(doc, verdict=score.get("score") if isinstance(score, dict) else None)
+    doc["report_digest"] = digest_of(doc)
     return doc
+
+
+def digest_of(doc):
+    """The digest of the document as it is now: what is added to it later asks for this again."""
+    score = doc.get("score")
+    return report_digest.digest(doc, verdict=score.get("score") if isinstance(score, dict) else None)
 
 
 def memory(doc, alerts):

@@ -93,6 +93,9 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/external-ci/status` | GET | viewer | state of the external CI sources, what each says and why one could not be read |
 | `/api/fleet/columns` | GET | viewer | the fleet with one column per role of workflow and the worst state of each group |
 | `/api/fleet/group` | GET | viewer | the repositories of one group, worst first (the screen /g/<slug> shows it); ?slug= |
+| `/api/follow` | GET | viewer | the runs in progress as the follower holds them: jobs, steps, what each job waits for, runner, annotations; it makes the follower go on while somebody asks |
+| `/api/follow/log` | POST | maintainer | the last lines, cleaned, of one step of a job that has ended; body {repo, run, job, step} (follow.step_logs) |
+| `/api/follow/now` | POST | maintainer | read the followed runs now, without waiting for the next turn (at most once every 5 seconds) |
 | `/api/gh-action` | POST | admin | prefix of the actions on GitHub (plan and confirm, see below) |
 | `/api/gh-action/confirm` | POST | admin | confirm an action on GitHub (this computer only) |
 | `/api/gh-action/plan` | POST | admin | plan an action on GitHub; nothing is sent until it is confirmed (this computer only) |
@@ -119,7 +122,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/otlp` | GET | viewer | state of the OpenTelemetry export |
 | `/api/outputs` | GET | viewer | Prometheus, Grafana JSON and dashboard outputs |
 | `/api/pair` | GET,POST | viewer / admin | prefix of the pairing of a phone (see the routes below) |
-| `/api/pair/redeem` | POST | admin | a phone spends the one-use pairing code ({code}) and gets its own access cookie (the code is its proof; needs `pairing.enabled` and the network mode) |
+| `/api/pair/redeem` | POST | admin | a phone spends the one-use pairing code ({code}) and gets its own access cookie, and with `client: api` the token of the device in the answer (the code is its proof; needs `pairing.enabled` and the network mode) |
 | `/api/pair/start` | POST | admin | open a one-use pairing code and answer its address and QR code (this computer only; needs `pairing.enabled` and the network mode) |
 | `/api/pair/status` | GET | viewer | the same answer as /api/devices (this computer only) |
 | `/api/paths` | GET | viewer | the folders and files of this monitor in use and what is left in the old places |
@@ -160,6 +163,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/sentinel/panels` | GET | viewer | the panels A1-A13 as data (level, one line, rows to act on) |
 | `/api/sentinel/parte/save` | POST | maintainer | save the daily report |
 | `/api/sentinel/security` | GET | viewer | what GitHub says is open or missing about security (Dependabot, code scanning, secrets, branch protection, workflow permissions, CODEOWNERS), with the lifecycle of the sentinel and what it cannot read |
+| `/api/sentinel/security/check` | POST | admin | reads again now the repositories that have an open security alert (administrator, from this computer only; GET only towards GitHub); answers status ok, off, quota, busy or wait and the time of the oldest reading |
 | `/api/sentinel/supply` | GET | viewer | what the workflow files of each repository let a moved tag or an outsider do (unpinned actions, moving branches, wide or missing permissions, pull_request_target with a checkout), with the lifecycle of the sentinel and the repositories it cannot read |
 | `/api/session-token` | GET | viewer | a one-use token that the next change of a setting needs |
 | `/api/settings` | GET,POST | viewer / admin | read and change the settings (a fixed list of keys, validated, with a backup) |

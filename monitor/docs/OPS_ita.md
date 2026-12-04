@@ -101,3 +101,7 @@ Vedi anche [STORAGE_ita.md](STORAGE_ita.md) (i backend e la conservazione), [DEP
 ## Il monitor sorveglia la propria memoria e i propri thread
 
 Ogni `selfwatch.interval_seconds` (60) il monitor legge la propria memoria residente, i propri thread e l'uso del processore e li mostra in `/api/health` come `selfwatch` (`state`: `ok` o `high`). Quando la memoria supera `selfwatch.rss_warn_mb` (1024) o i thread `selfwatch.threads_warn` (400), lo annota una volta nel contatore degli errori inghiottiti (`high`, con le cifre), libera ciò che può e annota il ritorno alla normalità. Si disattiva con `selfwatch.enabled`. Imposta `selfwatch.rss_warn_mb` poco sotto il limite del tuo container. La CI esegue il monitor in un container con un processore e 512 MB con un account di 120 workflow (`tools/limits_check.py`).
+
+## Errori ripetuti e passaggi lenti
+
+Quando lo stesso errore assorbito dal monitor torna `selfwatch.repeated_failure_after` volte (100; 0 mai) ed è ancora in corso, un avviso (`system.repeated_failure`) dice dove. Un passaggio di manutenzione di oltre 30 secondi, o una parte di `GET /api/ai/state` di oltre 10, è nominato nel registro con il suo tempo (`slow step=...`). Il campione di job di un ciclo si ferma dopo `analytics.jobs_budget_s` secondi (90).

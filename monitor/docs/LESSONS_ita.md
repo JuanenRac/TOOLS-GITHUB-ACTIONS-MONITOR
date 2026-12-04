@@ -15,7 +15,7 @@ Ogni fallimento che il feed apre diventa una riga di `data/failures.jsonl` (sche
 
 ## Il classificatore
 
-Ogni fallimento è classificato con regole, vince la prima che corrisponde: quota, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Le regole sono nel programma; per usare le tue, scrivi `config/lessons_rules.json`: `{"rules": [{"category": "mia", "label": "Il mio tipo", "avoidable": true, "patterns": ["espressione regolare"]}]}`. Il file sostituisce le regole incorporate; una regola o un motivo non valido (o più lungo di 120 caratteri) viene saltato.
+Ogni fallimento è classificato con regole, vince la prima che corrisponde: quota, blocked_egress (solo con `lessons.blocked_egress`), oidc_exchange (solo con `lessons.oidc_exchange`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Le regole sono nel programma; per usare le tue, scrivi `config/lessons_rules.json`: `{"rules": [{"category": "mia", "label": "Il mio tipo", "avoidable": true, "patterns": ["espressione regolare"]}]}`. Il file sostituisce le regole incorporate; una regola o un motivo non valido (o più lungo di 120 caratteri) viene saltato.
 
 ## La libreria di lezioni
 
@@ -73,7 +73,7 @@ Leggere è sempre consentito. Scrivere una lezione richiede tre cose: `lessons.a
 
 ## Impostazioni
 
-`lessons.enabled`, `lessons.allow_write`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` e `lessons.recurring_from`, nella scheda IA delle Impostazioni. Il pannello **Lezioni dai fallimenti** è la scheda **Lezioni** (voce del menu a sinistra, indirizzo `#lessons`).
+`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.oidc_exchange`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` e `lessons.recurring_from`, nella scheda IA delle Impostazioni. Il pannello **Lezioni dai fallimenti** è la scheda **Lezioni** (voce del menu a sinistra, indirizzo `#lessons`).
 
 ## Chiusura di un giro
 

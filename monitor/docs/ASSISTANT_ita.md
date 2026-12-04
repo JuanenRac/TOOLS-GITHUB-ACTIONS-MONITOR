@@ -37,7 +37,7 @@ Non scrive nulla e non tocca nulla su GitHub. Ciò che un repository ha scritto 
 
 ## Proposte approvate da persone
 
-Ogni comando proposto da un'IA (`ai.actions.enabled`) è marcato come proveniente da un'IA, porta l'impronta (SHA-256) di ciò che verrebbe eseguito e resta fino alla scadenza, anche dopo un riavvio. Non parte mai da solo. Approvarlo è una decisione di persone: con due o più utenti servono due persone (chi ha chiesto all'IA conta come una e non può approvare la propria); da solo digiti i primi otto caratteri dell'impronta. Per rifiutare basta una persona. Con `ai.assistant.can_propose` (spento) anche una risposta della chat può diventare proposta. Si vedono nella scheda Avvisi.
+Ogni comando proposto da un'IA (`ai.actions.enabled`) è marcato come proveniente da un'IA, porta l'impronta (SHA-256) di ciò che verrebbe eseguito e resta fino alla scadenza, anche dopo un riavvio. Non parte mai da solo. Approvarlo è una decisione di persone: chi è la seconda persona lo decide `ai.actions.second_person`: `auto` (predefinito) lascia bastare l'impronta digitata con un solo amministratore (come sempre) e richiede un utente diverso da chi ha chiesto con due o più; `other_user` richiede sempre un utente diverso da chi ha chiesto (senza il nome del richiedente, due utenti diversi), quindi con un solo utente non si può approvare; `same_user_again` lascia che la stessa persona confermi una seconda volta dopo `ai.actions.second_wait_seconds` (da solo digiti entrambe le volte i primi otto caratteri dell'impronta). Approvano solo gli amministratori. Per rifiutare basta una persona. Con `ai.assistant.can_propose` (spento) anche una risposta della chat può diventare proposta. Si vedono nella scheda Avvisi.
 
 ## Chat libera
 

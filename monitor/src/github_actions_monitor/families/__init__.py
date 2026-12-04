@@ -11,7 +11,7 @@ from pathlib import Path
 
 from github_actions_monitor.families.declare import Check, Command, Egress, Family, Option, Raw, Request, Route, Setting  # noqa: F401 - the one place to import them from
 
-NAMES = ("supply", "plugins", "assistant", "extci", "compliance", "actions", "fleet", "posture", "traffic")      # the order in which their settings, commands and pages are added
+NAMES = ("supply", "plugins", "assistant", "extci", "compliance", "actions", "fleet", "posture", "traffic", "follow")      # the order in which their settings, commands and pages are added
 FOLDER = Path(__file__).resolve().parent
 _LOADED = []
 _EXTRA = []      # (family, folder) added by a test (see `using`)
@@ -158,12 +158,13 @@ def alerts(config, account, failed):
 
 # --- the loop and the network ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-def run_ticks(config, data, failed):
-    """Every tick of every part; one that raises is handed to `failed(name, error)` and the others still run."""
+def run_ticks(config, data, failed, timed=None):
+    """Every tick of every part; one that raises is handed to `failed(name, error)` and the others still run. `timed(name)` is a context manager around each one (to name the slow ones)."""
     for family in all_families():
         for tick in family.ticks:
             try:
-                tick(config, data)
+                with timed(f"family.{family.name}") if timed else contextlib.nullcontext():
+                    tick(config, data)
             except Exception as error:      # noqa: BLE001 - a part never stops the loop
                 failed(f"family.{family.name}", error)
 

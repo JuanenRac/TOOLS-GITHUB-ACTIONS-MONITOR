@@ -24,7 +24,7 @@ def stamp(days_ago, hour=0):
 
 
 def run(n, conclusion="failure", days=1, event="push", path="ci.yml", branch="main", fork=False):
-    return {"repo": "demo", "id": n, "name": path, "path": path, "branch": branch, "event": event, "fork": fork, "status": "completed", "conclusion": conclusion, "started": stamp(days, n % 20), "url": f"https://x/{n}", "sha": "abc"}
+    return {"repo": "demo", "id": n, "name": path, "path": path, "branch": branch, "event": event, "fork": fork, "status": "completed", "conclusion": conclusion, "started": stamp(days, n % 20), "url": f"https://x/{n}", "sha": f"abc{n}"}
 
 
 class Aging(unittest.TestCase):

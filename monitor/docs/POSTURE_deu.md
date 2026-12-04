@@ -22,7 +22,7 @@ Jeder Befund nennt seinen Platz in den OWASP-Top-10-CI/CD-Risiken und im CIS-Lei
 | Webhook-Zustellungen | webhook.no_secret webhook.plain_http webhook.tls_off |
 | Actions-Einstellungen | actions.token_write actions.approves_prs actions.all_allowed actions.sha_not_required actions.fork_approval |
 | Code und Abhängigkeiten | scan.no_code scan.no_credentials scan.no_push_protection scan.no_dependency_alerts repo.no_policy repo.no_update_tool |
-| Zweige | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.merged_unreviewed |
+| Zweige | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.release_stale branch.merged_unreviewed |
 | Schlüssel und Secrets | deploy.write deploy.old stored.old |
 | Organisation (Konto) | org.no_two_factor org.default_write org.public_creation org.app_broad org.settings_changed org.pat_broad |
 | Runner (Ausführer) | runner.not_hardened runner.coverage_lost |
@@ -35,6 +35,10 @@ Was GitHub verweigert oder nicht beantwortet, erscheint als **nicht geprüft**, 
 ## Grundlinie und Optionen
 
 `posture.profile` ist basic oder strict. `posture.types` ordnet Mustern eine Art zu (`standard`, `library`, `internal`, `sandbox`) mit eigener Grundlinie; `posture.skip` lässt Prüfungen aus. `posture.release_branches` sind Muster zu schützender Branches. `posture.deploy_max_days` und `posture.stored_max_days` legen Alter fest. Erst auf Wunsch: `posture.audit_log` (Audit-Log, GitHub Enterprise), `posture.review_sample` (ohne Genehmigung gemergte Änderungen), `posture.runner_runs` (tatsächlich ausgeführter Härtungsschritt). `posture.releases` überwacht ersetzte Dateien und verschobene Tags; `posture.release_window` legt das Zeitfenster fest.
+
+`posture.ignore_owner_admin` (ein): in einem Repository eines persönlichen Kontos, wo Sie der einzige Administrator sind, zählen Administratoren nicht als Umgehung des Branch-Schutzes.
+
+`posture.release_stale_days` (0, aus): Ein ungeschützter Release-Zweig, dessen letzter Commit älter als diese Tage ist, steht in EINEM Hinweis (`branch.release_stale`) statt in je einer Warnung; nie versteckt, und ein Zweig mit nicht lesbarem Alter bleibt eine Warnung. Ein Repository, dessen eigener Bot seine Pull Requests genehmigt und zusammenführt, erhält die Art `automation` (`posture.types`, zum Beispiel `mein-repo=automation`): Die Prüfung, ob Workflows Pull Requests genehmigen können, wird dort nicht verlangt.
 
 ## Wo man es sieht
 

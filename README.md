@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6309_passing-brightgreen.svg" alt="6309 tests">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > Watches the workflows of every repository you own and tells you, on one local page, what is red, what is stuck and what is waiting for you.
@@ -52,6 +52,7 @@ How to read it: everything is **Complete only** unless it says *both editions*. 
 
 - **CI** (on): the checks of runs and workflows, security alerts, hygiene, releases ready to cut and builds waiting to be signed.
 - **Collab, Security, Supply chain, Delivery** (each off): issues and pull requests that need a person; Dependabot, code and secret scanning and branch rules ([guide](monitor/docs/SENTINEL_SECURITY.md)); unpinned actions and wide permissions ([guide](monitor/docs/SENTINEL_SUPPLY.md)); releases and tags. What could not be read is named, never counted as fine.
+- **Workflow linter**: pins and permissions, plus optional rules about real attacks, each off until you switch it on; a finding can be silenced in the file ([guide](monitor/docs/CONSOLE_TOOLS.md)).
 - **One list of alerts** with a filter by origin and silences that end by themselves.
 - **External CI** (off, read only): Buildbot, GitLab CI, Jenkins and Azure Pipelines. Tested against fake servers only; Jenkins and Azure are experimental and have their own switch ([guide](monitor/docs/EXTERNAL_CI.md)).
 - **Posture** (off, read only): how repositories and organization are protected, mapped to OWASP and CIS. Not a certification; organization checks tested with made-up answers only ([guide](monitor/docs/POSTURE.md)).
@@ -64,6 +65,7 @@ How to read it: everything is **Complete only** unless it says *both editions*. 
 - **Reports** on demand, or on a schedule (off) ([guide](monitor/docs/REPORT_SCHEDULE.md)). TXT, PDF or JSON of a tab.
 - **Failures and lessons** (on, local): a book of failures and a brief before a push ([LESSONS](monitor/docs/LESSONS.md)).
 - **Downloads and traffic** (off): a local history with CSV; visits and clones need push access ([TRAFFIC](monitor/docs/TRAFFIC.md)).
+- **Runs in progress, followed live** (off): run, jobs and steps as a tree with moving clocks, dependencies and queue; logs when a job ends ([FOLLOW](monitor/docs/FOLLOW.md)).
 - **Fleet by role and group**; CCTray and security read APIs (off) ([guide](monitor/docs/FLEET_APIS.md)).
 
 <a name="writes"></a>
@@ -127,7 +129,7 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 
 | | |
 |---|---|
-| **Version** | **2.2.1** · [all releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Version** | **2.2.3** · [all releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Needs** | Python 3.11+ and the GitHub CLI (`gh auth login`); nothing else (the terminal view uses the optional package `rich`) |
 | **Opens** | a page on `127.0.0.1` only, in eight languages |
 | **Writes to GitHub** | never from a sentinel; page and AI actions and batch commands need your confirmation; a few automations exist, all off ([list](#writes)) |
@@ -135,13 +137,13 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 
 <!-- glance:begin -->
 
-**Measured today** (v2.2.1)
+**Measured today** (v2.2.3)
 
 | | |
 |---|---|
 | **Maturity** | functional |
-| **Tests** | 6309 test methods (`python -m unittest discover -s monitor/tests`) |
-| **Settings** | 1037 settings, all with help |
+| **Tests** | 6911 tests, exact, counted by the test runner (`python -m unittest discover -s monitor/tests`) |
+| **Settings** | 1306 settings, all with help |
 | **Languages** | 8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese) |
 | **Tested in the CI on** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -225,6 +227,8 @@ A second, simpler product in the same package: the page of what is running and w
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="Compliance report of the installation: each line checked or declared" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="Collaboration views: what waits for a person and what could be done" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="Fleet by role of workflow and by group" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="Downloads and traffic: thirty days of downloads, visits and clones of each repository" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="Live view: the runs in progress, job by job and step by step, with their timers" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="Wall screen of one group" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="Proposals of the AI that a person decides" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="Chat with the AI, with read-only tools and the sources it read" width="92%"></picture></p>
@@ -409,6 +413,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE.md`](monitor/docs/POSTURE.md): Posture of repositories and organization, read only
 - [`monitor/docs/COMPLIANCE.md`](monitor/docs/COMPLIANCE.md): Compliance: strict read-only mode, network policy, report, retention and legal hold, signed and exported log of actions
 - [`monitor/docs/TRAFFIC.md`](monitor/docs/TRAFFIC.md): Downloads and traffic
+- [`monitor/docs/FOLLOW.md`](monitor/docs/FOLLOW.md): Runs in progress, followed live
 - [`monitor/docs/ECOSYSTEM_TOOLS.md`](monitor/docs/ECOSYSTEM_TOOLS.md): The tools around the monitor and how far each is supported
 - [`monitor/docs/EDITIONS.md`](monitor/docs/EDITIONS.md): Complete and Lite: what is in each edition
 - [`monitor/docs/COLLABORATION.md`](monitor/docs/COLLABORATION.md): Collaboration views and optional actions on GitHub

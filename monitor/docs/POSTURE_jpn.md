@@ -22,7 +22,7 @@
 | Webhook配信 | webhook.no_secret webhook.plain_http webhook.tls_off |
 | Actionsの設定 | actions.token_write actions.approves_prs actions.all_allowed actions.sha_not_required actions.fork_approval |
 | コードと依存関係 | scan.no_code scan.no_credentials scan.no_push_protection scan.no_dependency_alerts repo.no_policy repo.no_update_tool |
-| ブランチ | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.merged_unreviewed |
+| ブランチ | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.release_stale branch.merged_unreviewed |
 | 鍵とシークレット | deploy.write deploy.old stored.old |
 | 組織 | org.no_two_factor org.default_write org.public_creation org.app_broad org.settings_changed org.pat_broad |
 | ランナー | runner.not_hardened runner.coverage_lost |
@@ -35,6 +35,10 @@ GitHubが拒否・無応答のものは**未確認**と表示し、正常とは�
 ## 基準とオプション
 
 `posture.profile` は basic か strict。`posture.types` はパターンに種別(`standard`、`library`、`internal`、`sandbox`)と基準を割り当て、`posture.skip` で項目を除外します。`posture.release_branches` は保護すべきブランチのパターン。`posture.deploy_max_days` と `posture.stored_max_days` は期限です。指定した場合のみ: `posture.audit_log`(組織の監査ログ、GitHub Enterprise)、`posture.review_sample`(承認なしのマージ)、`posture.runner_runs`(実際に実行された強化ステップ)。`posture.releases` は差し替えとタグ移動を監視し、`posture.release_window` は公開時間帯を定めます。
+
+`posture.ignore_owner_admin`（オン）：管理者があなただけの個人アカウントのリポジトリでは、管理者をブランチ保護の回避手段として数えません。
+
+`posture.release_stale_days`（0、オフ）: 保護のないリリースブランチのうち最後のコミットがその日数より古いものは、1件ずつの警告ではなく1件の通知（`branch.release_stale`）にまとめて載ります。隠されることはなく、年齢が読めないブランチは警告のままです。自分のボットがプルリクエストを承認してマージするリポジトリには種類 `automation`（`posture.types`、例: `my-repo=automation`）を与えます。ワークフローがプルリクエストを承認できるかの確認は行われません。
 
 ## 表示場所
 

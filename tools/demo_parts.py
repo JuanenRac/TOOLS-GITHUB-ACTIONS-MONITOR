@@ -17,7 +17,8 @@ from pathlib import Path
 ON = {"teamwork": {"enabled": True, "inactive_workflows": True, "keep_alive_days": 45, "dismissed_alerts": True, "dismiss_allowed": ["demo-lead"]}, "posture": {"enabled": True},
       "plugins": {"enabled": True, "third_party": {"enabled": True}, "official": {"discussions": {"enabled": True}}},
       "external_ci": {"enabled": True, "sources": ["gitlab;repo=demo-alpha-app;url=https://gitlab.example.org;project=demo-group/alpha"]},
-      "traffic": {"enabled": True, "repos": ["demo-alpha-app", "demo-beta-fw", "demo-gamma-api"]}}
+      "traffic": {"enabled": True, "repos": ["demo-alpha-app", "demo-beta-fw", "demo-gamma-api"]},
+      "follow": {"enabled": True}}
 
 
 def settings(cfg):
@@ -154,4 +155,6 @@ def fill(repos, runs, iso, now):
     _extensions()
     _external_ci(iso, now)
     _traffic()
+    from github_actions_monitor.families.follow import follow_engine
+    follow_engine.FOLLOWER.host.demo = lambda: True      # the invented tree of the follower: nothing is asked of GitHub
     fleet_views.remember(runs, repos)

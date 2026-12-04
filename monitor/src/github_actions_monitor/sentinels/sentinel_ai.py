@@ -67,6 +67,7 @@ AI_DEFAULTS = {
     "report_summary": {"enabled": False},      # OFF: in Reports a person may ask the AI for a draft of the summary of the next report, edit it and approve it (reporting/report_summary.py)
     "similar": {"enabled": False, "max": 5},      # OFF: "explain this alert" also lists the alerts that look like it (similar_alerts.py, no model)
     "untrusted_text_max": 2000,      # what a repository wrote (a title, a name) is cut to this size before the AI sees it, as data between marks (assistant.py)
+    "answer_first": False,      # OFF: the answer comes first and the reasoning of a model that writes it goes after, cut; the verdict is read from the first line only
     "skill": True, "skill_max_chars": 3000,      # the core of the skill of the AI of the monitor (skills/internal/SKILL.md) goes into every prompt, cut to this size (a small local model: 1500)
 }
 KINDS = ("build", "codeql", "report", "release_notes", "ask", "assistant")
@@ -101,6 +102,7 @@ def ai_config(config):
         merged["timeout_seconds"] = max(5, min(300, int(merged["timeout_seconds"])))
         merged["skill_max_chars"] = max(300, min(12000, int(merged["skill_max_chars"])))
         merged["skill"] = merged["skill"] is True
+        merged["answer_first"] = merged["answer_first"] is True
         merged["allow_private_targets"] = merged["allow_private_targets"] is True
         allowed = merged["fallback_cloud_allowed"]
         merged["fallback_cloud_allowed"] = [str(x).strip()[:60] for x in allowed if isinstance(x, str) and x.strip()][:20] if isinstance(allowed, list) else []
@@ -161,9 +163,35 @@ def clean_output(text, max_chars=1500):
     return text[:max_chars] + ("..." if len(text) > max_chars else "")
 
 
-def parse_verdict(text):
-    match = re.search(r"VER(?:EDICT|DICT)O?\s*:\s*(falso positivo|real|dudosa)", str(text or ""), re.I)
+def parse_verdict(text, first_line_only=False):
+    """The verdict of a CodeQL answer. `first_line_only` (ai.answer_first): only the first line counts, so a quoted line of code or the reasoning of the model cannot change it."""
+    text = str(text or "")
+    if first_line_only:
+        text = next((line for line in text.splitlines() if line.strip()), "")
+    match = re.search(r"VER(?:EDICT|DICT)O?\s*:\s*(falso positivo|real|dudosa)", text, re.I)
     return match.group(1).lower() if match else "dudosa"
+
+
+REASONING = re.compile(r"(?is)<(think|thinking|reasoning)>.*?(?:</\1>|\Z)")
+REASONING_TAG = re.compile(r"(?i)</?(?:think|thinking|reasoning)>")
+MAX_REASONING = 600
+
+
+def answer_first(raw):
+    """The raw text of a model with its reasoning blocks (`<think>...</think>`) moved AFTER the answer and cut. A text that is only reasoning is returned as it came."""
+    raw = str(raw or "")
+    answer = REASONING.sub("", raw).strip()
+    if not answer:
+        return raw
+    reasoning = REASONING_TAG.sub("", " ".join(m.group(0) for m in REASONING.finditer(raw))).strip()
+    if not reasoning:
+        return answer
+    return answer + "\n\n" + i18n.t("ai.reasoning_label") + " " + reasoning[:MAX_REASONING]
+
+
+def finding_id(kind, data):
+    """The identity of an answer of the AI about a finding: from the kind and the cleaned data that was sent, NEVER from what the model wrote (a model can write anything, including another id)."""
+    return "ai1:" + hashlib.sha256(f"{kind}|{data}".encode("utf-8", "surrogatepass")).hexdigest()[:32]
 
 
 def build_prompt(kind, data, nonce, language=None, lesson="", skill=""):
@@ -540,7 +568,7 @@ def explain(kind, data, cfg, store, transport=None, task=None):
     with store.lock:
         hit = store.get(key)
         if hit:
-            return {**base, "ok": True, "cached": True, "text": hit["text"], "verdict": hit.get("verdict", ""), "model": hit.get("model", base["model"])}
+            return {**base, "ok": True, "cached": True, "text": hit["text"], "verdict": hit.get("verdict", ""), "model": hit.get("model", base["model"]), "finding_id": finding_id(kind, clean)}
         if store.used_today() >= cfg["daily_limit"]:
             return {**base, "error": i18n.t("ai.daily_cap", n=cfg['daily_limit'])}
     if ai_models.catalog_config(first)["enabled"]:
@@ -581,7 +609,7 @@ def explain(kind, data, cfg, store, transport=None, task=None):
             failed.append({"model": cand["label"], "reason": ai_chain.classify(error), "error": sanitize_text(str(error), 300, keep="head")})
             _note_prompt(cfg, kind, ccfg, system, user, "", failed[-1]["reason"])
             continue
-        text = clean_output(raw, ccfg["max_output_chars"])
+        text = clean_output(answer_first(raw) if ccfg.get("answer_first") else raw, ccfg["max_output_chars"])
         _note_prompt(cfg, kind, ccfg, system, user, text)
         if not text:
             failed.append({"model": cand["label"], "reason": "no_text", "error": i18n.t("ai.no_text")})
@@ -607,10 +635,10 @@ def explain(kind, data, cfg, store, transport=None, task=None):
             why = last_failure.get("error") or (ai_chain.reason_text(reason) if reason else "")
         return {**base, "error": why or i18n.t("ai.no_text"), **note}
     cand, ccfg, text = answered
-    verdict = parse_verdict(text) if kind == "codeql" else ""
+    verdict = parse_verdict(text, ccfg.get("answer_first") is True) if kind == "codeql" else ""
     with store.exclusive():      # read again, add the answer and write as one step: a save with the count this process read before the call would erase what the other processes counted meanwhile
         store.put(key, {"text": text, "verdict": verdict, "model": model_of(ccfg), "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
-    return {**base, "ok": True, "text": text, "verdict": verdict, "provider": ccfg["provider"], "model": model_of(ccfg), **note}
+    return {**base, "ok": True, "text": text, "verdict": verdict, "provider": ccfg["provider"], "model": model_of(ccfg), "finding_id": finding_id(kind, clean), **note}
 
 
 def _note_prompt(cfg, kind, used, system, user, reply, reason=""):

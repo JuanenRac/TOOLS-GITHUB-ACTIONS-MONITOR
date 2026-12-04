@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6309_passing-brightgreen.svg" alt="6309 tests">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -52,6 +52,7 @@
 
 - **CI**(オン):実行とワークフローの点検、セキュリティ警告、整理状況、リリース可能な版、署名待ちのビルド。
 - **協働、セキュリティ、サプライチェーン、デリバリー**(それぞれオフ):人の対応が必要な Issue とプルリクエスト。Dependabot、コードとシークレットのスキャン、ブランチ規則([ガイド](monitor/docs/SENTINEL_SECURITY_jpn.md))。固定されていない Action と広すぎる権限([ガイド](monitor/docs/SENTINEL_SUPPLY_jpn.md))。リリースとタグ。読めなかったものは名前を挙げ、正常には数えません。
+- **ワークフローのリンター**: アクションの固定と権限の確認に加え、実際の攻撃に関する任意のルール（有効にするまで各ルールはオフ）。指摘はファイル内で抑止できます（[ガイド](monitor/docs/CONSOLE_TOOLS_jpn.md)）。
 - **アラート一覧は 1 つ**。発生元で絞り込め、ミュートは自動で解除されます。
 - **外部 CI**(オフ、読み取り専用):Buildbot、GitLab CI、Jenkins、Azure Pipelines。模擬サーバーでのみテスト済み。Jenkins と Azure は実験的で専用のスイッチがあります([ガイド](monitor/docs/EXTERNAL_CI_jpn.md))。
 - **セキュリティ態勢**(オフ、読み取り専用):リポジトリと組織の保護状況を OWASP と CIS に対応付けます。認証ではありません。組織の点検は作り物の応答でのみテスト済み([ガイド](monitor/docs/POSTURE_jpn.md))。
@@ -64,6 +65,7 @@
 - **レポート**は随時、または定期実行(オフ)([ガイド](monitor/docs/REPORT_SCHEDULE_jpn.md))。タブは TXT、PDF、JSON で保存できます。
 - **失敗と教訓**(オン、ローカル):失敗の記録帳とプッシュ前の要約([LESSONS](monitor/docs/LESSONS_jpn.md))。
 - **ダウンロード数とトラフィック**(オフ):ローカル履歴と CSV。訪問とクローンにはプッシュ権限が必要です([TRAFFIC](monitor/docs/TRAFFIC_jpn.md))。
+- **実行中の実行をライブ表示**（オフ）：実行、ジョブ、ステップのツリーと時計、依存関係、待ち行列。ジョブ終了後にログ（[FOLLOW](monitor/docs/FOLLOW_jpn.md)）。
 - **役割・グループ別のフリート**。CCTray とセキュリティの読み取り API(オフ)([ガイド](monitor/docs/FLEET_APIS_jpn.md))。
 
 <a name="writes"></a>
@@ -127,7 +129,7 @@
 
 | | |
 |---|---|
-| **バージョン** | **2.2.1** · [すべてのリリース](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **バージョン** | **2.2.3** · [すべてのリリース](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **必要なもの** | Python 3.11 以上と GitHub CLI（`gh auth login`）。それ以外は不要(ターミナル表示は任意のパッケージ `rich` を使います) |
 | **開く先** | `127.0.0.1` 上のページのみ、8言語対応 |
 | **GitHub への書き込み** | センチネルは書き込みません。ページの操作、AI のコマンド、一括コマンドは確認が必要です。少数の自動機能があり、すべてオフです([一覧](#writes)) |
@@ -135,13 +137,13 @@
 
 <!-- glance:begin -->
 
-**現時点の実測** (v2.2.1)
+**現時点の実測** (v2.2.3)
 
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テストメソッド 6309 件(`python -m unittest discover -s monitor/tests`) |
-| **設定** | 設定 1037 件、すべてヘルプ付き |
+| **テスト** | テスト 6911 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
+| **設定** | 設定 1306 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
 
@@ -225,6 +227,8 @@
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="このインストールのコンプライアンスレポート: 各行は確認済みか申告値" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="コラボレーションのビュー：人を待っているものと可能な対応" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="ワークフローの役割別・グループ別のフリート" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="ダウンロードとトラフィック：各リポジトリの30日間のダウンロード、閲覧、クローン" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="リアルタイムビュー：実行中のランを、ジョブごと・ステップごとに、タイマー付きで表示" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="1 つのグループの大画面" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="人が判断する AI の提案" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="読み取り専用ツールを使う AI チャットと参照元" width="92%"></picture></p>
@@ -379,6 +383,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_jpn.md`](monitor/docs/API_V1_jpn.md): 読み取り API v1 をステップごとに
 - [`monitor/docs/ASSISTANT_jpn.md`](monitor/docs/ASSISTANT_jpn.md): アシスタント: あなたの AI への読み取り専用の定型の質問
 - [`monitor/docs/NOTIFICATIONS_jpn.md`](monitor/docs/NOTIFICATIONS_jpn.md): 通知とアダプターの取り決め
+
+- [`monitor/docs/SKILLS_jpn.md`](monitor/docs/SKILLS_jpn.md): AI 向けの 2 つのスキル、その作り方とインストール方法
+- [`monitor/docs/SCREENS_jpn.md`](monitor/docs/SCREENS_jpn.md): サイズ、向き、複数の画面
+- [`monitor/docs/LESSONS_jpn.md`](monitor/docs/LESSONS_jpn.md): 失敗の記録、教訓ライブラリ、プッシュ前の要約
 - [`monitor/docs/AI_jpn.md`](monitor/docs/AI_jpn.md): AI アシスタント:プロバイダー、安全性、アクション
 - [`monitor/docs/ANALYTICS_jpn.md`](monitor/docs/ANALYTICS_jpn.md): 分析、条件付き読み取り、接続の喪失
 - [`monitor/docs/CONSOLE_TOOLS_jpn.md`](monitor/docs/CONSOLE_TOOLS_jpn.md): ワークフロー Lint とターミナル表示
@@ -405,6 +413,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_jpn.md`](monitor/docs/POSTURE_jpn.md): リポジトリと組織のセキュリティ体制(読み取り専用)
 - [`monitor/docs/COMPLIANCE_jpn.md`](monitor/docs/COMPLIANCE_jpn.md): コンプライアンス: 厳格な読み取り専用、ネットワークポリシー、レポート、保持と訴訟ホールド、署名とエクスポートされる操作ログ
 - [`monitor/docs/TRAFFIC_jpn.md`](monitor/docs/TRAFFIC_jpn.md): ダウンロードとトラフィック
+- [`monitor/docs/FOLLOW_jpn.md`](monitor/docs/FOLLOW_jpn.md): 実行中の実行をライブで追跡
 - [`monitor/docs/ECOSYSTEM_TOOLS_jpn.md`](monitor/docs/ECOSYSTEM_TOOLS_jpn.md): モニター周辺のツールとサポート水準
 - [`monitor/docs/EDITIONS_jpn.md`](monitor/docs/EDITIONS_jpn.md): 完全版と Lite: 各エディションの内容
 - [`monitor/docs/COLLABORATION_jpn.md`](monitor/docs/COLLABORATION_jpn.md): 共同作業の表示と任意の GitHub 操作

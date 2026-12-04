@@ -79,7 +79,11 @@ class SentinelCI(sentinel_base.BaseSentinel):
         for red in (snap.get("a2") or {}).get("red", []):
             alert("ci.red", "error", red.get("repo"), i18n.t("evt.red_new", repo=red.get("repo"), workflow=red.get("workflow")),
                   {"workflow": red.get("workflow"), "streak": red.get("streak"), "url": red.get("url"), "branch": red.get("branch"), "file": red.get("file"), "event": red.get("event"), "class": red.get("class")}, red.get("since"), f"{red.get('repo')}:{red.get('workflow')}")
-        for stuck in (snap.get("a1") or {}).get("stuck", []):
+        jam = (snap.get("a1") or {}).get("congestion")
+        if jam:      # a saturated queue is ONE warning, never an error per repository
+            alert("ci.stuck", "warning", None, i18n.t("ui.a1_congestion", runs=jam.get("runs"), repos=jam.get("repos"), minutes=jam.get("oldest_minutes")),
+                  {"runs": jam.get("runs"), "repos": jam.get("repos"), "names": jam.get("names")}, None, "congestion")
+        for stuck in [x for x in (snap.get("a1") or {}).get("stuck", []) if not x.get("congested")]:
             alert("ci.stuck", "error", stuck.get("repo"), i18n.t("evt.stuck_new", repo=stuck.get("repo"), name=stuck.get("name")),
                   {"name": stuck.get("name"), "seconds": stuck.get("seconds"), "url": stuck.get("url")}, None, f"{stuck.get('repo')}:{stuck.get('name')}")
         ghosts = {}

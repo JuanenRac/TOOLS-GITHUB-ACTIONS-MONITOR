@@ -9,7 +9,7 @@ What has shipped, what comes next and what is only an idea, in that order of cer
 
 ## Where the monitor is now
 
-Version 2.2.1. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
+Version 2.2.3. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
 
 ## Planned, in this order
 
@@ -19,7 +19,11 @@ What the optional parts of 2.2.0 have not been tried against (real external CI s
 
 The monitor's own workflows keep to what the hygiene sentinel will ask of others: actions pinned to a commit, the least permissions and a time limit on every job.
 
-## Done in 1.8.2 to 2.2.1
+## Done in 1.8.2 to 2.2.3
+
+### 2.2.3 - Everything since 2.2.1: a workflow linter, live runs and safer defaults
+
+Everything built since 2.2.1 (the 2.2.2 block is inside this version). A workflow linter with over 100 optional rules that read your workflows safely (attack paths, pinned actions and image digests, OIDC identities, a lockfile, your own rules, baseline and policy as code), runs in progress followed live, paired phones that only read by default, remote access that is safer by default with an exposure verdict, viewers who never see private repositories, a strict script policy for the page, skills for AIs rewritten for what is new, an updater that installs nothing unsigned unless told to, release drafts published only when their signatures verify, and far fewer false alarms and restarts. To know: with a single user, approving a proposal of the AI needs ai.actions.second_person set to same_user_again.
 
 ### 2.2.1 - Corrections after a review of 2.2.0 and its real use
 

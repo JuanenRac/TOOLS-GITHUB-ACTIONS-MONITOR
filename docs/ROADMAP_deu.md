@@ -4,7 +4,7 @@ Was erschienen ist, was als Nächstes kommt und was nur eine Idee ist, in dieser
 
 ## Wo der Monitor jetzt steht
 
-Version 2.2.1. Die Lite-Ausgabe zeigt, was läuft und was fehlgeschlagen ist. Die vollständige Ausgabe fügt drei Wächter (CI, Collab und Security), eine Liste der Warnungen, mehrere Konten und ein Team mit Rollen, die Bewertung jedes Kontos, die Gesundheit jedes Repositorys und des Teams, geplante Berichte, ein Aktionsprotokoll, Benachrichtigungen (ntfy, Teams, E-Mail und Apprise), einen optionalen KI-Assistenten mit Voreinstellungen kompatibler Dienste, den Dienstmodus mit Docker und eine Seite für jede Bildschirmgröße vom Telefon bis 4K hinzu. Ab dieser Version sind die Releases signiert, und Plugins, externe CI-Quellen, Absicherungsprüfungen, Zusammenarbeits- und Flottenansichten, ein strikter Nur-Lese-Modus und ein Compliance-Bericht sind vorhanden, alles aus, bis Sie es einschalten.
+Version 2.2.3. Die Lite-Ausgabe zeigt, was läuft und was fehlgeschlagen ist. Die vollständige Ausgabe fügt drei Wächter (CI, Collab und Security), eine Liste der Warnungen, mehrere Konten und ein Team mit Rollen, die Bewertung jedes Kontos, die Gesundheit jedes Repositorys und des Teams, geplante Berichte, ein Aktionsprotokoll, Benachrichtigungen (ntfy, Teams, E-Mail und Apprise), einen optionalen KI-Assistenten mit Voreinstellungen kompatibler Dienste, den Dienstmodus mit Docker und eine Seite für jede Bildschirmgröße vom Telefon bis 4K hinzu. Ab dieser Version sind die Releases signiert, und Plugins, externe CI-Quellen, Absicherungsprüfungen, Zusammenarbeits- und Flottenansichten, ein strikter Nur-Lese-Modus und ein Compliance-Bericht sind vorhanden, alles aus, bis Sie es einschalten.
 
 ## Geplant, in dieser Reihenfolge
 
@@ -14,7 +14,11 @@ Womit die optionalen Teile von 2.2.0 noch nicht erprobt sind (echte externe CI-S
 
 Die Workflows des Monitors selbst halten ein, was der Hygiene-Wächter von anderen verlangen wird: an einen Commit gebundene Actions, minimale Berechtigungen und ein Zeitlimit für jeden Job.
 
-## Erledigt in 1.8.2 bis 2.2.1
+## Erledigt in 1.8.2 bis 2.2.3
+
+### 2.2.3 - Alles seit 2.2.1: ein Workflow-Linter, Läufe live und sicherere Voreinstellungen
+
+Alles, was seit 2.2.1 gebaut wurde (2.2.2 inklusive). Ein Workflow-Linter mit über 100 optionalen Regeln, der Ihre Workflows sicher liest (Angriffspfade, festgesetzte Actions und Image-Digests, OIDC-Identitäten, eine Lockdatei, eigene Regeln, Baseline und Richtlinie als Code), laufende Läufe live verfolgt, gekoppelte Telefone, die standardmäßig nur lesen, sichereren Fernzugriff mit Expositionsurteil, Betrachter, die nie private Repositorys sehen, eine strenge Skript-Richtlinie für die Seite, für das Neue umgeschriebene KI-Skills, einen Aktualisierer, der nichts Unsigniertes installiert, wenn man es nicht verlangt, Release-Entwürfe, die erst bei prüfbaren Signaturen veröffentlicht werden, und weit weniger Fehlalarme und Neustarts. Zu beachten: Mit nur einem Benutzer verlangt das Freigeben eines KI-Vorschlags, dass ai.actions.second_person auf same_user_again steht.
 
 ### 2.2.1 - Korrekturen nach einer Prüfung von 2.2.0 und ihrem Einsatz
 
@@ -166,11 +170,11 @@ Die Verbindung zwischen Monitor und KI-Werkzeug: Der Feed stimmt immer mit der S
 
 ## Erledigt in 1.7.5
 
-Die Befehlszeile nimmt das Zugriffstoken unter seinem eigenen Namen, der Netzwerkmodus ist standardmäßig sicherer (die Adresse des Rechners wird vor dem Netz verborgen, die alte Adresse ?access= lässt sich abschalten, Benachrichtigungsziele im lokalen Netz werden abgelehnt, Warnung vor einfachem HTTP), Zeiten für Menschen nutzen deine eigene Zeitzone, ein Alarm lässt sich bis zur Änderung des Elements stummschalten, und falsche Zählungen und Prüfungen sind korrigiert.
+Die Befehlszeile nimmt das Zugriffstoken unter seinem eigenen Namen, der Netzwerkmodus ist standardmäßig sicherer (die Adresse des Rechners wird vor dem Netz verborgen, die alte Adresse ?access= lässt sich abschalten, Benachrichtigungsziele im lokalen Netz werden abgelehnt, Warnung vor einfachem HTTP), Zeiten für Menschen nutzen Ihre eigene Zeitzone, ein Alarm lässt sich bis zur Änderung des Elements stummschalten, und falsche Zählungen und Prüfungen sind korrigiert.
 
 ## Erledigt in 1.7.4
 
-Eine Leiste am Fuß der Seite mit dem wichtigsten Hinweis (und einem Fenster mit allen), der Verbindung, dem Kontingent, der letzten Lesung, dem Modus, der Adresse und der Uhr; ein Vollbild-Knopf; Tabellen für Repositories und Verlauf, die nach einer oder mehreren Spalten sortieren, mit den Spalten deiner Wahl; `bin/monitor_cli.py`, die Befehlszeile als Client des laufenden Monitors (`status`, `health`, `alerts`, `accounts`, `live`, `doctor`) mit `--json` und stabilen Exit-Codes samt Anleitung in acht Sprachen; die auf Reihenfolge geprüften Änderungsprotokolle, die README des Pakets ohne Verlauf darin und neu gezeichnete Bilder.
+Eine Leiste am Fuß der Seite mit dem wichtigsten Hinweis (und einem Fenster mit allen), der Verbindung, dem Kontingent, der letzten Lesung, dem Modus, der Adresse und der Uhr; ein Vollbild-Knopf; Tabellen für Repositories und Verlauf, die nach einer oder mehreren Spalten sortieren, mit den Spalten Ihrer Wahl; `bin/monitor_cli.py`, die Befehlszeile als Client des laufenden Monitors (`status`, `health`, `alerts`, `accounts`, `live`, `doctor`) mit `--json` und stabilen Exit-Codes samt Anleitung in acht Sprachen; die auf Reihenfolge geprüften Änderungsprotokolle, die README des Pakets ohne Verlauf darin und neu gezeichnete Bilder.
 
 ## Erledigt in 1.7.3
 
@@ -216,7 +220,7 @@ Was 1.6.4 nicht erreicht hat, und warum:
 - **Der Abrechnungsbericht mit einem Login, der ihn lesen darf**: Die echte Antwort für einen Login ohne den Scope `user` ist „nicht gefunden“, und der Monitor fällt auf die Schätzung zurück (geprüft); die Zahlen selbst wurden nicht mit einem Abrechnungskonto verglichen.
 - **Die Preise größerer Runner** in `quotas.json` stammen aus dem Gedächtnis der öffentlichen Preisliste und sind als ungeprüft markiert; vergleiche sie mit der Abrechnungsseite von GitHub und bearbeite die Datei.
 - **`gh copilot`**: Seine Optionen werden mit `gh copilot -- --help` geprüft, was die Copilot-Kommandozeile braucht; sie ist hier nicht installiert, die Optionen bleiben ungeprüft.
-- **Benachrichtigungen, Webhook, Enterprise Server und die Dienstbeispiele** gegen echte Dienste: `tools/manual_check_live.py` prüft sie von Hand; sie brauchen deine Kanäle und Hosts und wurden hier nicht ausgeführt.
+- **Benachrichtigungen, Webhook, Enterprise Server und die Dienstbeispiele** gegen echte Dienste: `tools/manual_check_live.py` prüft sie von Hand; sie brauchen Ihre Kanäle und Hosts und wurden hier nicht ausgeführt.
 - **Die Terminal-Anwendung** bearbeitet die einfachen Einstellungen, Listen und Zahlen-Maps und zeigt den KI-Status; die Erklärung eines einzelnen roten Workflows bleibt auf der Seite.
 - **Nur der Eigentümer kann sie an einer echten Installation belegen**: mehrere Konten mit dem Collab-Wächter auf echten Repositories, eine GitHub App und ein zweites Nur-Lese-Konto mit echten Schlüsseln sowie der HTTPS-Proxy mit einem echten Zertifikat. Sie werden von Hand geprüft (`tools/manual_check_live.py`) und nicht als erledigt ausgegeben.
 - **Eine neue Version, die sich selbst installiert**: niemals; der Monitor meldet sie und ein Mensch entscheidet.

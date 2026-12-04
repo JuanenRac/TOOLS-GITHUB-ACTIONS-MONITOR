@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6309_passing-brightgreen.svg" alt="6309 tests">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > Controlla i workflow di tutti i tuoi repository e ti dice, su una pagina locale, cosa è rosso, cosa è bloccato e cosa ti aspetta.
@@ -52,6 +52,7 @@ Come leggerlo: tutto è **solo di Complete** salvo dove dice *entrambe le edizio
 
 - **CI** (accesa): i controlli di esecuzioni e workflow, avvisi di sicurezza, igiene, versioni pronte da pubblicare e build in attesa di firma.
 - **Collab, Security, catena di fornitura e Delivery** (ognuna spenta): issue e pull request che richiedono una persona; Dependabot, scansione del codice e dei segreti e regole dei rami ([guida](monitor/docs/SENTINEL_SECURITY_ita.md)); azioni non fissate e permessi ampi ([guida](monitor/docs/SENTINEL_SUPPLY_ita.md)); release e tag. Ciò che non si è potuto leggere viene nominato, mai contato come a posto.
+- **Analizzatore dei workflow**: versioni fissate e permessi, più regole facoltative su attacchi reali, ciascuna spenta finché non la attivi; un rilievo si può silenziare nel file ([guida](monitor/docs/CONSOLE_TOOLS_ita.md)).
 - **Un'unica lista di avvisi** con filtro per origine e silenziamenti che finiscono da soli.
 - **CI esterna** (spenta, sola lettura): Buildbot, GitLab CI, Jenkins e Azure Pipelines. Provata solo contro server simulati; Jenkins e Azure sono sperimentali e hanno un proprio interruttore ([guida](monitor/docs/EXTERNAL_CI_ita.md)).
 - **Postura** (spenta, sola lettura): come sono protetti repository e organizzazione, in relazione a OWASP e CIS. Non è una certificazione; i controlli dell'organizzazione sono provati solo con risposte inventate ([guida](monitor/docs/POSTURE_ita.md)).
@@ -64,6 +65,7 @@ Come leggerlo: tutto è **solo di Complete** salvo dove dice *entrambe le edizio
 - **Report** su richiesta, o pianificati (spento) ([guida](monitor/docs/REPORT_SCHEDULE_ita.md)). TXT, PDF o JSON di una scheda.
 - **Errori e lezioni** (acceso, locale): un libro degli errori e un riepilogo prima del push ([LESSONS](monitor/docs/LESSONS_ita.md)).
 - **Download e traffico** (spento): cronologia locale con CSV; visite e cloni richiedono il permesso di push ([TRAFFIC](monitor/docs/TRAFFIC_ita.md)).
+- **Esecuzioni in corso dal vivo** (disattivato): albero di esecuzione, job e passaggi con cronometri, dipendenze e coda; log al termine di un job ([FOLLOW](monitor/docs/FOLLOW_ita.md)).
 - **Flotta per ruolo e gruppo**; API di lettura CCTray e sicurezza (spente) ([guida](monitor/docs/FLEET_APIS_ita.md)).
 
 <a name="writes"></a>
@@ -127,7 +129,7 @@ Metodo, ipotesi e come misurarlo nel proprio uso: [`monitor/docs/PRODUCTIVITY_it
 
 | | |
 |---|---|
-| **Versione** | **2.2.1** · [tutte le release](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Versione** | **2.2.3** · [tutte le release](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Richiede** | Python 3.11+ e la CLI di GitHub (`gh auth login`); nient'altro (la vista console usa il pacchetto facoltativo `rich`) |
 | **Si apre** | su una pagina di `127.0.0.1` soltanto, in otto lingue |
 | **Scrive su GitHub** | mai da una sentinella; azioni della pagina e dell'IA e comandi in blocco chiedono la tua conferma; esistono poche automazioni, tutte spente ([elenco](#writes)) |
@@ -135,13 +137,13 @@ Metodo, ipotesi e come misurarlo nel proprio uso: [`monitor/docs/PRODUCTIVITY_it
 
 <!-- glance:begin -->
 
-**Misurato oggi** (v2.2.1)
+**Misurato oggi** (v2.2.3)
 
 | | |
 |---|---|
 | **Maturità** | functional |
-| **Test** | 6309 metodi di test (`python -m unittest discover -s monitor/tests`) |
-| **Impostazioni** | 1037 impostazioni, tutte con aiuto |
+| **Test** | 6911 test, esatto, contato dall'esecutore dei test (`python -m unittest discover -s monitor/tests`) |
+| **Impostazioni** | 1306 impostazioni, tutte con aiuto |
 | **Lingue** | 8 (inglese, spagnolo, tedesco, francese, italiano, giapponese, cinese e portoghese) |
 | **Provato nel CI su** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -225,6 +227,8 @@ Un secondo prodotto, più semplice, nello stesso pacchetto: la pagina di ciò ch
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="Rapporto di conformità dell'installazione: ogni riga verificata o dichiarata" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="Viste di collaborazione: che cosa aspetta una persona e che cosa si potrebbe fare" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="Flotta per ruolo del workflow e per gruppo" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="Download e traffico: trenta giorni di download, visite e cloni di ogni repository" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="Vista in tempo reale: le esecuzioni in corso, job per job e passo per passo, con il loro cronometro" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="Schermo a parete di un gruppo" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="Proposte dell'IA decise da una persona" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="Chat con l'IA, con strumenti di sola lettura e le fonti lette" width="92%"></picture></p>
@@ -379,6 +383,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_ita.md`](monitor/docs/API_V1_ita.md): L'API di lettura v1, passo dopo passo
 - [`monitor/docs/ASSISTANT_ita.md`](monitor/docs/ASSISTANT_ita.md): L'assistente: domande fisse in sola lettura alla tua IA
 - [`monitor/docs/NOTIFICATIONS_ita.md`](monitor/docs/NOTIFICATIONS_ita.md): notifiche e contratto degli adattatori
+
+- [`monitor/docs/SKILLS_ita.md`](monitor/docs/SKILLS_ita.md): le due skill per le IA, come sono fatte e come installarle
+- [`monitor/docs/SCREENS_ita.md`](monitor/docs/SCREENS_ita.md): dimensioni, orientamento e più schermi
+- [`monitor/docs/LESSONS_ita.md`](monitor/docs/LESSONS_ita.md): il libro dei fallimenti, la libreria delle lezioni e il riepilogo prima di un push
 - [`monitor/docs/AI_ita.md`](monitor/docs/AI_ita.md): l'assistente IA: provider, sicurezza e azioni
 - [`monitor/docs/ANALYTICS_ita.md`](monitor/docs/ANALYTICS_ita.md): analisi, letture condizionali e connessione persa
 - [`monitor/docs/CONSOLE_TOOLS_ita.md`](monitor/docs/CONSOLE_TOOLS_ita.md): il linter dei workflow e la vista console
@@ -405,6 +413,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_ita.md`](monitor/docs/POSTURE_ita.md): Postura di repository e organizzazione, sola lettura
 - [`monitor/docs/COMPLIANCE_ita.md`](monitor/docs/COMPLIANCE_ita.md): Conformità: sola lettura rigorosa, criterio di rete, rapporto, conservazione e blocco legale, registro delle azioni firmato ed esportato
 - [`monitor/docs/TRAFFIC_ita.md`](monitor/docs/TRAFFIC_ita.md): Download e traffico
+- [`monitor/docs/FOLLOW_ita.md`](monitor/docs/FOLLOW_ita.md): Esecuzioni in corso, seguite dal vivo
 - [`monitor/docs/ECOSYSTEM_TOOLS_ita.md`](monitor/docs/ECOSYSTEM_TOOLS_ita.md): Gli strumenti attorno al monitor e il loro livello di supporto
 - [`monitor/docs/EDITIONS_ita.md`](monitor/docs/EDITIONS_ita.md): Completa e Lite: cosa c'è in ciascuna edizione
 - [`monitor/docs/COLLABORATION_ita.md`](monitor/docs/COLLABORATION_ita.md): Viste di collaborazione e azioni facoltative su GitHub

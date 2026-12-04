@@ -84,7 +84,7 @@ class TheLanguageOfThePage(unittest.TestCase):
     def test_the_requests_for_translated_texts_say_the_language_of_the_page(self):
         page = (MONITOR / "assets" / "static" / "actions_monitor.html").read_text(encoding="utf-8")
         posture = (MONITOR / "src" / "github_actions_monitor" / "families" / "posture" / "page.js").read_text(encoding="utf-8")
-        self.assertIn('fetch("/api/alerts?"+qlang()', page)
+        self.assertTrue('fetch("/api/alerts?"+qlang()' in page or 'fetchJ("/api/alerts?"+qlang(),' in page, "the alerts are asked for with the language of the page")      # fetchJ is the same request with a time limit
         self.assertIn('/health?"+qlang()', page)
         self.assertIn("alertsTick();if(CFG.groups.length)", page)      # asked again when the language is changed
         self.assertIn('fetch("/api/posture?"+qlang())', posture)

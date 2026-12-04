@@ -18,6 +18,7 @@ from github_actions_monitor.families.posture.posture_engine import names_of, rea
 from github_actions_monitor.integrations import dispatch_inputs
 from github_actions_monitor.storage import state_io
 from github_actions_monitor.util import paths
+from github_actions_monitor.storage import locks
 
 NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}\Z")
 WORKFLOW_FILE_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}\.ya?ml\Z")
@@ -155,7 +156,7 @@ def refresh(config, owner, repos, get=None, now=None, account=""):
         except Unread:
             break      # the allowance is gone: the rest waits for the next cycle
         done += 1
-    with LOCK:
+    with LOCK, locks.os_lock(state_file(account)):
         data = load(account)
         data["repos"].update(found)
         if repos:
@@ -184,7 +185,8 @@ def auto_rerun(config, owner, runs, run_gh, now=None, account=""):
         return []
     now = time.time() if now is None else now
     tried = []
-    with LOCK:
+    chosen = []
+    with LOCK, locks.os_lock(state_file(account)):      # first the decision and the note "sending", fast and without the network
         data = load(account)
         done = data["rerun"]
         room = AUTO_PER_HOUR - sum(1 for v in done.values() if now - v.get("at", 0) < 3600)
@@ -193,13 +195,21 @@ def auto_rerun(config, owner, runs, run_gh, now=None, account=""):
             if not save(data, account):      # what cannot be remembered is not sent: the next cycle would send it again, and again
                 del done[str(run["id"])]
                 break
-            item, why = ghactions.plan(config, owner, "rerun_failed", run.get("repo"), run.get("id"), reason="automatic single re-run of an infrastructure failure (teamwork.auto_rerun)",
-                                       operator="monitor (automatic)", run_gh=run_gh)
-            result = ghactions.execute(config, item["id"], run_gh) if item else {"ok": False, "status": why}
-            done[str(run["id"])] = {"at": now, "repo": run.get("repo"), "workflow": run.get("name"), "status": result["status"]}      # whatever happened, this run is never tried again
-            tried.append(run["id"])
-        data["rerun"] = dict(sorted(done.items(), key=lambda kv: kv[1].get("at", 0))[-500:])
-        save(data, account)
+            chosen.append(run)
+    results = {}
+    for run in chosen:      # then the calls to GitHub, outside the lock: the hook of a runner waits for that lock and must not wait for the network
+        item, why = ghactions.plan(config, owner, "rerun_failed", run.get("repo"), run.get("id"), reason="automatic single re-run of an infrastructure failure (teamwork.auto_rerun)",
+                                   operator="monitor (automatic)", run_gh=run_gh)
+        results[run["id"]] = ghactions.execute(config, item["id"], run_gh) if item else {"ok": False, "status": why}
+        tried.append(run["id"])
+    if chosen:
+        with LOCK, locks.os_lock(state_file(account)):
+            data = load(account)
+            done = data["rerun"]
+            for run in chosen:      # whatever happened, this run is never tried again
+                done[str(run["id"])] = {"at": now, "repo": run.get("repo"), "workflow": run.get("name"), "status": results[run["id"]]["status"]}
+            data["rerun"] = dict(sorted(done.items(), key=lambda kv: kv[1].get("at", 0))[-500:])
+            save(data, account)
     return tried
 
 
@@ -253,7 +263,7 @@ def tick(config, data, runs, run_gh=None, account="", get=None):
     view = runs_view(config, runs, now)
     view["all_runs"] = [{k: r.get(k) for k in ("repo", "id", "name", "branch", "status", "started", "event", "url", "actor")} for r in runs if r.get("status") != "completed"][:600]
     auto_rerun(config, owner, views.visible(runs, cfg["hide_workflows"]), run_gh, now, account)
-    with LOCK:
+    with LOCK, locks.os_lock(state_file(account)):
         state = load(account)
         view["failed_again"] = views.failed_again(runs, state["rerun"])
         view["repos_waiting"] = [r for r in repos if r not in state["repos"]][:100]
@@ -348,7 +358,10 @@ def record_hook(config, phase, env, now=None, account=""):
            "job": clean("GITHUB_JOB"), "workflow": clean("GITHUB_WORKFLOW"), "runner": clean("RUNNER_NAME")}
     if not row["repo"] or not row["run"]:
         return False
-    with LOCK:
-        data = load(account)
-        data["hooks"] = (data["hooks"] + [row])[-200:]
-        return save(data, account)
+    try:
+        with LOCK, locks.os_lock(state_file(account)):      # the hook is another program than the monitor: the lock of the system, not only of this process
+            data = load(account)
+            data["hooks"] = (data["hooks"] + [row])[-200:]
+            return save(data, account)
+    except OSError:      # also TimeoutError: a hook never fails the job of the runner
+        return False

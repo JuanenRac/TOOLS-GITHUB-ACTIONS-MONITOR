@@ -22,7 +22,7 @@ Ogni rilievo indica il suo posto nei rischi OWASP Top 10 CI/CD e nella guida CIS
 | Consegne dei webhook | webhook.no_secret webhook.plain_http webhook.tls_off |
 | Impostazioni di Actions | actions.token_write actions.approves_prs actions.all_allowed actions.sha_not_required actions.fork_approval |
 | Codice e dipendenze | scan.no_code scan.no_credentials scan.no_push_protection scan.no_dependency_alerts repo.no_policy repo.no_update_tool |
-| Rami | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.merged_unreviewed |
+| Rami | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.release_stale branch.merged_unreviewed |
 | Chiavi e segreti | deploy.write deploy.old stored.old |
 | Organizzazione | org.no_two_factor org.default_write org.public_creation org.app_broad org.settings_changed org.pat_broad |
 | Esecutori | runner.not_hardened runner.coverage_lost |
@@ -35,6 +35,10 @@ Ciò che GitHub rifiuta o non risponde è elencato come **non verificato**, mai 
 ## Linea di base e opzioni
 
 `posture.profile` è basic o strict. `posture.types` assegna a modelli un tipo (`standard`, `library`, `internal`, `sandbox`) con la sua base; `posture.skip` esclude controlli. `posture.release_branches` sono modelli di rami protetti. `posture.deploy_max_days` e `posture.stored_max_days` fissano le età. Disattivati finché non richiesti: `posture.audit_log` (audit dell'organizzazione, GitHub Enterprise), `posture.review_sample` (modifiche unite senza approvazione), `posture.runner_runs` (passo di protezione davvero eseguito). `posture.releases` sorveglia file sostituiti e tag spostati; `posture.release_window` fissa l'orario.
+
+`posture.ignore_owner_admin` (attivo): in un repository di un account personale, dove lei è l'unico amministratore, gli amministratori non contano come modo di aggirare la protezione di un ramo.
+
+`posture.release_stale_days` (0, spento): un ramo di rilascio non protetto con l'ultimo commit più vecchio di quei giorni compare in UNA nota (`branch.release_stale`) invece di un avviso ciascuno; mai nascosto, e un ramo la cui età non è leggibile resta un avviso. A un repository il cui bot approva e unisce le proprie pull request si dà il tipo `automation` (`posture.types`, per esempio `mio-repo=automation`): non gli si chiede il controllo che i workflow possano approvare pull request.
 
 ## Dove vederla
 

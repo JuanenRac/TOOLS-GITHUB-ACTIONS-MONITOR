@@ -22,7 +22,7 @@
 | Webhook 投递 | webhook.no_secret webhook.plain_http webhook.tls_off |
 | Actions 设置 | actions.token_write actions.approves_prs actions.all_allowed actions.sha_not_required actions.fork_approval |
 | 代码与依赖 | scan.no_code scan.no_credentials scan.no_push_protection scan.no_dependency_alerts repo.no_policy repo.no_update_tool |
-| 分支 | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.merged_unreviewed |
+| 分支 | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.release_stale branch.merged_unreviewed |
 | 密钥 | deploy.write deploy.old stored.old |
 | 组织 | org.no_two_factor org.default_write org.public_creation org.app_broad org.settings_changed org.pat_broad |
 | 运行器 | runner.not_hardened runner.coverage_lost |
@@ -35,6 +35,10 @@ GitHub 拒绝或未应答的内容列为**未检查**,绝不视为正常,该区�
 ## 基线与选项
 
 `posture.profile` 为 basic 或 strict。`posture.types` 按模式指定类型(`standard`、`library`、`internal`、`sandbox`),各有基线;`posture.skip` 排除检查。`posture.release_branches` 是需保护的分支模式。`posture.deploy_max_days` 和 `posture.stored_max_days` 设定年龄上限。需主动开启:`posture.audit_log`(组织审计日志,GitHub Enterprise)、`posture.review_sample`(未经批准即合并)、`posture.runner_runs`(实际运行中的加固步骤)。`posture.releases` 监视被替换的文件和移动的标签;`posture.release_window` 设定发布时段。
+
+`posture.ignore_owner_admin`（开启）：在只有您一位管理员的个人账户仓库中，管理员不算作绕过分支保护的途径。
+
+`posture.release_stale_days`（0，关闭）：最后一次提交早于该天数的未受保护发布分支，会合并成一条提示（`branch.release_stale`），而不是各给一条警告；不会被隐藏，无法读取年龄的分支仍是警告。若某个仓库自己的机器人会批准并合并它的拉取请求，请给它类型 `automation`（`posture.types`，例如 `my-repo=automation`）：不再对它检查工作流是否能批准拉取请求。
 
 ## 查看位置
 

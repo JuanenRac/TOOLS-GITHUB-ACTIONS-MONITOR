@@ -31,7 +31,7 @@ class Fixture(unittest.TestCase):
         self.root = make_install(self.tmp / "i", "2.0.4", config_from_defaults("2.0.4"))
 
     def make_updater(self, local=None):
-        return mu.Updater(self.root, local or FakeSource({"2.0.8": self.zip, "2.0.4": build_zip(self.tmp / "z4.zip", "2.0.4")}), backups=self.tmp / "copies", env={}, probe=NO_MONITOR)
+        return mu.Updater(self.root, local or FakeSource({"2.0.8": self.zip, "2.0.4": build_zip(self.tmp / "z4.zip", "2.0.4")}), backups=self.tmp / "copies", env={}, probe=NO_MONITOR, allow_unsigned=True)
 
 
 class Page(Fixture):
@@ -66,8 +66,11 @@ class Page(Fixture):
     def test_the_page_needs_the_token_in_the_address(self):
         self.assertEqual(self.call("GET", "/", token=False)[0], 403)
         self.assertEqual(self.call("GET", "/?t=wrong", token=False)[0], 403)
-        status, headers, raw = self.call("GET", "/?t=" + self.app.token, token=False)
+        self.assertEqual(self.call("GET", "/?t=" + self.app.token, token=False)[0], 403)      # the token of the page never opens it from the address
+        address = "/?t=" + self.app.ticket
+        status, headers, raw = self.call("GET", address, token=False)
         self.assertEqual(status, 200)
+        self.assertEqual(self.call("GET", address, token=False)[0], 403)      # the ticket is spent
         self.assertIn("default-src 'none'", headers["Content-Security-Policy"])
         self.assertEqual(headers["Referrer-Policy"], "no-referrer")
         self.assertEqual(headers["Cache-Control"], "no-store")
@@ -203,7 +206,7 @@ class CommandLine(Fixture):
     def run_cli(self, *argv, answers=()):
         out = io.StringIO()
         it = iter(answers)
-        code = mu.main(["--dir", str(self.root), "--backups", str(self.tmp / "copies"), "--zip", str(self.zip), *argv], out, lambda prompt="": next(it))
+        code = mu.main(["--dir", str(self.root), "--backups", str(self.tmp / "copies"), "--zip", str(self.zip), "--allow-unsigned", *argv], out, lambda prompt="": next(it))
         return code, out.getvalue()
 
     def test_status_plan_apply_history_rollback_and_their_exit_codes(self):

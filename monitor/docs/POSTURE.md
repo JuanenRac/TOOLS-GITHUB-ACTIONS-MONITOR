@@ -22,7 +22,7 @@ Each finding carries its place in the OWASP Top 10 CI/CD risks and in the CIS So
 | Webhooks | webhook.no_secret webhook.plain_http webhook.tls_off |
 | Actions | actions.token_write actions.approves_prs actions.all_allowed actions.sha_not_required actions.fork_approval |
 | Code and dependencies | scan.no_code scan.no_credentials scan.no_push_protection scan.no_dependency_alerts repo.no_policy repo.no_update_tool |
-| Branches | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.merged_unreviewed |
+| Branches | branch.unprotected branch.no_review branch.bypass branch.release_unprotected branch.release_stale branch.merged_unreviewed |
 | Keys and secrets | deploy.write deploy.old stored.old |
 | Organization | org.no_two_factor org.default_write org.public_creation org.app_broad org.settings_changed org.pat_broad |
 | Runners | runner.not_hardened runner.coverage_lost |
@@ -35,6 +35,10 @@ What GitHub refuses or does not answer is listed as **not checked**, never as fi
 ## Baseline and options
 
 `posture.profile` is basic or strict. `posture.types` gives patterns a kind (`standard`, `library`, `internal`, `sandbox`), each with its own baseline; `posture.skip` leaves checks out. `posture.release_branches` are protected-branch patterns. `posture.deploy_max_days` and `posture.stored_max_days` set ages. Off until you ask: `posture.audit_log` (organization audit log, GitHub Enterprise), `posture.review_sample` (merged changes without approval), `posture.runner_runs` (hardening step in what actually ran). `posture.releases` watches replaced files and moved tags; `posture.release_window` sets the hours of publication.
+
+`posture.ignore_owner_admin` (on): on a repository of a personal account, where the only administrator is you, administrators are not counted as a way around the protection of a branch.
+
+`posture.release_stale_days` (0, off): an unprotected release branch whose last commit is older than that many days is listed in ONE note (`branch.release_stale`) instead of one warning each; never hidden, and a branch whose age cannot be read stays a warning. A repository whose own bot approves and merges its pull requests is given the kind `automation` (`posture.types`, for example `my-repo=automation`): the check that workflows can approve pull requests is not asked of it.
 
 ## Where to see it
 

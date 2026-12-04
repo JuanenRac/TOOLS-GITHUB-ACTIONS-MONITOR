@@ -18,6 +18,7 @@
   "show_unclassified": true,
   "stuck_minutes": 120,
   "ci": {
+    "streak_by_commit": true,
     "red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"],
     "count_fork_runs": false,
     "automation_counts": false,
@@ -34,6 +35,9 @@
     "extra_branches": [],
     "branches_by_repo": [],
     "stuck": {
+      "congestion_repos": 5,
+      "side_run_issues": true,
+      "side_run_window_minutes": 120,
       "learned": false,
       "percentile": 95,
       "margin": 2,
@@ -45,6 +49,9 @@
       "ghost_enabled": true,
       "ghost_days": 7,
       "no_runner_check": false,
+      "congestion_repos": 5,
+      "side_run_issues": true,
+      "side_run_window_minutes": 120,
       "workflow_minutes": [],
       "runner_minutes": []
     },
@@ -74,6 +81,9 @@
     "alerts_hot_seconds": 900,
     "alerts_cold_seconds": 3600,
     "hygiene_seconds": 21600,
+    "hygiene_flawed_seconds": 1800,
+    "recheck_on_change": true,
+    "recheck_min_seconds": 120,
     "max_calls_per_tick": 70,
     "budget_per_hour": 600,
     "workers": 8,
@@ -273,6 +283,7 @@
           "min_severity": "high"
         },
         "code_scanning": {
+          "by_tool": false,
           "enabled": true,
           "min_severity": "high"
         },
@@ -446,7 +457,9 @@
       "require_approval": true,
       "allowed": ["rerun_failed", "close_issue"],
       "max_per_hour": 5,
-      "ttl_seconds": 600
+      "ttl_seconds": 600,
+      "second_person": "other_user",
+      "second_wait_seconds": 60
     },
     "assistant": {
       "max_context": 6000,
@@ -517,6 +530,7 @@
       "max": 5
     },
     "skill": true,
+    "answer_first": false,
     "skill_max_chars": 3000,
     "untrusted_text_max": 2000
   },
@@ -601,7 +615,8 @@
     "enabled": false,
     "code_minutes": 5,
     "max_devices": 10,
-    "device_days": 90
+    "device_days": 90,
+    "allow_actions": false
   },
   "cli": {
     "prefer_v1": true,
@@ -658,7 +673,9 @@
       "enabled": true,
       "ttl_hours": 24,
       "skip_stateful": true,
-      "revalidate_active": true
+      "revalidate_active": true,
+      "save_every_s": 120,
+      "max_mb": 40
     },
     "negative_ttl_s": 300,
     "heavy_fresh_s": 5,
@@ -671,6 +688,7 @@
     "max_samples": 200,
     "slow_factor": 1.5, "slow_min_seconds": 120, "slow_min_days": 5,
     "jobs_per_cycle": 3,
+    "jobs_budget_s": 90,
     "steps": true,
     "flaky": true,
     "query_timeout_s": 120
@@ -687,11 +705,43 @@
     "team_hours_per_week": 0
   },
   "lint": {
+    "strict_config": {
+      "enabled": false
+    },
+    "actions_table": {
+      "enabled": false
+    },
+    "local_actions": {
+      "enabled": false
+    },
+    "simulate": {
+      "enabled": false
+    },
+    "evaluate": {
+      "enabled": false
+    },
+    "scripts": {
+      "enabled": false
+    },
     "enabled": true,
     "refresh_seconds": 3600,
     "in_report": true,
     "source": "clone",
     "anonymous_public": false,
+    "policy": {
+      "enabled": false
+    },
+    "actions": {
+      "allowed": [],
+      "forbidden": []
+    },
+    "exposure": {
+      "enabled": false
+    },
+    "branches": {
+      "enabled": false,
+      "max": 5
+    },
     "api": {
       "refresh_seconds": 21600,
       "max_calls_per_tick": 20,
@@ -701,6 +751,22 @@
       "refresh_seconds": 21600,
       "max_repos_per_tick": 2
     },
+    "allowed_registries": [],
+    "moving_tags": [],
+    "tag_required": [],
+    "allowed_binaries": [],
+    "compromised_actions": [],
+    "online": {
+      "max_calls": 40,
+      "cooldown_days": 14
+    },
+    "ledger_file": "",
+    "lock_max_age_days": 90,
+    "immutable_release_ok": false,
+    "phone_home_allowed": [],
+    "phone_home_actions": [],
+    "phone_home_mirrors": [],
+    "cloud_trust_owners": [],
     "own_owners": [],
     "unpinned_own": "same",
     "rules": {
@@ -741,6 +807,429 @@
         "severity": "info"
       },
       "container_input_name": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "hidden_unicode": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "self_hosted_fork": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "cache_poisoning": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fork_artifact": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unsafe_pr_checkout": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "bot_condition": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "input_injection": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "env_file_write": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "agent_surface": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "checkout_credentials": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "static_cloud_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "github_app_scope": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_in_command": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_build_arg": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "context_dump": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "debug_access": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "publish_job": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "pipe_to_shell": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unpinned_image": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unlocked_install": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "masked_failure": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "write_unused": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "static_publish_credential": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unmasked_secret": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "obfuscated_code": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "with_injection": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "privilege_escalation": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_egress": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "fork_code_with_secrets": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "moving_pr_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "no_concurrency": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "deprecated_runner_syntax": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "adhoc_install": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "tainted_output": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "build_of_fork_code": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "mutable_remote_code": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unsigned_release": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "app_key_in_pr": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "sha_without_version": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "broad_trigger": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "unknown_needs": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_step_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "duplicate_step_id": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_cron": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "outdated_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "typosquat_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "forbidden_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "cache_write_privileged": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unnamed_definition": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dynamic_vars": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "escalation_pair": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "dependabot_exec": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "repo_jacking": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "ref_version_mismatch": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "impostor_commit": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "no_actions_updates": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "unknown_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_matrix": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_glob": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "action_metadata": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "context_unavailable": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_function": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unreachable_job": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "attack_path": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "reusable_call": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "undeclared_reference": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_with": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "actionlint": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "zizmor": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "shellcheck": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "custom": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "archived_action": {
+        "enabled": false
+      },
+      "false_green": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "artifact_retention": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "workflow_owners": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "bot_automerge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "moving_tag": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "tag_pin": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "package_lifecycle": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "lockfile_integrity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "versioned_binary": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "sts_policy": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "self_repository": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dependabot_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "evil_merge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "compromised_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "advisory_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "composite_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fresh_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "missing_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "executed_sha": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "mutable_ref_moved": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "unresolved_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_exchange": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_identity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_subject": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_untrusted_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "phone_home_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "workflow_lockfile": {
         "enabled": false,
         "severity": "warn"
       },
@@ -878,7 +1367,9 @@
     "enabled": true,
     "rss_warn_mb": 1024,
     "threads_warn": 400,
-    "interval_seconds": 60
+    "interval_seconds": 60,
+    "repeated_failure_after": 100,
+    "swallowed_warns": false
   },
   "updates": {
     "check": true,
@@ -951,7 +1442,8 @@
     "min_length": 10,
     "allow_bearer": false,
     "audit": true,
-    "stream_revalidate_min": 10
+    "stream_revalidate_min": 10,
+    "hide_private_from_viewers": false
   },
   "listen": {
     "noindex": true,
@@ -959,11 +1451,13 @@
     "host": "127.0.0.1",
     "token_env": "MONITOR_ACCESS_TOKEN",
     "allowed_hosts": [],
+    "allowed_networks": [],
     "tls_cert_file": "",
     "tls_key_file": "",
     "secure_cookie": false,
     "max_failed_attempts": 10,
     "query_access": false,
+    "script_policy": false,
     "local_port": 0,
     "proxy_public_host": "",
     "trusted_proxies": [],
@@ -1074,14 +1568,18 @@
     "fork_behind_per_call": 5
   },
   "lessons": {
+    "blocked_egress": false,
     "enabled": true,
     "allow_write": false,
     "retention_days": 180,
     "max_entries": 5000,
     "brief_max_bytes": 3000,
-    "recurring_from": 2
+    "recurring_from": 2,
+    "blocked_egress": false,
+    "oidc_exchange": false
   },
   "ai_alerts": {
+    "brief_skip_prefixes": [],
     "enabled": false,
     "folder": "",
     "brief_max_bytes": 2048,
@@ -1102,13 +1600,16 @@
       "enabled": true,
       "max_chars": 2400,
       "max_lines": 12,
+      "repeat_minutes": 30,
       "stale_hours": 3
     },
     "diagnose": {
       "enabled": false,
+      "executed_refs": false,
       "log_lines": 10,
       "max_bytes": 1500,
-      "max_per_cycle": 3
+      "max_per_cycle": 3,
+      "startup_lint": false
     },
     "heartbeat": {
       "enabled": true,

@@ -11,6 +11,7 @@ Rule of the count (unchanged): every list line ("- " or "* ") under `## [Unrelea
 import os
 import re
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -72,11 +73,50 @@ MAX_WORKFLOWS = 60
 MAX_WORKFLOW_BYTES = 1_048_576
 
 
+_KEPT_TEXTS = {}      # clone -> (signature of its references of origin, texts): an unchanged clone costs no git process
+
+
+def _remote_signature(clone):
+    """What changes when a reference of origin of `clone` changes, read from the files of git with no process; None when it cannot be told (a worktree, no file of references): then nothing is kept."""
+    gitdir = Path(clone) / ".git"
+    found = []
+    try:
+        if not gitdir.is_dir():
+            return None
+        with os.scandir(gitdir / "refs" / "remotes" / "origin") as entries:
+            for entry in entries:
+                if entry.is_dir():      # a branch with "/" in its name: it could be the default one, and a change inside it would not be seen
+                    inner = os.scandir(entry.path)
+                    with inner:
+                        for deeper in inner:
+                            info = os.stat(deeper.path)
+                            found.append((entry.name + "/" + deeper.name, info.st_mtime_ns, info.st_size, info.st_ino))
+                else:
+                    info = os.stat(entry.path)
+                    found.append((entry.name, info.st_mtime_ns, info.st_size, info.st_ino))
+    except FileNotFoundError:
+        pass      # every reference is packed
+    except OSError:
+        return None
+    try:
+        info = os.stat(gitdir / "packed-refs")
+        found.append(("packed-refs", info.st_mtime_ns, info.st_size, info.st_ino))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        return None
+    return tuple(sorted(found)) or None
+
+
 def workflow_texts(clone):
     """({file name: text}, note) of the workflow files (`.github/workflows/*.yml|yaml`) of a clone, taken from the default branch of the remote like the CHANGELOG: a clone on an old branch of an agent
     must not make the linter and the scanners judge a workflow that main no longer has. `note` is "" when that was possible, otherwise it says why the working tree was read (same words as
     `read_file`). At most 60 files of 1 MiB; a file that cannot be read is left out."""
     clone = Path(clone)
+    signature = _remote_signature(clone)
+    kept = _KEPT_TEXTS.get(str(clone))
+    if signature is not None and kept and kept[0] == signature:
+        return dict(kept[1]), ""
     ref, _branch = default_ref(clone)
     texts = {}
     if ref:
@@ -85,6 +125,10 @@ def workflow_texts(clone):
             good, text = _git(clone, "show", f"{ref}:{path}")
             if good:
                 texts[path.rsplit("/", 1)[-1]] = text[:MAX_WORKFLOW_BYTES]
+            else:
+                signature = None      # a read that failed is tried again
+        if ok and signature is not None:
+            _KEPT_TEXTS[str(clone)] = (signature, dict(texts))
         return texts, ""
     folder = clone / ".github" / "workflows"
     try:
@@ -100,6 +144,32 @@ def workflow_texts(clone):
     if here and here not in ("main", "master"):
         return texts, f"clone on branch {here}, not on main; read from the working tree"
     return texts, "no remote branch known; read from the working tree"
+
+
+WARM_WORKERS = 4      # git processes at a time of warm(): enough to cut the first scan, few enough for a small computer
+
+
+def warm(clones, workers=WARM_WORKERS):
+    """Reads, several at a time, the workflow files of the clones whose kept texts are missing or older than their references, so that the scan that follows finds them in memory. The first scan
+    of a process used to start two or three git processes for each clone, one after the other. A clone without a remote branch is never kept, so it is not read twice here. Never raises."""
+    due = []
+    for clone in map(Path, clones):
+        signature = _remote_signature(clone)
+        kept = _KEPT_TEXTS.get(str(clone))
+        if signature is not None and not (kept and kept[0] == signature):
+            due.append(clone)
+    if len(due) < 2:
+        return 0
+
+    def one(clone):
+        try:
+            workflow_texts(clone)
+        except Exception:   # noqa: BLE001 - the scan reads it again and says what is wrong
+            pass
+
+    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
+        list(pool.map(one, due))
+    return len(due)
 
 
 def read_changelog(clone):
@@ -129,3 +199,25 @@ def behind_note(clone, remote_oid):
     if ok and out.strip() and out.strip() != remote_oid:
         return "clone not fetched: counted from the last fetched main"
     return ""
+
+
+def branch_workflow_texts(clone, most, known):
+    """[(branch, {file name: text})] of the `most` branches of the remote with the newest commits, other than the default one: only the workflow files whose text is not the one of `known`
+    (the default branch). Only what the clone already knows is read (no fetch, no network)."""
+    clone = Path(clone)
+    default = default_ref(clone)[0]
+    ok, listing = _git(clone, "for-each-ref", "--sort=-committerdate", "--format=%(refname:short)", "refs/remotes/origin")
+    refs = [r.strip() for r in listing.split("\n") if r.strip().startswith("origin/") and r.strip() not in (default, "origin/HEAD")] if ok else []
+    out, seen = [], {(name, text) for name, text in known.items()}
+    for ref in refs[:most]:
+        good, files = _git(clone, "ls-tree", "--name-only", ref, ".github/workflows/")
+        texts = {}
+        for path in sorted(p.strip() for p in files.split("\n") if p.strip().endswith((".yml", ".yaml")))[:MAX_WORKFLOWS] if good else ():
+            read, text = _git(clone, "show", f"{ref}:{path}")
+            name, text = path.rsplit("/", 1)[-1], text[:MAX_WORKFLOW_BYTES]
+            if read and (name, text) not in seen:      # the same file in two branches is reported once
+                seen.add((name, text))
+                texts[name] = text
+        if texts:
+            out.append((ref[len("origin/"):], texts))
+    return out

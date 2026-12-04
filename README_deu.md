@@ -21,12 +21,12 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6309_passing-brightgreen.svg" alt="6309 tests">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
-> Überwacht die Workflows aller deiner Repositories und zeigt dir auf einer lokalen Seite, was rot ist, was hängt und was auf dich wartet.
+> Überwacht die Workflows aller Ihrer Repositories und zeigt Ihnen auf einer lokalen Seite, was rot ist, was hängt und was auf Sie wartet.
 
-**GitHub Actions Monitor** ist ein kleines Programm, das auf deinem eigenen Rechner läuft. Es fragt GitHub über dein eigenes `gh`-Login nach den letzten Läufen jedes Workflows deiner Repositories, entscheidet, was wirklich rot ist, meldet Wichtiges (Sicherheit, Hygiene, fertige Releases, Kontingent) und zeigt alles auf einer Webseite, die nur dein Rechner öffnen kann. Es braucht nur Python und `gh`, speichert standardmäßig kein Token und liest nur.
+**GitHub Actions Monitor** ist ein kleines Programm, das auf Ihrem eigenen Rechner läuft. Es fragt GitHub über Ihr eigenes `gh`-Login nach den letzten Läufen jedes Workflows Ihrer Repositories, entscheidet, was wirklich rot ist, meldet Wichtiges (Sicherheit, Hygiene, fertige Releases, Kontingent) und zeigt alles auf einer Webseite, die nur Ihr Rechner öffnen kann. Es braucht nur Python und `gh`, speichert standardmäßig kein Token und liest nur.
 
 ## Was es ist
 
@@ -52,6 +52,7 @@ So liest man es: Alles gibt es **nur in Complete**, außer wo *beide Editionen* 
 
 - **CI** (ein): die Prüfungen von Läufen und Workflows, Sicherheitsalarme, Hygiene, releasereife Versionen und Builds, die auf eine Signatur warten.
 - **Collab, Security, Lieferkette und Delivery** (jeweils aus): Issues und Pull Requests, die einen Menschen brauchen; Dependabot, Code- und Secret-Scanning und Branch-Regeln ([Anleitung](monitor/docs/SENTINEL_SECURITY_deu.md)); nicht fixierte Actions und weite Berechtigungen ([Anleitung](monitor/docs/SENTINEL_SUPPLY_deu.md)); Releases und Tags. Was nicht gelesen werden konnte, wird benannt und nie als in Ordnung gezählt.
+- **Workflow-Prüfer**: festgelegte Versionen und Berechtigungen, dazu optionale Regeln zu echten Angriffen, jede aus, bis Sie sie einschalten; ein Befund lässt sich in der Datei stummschalten ([Anleitung](monitor/docs/CONSOLE_TOOLS_deu.md)).
 - **Eine Alarmliste** mit Filter nach Herkunft und Stummschaltungen, die von selbst enden.
 - **Externe CI** (aus, nur lesend): Buildbot, GitLab CI, Jenkins und Azure Pipelines. Nur gegen simulierte Server getestet; Jenkins und Azure sind experimentell und haben einen eigenen Schalter ([Anleitung](monitor/docs/EXTERNAL_CI_deu.md)).
 - **Sicherheitslage** (aus, nur lesend): wie Repositories und Organisation geschützt sind, bezogen auf OWASP und CIS. Keine Zertifizierung; die Organisationsprüfungen sind nur mit erfundenen Antworten getestet ([Anleitung](monitor/docs/POSTURE_deu.md)).
@@ -64,6 +65,7 @@ So liest man es: Alles gibt es **nur in Complete**, außer wo *beide Editionen* 
 - **Berichte** auf Anforderung oder nach Zeitplan (aus) ([Anleitung](monitor/docs/REPORT_SCHEDULE_deu.md)). TXT, PDF oder JSON eines Reiters.
 - **Fehler und Lehren** (ein, lokal): ein Fehlerbuch und eine Kurzinfo vor dem Push ([LESSONS](monitor/docs/LESSONS_deu.md)).
 - **Downloads und Zugriffe** (aus): lokaler Verlauf mit CSV; Besuche und Klone verlangen Push-Rechte ([TRAFFIC](monitor/docs/TRAFFIC_deu.md)).
+- **Laufende Ausführungen live** (aus): Baum aus Ausführung, Jobs und Schritten mit Uhren, Abhängigkeiten und Warteschlange; Protokolle nach Ende eines Jobs ([FOLLOW](monitor/docs/FOLLOW_deu.md)).
 - **Flotte nach Rolle und Gruppe**; Lese-APIs für CCTray und Sicherheit (aus) ([Anleitung](monitor/docs/FLEET_APIS_deu.md)).
 
 <a name="writes"></a>
@@ -127,21 +129,21 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 
 | | |
 |---|---|
-| **Version** | **2.2.1** · [alle Releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Version** | **2.2.3** · [alle Releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Voraussetzung** | Python 3.11+ und die GitHub-CLI (`gh auth login`); sonst nichts (die Konsolenansicht nutzt das optionale Paket `rich`) |
 | **Öffnet** | eine Seite nur auf `127.0.0.1`, in acht Sprachen |
 | **Schreibt auf GitHub** | nie durch einen Sentinel; Aktionen der Seite und der KI und Stapelbefehle verlangen Ihre Bestätigung; wenige Automatiken gibt es, alle aus ([Liste](#writes)) |
-| **Exportiert** | `ci_red.json`, Prometheus-Metriken und JSON für Grafana (alles aus, bis du es einschaltest) |
+| **Exportiert** | `ci_red.json`, Prometheus-Metriken und JSON für Grafana (alles aus, bis Sie es einschalten) |
 
 <!-- glance:begin -->
 
-**Heute gemessen** (v2.2.1)
+**Heute gemessen** (v2.2.3)
 
 | | |
 |---|---|
 | **Reifegrad** | functional |
-| **Tests** | 6309 Testmethoden (`python -m unittest discover -s monitor/tests`) |
-| **Einstellungen** | 1037 Einstellungen, alle mit Hilfe |
+| **Tests** | 6911 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
+| **Einstellungen** | 1306 Einstellungen, alle mit Hilfe |
 | **Sprachen** | 8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch) |
 | **Im CI getestet auf** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -182,13 +184,13 @@ Das Konsolenfenster nennt die laufende Ausgabe in Titel und erster Zeile. Noch u
 
 ## Schnellstart
 
-1. Installiere Python 3.11 oder neuer und die [GitHub-CLI](https://cli.github.com/) und führe `gh auth login` aus.
-2. Lade dieses Repository (oder das Zip des neuesten Releases) herunter und öffne den Ordner `monitor`.
-3. Starte es: Windows `MONITOR_GITHUB_ACTIONS.bat`, Linux `./MONITOR_GITHUB_ACTIONS.sh`, macOS Doppelklick auf `MONITOR_GITHUB_ACTIONS.command`, oder überall `python bin/actions_monitor.py`.
-4. Öffne die ausgegebene Adresse (`http://127.0.0.1:<Port>`). Beim ersten Start entsteht `actions_monitor.json` aus dem Beispiel.
-5. Öffne **Einstellungen**, um dein GitHub-Konto, die Ökosysteme (Gruppen von Repositories nach Namenspräfix) und alles Weitere festzulegen.
+1. Installieren Sie Python 3.11 oder neuer und die [GitHub-CLI](https://cli.github.com/) und führen Sie `gh auth login` aus.
+2. Laden Sie dieses Repository (oder das Zip des neuesten Releases) herunter und öffnen Sie den Ordner `monitor`.
+3. Starten Sie es: Windows `MONITOR_GITHUB_ACTIONS.bat`, Linux `./MONITOR_GITHUB_ACTIONS.sh`, macOS Doppelklick auf `MONITOR_GITHUB_ACTIONS.command`, oder überall `python bin/actions_monitor.py`.
+4. Öffnen Sie die ausgegebene Adresse (`http://127.0.0.1:<Port>`). Beim ersten Start entsteht `actions_monitor.json` aus dem Beispiel.
+5. Öffnen Sie **Einstellungen**, um Ihr GitHub-Konto, die Ökosysteme (Gruppen von Repositories nach Namenspräfix) und alles Weitere festzulegen.
 
-> Aktualisierst du von einer Version vor 1.5.0? [`monitor/docs/MIGRATING_deu.md`](monitor/docs/MIGRATING_deu.md)
+> Aktualisierst Sie von einer Version vor 1.5.0? [`monitor/docs/MIGRATING_deu.md`](monitor/docs/MIGRATING_deu.md)
 
 ## Die Lite-Ausgabe
 
@@ -225,6 +227,8 @@ Ein zweites, einfacheres Produkt im selben Paket: die Seite dessen, was läuft u
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="Compliance-Bericht der Installation: jede Zeile geprüft oder erklärt" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="Ansichten der Zusammenarbeit: was auf einen Menschen wartet und was getan werden könnte" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="Flotte nach Rolle des Workflows und nach Gruppe" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="Downloads und Datenverkehr: dreißig Tage Downloads, Besuche und Klone je Repository" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="Echtzeitansicht: die laufenden Runs, Job für Job und Schritt für Schritt, mit ihren Zeitmessern" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="Wandbildschirm einer Gruppe" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="Vorschläge der KI, über die ein Mensch entscheidet" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="Chat mit der KI, mit reinen Lesewerkzeugen und den gelesenen Quellen" width="92%"></picture></p>
@@ -379,6 +383,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_deu.md`](monitor/docs/API_V1_deu.md): Die Lese-API v1, Schritt für Schritt
 - [`monitor/docs/ASSISTANT_deu.md`](monitor/docs/ASSISTANT_deu.md): Der Assistent: feste, nur lesende Fragen an Ihre KI
 - [`monitor/docs/NOTIFICATIONS_deu.md`](monitor/docs/NOTIFICATIONS_deu.md): Benachrichtigungen und der Adapter-Vertrag
+
+- [`monitor/docs/SKILLS_deu.md`](monitor/docs/SKILLS_deu.md): die zwei Skills für KIs, wie sie entstehen und wie man sie installiert
+- [`monitor/docs/SCREENS_deu.md`](monitor/docs/SCREENS_deu.md): Größen, Ausrichtung und mehrere Bildschirme
+- [`monitor/docs/LESSONS_deu.md`](monitor/docs/LESSONS_deu.md): das Fehlerbuch, die Lektionsbibliothek und die Kurzinfo vor einem Push
 - [`monitor/docs/AI_deu.md`](monitor/docs/AI_deu.md): der KI-Assistent: Anbieter, Sicherheit und Aktionen
 - [`monitor/docs/ANALYTICS_deu.md`](monitor/docs/ANALYTICS_deu.md): Analytik, bedingte Lesungen und verlorene Verbindung
 - [`monitor/docs/CONSOLE_TOOLS_deu.md`](monitor/docs/CONSOLE_TOOLS_deu.md): der Workflow-Linter und die Konsolenansicht
@@ -405,12 +413,13 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_deu.md`](monitor/docs/POSTURE_deu.md): Sicherheitslage von Repositorys und Organisation, nur lesend
 - [`monitor/docs/COMPLIANCE_deu.md`](monitor/docs/COMPLIANCE_deu.md): Compliance: strikter Nur-Lese-Modus, Netzwerkrichtlinie, Bericht, Aufbewahrung und Sperre, signiertes und exportiertes Aktionsprotokoll
 - [`monitor/docs/TRAFFIC_deu.md`](monitor/docs/TRAFFIC_deu.md): Downloads und Zugriffe
+- [`monitor/docs/FOLLOW_deu.md`](monitor/docs/FOLLOW_deu.md): Laufende Ausführungen, live verfolgt
 - [`monitor/docs/ECOSYSTEM_TOOLS_deu.md`](monitor/docs/ECOSYSTEM_TOOLS_deu.md): Die Werkzeuge rund um den Monitor und ihre Unterstützung
 - [`monitor/docs/EDITIONS_deu.md`](monitor/docs/EDITIONS_deu.md): Vollständig und Lite: was in jeder Edition steckt
 - [`monitor/docs/COLLABORATION_deu.md`](monitor/docs/COLLABORATION_deu.md): Ansichten der Zusammenarbeit und optionale GitHub-Aktionen
 - [`monitor/docs/FLEET_APIS_deu.md`](monitor/docs/FLEET_APIS_deu.md): Flotte nach Rolle und Gruppe, CCTray- und Sicherheits-APIs, Berichts-Fingerabdruck, Demo-Seite
 - [`monitor/docs/AI_CONNECTION_deu.md`](monitor/docs/AI_CONNECTION_deu.md): Ein KI-Werkzeug verbinden: alles, was der Monitor sagt, als Signale, in der Zusammenfassung, im Endpunkt, in den MCP-Werkzeugen und im Hook
-- [`monitor/docs/AI_SETUP_PROMPT_deu.md`](monitor/docs/AI_SETUP_PROMPT_deu.md): Den Monitor mit einer KI einrichten: ein Prompt für deinen KI-Assistenten, der ihn installiert, dich fragt, was du möchtest, und die Konfiguration schreibt
+- [`monitor/docs/AI_SETUP_PROMPT_deu.md`](monitor/docs/AI_SETUP_PROMPT_deu.md): Den Monitor mit einer KI einrichten: ein Prompt für Ihren KI-Assistenten, der ihn installiert, Sie fragt, was Sie möchten, und die Konfiguration schreibt
 - [`monitor/docs/QUOTA_deu.md`](monitor/docs/QUOTA_deu.md): Mehr Kontingent, weniger Verbrauch: Sparmodus, das zentrale Panel, eine GitHub-App und wie man das Kontingent teilt
 - [`monitor/docs/EXTRAS_deu.md`](monitor/docs/EXTRAS_deu.md): Optionale Extras: das Protokoll des fehlgeschlagenen Schritts und ein schreibgeschütztes Token der GitHub-App
 - [`monitor/docs/SCORE_deu.md`](monitor/docs/SCORE_deu.md): Die Punktzahl eines Kontos: Teile, Zustände, API, der Chip in der Kopfzeile, die Warnung und die Einstellungen
@@ -425,7 +434,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 
 ## Mitwirken
 
-Lies [CONTRIBUTING.md](CONTRIBUTING.md). Melde Fehler und Ideen mit den Issue-Formularen; Sicherheitsprobleme wie in [SECURITY.md](SECURITY.md) beschrieben.
+Lesen Sie [CONTRIBUTING.md](CONTRIBUTING.md). Melden Sie Fehler und Ideen mit den Issue-Formularen; Sicherheitsprobleme wie in [SECURITY.md](SECURITY.md) beschrieben.
 
 ## Urheber
 

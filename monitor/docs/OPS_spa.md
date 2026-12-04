@@ -101,3 +101,7 @@ Mira también [STORAGE_spa.md](STORAGE_spa.md) (los backends y la retención), [
 ## El monitor vigila su propia memoria e hilos
 
 Cada `selfwatch.interval_seconds` (60) el monitor lee su memoria residente, sus hilos y su uso de procesador y los muestra en `/api/health` como `selfwatch` (`state`: `ok` o `high`). Cuando la memoria supera `selfwatch.rss_warn_mb` (1024) o los hilos `selfwatch.threads_warn` (400) lo anota una vez en el contador de fallos tragados (`high`, con las cifras), libera lo que puede y anota la vuelta a la normalidad. Se apaga con `selfwatch.enabled`. Pon `selfwatch.rss_warn_mb` algo por debajo del límite de tu contenedor. El CI ejecuta el monitor en un contenedor de un procesador y 512 MB con una cuenta de 120 workflows (`tools/limits_check.py`).
+
+## Fallos que se repiten y pasos lentos
+
+Cuando el mismo fallo silencioso del monitor se repite `selfwatch.repeated_failure_after` veces (100; 0 nunca) y sigue ocurriendo, una alerta de aviso (`system.repeated_failure`) dice dónde está. Un paso del mantenimiento que tarda más de 30 segundos, o una parte de `GET /api/ai/state` que tarda más de 10, queda nombrado en el registro con su tiempo (`slow step=...`). La muestra de trabajos de un ciclo se detiene tras `analytics.jobs_budget_s` segundos (90).

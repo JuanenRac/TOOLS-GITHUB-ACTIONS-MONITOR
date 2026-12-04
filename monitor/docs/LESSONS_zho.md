@@ -15,7 +15,7 @@
 
 ## 分类器
 
-每个失败按规则归入一个类别，第一条匹配的规则生效：quota, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other。规则内置于程序；若要使用自己的规则，请编写 `config/lessons_rules.json`：`{"rules": [{"category": "mine", "label": "我的类型", "avoidable": true, "patterns": ["正则表达式"]}]}`。该文件会替换内置规则；无效(或超过 120 个字符)的规则或模式会被跳过。
+每个失败按规则归入一个类别，第一条匹配的规则生效：quota, blocked_egress（仅在 `lessons.blocked_egress` 开启时）, oidc_exchange（仅在 `lessons.oidc_exchange` 开启时）, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other。规则内置于程序；若要使用自己的规则，请编写 `config/lessons_rules.json`：`{"rules": [{"category": "mine", "label": "我的类型", "avoidable": true, "patterns": ["正则表达式"]}]}`。该文件会替换内置规则；无效(或超过 120 个字符)的规则或模式会被跳过。
 
 ## 经验库
 
@@ -73,7 +73,7 @@ lessons.register_provider("wiki", lambda config: WikiProvider())
 
 ## 设置
 
-`lessons.enabled`、`lessons.allow_write`、`lessons.retention_days`、`lessons.max_entries`、`lessons.brief_max_bytes` 和 `lessons.recurring_from`，位于设置的 AI 标签页。面板**从失败中得到的经验**就是左侧菜单的“经验教训”标签页（地址 `#lessons`）。
+`lessons.enabled`、`lessons.allow_write`、`lessons.blocked_egress`、`lessons.oidc_exchange`、`lessons.retention_days`、`lessons.max_entries`、`lessons.brief_max_bytes` 和 `lessons.recurring_from`，位于设置的 AI 标签页。面板**从失败中得到的经验**就是左侧菜单的“经验教训”标签页（地址 `#lessons`）。
 
 ## 一轮工作的收尾
 

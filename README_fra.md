@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6309_passing-brightgreen.svg" alt="6309 tests">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
@@ -52,6 +52,7 @@ Comment lire : tout est **réservé à Complete** sauf mention *les deux éditio
 
 - **CI** (activée) : les contrôles des exécutions et des workflows, alertes de sécurité, hygiène, versions prêtes à publier et builds en attente de signature.
 - **Collab, Security, chaîne d'approvisionnement et Delivery** (chacune désactivée) : tickets et pull requests qui ont besoin d'une personne ; Dependabot, analyse de code et de secrets et règles de branche ([guide](monitor/docs/SENTINEL_SECURITY_fra.md)) ; actions non figées et permissions larges ([guide](monitor/docs/SENTINEL_SUPPLY_fra.md)) ; versions et tags. Ce qui n'a pas pu être lu est nommé, jamais compté comme correct.
+- **Analyseur de workflows** : versions épinglées et permissions, plus des règles facultatives sur de vraies attaques, chacune désactivée tant que vous ne l'activez pas ; un constat peut être mis en silence dans le fichier ([guide](monitor/docs/CONSOLE_TOOLS_fra.md)).
 - **Une seule liste d'alertes** avec un filtre par origine et des mises en sourdine qui s'arrêtent seules.
 - **CI externe** (désactivée, lecture seule) : Buildbot, GitLab CI, Jenkins et Azure Pipelines. Testée seulement contre des serveurs simulés ; Jenkins et Azure sont expérimentaux et ont leur propre interrupteur ([guide](monitor/docs/EXTERNAL_CI_fra.md)).
 - **Posture** (désactivée, lecture seule) : comment les dépôts et l'organisation sont protégés, rapporté à OWASP et CIS. Ce n'est pas une certification ; les contrôles d'organisation n'ont été testés qu'avec des réponses inventées ([guide](monitor/docs/POSTURE_fra.md)).
@@ -64,6 +65,7 @@ Comment lire : tout est **réservé à Complete** sauf mention *les deux éditio
 - **Rapports** à la demande, ou planifiés (désactivé) ([guide](monitor/docs/REPORT_SCHEDULE_fra.md)). TXT, PDF ou JSON d'un onglet.
 - **Échecs et leçons** (activé, local) : un livre des échecs et un résumé avant de pousser ([LESSONS](monitor/docs/LESSONS_fra.md)).
 - **Téléchargements et trafic** (désactivé) : un historique local avec CSV ; visites et clones exigent le droit de pousser ([TRAFFIC](monitor/docs/TRAFFIC_fra.md)).
+- **Exécutions en cours en direct** (désactivé) : arbre exécution, tâches et étapes avec chronomètres, dépendances et file d'attente ; journaux à la fin d'une tâche ([FOLLOW](monitor/docs/FOLLOW_fra.md)).
 - **Flotte par rôle et par groupe** ; API de lecture CCTray et sécurité (désactivées) ([guide](monitor/docs/FLEET_APIS_fra.md)).
 
 <a name="writes"></a>
@@ -127,7 +129,7 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 
 | | |
 |---|---|
-| **Version** | **2.2.1** · [toutes les versions](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Version** | **2.2.3** · [toutes les versions](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Prérequis** | Python 3.11+ et la CLI GitHub (`gh auth login`) ; rien d'autre (la vue console utilise le paquet optionnel `rich`) |
 | **S'ouvre** | sur une page `127.0.0.1` uniquement, en huit langues |
 | **Écrit sur GitHub** | jamais depuis une sentinelle ; actions de la page et de l'IA et commandes par lots demandent votre confirmation ; quelques automatismes existent, tous désactivés ([liste](#writes)) |
@@ -135,13 +137,13 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 
 <!-- glance:begin -->
 
-**Mesuré aujourd'hui** (v2.2.1)
+**Mesuré aujourd'hui** (v2.2.3)
 
 | | |
 |---|---|
 | **Maturité** | functional |
-| **Tests** | 6309 méthodes de test (`python -m unittest discover -s monitor/tests`) |
-| **Réglages** | 1037 réglages, tous avec aide |
+| **Tests** | 6911 tests, exact, compté par l'exécuteur de tests (`python -m unittest discover -s monitor/tests`) |
+| **Réglages** | 1306 réglages, tous avec aide |
 | **Langues** | 8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais) |
 | **Testé dans le CI sur** | ubuntu, windows, Python 3.11, 3.13 |
 
@@ -225,6 +227,8 @@ Un second produit, plus simple, dans le même paquet : la page de ce qui tourne 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="Rapport de conformité de l'installation : chaque ligne vérifiée ou déclarée" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="Vues de collaboration : ce qui attend une personne et ce qui pourrait être fait" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="Flotte par rôle de workflow et par groupe" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="Téléchargements et trafic : trente jours de téléchargements, de visites et de clones de chaque dépôt" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="Vue en temps réel : les exécutions en cours, tâche par tâche et étape par étape, avec leur chronomètre" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="Écran mural d'un groupe" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="Propositions de l'IA décidées par une personne" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="Discussion avec l'IA, avec des outils en lecture seule et les sources lues" width="92%"></picture></p>
@@ -379,6 +383,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_fra.md`](monitor/docs/API_V1_fra.md): L'API de lecture v1, pas à pas
 - [`monitor/docs/ASSISTANT_fra.md`](monitor/docs/ASSISTANT_fra.md): L'assistant : des questions fixes en lecture seule à votre IA
 - [`monitor/docs/NOTIFICATIONS_fra.md`](monitor/docs/NOTIFICATIONS_fra.md): notifications et contrat des adaptateurs
+
+- [`monitor/docs/SKILLS_fra.md`](monitor/docs/SKILLS_fra.md): les deux skills pour les IA, comment elles sont faites et comment les installer
+- [`monitor/docs/SCREENS_fra.md`](monitor/docs/SCREENS_fra.md): tailles, orientation et plusieurs écrans
+- [`monitor/docs/LESSONS_fra.md`](monitor/docs/LESSONS_fra.md): le livre des échecs, la bibliothèque de leçons et le résumé avant un push
 - [`monitor/docs/AI_fra.md`](monitor/docs/AI_fra.md): l'assistant IA : fournisseurs, sécurité et actions
 - [`monitor/docs/ANALYTICS_fra.md`](monitor/docs/ANALYTICS_fra.md): analyses, lectures conditionnelles et connexion perdue
 - [`monitor/docs/CONSOLE_TOOLS_fra.md`](monitor/docs/CONSOLE_TOOLS_fra.md): le linter de workflows et la vue console
@@ -405,6 +413,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_fra.md`](monitor/docs/POSTURE_fra.md): Posture des dépôts et de l'organisation, lecture seule
 - [`monitor/docs/COMPLIANCE_fra.md`](monitor/docs/COMPLIANCE_fra.md): Conformité : lecture seule stricte, politique réseau, rapport, conservation et conservation légale, journal des actions signé et exporté
 - [`monitor/docs/TRAFFIC_fra.md`](monitor/docs/TRAFFIC_fra.md): Téléchargements et trafic
+- [`monitor/docs/FOLLOW_fra.md`](monitor/docs/FOLLOW_fra.md): Exécutions en cours, suivies en direct
 - [`monitor/docs/ECOSYSTEM_TOOLS_fra.md`](monitor/docs/ECOSYSTEM_TOOLS_fra.md): Les outils autour du moniteur et leur niveau de prise en charge
 - [`monitor/docs/EDITIONS_fra.md`](monitor/docs/EDITIONS_fra.md): Complète et Lite : le contenu de chaque édition
 - [`monitor/docs/COLLABORATION_fra.md`](monitor/docs/COLLABORATION_fra.md): Vues de collaboration et actions GitHub facultatives

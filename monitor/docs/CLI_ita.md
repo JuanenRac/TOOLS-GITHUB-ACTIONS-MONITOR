@@ -98,6 +98,10 @@ In modalità di rete il token si legge da `MONITOR_ACCESS_TOKEN`, poi `MONITOR_T
 
 `python bin/gha_dispatch_all.py plan --inputs` elenca inoltre, sotto ogni obiettivo, gli input che il suo workflow richiede quando viene avviato a mano (nome, tipo, obbligatorio o facoltativo, valore predefinito, opzioni di una scelta e descrizione). Sono letti dal file del workflow in `origin/main` del clone con `git show`: non si avvia nulla, non si invia nulla e `gh` non viene chiamato. `--json` aggiunge a ogni riga un elenco `inputs`; vale `null` quando il file non è in `origin/main` o usa una forma che il lettore non conosce (lo stile a flusso `inputs: {…}`), e `[]` quando il workflow non richiede input.
 
+Le altre opzioni di `gha_dispatch_all.py`: `--only NAME ...` (solo i target indicati); `--ecosystem E` (tutti i target di un ecosistema); `--min-rate N` (non avviare se restano meno chiamate all'API di GitHub (predefinito min_rate_remaining di profiles.json, altrimenti 1500; 0 = nessun blocco)); `--no-canary` (con --profile: avvia tutto insieme invece del solo primo target); `--write-candidates` (scrive in targets.candidates.json le voci proposte dalla convenzione (esplicito; non si applica nulla)); `--go` (avvia davvero i workflow (senza, mostra solo il piano)); `--real` (dry_run=false: crea la bozza non firmata (richiede l'approvazione del proprietario nella pagina del run)).
+
+`python bin/release_candidates.py [--days N] [--min-entries N] [--out FILE]` elenca, in sola lettura, i repository il cui [Unreleased] ha almeno `--min-entries` voci (predefinito 1) e la cui ultima versione pubblicata ha più di `--days` giorni (predefinito 2), con le voci, l'età di quella versione e ciò che contiene; `--out` indica il file scritto.
+
 ## Backup e il doctor
 
 `backup` e `doctor` lavorano sulle cartelle dell'installazione, quindi non richiedono un monitor in esecuzione. `doctor` esce con `0` quando tutto va bene (anche con avvisi), `1` quando un controllo è fallito, `3` quando ci sono solo avvisi e `--strict` (o `ops.doctor.strict_exit`) è attivo, e `4` quando il doctor stesso non è riuscito a partire; sono i codici del doctor, gli altri comandi mantengono i codici di uscita qui sopra. `backup` esce con `0` quando ha finito e `1` quando viene rifiutato o il pacchetto non supera la verifica. La guida [OPS_ita.md](OPS_ita.md) contiene i controlli, il ripristino e il backup pianificato. Il doctor ha anche `compare_window` (il confronto di due periodi può guardare indietro di due finestre con la cronologia che richiede e conserva) e `etag` (la quota di letture condizionali risposte con 304 nel monitor che gira qui, e se le risposte di GitHub arrivano senza ETag).
@@ -119,6 +123,7 @@ python bin/monitor_cli.py identity plan
 ```
 python bin/monitor_cli.py actions proposals
 python bin/monitor_cli.py runner-hook started
+python bin/monitor_cli.py runner-hook started --account ID
 ```
 
 [COLLABORATION_ita.md](COLLABORATION_ita.md)

@@ -402,7 +402,7 @@ class Agreement(unittest.TestCase):
         from github_actions_monitor.app import settings_api
         keys = {k for k in settings_api.FIELDS if k.startswith("sentinels.security.")}
         expected = {"sentinels.security." + k for k in ("enabled", "refresh_seconds", "max_repos_per_tick", "deadline_s", "min_rate_remaining", "repos", "plan_na")}
-        expected |= {f"sentinels.security.signals.{s}.enabled" for s in ss.SIGNALS} | {"sentinels.security.signals.dependabot.min_severity", "sentinels.security.signals.code_scanning.min_severity", "sentinels.security.signals.runs_deleted.check_window_days", "sentinels.security.signals.runs_deleted.max_checks"}
+        expected |= {f"sentinels.security.signals.{s}.enabled" for s in ss.SIGNALS} | {"sentinels.security.signals.dependabot.min_severity", "sentinels.security.signals.code_scanning.min_severity", "sentinels.security.signals.code_scanning.by_tool", "sentinels.security.signals.runs_deleted.check_window_days", "sentinels.security.signals.runs_deleted.max_checks"}
         self.assertEqual(keys, expected)
 
     def test_every_default_is_inside_what_the_page_accepts(self):

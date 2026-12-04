@@ -23,6 +23,7 @@ CHECKS = {
     "branch.no_review": ("warning", "strict", "branch", 1, "1.1"),
     "branch.bypass": ("warning", "basic", "branch", 1, "1.1"),
     "branch.release_unprotected": ("warning", "basic", "branch", 1, "1.1"),
+    "branch.release_stale": ("info", "basic", "branch", 1, "1.1"),
     "branch.merged_unreviewed": ("warning", "basic", "reviews", 1, "1.1"),
     "deploy.write": ("warning", "basic", "deploy", 2, "5.1"),
     "deploy.old": ("info", "basic", "deploy", 6, "5.1"),
@@ -50,9 +51,9 @@ PERMISSIONS = {"hooks": "Webhooks: read", "actions": "Administration: read", "sc
                "reviews": "Pull requests: read", "deploy": "Administration: read", "stored": "Secrets: read (names and dates only)", "org": "Organization administration: read", "apps": "Organization administration: read",
                "audit": "Organization administration: read (audit log, GitHub Enterprise)", "pats": "Organization personal access tokens: read (only a GitHub App can ask)", "upstream": "Contents: read (the public original of a fork)", "runner": "Actions: read", "releases": "Contents: read"}
 
-#: the kinds of project and the checks each one does not ask for
-TYPES = {"standard": (), "library": ("runner.not_hardened",), "internal": ("repo.no_policy", "scan.no_code", "org.public_creation"),
-         "sandbox": ("repo.no_policy", "repo.no_update_tool", "scan.no_code", "branch.no_review", "branch.unprotected", "branch.release_unprotected", "branch.merged_unreviewed", "runner.not_hardened")}
+#: the kinds of project and the checks each one does not ask for ("automation" = a repository whose own bot approves and merges its pull requests, so that workflows may approve them)
+TYPES = {"standard": (), "automation": ("actions.approves_prs",), "library": ("runner.not_hardened",), "internal": ("repo.no_policy", "scan.no_code", "org.public_creation"),
+         "sandbox": ("repo.no_policy", "repo.no_update_tool", "scan.no_code", "branch.no_review", "branch.unprotected", "branch.release_unprotected", "branch.release_stale", "branch.merged_unreviewed", "runner.not_hardened")}
 
 
 def wanted(check, profile="basic", kind="standard", skip=()):

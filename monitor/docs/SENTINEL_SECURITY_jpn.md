@@ -37,6 +37,10 @@ GitHub がリポジトリに対して応答しない情報源（そこで機能�
 
 各センチネルは自分の**ライフサイクル**を示すようになりました：`healthy`（正常）、`degraded`（低下：一部の読み取りが失敗、情報源が読めない、または最初の巡回が終わっていない）、`paused`（GitHub の上限待ちで一時停止）、`error`（失敗し、まだ何も読めていない）、`off`（オフ）。「アラートなし」が意味を持つのは、ライフサイクルが `healthy` のときだけです。
 
+## 今すぐ確認
+
+セキュリティのパネルには **今すぐ確認** ボタンがあります。未解決の警告があるリポジトリを読み直し（読み取りが最も古いものから、最大 `max_repos_per_tick` 件、`deadline_s` の範囲内）、その中で最も古い読み取りの時刻を表示します。読み取りのみで、`min_rate_remaining` を下回るとき、巡回中、30 秒以内の再実行は拒否されます。実行できるのはモニターのコンピューター上の管理者だけです（`POST /api/sentinel/security/check`）。
+
 ## コスト
 
 1 回の巡回では最大 `sentinels.security.max_repos_per_tick` 件（既定は 5）のリポジトリを読みます。最後に見てから最も時間が経ったものを先に、未解決のアラートがあるものは少し早めに読み、`sentinels.security.refresh_seconds` 秒ごと（既定は 30 分）に 1 サイクルです。各リポジトリは最大 7 回の読み取りで、ほとんどが条件付きなので、変化のないリポジトリは上限を消費しません。CODEOWNERS ファイルは、求められた場合でも 1 日に 1 回までしか探しません。残りの上限が `sentinels.security.min_rate_remaining` を下回る間、センチネルは一時停止します。状態（`security_state.json`）は未解決のアラートを保持するので、再起動しても再通知されず、リポジトリを初めて見たときにはイベントを書きません。 ラウンドは `sentinels.security.deadline_s` 秒(既定 30、0 = 上限なし)を過ぎると新しいリポジトリを始めません。届かなかったものは次のラウンドを待ち、状態にはアラート 0 件ではなく `unchecked`(と `round_cut`)として名前付きで一覧されます。
@@ -51,7 +55,7 @@ GitHub がリポジトリに対して応答しない情報源（そこで機能�
 
 ## 設定
 
-設定ページの「センチネル」サブタブの「セキュリティ」ブロック：`sentinels.security.enabled`、`sentinels.security.refresh_seconds`、`sentinels.security.max_repos_per_tick`、`sentinels.security.min_rate_remaining`、`sentinels.security.repos`, `sentinels.security.plan_na`、`sentinels.security.signals.dependabot.enabled`、`sentinels.security.signals.dependabot.min_severity`、`sentinels.security.signals.code_scanning.enabled`、`sentinels.security.signals.code_scanning.min_severity`、`sentinels.security.signals.secret.enabled`、`sentinels.security.signals.branch.enabled`、`sentinels.security.signals.workflow.enabled`、`sentinels.security.signals.codeowners.enabled`, `sentinels.security.signals.runs_deleted.enabled`, `sentinels.security.signals.runs_deleted.check_window_days`, `sentinels.security.signals.runs_deleted.max_checks`。各指摘がスコアのセキュリティ要素から引く点数（`sentinels.security.penalty`）はファイルから読み込まれます。サンプルファイルを参照してください。
+設定ページの「センチネル」サブタブの「セキュリティ」ブロック：`sentinels.security.enabled`、`sentinels.security.refresh_seconds`、`sentinels.security.max_repos_per_tick`、`sentinels.security.min_rate_remaining`、`sentinels.security.repos`, `sentinels.security.plan_na`、`sentinels.security.signals.dependabot.enabled`、`sentinels.security.signals.dependabot.min_severity`、`sentinels.security.signals.code_scanning.enabled`、`sentinels.security.signals.code_scanning.min_severity`, `sentinels.security.signals.code_scanning.by_tool`、`sentinels.security.signals.secret.enabled`、`sentinels.security.signals.branch.enabled`、`sentinels.security.signals.workflow.enabled`、`sentinels.security.signals.codeowners.enabled`, `sentinels.security.signals.runs_deleted.enabled`, `sentinels.security.signals.runs_deleted.check_window_days`, `sentinels.security.signals.runs_deleted.max_checks`。各指摘がスコアのセキュリティ要素から引く点数（`sentinels.security.penalty`）はファイルから読み込まれます。サンプルファイルを参照してください。
 
 ## ルールセットによるブランチ保護
 

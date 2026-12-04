@@ -98,6 +98,10 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 `python bin/gha_dispatch_all.py plan --inputs` は、各ターゲットの下に、手動で起動するときにそのワークフローが要求する入力(名前、型、必須か任意か、既定値、選択肢、説明)も一覧表示します。入力はローカルクローンの `origin/main` にあるワークフローファイルから `git show` で読み取ります。何も起動せず、何も送信せず、`gh` も呼び出しません。`--json` は各行に `inputs` リストを追加します。ファイルが `origin/main` にない場合や、リーダーが知らない書式(フロースタイルの `inputs: {…}`)の場合は `null`、ワークフローが入力を要求しない場合は `[]` です。
 
+`gha_dispatch_all.py` のその他のオプション： `--only NAME ...` (指定したターゲットだけ)；`--ecosystem E` (1 つのエコシステムのすべてのターゲット)；`--min-rate N` (GitHub API の残り呼び出し数がこれを下回ると起動しません（既定は profiles.json の min_rate_remaining、なければ 1500。0 = 制限なし）)；`--no-canary` (--profile 指定時: 最初のターゲットだけでなく、すべてを一度に起動します)；`--write-candidates` (規約が提案する項目を targets.candidates.json に書き出します（明示的な操作で、何も適用されません）)；`--go` (実際に workflow を起動します（指定しないと計画を表示するだけ）)；`--real` (dry_run=false: 未署名の下書きを作成します（run のページで所有者の承認が必要）)。
+
+`python bin/release_candidates.py [--days N] [--min-entries N] [--out FILE]` は、[Unreleased] に `--min-entries` 件以上の項目があり(既定 1)、最後に公開されたリリースが `--days` 日より前(既定 2)のリポジトリを読み取り専用で一覧にし、項目数、そのリリースの経過日数、含まれるものを示します。`--out` は書き出すファイル名です。
+
 ## バックアップと doctor
 
 `backup` と `doctor` はインストールのフォルダを対象に動作するため、モニターが動いている必要はありません。`doctor` は、すべて正常なら (警告があっても) `0`、チェックが失敗したら `1`、警告のみで `--strict` (または `ops.doctor.strict_exit`) がオンなら `3`、doctor 自体を実行できなければ `4` で終了します。これは doctor のコードで、他のコマンドは上の終了コードのままです。`backup` は完了すれば `0`、拒否された場合やパッケージの検証に失敗した場合は `1` で終了します。チェック、復元、定期バックアップは [OPS_jpn.md](OPS_jpn.md) のガイドにあります。 doctor には `compare_window`（2 期間の比較が、必要とし保持する履歴で期間 2 つ分さかのぼれるか）と `etag`（ここで動いているモニターで条件付き読み取りが 304 で返された割合と、GitHub の応答が ETag なしで届いていないか）もあります。
@@ -119,6 +123,7 @@ python bin/monitor_cli.py identity plan
 ```
 python bin/monitor_cli.py actions proposals
 python bin/monitor_cli.py runner-hook started
+python bin/monitor_cli.py runner-hook started --account ID
 ```
 
 [COLLABORATION_jpn.md](COLLABORATION_jpn.md)

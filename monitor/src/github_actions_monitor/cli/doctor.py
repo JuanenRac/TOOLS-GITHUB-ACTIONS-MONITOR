@@ -41,6 +41,8 @@ def exposure_detail(config, listen):
         parts.append("indexable")
     elif not team:
         parts.append("do not publish: a page open to anyone may be flagged as phishing")
+    from github_actions_monitor.security import exposure
+    parts.append(exposure.summary({"listen": listen}))      # `verdict: OK`, or `verdict: RISK (codes)` (the token is only measured: security/exposure.py)
     return " · ".join(parts)
 
 
@@ -166,9 +168,10 @@ def run(runner=default_runner, folder=HERE, ports=None, python=None, config=None
     out["risks"] = risks(config)
     out["conflicts"] = conflicts(config)
     out["backend"] = token_backend(config)
-    from github_actions_monitor.app import degraded
+    from github_actions_monitor.app import degraded, selfwatch
     swallowed, origins = degraded.read(paths.folder("data", folder))
-    out["degraded"] = ("warn" if swallowed else "ok", (f"{swallowed}: " + ", ".join(f"{k} {v}" for k, v in sorted(origins.items(), key=lambda kv: -kv[1])[:5])) if swallowed else "0")
+    loud = bool(swallowed and selfwatch.settings(config)["swallowed_warns"])      # off by default: failures swallowed on purpose are information
+    out["degraded"] = ("warn" if loud else "ok", (("" if loud else "information, swallowed on purpose - ") + f"{swallowed}: " + ", ".join(f"{k} {v}" for k, v in sorted(origins.items(), key=lambda kv: -kv[1])[:5])) if swallowed else "0")
     out["credential"] = shared_credential(folder)
     out["timezone"] = time_zone(config)
     out["github_app"] = github_app_check(config)

@@ -23,9 +23,9 @@ def _text(value, limit=200):
     return text[:limit]
 
 
-def _row(repo, text, url="", level="warn", key="", ref=None):
+def _row(repo, text, url="", level="warn", key="", ref=None, read_at=None):
     """`ref` is the stable identity of the repo column when that column is a translated title (the A10 sections): the id of the alert is made from it and never from the words shown."""
-    return {"repo": _text(repo, 120), "text": _text(text), "url": _text(url, 300), "level": level, "key": _text(key or text, 160), "ref": _text(repo if ref is None else ref, 120)}
+    return {"repo": _text(repo, 120), "text": _text(text, 420 if key == "hygiene" else 200), "url": _text(url, 300), "level": level, "key": _text(key or text, 160), "ref": _text(repo if ref is None else ref, 120), **({"read_at": _text(read_at, 24)} if read_at else {})}      # read_at: when the figure of this card was last read (never in the brief: it would change its hash at every reading)
 
 
 def _gh(owner, repo, tail=""):
@@ -33,8 +33,11 @@ def _gh(owner, repo, tail=""):
 
 
 def _a1(s, owner, t):
-    rows = [_row(r.get("repo"), f"{r.get('name')} {r.get('status')} {int(r.get('seconds') or 0) // 60} min", r.get("url"), "bad", f"stuck:{r.get('name')}") for r in s.get("stuck") or []]
-    rows += [_row(i.get("repo"), f"#{i.get('number')} {i.get('title')}", i.get("url"), "bad", f"issue:{i.get('number')}") for i in s.get("issues") or []]
+    rows = [_row(r.get("repo"), f"{r.get('name')} {r.get('status')} {int(r.get('seconds') or 0) // 60} min", r.get("url"), "bad", f"stuck:{r.get('name')}") for r in s.get("stuck") or [] if not r.get("congested")]
+    jam = s.get("congestion")
+    if jam:      # one row for the whole queue, at the level "watch": GitHub Actions is saturated, it is not a build that failed
+        rows.append(_row("GitHub Actions", t("ui.a1_congestion", runs=jam.get("runs"), repos=jam.get("repos"), minutes=jam.get("oldest_minutes")), "", "warn", "congestion", ref="congestion"))
+    rows += [_row(i.get("repo"), f"#{i.get('number')} {i.get('title')}" + (" - " + t("ui.a1_side_run") if i.get("side_run") else ""), i.get("url"), "warn" if i.get("side_run") else "bad", f"issue:{i.get('number')}") for i in s.get("issues") or []]
     return rows, t("ui.sc_findings", n=len(rows)) if rows else t("ui.sc_none")
 
 
@@ -56,7 +59,7 @@ def _a3(s, owner, t):
         detail = f"CodeQL {r.get('codeql') if r.get('codeql') is not None else '-'} · Dependabot {r.get('dependabot') or 0} · " + t("ui.th_secrets") + f" {secrets}"
         if high:
             detail += " · " + ", ".join(f"{k} {sev[k]}" for k in _HIGH if sev.get(k))
-        rows.append(_row(r.get("repo"), detail, _gh(owner, r.get("repo"), "/security"), "bad" if (high or secrets) else "warn", "security"))
+        rows.append(_row(r.get("repo"), detail, _gh(owner, r.get("repo"), "/security"), "bad" if (high or secrets) else "warn", "security", read_at=r.get("read_at")))
     for a in (s.get("codeql") or [])[:MAX_ROWS]:
         if str(a.get("severity") or "").lower() in _HIGH:
             rows.append(_row(a.get("repo"), f"CodeQL {a.get('severity')}: {a.get('rule') or a.get('rule_id') or ''} {a.get('file') or a.get('path') or ''}", a.get("url"), "bad", f"codeql:{a.get('rule') or a.get('rule_id')}:{a.get('file') or a.get('path')}"))
@@ -76,7 +79,9 @@ def _a5(s, owner, t):
 
 
 def _a6(s, owner, t):
-    rows = [_row(r.get("repo"), "; ".join(p.get("text", "") for p in r.get("problems") or []), "", "warn", "hygiene") for r in s.get("rows") or [] if r.get("problems")]
+    def fix(r):      # the card of a repository that does not require pinning to a full commit carries the exact call and says that changing it is the decision of the owner
+        return (" - " + t("ui.a6_sha_fix", owner=owner or "OWNER", repo=r.get("repo"))) if any(p.get("code") == "sha" for p in r.get("problems") or []) else ""
+    rows = [_row(r.get("repo"), "; ".join(p.get("text", "") for p in r.get("problems") or []) + fix(r), "", "warn", "hygiene", read_at=r.get("read_at")) for r in s.get("rows") or [] if r.get("problems")]
     return rows, t("ui.sc_violations", n=len(rows))
 
 

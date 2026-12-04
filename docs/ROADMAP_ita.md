@@ -4,7 +4,7 @@ Ciò che è stato pubblicato, ciò che viene dopo e ciò che è solo un'idea, in
 
 ## A che punto è il monitor
 
-Versione 2.2.1. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
+Versione 2.2.3. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
 
 ## Previsto, in quest'ordine
 
@@ -14,7 +14,11 @@ Ciò contro cui le parti opzionali della 2.2.0 non sono state provate (veri serv
 
 I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiederà agli altri: azioni fissate a un commit, permessi minimi e un limite di tempo su ogni job.
 
-## Fatto dalla 1.8.2 alla 2.2.1
+## Fatto dalla 1.8.2 alla 2.2.3
+
+### 2.2.3 - Tutto dalla 2.2.1: un linter dei workflow, esecuzioni in diretta e impostazioni più sicure
+
+Tutto ciò che è stato costruito dalla 2.2.1 (2.2.2 inclusa). Un linter dei workflow con oltre 100 regole opzionali che leggono i tuoi workflow in sicurezza (percorsi d'attacco, azioni e immagini fissate, identità OIDC, un file di blocco, regole proprie, baseline e policy come codice), esecuzioni in corso seguite in diretta, telefoni abbinati che di default leggono soltanto, accesso remoto più sicuro di default con un verdetto di esposizione, visualizzatori che non vedono mai i repository privati, una policy rigorosa degli script per la pagina, skill per IA aggiornate, un aggiornatore che non installa nulla senza firma se non richiesto, bozze di release pubblicate solo quando le firme si verificano, e molti meno falsi allarmi e riavvii. Da sapere: con un solo utente, approvare una proposta dell'IA richiede ai.actions.second_person impostato su same_user_again.
 
 ### 2.2.1 - Correzioni dopo una revisione della 2.2.0 e il suo uso reale
 

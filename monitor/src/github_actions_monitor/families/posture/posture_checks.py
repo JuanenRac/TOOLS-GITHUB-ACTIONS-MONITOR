@@ -153,8 +153,16 @@ def files(get, base, ctx):
     return out
 
 
-def _protection(get, base, branch):
-    """What protects a branch: (protected, reviews asked, who can skip them)."""
+ADMIN_ROLE_ID = 5      # the built-in "admin" repository role in the bypass list of a ruleset
+
+
+def owner_is_the_only_administrator(info, cfg):
+    """True for a repository of a personal account (posture.ignore_owner_admin): its only administrator is the owner, so "administrators can skip it" says nothing to act on."""
+    return cfg.get("ignore_owner_admin", True) is True and _dict(info.get("owner")).get("type") == "User"
+
+
+def _protection(get, base, branch, own_admin=False):
+    """What protects a branch: (protected, reviews asked, who can skip them). With `own_admin` the administrator is the owner himself and is not named."""
     name = urllib.parse.quote(branch, safe="")
     protected, reviews, bypass = False, 0, []
     rules = _dicts(_optional(get, f"{base}/rules/branches/{name}"))
@@ -165,6 +173,8 @@ def _protection(get, base, branch):
     for ruleset in sorted({r.get("ruleset_id") for r in rules if isinstance(r.get("ruleset_id"), int)})[:5]:
         detail = _dict(_optional(get, f"{base}/rulesets/{ruleset}"))
         actors = _dicts(detail.get("bypass_actors"))
+        if own_admin:
+            actors = [a for a in actors if not (a.get("actor_type") == "RepositoryRole" and a.get("actor_id") == ADMIN_ROLE_ID)]
         if actors:
             bypass.append(f"ruleset {detail.get('name') or ruleset}: " + ", ".join(sorted({str(a.get('actor_type')) for a in actors})))
     classic = _dict(_optional(get, f"{base}/branches/{name}/protection"))
@@ -176,17 +186,24 @@ def _protection(get, base, branch):
         skippers = [f"{kind}: {len(allowed.get(kind) or [])}" for kind in ("users", "teams", "apps") if allowed.get(kind)]
         if skippers:
             bypass.append("reviews: " + ", ".join(skippers))
-        if required and _dict(classic.get("enforce_admins")).get("enabled") is False:
+        if required and not own_admin and _dict(classic.get("enforce_admins")).get("enabled") is False:
             bypass.append("administrators")
     elif not protected and _dict(_optional(get, f"{base}/branches/{name}")).get("protected") is True:
         raise Unread("forbidden")      # GitHub answers 404 for the protection to who may not read it: the branch IS protected, how is not known
     return protected, reviews, bypass
 
 
+def _branch_age_days(get, base, name, ctx):
+    """Days since the last commit of a branch, or None when GitHub does not say (then the branch is judged like a recent one)."""
+    commit = _dict(_dict(_dict(_optional(get, f"{base}/branches/{urllib.parse.quote(name, safe='')}")).get("commit")).get("commit"))
+    changed = epoch(_dict(commit.get("committer")).get("date") or _dict(commit.get("author")).get("date"))
+    return int((ctx.get("now", time.time()) - changed) // 86400) if changed else None
+
+
 def branch(get, base, ctx):
     out = []
     default = ctx["repo_info"].get("default_branch") or "main"
-    protected, reviews, bypass = _protection(get, base, default)
+    protected, reviews, bypass = _protection(get, base, default, owner_is_the_only_administrator(ctx["repo_info"], ctx["cfg"]))
     if not protected:
         out.append(finding("branch.unprotected", default))
     else:
@@ -196,10 +213,17 @@ def branch(get, base, ctx):
             out.append(finding("branch.bypass", default, "; ".join(bypass)))
     patterns = ctx["cfg"].get("release_branches") or []
     if patterns:
+        stale_days, stale = ctx["cfg"].get("release_stale_days") or 0, []
         names = [b.get("name") for b in _pages(get, f"{base}/branches", partial=out)]
         for name in [n for n in names if isinstance(n, str) and n != default and any(fnmatch.fnmatchcase(n, p) for p in patterns)][:10]:
             if not _protection(get, base, name)[0]:
-                out.append(finding("branch.release_unprotected", name))
+                age = _branch_age_days(get, base, name, ctx) if stale_days else None
+                if age is not None and age > stale_days:
+                    stale.append((name, age))      # old and unprotected: said in ONE note, never left out
+                else:
+                    out.append(finding("branch.release_unprotected", name))      # recent, or the age cannot be read: a warning as always
+        if stale:
+            out.append(finding("branch.release_stale", len(stale), "; ".join(f"{n} {a} d" for n, a in stale)))
     return out
 
 
@@ -409,22 +433,38 @@ AUDIT_ACTIONS = ("hook.", "protected_branch.destroy", "protected_branch.policy_o
                  "org.disable_two_factor_requirement", "org.add_member", "integration_installation.create", "org.add_outside_collaborator")
 
 
+def _audit_week(get, base, now, action=""):
+    """(rows, whole): one page of the audit log of the last 7 days, only of `action` when given; `whole` is False when a full page did not reach the start of the week."""
+    day = time.strftime("%Y-%m-%d", time.gmtime(max(0, now - 7 * 86400)))
+    phrase = (f"action:{action.rstrip('.')} " if action else "") + f"created:>={day}"
+    rows = _dicts(get(f"{base}/audit-log?per_page=100&order=desc&phrase={urllib.parse.quote_plus(phrase)}"))
+    return rows, len(rows) < 100 or now - _when(rows[-1]) >= 7 * 86400
+
+
+def _when(row):
+    when = row.get("@timestamp") or row.get("created_at") or 0
+    return when / 1000 if isinstance(when, (int, float)) else epoch(when)
+
+
 def audit(get, base, ctx):
-    """Changes of settings in the audit log of the organization (GitHub Enterprise) in the last 7 days."""
+    """Changes of settings in the audit log of the organization (GitHub Enterprise) in the last 7 days. An organization with more than a page of events in the week is asked again, one action at a
+    time: what matters here is rare, so each of those answers fits. Only what still does not fit is "too_many"."""
     if not ctx["cfg"].get("audit_log"):
         return []
+    rows, whole = _audit_week(get, base, ctx["now"])
+    if not whole:
+        rows, whole = [], True
+        for action in AUDIT_ACTIONS:
+            more, complete = _audit_week(get, base, ctx["now"], action)
+            rows.extend(more)
+            whole = whole and complete
     out = []
-    rows = _dicts(get(f"{base}/audit-log?per_page=100&order=desc"))
     for row in rows:
         action = str(row.get("action") or "")
-        when = (row.get("@timestamp") or row.get("created_at") or 0)
-        when = when / 1000 if isinstance(when, (int, float)) else epoch(when)
-        if action.startswith(AUDIT_ACTIONS) and ctx["now"] - when < 7 * 86400:
+        if action.startswith(AUDIT_ACTIONS) and ctx["now"] - _when(row) < 7 * 86400:
             out.append(finding("org.settings_changed", f"{action} {row.get('repo') or ''}".strip(), row.get("actor")))
-    if len(rows) >= 100:      # a full page that has not left the week: what is further back was not looked at
-        last = rows[-1].get("@timestamp") or rows[-1].get("created_at") or 0
-        if ctx["now"] - (last / 1000 if isinstance(last, (int, float)) else epoch(last)) < 7 * 86400:
-            raise Unread("too_many", out[:20])
+    if not whole:
+        raise Unread("too_many", out[:20])
     return out[:20]
 
 

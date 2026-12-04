@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-6309_passing-brightgreen.svg" alt="6309 tests">
+  <img src="https://img.shields.io/badge/Tests-6911_passing-brightgreen.svg" alt="6911 tests (exact)">
 </p>
 
 > 监视你所有仓库的工作流，并在一个本地页面上告诉你：哪些是红的、哪些卡住了、哪些在等你处理。
@@ -52,6 +52,7 @@
 
 - **CI**(默认开启):对运行和工作流的检查、安全警报、仓库卫生、可发布的版本和等待签名的构建。
 - **协作、安全、供应链、交付**(各自默认关闭):需要人处理的议题和拉取请求;Dependabot、代码与机密扫描和分支规则([指南](monitor/docs/SENTINEL_SECURITY_zho.md));未固定版本的 Action 和过宽权限([指南](monitor/docs/SENTINEL_SUPPLY_zho.md));发布与标签。读不到的内容会列出名字,绝不算作正常。
+- **工作流检查器**：检查版本固定和权限，另有针对真实攻击的可选规则（每条在开启前均为关闭）；可在文件内忽略某条发现（[指南](monitor/docs/CONSOLE_TOOLS_zho.md)）。
 - **统一的警报列表**,可按来源筛选,静音到期自动解除。
 - **外部 CI**(默认关闭,只读):Buildbot、GitLab CI、Jenkins、Azure Pipelines。仅用模拟服务器测试过;Jenkins 和 Azure 为实验性功能,各有单独开关([指南](monitor/docs/EXTERNAL_CI_zho.md))。
 - **安全态势**(默认关闭,只读):仓库和组织的保护情况,对照 OWASP 和 CIS。这不是认证;组织级检查仅用虚构的应答测试过([指南](monitor/docs/POSTURE_zho.md))。
@@ -64,6 +65,7 @@
 - **报告**可随时生成,也可定时生成(默认关闭)([指南](monitor/docs/REPORT_SCHEDULE_zho.md))。标签页可存为 TXT、PDF 或 JSON。
 - **失败与经验**(默认开启,本地):失败记录簿和推送前简报([LESSONS](monitor/docs/LESSONS_zho.md))。
 - **下载量与流量**(默认关闭):本地历史和 CSV;访问和克隆数据需要推送权限([TRAFFIC](monitor/docs/TRAFFIC_zho.md))。
+- **实时跟踪进行中的运行**（默认关闭）：运行、作业、步骤的树形视图，含计时、依赖和排队；作业结束后可看日志（[FOLLOW](monitor/docs/FOLLOW_zho.md)）。
 - **按角色和分组查看机群**;CCTray 和安全只读 API(默认关闭)([指南](monitor/docs/FLEET_APIS_zho.md))。
 
 <a name="writes"></a>
@@ -127,7 +129,7 @@
 
 | | |
 |---|---|
-| **版本** | **2.2.1** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **版本** | **2.2.3** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **需要** | Python 3.11+ 和 GitHub CLI（`gh auth login`）；不需要其他东西(终端视图使用可选的 `rich` 包) |
 | **打开** | 仅在 `127.0.0.1` 上的页面，支持八种语言 |
 | **写入 GitHub** | 哨兵从不写入;页面操作、AI 命令和批量命令需要你确认;另有少数自动功能,全部默认关闭([清单](#writes)) |
@@ -135,13 +137,13 @@
 
 <!-- glance:begin -->
 
-**今日实测** (v2.2.1)
+**今日实测** (v2.2.3)
 
 | | |
 |---|---|
 | **成熟度** | functional |
-| **测试** | 6309 个测试方法(`python -m unittest discover -s monitor/tests`) |
-| **设置** | 1037 个设置,均有帮助 |
+| **测试** | 6911 个测试,精确,由测试运行器统计(`python -m unittest discover -s monitor/tests`) |
+| **设置** | 1306 个设置,均有帮助 |
 | **语言** | 8 种(英语、西班牙语、德语、法语、意大利语、日语、中文和葡萄牙语) |
 | **CI 测试平台** | ubuntu, windows,Python 3.11, 3.13 |
 
@@ -225,6 +227,8 @@
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_compliance_light.png"><img src="docs/screenshots/web_compliance_dark.png" alt="本安装的合规报告:每一行标明已检查或仅声明" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_collaboration_light.png"><img src="docs/screenshots/web_collaboration_dark.png" alt="协作视图：等待人处理的事项以及可以采取的操作" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_roles_groups_light.png"><img src="docs/screenshots/web_roles_groups_dark.png" alt="按工作流角色和分组查看机群" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_traffic_light.png"><img src="docs/screenshots/web_traffic_dark.png" alt="下载与流量：每个仓库三十天的下载、访问和克隆" width="92%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_follow_light.png"><img src="docs/screenshots/web_follow_dark.png" alt="实时视图：正在运行的工作流运行，按作业和步骤逐项显示，并带有计时器" width="92%"></picture></p>
 <p align="center"><img src="docs/screenshots/web_screen_group.png" alt="单个分组的大屏" width="92%"></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_proposals_light.png"><img src="docs/screenshots/web_proposals_dark.png" alt="由人来决定的 AI 建议" width="92%"></picture></p>
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="docs/screenshots/web_assistant_chat_light.png"><img src="docs/screenshots/web_assistant_chat_dark.png" alt="与 AI 聊天：只读工具及其读取的来源" width="92%"></picture></p>
@@ -379,6 +383,10 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/API_V1_zho.md`](monitor/docs/API_V1_zho.md): 只读 API v1 分步指南
 - [`monitor/docs/ASSISTANT_zho.md`](monitor/docs/ASSISTANT_zho.md): 助手：向您的 AI 提出的只读固定问题
 - [`monitor/docs/NOTIFICATIONS_zho.md`](monitor/docs/NOTIFICATIONS_zho.md): 通知与适配器约定
+
+- [`monitor/docs/SKILLS_zho.md`](monitor/docs/SKILLS_zho.md): 面向 AI 的两个技能、它们的构成与安装方法
+- [`monitor/docs/SCREENS_zho.md`](monitor/docs/SCREENS_zho.md): 尺寸、方向和多块屏幕
+- [`monitor/docs/LESSONS_zho.md`](monitor/docs/LESSONS_zho.md): 失败记录、经验库和推送前的简报
 - [`monitor/docs/AI_zho.md`](monitor/docs/AI_zho.md): AI 助手:提供方、安全与操作
 - [`monitor/docs/ANALYTICS_zho.md`](monitor/docs/ANALYTICS_zho.md): 分析、条件读取与连接丢失
 - [`monitor/docs/CONSOLE_TOOLS_zho.md`](monitor/docs/CONSOLE_TOOLS_zho.md): 工作流检查器与终端视图
@@ -405,6 +413,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR/
 - [`monitor/docs/POSTURE_zho.md`](monitor/docs/POSTURE_zho.md): 仓库与组织的安全态势(只读)
 - [`monitor/docs/COMPLIANCE_zho.md`](monitor/docs/COMPLIANCE_zho.md): 合规: 严格只读、网络策略、报告、保留与法律保留、签名并导出的操作日志
 - [`monitor/docs/TRAFFIC_zho.md`](monitor/docs/TRAFFIC_zho.md): 下载与流量
+- [`monitor/docs/FOLLOW_zho.md`](monitor/docs/FOLLOW_zho.md): 实时跟踪进行中的运行
 - [`monitor/docs/ECOSYSTEM_TOOLS_zho.md`](monitor/docs/ECOSYSTEM_TOOLS_zho.md): 监控器周边工具及其支持程度
 - [`monitor/docs/EDITIONS_zho.md`](monitor/docs/EDITIONS_zho.md): 完整版与 Lite: 各版型包含什么
 - [`monitor/docs/COLLABORATION_zho.md`](monitor/docs/COLLABORATION_zho.md): 协作视图与可选的 GitHub 操作

@@ -15,7 +15,7 @@ Cada fallo que abre la fuente se convierte en una línea de `data/failures.jsonl
 
 ## El clasificador
 
-Cada fallo se clasifica con reglas, gana la primera que coincide: quota, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Las reglas vienen en el programa; para usar las suyas, escriba `config/lessons_rules.json`: `{"rules": [{"category": "mia", "label": "Mi tipo", "avoidable": true, "patterns": ["expresión regular"]}]}`. El archivo sustituye a las reglas incorporadas; una regla o un patrón no válido (o de más de 120 caracteres) se omite.
+Cada fallo se clasifica con reglas, gana la primera que coincide: quota, blocked_egress (solo con `lessons.blocked_egress`), oidc_exchange (solo con `lessons.oidc_exchange`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Las reglas vienen en el programa; para usar las suyas, escriba `config/lessons_rules.json`: `{"rules": [{"category": "mia", "label": "Mi tipo", "avoidable": true, "patterns": ["expresión regular"]}]}`. El archivo sustituye a las reglas incorporadas; una regla o un patrón no válido (o de más de 120 caracteres) se omite.
 
 ## La biblioteca de lecciones
 
@@ -73,7 +73,7 @@ Leer siempre se puede. Escribir una lección exige tres cosas: `lessons.allow_wr
 
 ## Ajustes
 
-`lessons.enabled`, `lessons.allow_write`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` y `lessons.recurring_from`, en la pestaña IA de Ajustes. El panel **Lecciones de los fallos** es la pestaña **Lecciones** (entrada del menú de la izquierda, dirección `#lessons`).
+`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.oidc_exchange`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` y `lessons.recurring_from`, en la pestaña IA de Ajustes. El panel **Lecciones de los fallos** es la pestaña **Lecciones** (entrada del menú de la izquierda, dirección `#lessons`).
 
 ## Cierre de una ronda
 

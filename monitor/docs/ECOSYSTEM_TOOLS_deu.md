@@ -34,6 +34,8 @@ Je eine Stufe. **empfohlen**: hier genutzt und getestet. **Exportformat**: der M
 - `tools/backup_storage.py`
 - `tools/check_api_contract.py`
 - `tools/extci_fake_servers.py`
+- `tools/fuzz_lint.py`
+- `tools/fuzz_lint_atheris.py`
 - `tools/make_migrations.py`
 - `tools/make_release.py`
 - `tools/migrate_layout.py`

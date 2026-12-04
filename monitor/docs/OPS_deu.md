@@ -94,10 +94,14 @@ Für eine verschlüsselte Sicherung tragen Sie die von `ops.backup.key_env` gena
 
 ## Einstellungen
 
-Alle stehen im Tab Einstellungen (Ordner und Dateien) und in [SETTINGS_deu.md](SETTINGS_deu.md): `ops.backup.*` (enabled, dir, interval_hours, keep, include_config, compress_level, encrypt, key_env), `ops.purge.*` (enabled, require_backup_hours) und `ops.doctor.*` (strict_exit, backup_max_age_days, min_free_mb, sqlite_check, sqlite_timeout_s, webhook_min_length). Jeder Schalter beginnt aus oder konservativ, und die sicherheitsrelevanten (die geplante Sicherung, das Einschließen der Einstellungen, die Verschlüsselung, die Bereinigung) sind als solche markiert.
+Alle stehen im Tab Einstellungen (Ordner und Dateien) und in [SETTINGS_deu.md](SETTINGS_deu.md): `ops.backup.*` (enabled, Ihnen, interval_hours, keep, include_config, compress_level, encrypt, key_env), `ops.purge.*` (enabled, require_backup_hours) und `ops.doctor.*` (strict_exit, backup_max_age_days, min_free_mb, sqlite_check, sqlite_timeout_s, webhook_min_length). Jeder Schalter beginnt aus oder konservativ, und die sicherheitsrelevanten (die geplante Sicherung, das Einschließen der Einstellungen, die Verschlüsselung, die Bereinigung) sind als solche markiert.
 
 Siehe auch [STORAGE_deu.md](STORAGE_deu.md) (die Backends und die Aufbewahrung), [DEPLOYMENT_deu.md](DEPLOYMENT_deu.md) (Dienst, Container, TLS) und [CLI_deu.md](CLI_deu.md).
 
 ## Der Monitor überwacht seinen eigenen Speicher und seine Threads
 
 Alle `selfwatch.interval_seconds` (60) liest der Monitor seinen resident belegten Speicher, seine Threads und seine Prozessorlast und zeigt sie in `/api/health` als `selfwatch` (`state`: `ok` oder `high`). Geht der Speicher über `selfwatch.rss_warn_mb` (1024) oder die Threads über `selfwatch.threads_warn` (400), vermerkt er das einmal im Zähler verschluckter Fehler (`high`, mit den Zahlen), gibt frei, was er kann, und vermerkt die Rückkehr zur Normalität. Mit `selfwatch.enabled` abschaltbar. `selfwatch.rss_warn_mb` etwas unter das Limit des Containers setzen. Die CI betreibt den Monitor in einem Container mit einem Prozessor und 512 MB mit einem Konto von 120 Workflows (`tools/limits_check.py`).
+
+## Wiederholte Fehler und langsame Schritte
+
+Kommt derselbe stillschweigend abgefangene Fehler des Monitors `selfwatch.repeated_failure_after` Mal wieder (100; 0 nie) und tritt noch auf, nennt ein Warnalarm (`system.repeated_failure`) die Stelle. Ein Wartungsschritt über 30 Sekunden oder ein Teil von `GET /api/ai/state` über 10 Sekunden steht mit seiner Zeit im Protokoll (`slow step=...`). Die Job-Stichprobe eines Zyklus endet nach `analytics.jobs_budget_s` Sekunden (90).

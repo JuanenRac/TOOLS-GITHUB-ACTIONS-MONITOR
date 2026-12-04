@@ -15,6 +15,7 @@ never fail because of it (use the folder permissions of your account to keep oth
 """
 import itertools
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -57,6 +58,28 @@ def unique_tmp(path):
     """A temporary name next to `path` that no other process or thread uses (process id, thread id, a counter): two writers of the same file never share their temporary file."""
     path = Path(path)
     return path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.{next(_TMP_COUNTER)}.tmp")
+
+
+_LEFTOVER = re.compile(r"^.+\.\d+(\.\d+){0,2}\.tmp\Z")      # <name>.<pid>[.<thread>[.<n>]].tmp, the shape of every temporary file written here
+
+
+def sweep_leftovers(folder, older_than_s=86400, now=None):
+    """Removes the temporary files of writes that were cut (a process ended between writing and renaming) and that are older than `older_than_s`, directly in `folder`. Only names with the process
+    id in them are touched. Returns how many were removed; never raises."""
+    now = time.time() if now is None else now
+    removed = 0
+    try:
+        found = list(Path(folder).iterdir())
+    except OSError:
+        return 0
+    for item in found:
+        try:
+            if _LEFTOVER.match(item.name) and item.is_file() and not item.is_symlink() and now - item.stat().st_mtime > older_than_s:
+                item.unlink()
+                removed += 1
+        except OSError:
+            continue
+    return removed
 
 
 def replace_with_retry(tmp, path):

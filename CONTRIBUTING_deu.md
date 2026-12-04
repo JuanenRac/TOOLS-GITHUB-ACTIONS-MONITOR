@@ -6,14 +6,15 @@
 - **Datenquelle**: der offizielle GitHub-Kommandozeilenclient `gh` (standardmäßig nur lesende Aufrufe).
 
 ## Richtlinien
-1. **Erst die Tests**: `python -m unittest discover -s monitor/tests` muss vor einem Pull Request bestehen. Offline: Die Tests rufen GitHub nie auf. Um die echten Dienste von Hand zu prüfen, nutze `python tools/manual_check_live.py`.
+1. **Erst die Tests**: `python -m unittest discover -s monitor/tests` muss vor einem Pull Request bestehen. Offline: Die Tests rufen GitHub nie auf. Um die echten Dienste von Hand zu prüfen, nutzen Sie `python tools/manual_check_live.py`.
 2. **Acht Sprachen**: Jeder Text, den ein Nutzer liest, steht in `monitor/assets/locales/<lang>.json` für en, es, de, fr, it, ja, zh und pt (europäisches Portugiesisch). Ein neuer Schlüssel kommt in alle acht Dateien; die Tests prüfen, dass sie dieselben Schlüssel haben.
-3. **Keine Geheimnisse**: Standardmäßig speichert der Monitor kein Token (er fragt `gh`); das einzige optionale Token liegt nur im sicheren Speicher des Systems (`secretstore.py`). Füge keinen Code hinzu, der Zugangsdaten anderswo liest, ausgibt, protokolliert oder schreibt, und committe nie eine echte `actions_monitor.json`.
+3. **Keine Geheimnisse**: Standardmäßig speichert der Monitor kein Token (er fragt `gh`); das einzige optionale Token liegt nur im sicheren Speicher des Systems (`secretstore.py`). Fügen Sie keinen Code hinzu, der Zugangsdaten anderswo liest, ausgibt, protokolliert oder schreibt, und committe nie eine echte `actions_monitor.json`.
 4. **Sicher im Standard**: Alles, was auf GitHub schreibt, ein Programm startet, einen Netzwerkport öffnet oder Daten nach außen sendet, ist standardmäßig aus, hat einen eigenen Schalter unter Einstellungen > Erweitert, verlangt eine eigene Bestätigung und lauscht auf `127.0.0.1`, solange der Netzwerkmodus nicht an ist. Eine solche Funktion kommt mit Tests, die beweisen, dass sie ohne Schalter, ohne Bestätigung und ohne Token ablehnt und dass nichts in ein Log gelangt.
 5. **Kleine Schritte**: eine Änderung pro Pull Request, mit der passenden Zeile in `CHANGELOG.md`.
-6. **Bilder**: Bearbeite `docs/architecture.json` oder `docs/structure.json` und führe `python tools/make_architecture.py` / `python tools/make_structure.py` aus; bearbeite das SVG nie von Hand.
+6. **Bilder**: Bearbeite `docs/architecture.json` oder `docs/structure.json` und führen Sie `python tools/make_architecture.py` / `python tools/make_structure.py` aus; bearbeite das SVG nie von Hand.
 7. **Änderungsprotokoll in acht Sprachen**: Jeder neue Eintrag in `monitor/CHANGELOG.md` bekommt seine Übersetzung in `monitor/docs/CHANGELOG_<spa|deu|fra|ita|jpn|zho|por>.md` (gleiche Versionen und Abschnitte; ein noch nicht übersetzter Eintrag behält den englischen Text unter einem übersetzten Hinweis). `python tools/make_help_index.py --check` und das Release-Gate schlagen fehl, wenn eine Version in einer Übersetzung fehlt.
-8. **Jede Version prüft die ganze Hilfe**: Lies vor einem Release (in seinem Release-Pull-Request) JEDES Hilfethema - das README des Repositorys und seine Übersetzungen (Auf einen Blick, Was es tut, Projektstatus, Tests, Repository-Struktur, Dokumentation, Sicherheit), jede Anleitung in `monitor/docs/`, die Schnellstarts und die READMEs des Pakets - und korrigiere jede Zahl, Version, jeden Befehl, Pfad, jedes Bild und jede Funktionsliste, die veraltet ist, in den acht Sprachen. Die Generatoren und Tests der Hilfe (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) erfassen nur einen Teil.
+8. **Jede Version prüft die ganze Hilfe**: Lesen Sie vor einem Release (in seinem Release-Pull-Request) JEDES Hilfethema - das README des Repositorys und seine Übersetzungen (Auf einen Blick, Was es tut, Projektstatus, Tests, Repository-Struktur, Dokumentation, Sicherheit), jede Anleitung in `monitor/docs/`, die Schnellstarts und die READMEs des Pakets - und korrigieren Sie jede Zahl, Version, jeden Befehl, Pfad, jedes Bild und jede Funktionsliste, die veraltet ist, in den acht Sprachen. Die Generatoren und Tests der Hilfe (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) erfassen nur einen Teil.
+9. **Die Testzahl ist die des Runners**: Das Badge und die Zeile Tests der acht READMEs nennen die Zahl, die `pytest --collect-only` sammelt (mit der Kennzeichnung genau; die Zählung im Quelltext ist nur der Ersatz und sagt ungefähr). Führen Sie nach dem Hinzufügen oder Entfernen von Tests `python tools/count_tests.py record` und danach `python tools/make_glance.py` aus; der Workflow `count-tests.yml` der CI misst dasselbe auf GitHub und schlägt fehl, wenn ein Dokument oder `docs/test_counts.json` eine andere Zahl nennt.
 
 ## Eine Statusseite nach jeder Version aktualisieren
 
@@ -35,7 +36,7 @@ Für eine mit einem KI-Assistenten geschriebene Änderung gelten dieselben Regel
 
 ## macOS: die Quarantänemarke
 
-Die Dateien sind nicht mit einem Apple-Zertifikat signiert. Ein mit dem Browser geladenes Zip trägt die Quarantänemarke, und macOS kann das Öffnen der `.command`-Starter verweigern. Prüfe zuerst das Release (siehe `monitor/docs/UPDATE_deu.md`) und entferne dann die Marke vom entpackten Ordner. macOS wird derzeit nicht getestet.
+Die Dateien sind nicht mit einem Apple-Zertifikat signiert. Ein mit dem Browser geladenes Zip trägt die Quarantänemarke, und macOS kann das Öffnen der `.command`-Starter verweigern. Prüfen Sie zuerst das Release (siehe `monitor/docs/UPDATE_deu.md`) und entfernen Sie dann die Marke vom entpackten Ordner. macOS wird derzeit nicht getestet.
 
 ```sh
 xattr -dr com.apple.quarantine /path/to/github_actions_monitor

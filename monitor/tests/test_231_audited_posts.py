@@ -98,7 +98,7 @@ class Lines(unittest.TestCase):
     def test_the_handlers_record_once_they_are_done(self):
         source = inspect.getsource(actions_monitor.Handler.do_POST)
         self.assertIn("self.audit_post(", source)
-        self.assertLess(source.index("self.handle_post()"), source.index("self.audit_post("))
+        self.assertLess(source.index("self.handle_post"), source.index("self.audit_post("))
 
 
 if __name__ == "__main__":

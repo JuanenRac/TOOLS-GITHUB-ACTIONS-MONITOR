@@ -197,6 +197,18 @@ class NetworkMode(unittest.TestCase):
         for good in ("127.0.0.1", "192.168.1.20", "10.0.0.4", "0.0.0.0", "localhost"):
             self.assertTrue(localguard.host_ok(good), good)
 
+    def test_the_address_of_a_private_network_vpn_is_accepted_by_both_checks(self):
+        # Tailscale and other VPNs give the computer an address of 100.64.0.0/10: the guide of remote access recommends listening on it
+        for good in ("100.64.0.1", "100.101.2.3", "100.127.255.255"):
+            self.assertTrue(localguard.host_ok(good), good)
+            self.assertEqual(localguard.settings_from({"listen": {"network": True, "host": good}})["host"], good)
+            self.assertIsNotNone(settings_api.LISTEN_HOST_RE.match(good), good)
+        # the neighbours of that range are public addresses
+        for bad in ("100.63.255.255", "100.128.0.1", "100.0.0.1", "101.64.0.1"):
+            self.assertFalse(localguard.host_ok(bad), bad)
+            self.assertEqual(localguard.settings_from({"listen": {"network": True, "host": bad}})["host"], "127.0.0.1", bad)
+            self.assertIsNone(settings_api.LISTEN_HOST_RE.match(bad), bad)
+
     def test_the_address_of_the_page_is_the_one_the_server_listens_on(self):
         self.assertEqual(localguard.display_host("192.168.1.20"), "192.168.1.20")
         self.assertEqual(localguard.display_host("0.0.0.0"), "127.0.0.1")

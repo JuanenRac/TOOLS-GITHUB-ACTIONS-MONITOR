@@ -436,7 +436,7 @@ class GateScript(Folder):
     def test_the_script_needs_nothing_but_the_standard_library(self):
         tree = (HERE / "src" / "github_actions_monitor" / "integrations" / "ai_hook.py").read_text(encoding="utf-8")
         imports = set(re.findall(r"^(?:import|from) (\w+)", tree, re.M))
-        self.assertTrue(imports <= {"json", "os", "re", "sys", "time", "pathlib"}, imports)
+        self.assertTrue(imports <= {"hashlib", "json", "os", "re", "sys", "time", "pathlib"}, imports)
 
 
 class Installer(Folder):
@@ -611,7 +611,7 @@ class PrivateFiles(unittest.TestCase):
             self.assertEqual((base / "d1" / "d2").stat().st_mode & 0o077, 0)
 
     def test_no_module_writes_a_state_file_with_a_plain_write(self):
-        allowed = {"actions_monitor.py": 2, "release_candidates.py": 1, "release_notes.py": 1, "tui.py": 99, "demo_mode.py": 99, "make_release.py": 99, "private_io.py": 99}
+        allowed = {"actions_monitor.py": 2, "release_candidates.py": 1, "release_notes.py": 1, "lint_workflows.py": 2, "tui.py": 99, "demo_mode.py": 99, "make_release.py": 99, "private_io.py": 99}
         for path in _testenv.source_files():
             text = path.read_text(encoding="utf-8")
             found = len(re.findall(r"\.write_text\(|\.write_bytes\(|open\([^)]*, \"[aw]\"", text))

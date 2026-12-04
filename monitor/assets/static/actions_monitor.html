@@ -491,9 +491,9 @@ header .tile.wide{min-width:0;grid-column:span 2}
 @media screen and (min-width:701px) and (max-height:600px),screen and (min-width:701px) and (max-width:800px) and (max-height:800px){:root:not(.compact) #cfg-tabs{flex:0 0 auto;max-height:75vh}}
 /* on a phone, upright or sideways, the figures of the header are folded behind one button (ui_extras.js); a wall never folds them */
 #tiles-fold{display:none}
-:root.phone body:not(.kiosk):not(.allmode) #tiles-fold{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;text-align:left}
+:root:is(.phone,.lowfold) body:not(.kiosk):not(.allmode) #tiles-fold{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;text-align:left}
 #tiles-fold::before{content:"\25B8";flex:none}#tiles-fold[aria-expanded=true]::before{content:"\25BE"}
-:root.phone:not(.tiles-open) body:not(.kiosk):not(.allmode) header .tiles{display:none}
+:root:is(.phone,.lowfold):not(.tiles-open) body:not(.kiosk):not(.allmode) header .tiles{display:none}
 .dlg-box{max-height:calc(var(--vvh,100vh) - 28px)}
 #pal-dlg{align-items:flex-start;padding-top:12vh}#pal-dlg .dlg-box{width:min(560px,96vw)}#pal-dlg .dlg-top{display:none}#pal-dlg .dlg-body{padding:12px}
 #pal-q{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit}#pal-list{list-style:none;margin:8px 0 0;padding:0;max-height:50vh;overflow:auto}
@@ -730,6 +730,9 @@ function T(k,v){const c=I18N.catalogues[LANG]||{},e=I18N.catalogues.en||{};let s
 const LOC=()=>I18N.locale[LANG]||"en-GB";
 const OWNER=I18N.owner||"";
 const LITE=!!I18N.lite;if(LITE)document.body.classList.add("lite");
+/* every read of the page asks as a kiosk, not only /api/data: the boxes of the other tabs are given the names the wall screens give (screens.show_repo_names). Installed here, before anything of the page runs:
+   opening the tab of the address already reads from the API (the comparison of the charts tab), and a read made before this line would be answered with the real names */
+if((I18N.kiosk||{}).enabled===true&&QS.get("kiosk")==="1"){const kf=window.fetch;window.fetch=function(u,o){if(typeof u==="string"&&u.indexOf("/api/")===0&&!/[?&]kiosk=/.test(u))u+=(u.indexOf("?")<0?"?":"&")+"kiosk=1";return kf.call(this,u,o)}}
 function applyStatic(){
   document.documentElement.lang=I18N.html[LANG]||LANG;document.title=T("ui.title")+(I18N.version?" v"+I18N.version:"");const verEl=document.getElementById("ver");if(verEl)verEl.textContent=(I18N.version?"v"+I18N.version:"")+(LITE?" · "+T("ui.lite_badge"):"");
   document.querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=T(e.dataset.i18n)});
@@ -1675,10 +1678,17 @@ function sentOff(k){
   const key=k==="sci"?"sentinel.enabled":(k==="scol"?"sentinels.collab.enabled":(k==="sdel"?"sentinels.delivery.enabled":(k==="ssup"?"sentinels.supply.enabled":"sentinels.security.enabled")));
   return `<div class="mut" role="status">${esc(T("ui.sentinel_off"))} <button type="button" data-sent-switch="${key}">${esc(T("ui.sentinel_off_go"))}</button></div>`
 }
+var SECCHK="";      // what the last "check now" of the security panel answered
+function secCheckBar(){const at=((SECUR||{}).status||{}).alerts_read_at;
+  return `<p><button type="button" data-seccheck="1">${esc(T("ui.sec_check"))}</button> <span class="mut">${at?esc(T("ui.sec_read_at",{at:new Date(at).toLocaleString()})):""}</span> <span role="status">${esc(SECCHK)}</span></p>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-seccheck]");if(!b)return;b.disabled=true;
+  try{const j=await advPost("/api/sentinel/security/check",{});SECCHK=j.ok?T("ui.sec_check_ok",{n:j.repos,failed:j.failed,left:j.left}):T("ui.sec_check_bad_"+(["off","quota","busy","wait"].includes(j.status)?j.status:"error"))}
+  catch(err){SECCHK=T("ui.sec_check_bad_error")}
+  await sentTick()});
 function renderSentOthers(){
   const col=sentIsOn("scol"),sec=sentIsOn("ssec");
   $("s-details-collab").innerHTML=COLLAB===null&&!SENT?'<span class="mut">\u2013</span>':(col?spPanel("scol",COLLAB,"ui.collab_off","ui.collab_none"):sentOff("scol"));
-  $("s-details-sec").innerHTML=SECUR===null&&!SENT?'<span class="mut">\u2013</span>':(sec?spPanel("ssec",SECUR,"ui.sec_off","ui.sec_none"):sentOff("ssec"));
+  $("s-details-sec").innerHTML=SECUR===null&&!SENT?'<span class="mut">\u2013</span>':(sec?secCheckBar()+spPanel("ssec",SECUR,"ui.sec_off","ui.sec_none"):sentOff("ssec"));
   const dl=sentIsOn("sdel"),sp=sentIsOn("ssup");
   $("s-details-del").innerHTML=SDEL===null&&!SENT?'<span class="mut">\u2013</span>':(dl?spPanel("sdel",SDEL,"ui.sdel_off","ui.sdel_none"):sentOff("sdel"));
   $("s-details-sup").innerHTML=SSUP===null&&!SENT?'<span class="mut">\u2013</span>':(sp?spPanel("ssup",SSUP,"ui.ssup_off","ui.ssup_none"):sentOff("ssup"));
@@ -1719,7 +1729,7 @@ function renderSent0(){
   const rows=s.a3.rows.filter(r=>sVis(r.repo)),cq=s.a3.codeql.filter(a=>sVis(a.repo));
   const sevc=sv=>Object.entries(sv||{}).map(([k,v])=>`<span class="chip ${k==="critical"||k==="high"?"bad":"warn"}">${esc(k)} ${v}</span>`).join("");
   const na=`<span class="mut">${esc(T("ui.na"))}</span>`;
-  let a3=(rows.length?`<table>${thk(["ui.th_repo","CodeQL","Dependabot","ui.th_secrets","ui.th_severity","ui.th_new"])}<tbody>${rows.map(r=>`<tr><td><b>${link(GH+OWNER+"/"+r.repo+"/security",r.repo)}</b></td><td>${r.codeql==null?na:r.codeql}</td><td>${r.dependabot}</td><td>${r.secret==null?na:(r.secret?`<span class="badge b-failure">${r.secret}</span>`:0)}</td><td>${sevc(r.sev)}</td><td>${s.a3.new[r.repo]?"+"+s.a3.new[r.repo]:""}</td></tr>`).join("")}</tbody></table>`:ok_(T("ui.a3_none")))
+  let a3=(rows.length?`<table>${thk(["ui.th_repo","CodeQL","Dependabot","ui.th_secrets","ui.th_severity","ui.th_new"])}<tbody>${rows.map(r=>`<tr><td><b>${link(GH+OWNER+"/"+r.repo+"/security",r.repo)}</b>${r.read_at?`<br><small class="mut">${esc(T("ui.read_at",{time:hora(r.read_at)}))}</small>`:""}</td><td>${r.codeql==null?na:r.codeql}</td><td>${r.dependabot}</td><td>${r.secret==null?na:(r.secret?`<span class="badge b-failure">${r.secret}</span>`:0)}</td><td>${sevc(r.sev)}</td><td>${s.a3.new[r.repo]?"+"+s.a3.new[r.repo]:""}</td></tr>`).join("")}</tbody></table>`:ok_(T("ui.a3_none")))
    +`<div class="mut" style="margin:6px 0">${esc(T("ui.a3_totals",{c:s.a3.codeql_total,d:s.a3.dependabot_total,s:s.a3.secret_total}))} ${s.a3.has_reference?"":esc(T("ui.a3_noref"))+" "}${s.a3.unavailable?esc(T("ui.a3_nocodeql",{n:s.a3.unavailable}))+" ":""}${esc(T("ui.a3_checked",{a:s.a3.alerts_checked,b:s.repos}))}</div>`
    +(cq.length?`<h3 style="font-size:13px;margin:8px 0 4px">${esc(T("ui.a3_codeql_h",{n:Math.min(cq.length,40)}))}</h3><table>${thk(["ui.th_repo","ui.th_severity","ui.th_rule","ui.th_file","ui.th_link"])}<tbody>${cq.slice(0,40).map(a=>`<tr><td>${esc(a.repo)}</td><td>${esc(a.severity)}</td><td class="wrap">${esc(a.rule)}</td><td class="wrap">${esc(a.path)}:${esc(a.line)}</td><td>${link(a.url,"#"+a.number)}${aiBtn("codeql",`data-repo="${esc(a.repo)}" data-number="${esc(a.number)}"`)}${aiBox("c"+a.repo+a.number)}</td></tr>`).join("")}</tbody></table>`:"");
   // A4
@@ -1738,7 +1748,7 @@ function renderSent0(){
    +`<h3 style="font-size:13px;margin:10px 0 4px">${esc(T("ui.a5_versions_h",{n:vers.length}))}</h3><div>${vers.map(v=>`<span class="chip" title="${esc(v.published)}">${esc(v.repo)} ${esc(v.tag)}</span>`).join("")||'<span class="mut">–</span>'}</div>`;
   // A6
   let hinf;const hy=s.a6.rows.filter(r=>sVis(r.repo)&&r.problems.length),cnt={};s.a6.rows.forEach(r=>r.problems.forEach(p=>cnt[p.code]=(cnt[p.code]||0)+1));
-  let a6=`<div style="margin-bottom:6px">${Object.entries(cnt).map(([k,v])=>`<span class="chip warn">${esc(k)}: ${v}</span>`).join("")||ok_(T("ui.a6_none"))}${s.a6.pending?`<span class="chip">${esc(T("ui.a6_pending",{n:s.a6.pending}))}</span>`:""}${(s.a6.forks_idle||[]).length?`<span class="chip" title="${esc((s.a6.forks_idle||[]).slice(0,12).join(", "))}">${esc(T("ui.a6_forks_idle",{n:s.a6.forks_idle.length}))}</span>`:""}${s.a6.unknown?`<span class="chip" title="${esc(s.a6.rows.filter(r=>(r.unknown||[]).length).slice(0,8).map(r=>r.repo+": "+r.unknown.map(u=>u.text).join("; ")).join("\n"))}">${esc(T("ui.a6_unknown",{n:s.a6.unknown}))}</span>`:""}</div>`+(hy.length?`<table>${thk(["ui.th_repo","ui.th_violations"])}<tbody>${hy.map(r=>`<tr><td><b>${esc(r.repo)}</b></td><td class="wrap">${r.problems.map(p=>`<span class="chip warn">${esc(p.text)}</span>`).join("")}</td></tr>`).join("")}</tbody></table>`:"")+((hinf=s.a6.rows.filter(r=>sVis(r.repo)&&(r.info||[]).length)).length?`<h3 style="font-size:13px;margin:10px 0 4px">${esc(T("ui.a6_info_h"))}</h3><table>${thk(["ui.th_repo","ui.th_info"])}<tbody>${hinf.map(r=>`<tr><td><b>${esc(r.repo)}</b></td><td class="wrap">${r.info.map(p=>`<span class="chip">${esc(p.text)}</span>`).join("")}</td></tr>`).join("")}</tbody></table>`:"")+upstreamBox(s);
+  let a6=`<div style="margin-bottom:6px">${Object.entries(cnt).map(([k,v])=>`<span class="chip warn">${esc(k)}: ${v}</span>`).join("")||ok_(T("ui.a6_none"))}${s.a6.pending?`<span class="chip">${esc(T("ui.a6_pending",{n:s.a6.pending}))}</span>`:""}${(s.a6.forks_idle||[]).length?`<span class="chip" title="${esc((s.a6.forks_idle||[]).slice(0,12).join(", "))}">${esc(T("ui.a6_forks_idle",{n:s.a6.forks_idle.length}))}</span>`:""}${s.a6.unknown?`<span class="chip" title="${esc(s.a6.rows.filter(r=>(r.unknown||[]).length).slice(0,8).map(r=>r.repo+": "+r.unknown.map(u=>u.text).join("; ")).join("\n"))}">${esc(T("ui.a6_unknown",{n:s.a6.unknown}))}</span>`:""}</div>`+(hy.length?`<table>${thk(["ui.th_repo","ui.th_violations"])}<tbody>${hy.map(r=>`<tr><td><b>${esc(r.repo)}</b>${r.read_at?`<br><small class="mut">${esc(T("ui.read_at",{time:hora(r.read_at)}))}</small>`:""}</td><td class="wrap">${r.problems.map(p=>`<span class="chip warn">${esc(p.text)}</span>`).join("")}</td></tr>`).join("")}</tbody></table>`:"")+((hinf=s.a6.rows.filter(r=>sVis(r.repo)&&(r.info||[]).length)).length?`<h3 style="font-size:13px;margin:10px 0 4px">${esc(T("ui.a6_info_h"))}</h3><table>${thk(["ui.th_repo","ui.th_info"])}<tbody>${hinf.map(r=>`<tr><td><b>${esc(r.repo)}</b></td><td class="wrap">${r.info.map(p=>`<span class="chip">${esc(p.text)}</span>`).join("")}</td></tr>`).join("")}</tbody></table>`:"")+upstreamBox(s);
   // A7
   const mr=s.a7.rows.filter(r=>sVis(r.repo)).slice(0,15),api=s.a7.api||{};
   let a7=`<div style="margin-bottom:6px">${T("ui.a7_text",{t24:(s.a7.partial24?"≥":"")+s.a7.total24,t7:(s.a7.partial7d?"≥":"")+s.a7.total7d,calls:api.calls_last_hour??"–",budget:api.budget_per_hour??"–",rate:s.rate?s.rate.remaining+"/"+s.rate.limit:"–"})}</div><div style="margin-bottom:6px">${(s.a7.by_ecosystem||[]).map(m=>`<span class="chip">${esc(T("ui.a7_eco",{eco:m.ecosystem,m24:m.min24,m7:m.min7d,limit:m.limit?T("ui.of_limit",{n:m.limit}):""}))}</span>`).join(" ")}</div>`+(mr.length?`<table>${thk(["ui.th_repo","ui.th_min24","ui.th_min7","ui.th_runs24"])}<tbody>${mr.map(r=>`<tr><td>${esc(r.repo)}</td><td>${r.min24}</td><td>${r.min7d}</td><td>${r.runs24}</td></tr>`).join("")}</tbody></table>`:"");
@@ -1863,11 +1873,15 @@ function lintCov(L){
   if((c.api_cannot||[]).length)p.push(T("ui.a13_cov_cannot"));
   return mut_(p.join(" "))+lintMaint(L);
 }
+function lintPolicy(L){
+  const p=L.policy;if(!p||p.state==="off")return "";
+  return p.state==="ok"?mut_(T("ui.a13_policy_ok")):`<p><span class="chip bad">${esc(T(p.state==="missing"?"ui.a13_policy_missing":"ui.a13_policy_bad"))}</span> ${esc((p.errors||[]).join("; "))}</p>`;
+}
 function lintBox(s){
   const L=s.lint;if(!L||!L.enabled)return mut_(T("ui.a13_off"));
   const all=(L.rows||[]).filter(r=>sVis(r.repo)),rows=all.filter(r=>LINTLV.has(r.severity));
   const chips=`<div class="lvl" role="group" aria-label="${esc(T("ui.lvl_filter"))}">`+["info","warn","bad"].map(k=>`<button type="button" class="ib" data-lvl="${k}" aria-pressed="${LINTLV.has(k)}">${esc(T("ui.lvl_"+k))} (${all.filter(r=>r.severity===k).length})</button>`).join("")+"</div>";
-  return lintCov(L)+(all.length?chips+(rows.length?`<table>${thk(["ui.th_repo","ui.th_file","ui.th_line","ui.th_rule","ui.th_severity"])}<tbody>${rows.slice(0,80).map(r=>`<tr><td>${esc(r.repo)}</td><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(T("lint.rule."+r.rule))}${r.detail&&r.detail!=="missing"?" · "+esc(r.detail):""}${r.rule==="archived_action"&&r.kind?" · "+esc(T("lint.kind."+r.kind)):""}</td><td><span class="chip ${r.severity==="bad"?"bad":(r.severity==="warn"?"warn":"")}">${esc(T("ui.lvl_"+r.severity))}</span></td></tr>`).join("")}</tbody></table>`:mut_(T("ui.help_none"))):ok_(T("ui.a13_none")));
+  return lintPolicy(L)+lintCov(L)+(all.length?chips+(rows.length?`<table>${thk(["ui.th_repo","ui.th_file","ui.th_line","ui.th_rule","ui.th_severity"])}<tbody>${rows.slice(0,80).map(r=>`<tr><td>${esc(r.repo)}</td><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(T("lint.rule."+r.rule))}${r.detail&&r.detail!=="missing"?" · "+esc(r.detail):""}${r.rule==="archived_action"&&r.kind?" · "+esc(T("lint.kind."+r.kind)):""}</td><td><span class="chip ${r.severity==="bad"?"bad":(r.severity==="warn"?"warn":"")}">${esc(T("ui.lvl_"+r.severity))}</span></td></tr>`).join("")}</tbody></table>`:mut_(T("ui.help_none"))):ok_(T("ui.a13_none")));
 }
 async function copyText(btn){try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent=T("ui.copied")}catch(err){btn.textContent=T("ui.copy_manual")}}
 $("t-sent").addEventListener("click",async e=>{
@@ -1892,7 +1906,11 @@ $("t-sent").addEventListener("click",async e=>{
 });
 /* the Alerts tab: the alerts of every sentinel in one list, a filter by origin and level, and local silences with an end (the monitor never writes to GitHub) */
 var ALERTS=null;const ALF={s:QS.get("sentinel")||store.get("am-al-s")||"",l:"",c:"",m:store.get("am-al-m")==="1"};
-async function alertsTick(){if(LITE)return;try{const r=await fetch("/api/alerts?"+qlang(),{cache:"no-store"});if(r.ok)ALERTS=await r.json()}catch(e){}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
+/* a request of the Sentinel views is cut after SENT_FETCH_MS and a new round never starts while the last one runs: a slow answer used to pile up requests until the browser had no connection left for the data of the page */
+const SENT_FETCH_MS=20000,SENT_ROUND_MS=120000;var ALERTS_BUSY=0,DIFF_BUSY=0,SENT_BUSY=0;
+async function fetchJ(url,ms){const ctl=typeof AbortController==="function"?new AbortController():null,to=ctl?setTimeout(()=>ctl.abort(),ms):0;try{const r=await fetch(url,{cache:"no-store",signal:ctl?ctl.signal:undefined});return{ok:r.ok,json:await r.json()}}finally{clearTimeout(to)}}
+function roundFree(busy){return !busy||nowMs()-busy>SENT_ROUND_MS}
+async function alertsTick(){if(LITE)return;if(!roundFree(ALERTS_BUSY))return;ALERTS_BUSY=nowMs();try{const r=await fetchJ("/api/alerts?"+qlang(),SENT_FETCH_MS);if(r.ok)ALERTS=r.json}catch(e){}finally{ALERTS_BUSY=0}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
 /* the assistant (assistant.py): a panel of fixed questions, drawn only when ai.assistant.enabled answers; it reads, never acts, and always shows its sources and what it sent */
 var ASST=null;
 async function assistantTick(){
@@ -2182,14 +2200,21 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 $("rh-close").addEventListener("click",()=>dlgClose("rh"));
 async function sentTick(){alertsTick();
   if(LITE)return;
-  try{const r=await fetch("/api/analytics",{cache:"no-store"});if(r.ok)ANA=await r.json()}catch(e){}
-  try{const r=await fetch("/api/sentinel?"+qlang(),{cache:"no-store"});const j=await r.json();SENT_ERR=j.error||null;if(j.data)SENT=j.data}
-  catch(e){SENT_ERR=T("ui.err_sentinel_down",{msg:e})}
-  try{const r=await fetch("/api/sentinel/collab?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();COLLAB=j.data||null}}catch(e){COLLAB=null}
-  try{const r=await fetch("/api/sentinel/security?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();SECUR=j.data||null}}catch(e){SECUR=null}
-  try{const r=await fetch("/api/sentinel/delivery?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();SDEL=j.data||null}}catch(e){SDEL=null}
-  try{const r=await fetch("/api/sentinel/supply?"+qlang(),{cache:"no-store"});if(r.ok){const j=await r.json();SSUP=j.data||null}}catch(e){SSUP=null}
-  try{renderSent()}catch(e){SENT_ERR=T("ui.err_sentinel_draw",{msg:e.message});const b=$("s-err");b.style.display="block";b.textContent=T("ui.s_warn")+SENT_ERR}
+  if(!roundFree(SENT_BUSY))return;SENT_BUSY=nowMs();
+  /* the Sentinel answers from what it holds, but a slow one must not leave the tab empty: the tab says it is loading, draws every part as soon as it arrives and says when it asked again */
+  if(!SENT)try{$("s-stamp").textContent=T("ui.sent_wait")}catch(e){}
+  const part=async(url,set)=>{try{set(await fetchJ(url+"?"+qlang(),SENT_FETCH_MS))}catch(e){}};
+  try{
+    try{const r=await fetchJ("/api/analytics",SENT_FETCH_MS);if(r.ok)ANA=r.json}catch(e){}
+    try{const r=await fetchJ("/api/sentinel?"+qlang(),SENT_FETCH_MS);SENT_ERR=r.json.error||null;if(r.json.data)SENT=r.json.data}
+    catch(e){SENT_ERR=e&&e.name==="AbortError"?T("ui.sent_slow",{s:SENT_FETCH_MS/1000,n:15}):T("ui.err_sentinel_down",{msg:e})}
+    try{renderSent()}catch(e){}
+    await part("/api/sentinel/collab",r=>{if(r&&r.ok)COLLAB=r.json.data||null});
+    await part("/api/sentinel/security",r=>{if(r&&r.ok)SECUR=r.json.data||null});
+    await part("/api/sentinel/delivery",r=>{if(r&&r.ok)SDEL=r.json.data||null});
+    await part("/api/sentinel/supply",r=>{if(r&&r.ok)SSUP=r.json.data||null});
+    try{renderSent()}catch(e){SENT_ERR=T("ui.err_sentinel_draw",{msg:e.message});const b=$("s-err");b.style.display="block";b.textContent=T("ui.s_warn")+SENT_ERR}
+  }finally{SENT_BUSY=0}
 }
 /* side panel of a repo: only data the page already has (monitor and Sentinel snapshots), no new GitHub calls */
 var PANEL=null;
@@ -2230,7 +2255,7 @@ function renderDiff(j){
   const part=(t,o)=>`<div style="margin:4px 0"><b>${esc(t)}</b> <span class="mut">${esc(T("ui.df_now",{n:o.now.length}))}</span><div class="dif">${o.appeared.map(a=>`<span class="chip new" title="${esc(T("ui.df_appears"))}">+ ${esc(a)}</span>`).join("")}${o.disappeared.map(a=>`<span class="chip gone" title="${esc(T("ui.df_disappears"))}">${esc(a)}</span>`).join("")}${o.appeared.length||o.disappeared.length?"":`<span class="mut">${esc(T("ui.df_nochange"))}</span>`}</div></div>`;
   el.innerHTML=`<div class="mut" style="font-size:12px">${esc(T("ui.df_base",{day:x.base_day,when:x.is_yesterday?T("ui.df_yesterday"):T("ui.df_lastday"),n:x.days_saved}))}</div>`+part(T("ui.df_red"),x.red)+part(T("ui.df_pending"),x.pending_sign)+(x.budget&&!x.budget.no_base?part(T("ui.df_budget"),x.budget):"")+(x.parte&&!x.parte.no_base?part(T("ui.df_lines"),x.parte):"");
 }
-async function diffTick(){if(LITE)return;try{const r=await fetch("/api/sentinel/historial?"+qlang(),{cache:"no-store"});renderDiff(await r.json())}catch(e){renderDiff({error:T("ui.err_monitor",{msg:e})})}}
+async function diffTick(){if(LITE)return;if(!roundFree(DIFF_BUSY))return;DIFF_BUSY=nowMs();try{const r=await fetchJ("/api/sentinel/historial?"+qlang(),SENT_FETCH_MS);renderDiff(r.json)}catch(e){renderDiff({error:T("ui.err_monitor",{msg:e})})}finally{DIFF_BUSY=0}}
 var _rs=renderSent;renderSent=function(){_rs();updateKpis();if(PANEL)renderPanel();tipRows()};
 
 /* settings menu: sub-tabs built from what /api/settings says; only the values that changed are sent */
@@ -2522,7 +2547,8 @@ function quotaTabBox(){
   [["ui.qt_recommended",{"modes.auto_low":true,"network.etag":true}],["ui.qt_defaults",Object.assign({"central.source":"off","extra_reader.enabled":false,"github_app.enabled":false},QT_DEFAULTS)]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.textContent=T(k);b.addEventListener("click",()=>apply(v));bar.appendChild(b)});
   box.appendChild(bar);box.appendChild(out);return box;
 }
-async function cfgLoad(){try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
+async function cfgLoad(){if(document.body.classList.contains("kiosk"))return;      /* a kiosk shows no settings: /api/settings holds every repository the monitor watches, with the real names, and none of it may reach the page of a wall */
+  try{const r=await fetch("/api/settings?"+qlang(),{cache:"no-store"});const j=await r.json();if(j.ok)cfgBuild(j)}catch(e){$("cfg-msg").className="err";$("cfg-msg").textContent=T("ui.err_monitor",{msg:e})}}
 function cfgMsg(cls,t){const m=$("cfg-msg");m.className=cls;m.textContent=t}
 $("cfg-save").addEventListener("click",async()=>{
   const changes={};cfgDirty().forEach(k=>{changes[k]=CFG.cur[k]});if(!Object.keys(changes).length){cfgMsg("",T("ui.cfg_nochange"));return}
@@ -2833,7 +2859,7 @@ async function advancedExtras(){
   const [rn,mi,ot,dc,rm]=await Promise.all([pick("/api/runners"),pick("/api/mirror"),pick("/api/otlp"),pick("/api/discovery"),pick("/api/runners/model")]);
   const tk=st.token||{},gh=st.github_actions||{},ac=st.act||{};let h=`<h3>${esc(T("ui.adv_title"))}</h3>`;
   h+=`<h4>${esc(T("ui.adv_token_h"))}</h4><div class="inl"><span>${esc(tk.enabled?(tk.stored?T("ui.adv_token_where",{backend:tk.backend})+(tk.weak?" · "+T("ui.adv_token_weak"):""):T("ui.adv_token_empty")):T("ui.adv_token_none"))}</span>`;
-  if(tk.enabled)h+=`<input id="adv-token" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(T("ui.adv_token_ph"))}"> <button type="button" id="adv-token-save">${esc(T("ui.adv_token_save"))}</button>`;
+  if(tk.enabled)h+=`<input id="adv-token" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(T("ui.adv_token_ph"))}"><span id="adv-token-eye"></span> <button type="button" id="adv-token-save">${esc(T("ui.adv_token_save"))}</button>`;
   h+=`<button type="button" id="adv-token-del"${tk.stored?"":" disabled"}>${esc(T("ui.adv_token_delete"))}</button></div>`;
   h+=`<h4>${esc(T("ui.adv_gh_h"))}</h4>`;
   if(gh.enabled)h+=`<div class="inl"><select id="adv-gh-action">${(gh.allowed||[]).map(a=>`<option>${esc(a)}</option>`).join("")}</select><input id="adv-gh-repo" placeholder="${esc(T("ui.adv_gh_repo"))}" size="22"><input id="adv-gh-num" placeholder="${esc(T("ui.adv_gh_number"))}" size="14"><input id="adv-gh-reason" placeholder="${esc(T("ui.adv_gh_reason"))}" size="30" maxlength="200"><button type="button" id="adv-gh-go">${esc(T("ui.adv_prepare"))}</button></div>`;
@@ -2858,6 +2884,7 @@ async function advancedExtras(){
   h+=`<h4>${esc(T("ui.adv_orgs_h"))}</h4><div class="mut">${esc(dc&&dc.organizations&&dc.organizations.enabled?((dc.organizations.orgs||[]).join(", ")||"–")+" · "+T("ui.adv_orgs_hint"):T("ui.adv_off"))}</div>`;
   box.innerHTML=h;
   const on=(id,fn)=>{const e=box.querySelector("#"+id);if(e)e.addEventListener("click",fn)};
+  {const tin=box.querySelector("#adv-token"),slot=box.querySelector("#adv-token-eye");if(tin&&slot)slot.replaceWith(pwEye(tin))}
   on("adv-token-save",async()=>{const i=box.querySelector("#adv-token"),j=await advPost("/api/github-token",{token:i.value});i.value="";cfgMsg(j.ok?"ok":"bad",j.ok?T("ui.adv_token_saved"):T("ui.adv_token_bad",{why:advWhy(j)}));advancedExtras()});
   on("adv-token-del",async()=>{await advPost("/api/github-token",{action:"delete"});advancedExtras()});
   on("adv-gh-go",async()=>{const p=await advPost("/api/gh-action/plan",{action:box.querySelector("#adv-gh-action").value,repo:box.querySelector("#adv-gh-repo").value.trim(),number:box.querySelector("#adv-gh-num").value.trim(),reason:box.querySelector("#adv-gh-reason").value.trim()});
@@ -2886,6 +2913,8 @@ async function basicExtras(){
 
 /* team mode: who is signed in, the menu, the change of password and the administration of users and the audit. Nothing is drawn in the individual mode or in the lite edition. */
 let AUTHME=null;
+// An eye beside a password field: shows what was typed and hides it again; its label says what the next press does.
+function pwEye(input){const b=document.createElement("button");b.type="button";b.className="ib pw-eye";b.setAttribute("aria-pressed","false");const set=on=>{const l=T(on?"ui.pw_hide":"ui.pw_show");b.setAttribute("aria-label",l);b.title=l;b.textContent=on?"\u{1F648}":"\u{1F441}";b.setAttribute("aria-pressed",on?"true":"false")};set(false);b.onclick=()=>{const on=input.type==="password";input.type=on?"text":"password";set(on)};return b}
 const ae=(tag,attrs,text)=>{const e=document.createElement(tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e};
 const authPost=async(path,body)=>{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j}};
 async function authInit(){if(LITE)return;try{AUTHME=await window.AUTHSESSION();authRender()}catch(e){}}
@@ -2908,7 +2937,7 @@ function authPassword(){const p=authPanel(T("ui.auth_change_pw")),msg=ae("div",{
   const cur=ae("input",{type:"password",autocomplete:"current-password",maxlength:"200","aria-label":T("ui.auth_pw_current"),placeholder:T("ui.auth_pw_current")}),nw=ae("input",{type:"password",autocomplete:"new-password",maxlength:"200","aria-label":T("ui.auth_pw_new"),placeholder:T("ui.auth_pw_new")});
   const go=ae("button",{type:"button",class:"authact"},T("ui.auth_pw_save"));
   go.onclick=async()=>{const r=await authPost("/api/auth/password",{current:cur.value,new:nw.value});msg.className="authmsg"+(r.ok?"":" bad");msg.textContent=r.ok?T("ui.auth_pw_done"):T("ui.auth_pw_fail")+(r.j&&r.j.code?" ("+r.j.code+")":"");if(r.ok){cur.value=nw.value=""}};
-  p.append(cur,document.createTextNode(" "),nw,document.createTextNode(" "),go,msg)}
+  p.append(cur,pwEye(cur),document.createTextNode(" "),nw,pwEye(nw),document.createTextNode(" "),go,msg)}
 async function authNotify(){const p=authPanel(T("ui.auth_notify")),msg=ae("div",{class:"authmsg",role:"status"});
   const say=(ok,t)=>{msg.className="authmsg"+(ok?"":" bad");msg.textContent=t};
   let j=null;try{const r=await fetch("/api/auth/me/notify",{cache:"no-store"});j=await r.json()}catch(e){}
@@ -2951,7 +2980,7 @@ async function authUsers(){const p=authPanel(T("ui.auth_users")),msg=ae("div",{c
     try{const r=await fetch("/api/auth/audit",{cache:"no-store"}),a=await r.json();log.textContent=(a.audit||[]).slice(-30).reverse().map(e=>[e.at,e.user||"-",e.action,e.result,e.code||""].join("  ")).join("\n")||T("ui.auth_audit_empty")}catch(e){log.textContent=T("ui.auth_audit_empty")}};
   const nm=ae("input",{maxlength:"40","aria-label":T("ui.auth_user_name"),placeholder:T("ui.auth_user_name"),autocomplete:"off"}),pw=ae("input",{type:"password",maxlength:"200",autocomplete:"new-password","aria-label":T("ui.auth_pw_new"),placeholder:T("ui.auth_pw_new")}),rl=roleSel("viewer"),ac=ae("input",{maxlength:"300","aria-label":T("ui.auth_user_accounts"),placeholder:T("ui.auth_user_accounts"),value:"default"}),add=ae("button",{type:"button",class:"authact"},T("ui.auth_user_add"));
   add.onclick=async()=>{const r=await act("/api/auth/users",{username:nm.value,password:pw.value,role:rl.value,accounts:ac.value.split(",").map(s=>s.trim()).filter(Boolean)});if(r.ok){nm.value=pw.value=""}};
-  p.append(msg,tbl,ae("h3",{},T("ui.auth_user_add")),nm," ",pw," ",rl," ",ac," ",add,ae("h3",{},T("ui.auth_audit")),log);await load()}
+  p.append(msg,tbl,ae("h3",{},T("ui.auth_user_add")),nm," ",pw,pwEye(pw)," ",rl," ",ac," ",add,ae("h3",{},T("ui.auth_audit")),log);await load()}
 applyStatic();fillThemes();applyTheme(theme);applySide();applyGroups();setViewTitle();applyDense(DENSE);cfgLoad();authInit();
 diffTick();setInterval(diffTick,60000);
 /* the Updates menu (Complete only): the updater of the monitor from the page. Looking is free for whoever sees the About panel; applying needs an administrator at the computer where the monitor runs, the explicit

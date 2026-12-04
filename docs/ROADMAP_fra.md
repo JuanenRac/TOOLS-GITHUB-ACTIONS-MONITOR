@@ -4,7 +4,7 @@ Ce qui est publié, ce qui vient ensuite et ce qui n'est qu'une idée, dans cet 
 
 ## Où en est le moniteur
 
-Version 2.2.1. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
+Version 2.2.3. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
 
 ## Prévu, dans cet ordre
 
@@ -14,7 +14,11 @@ Ce face à quoi les parties optionnelles de la 2.2.0 n'ont pas été essayées (
 
 Les workflows du moniteur lui-même respectent ce que la sentinelle d'hygiène demandera aux autres : actions fixées à un commit, permissions minimales et une limite de temps sur chaque job.
 
-## Fait dans la 1.8.2 à la 2.2.1
+## Fait dans la 1.8.2 à la 2.2.3
+
+### 2.2.3 - Tout depuis la 2.2.1 : un linter de workflows, des exécutions en direct et des valeurs par défaut plus sûres
+
+Tout ce qui a été construit depuis la 2.2.1 (2.2.2 incluse). Un linter de workflows avec plus de 100 règles optionnelles qui lisent vos workflows en sécurité (chemins d'attaque, actions et images épinglées, identités OIDC, vos propres règles, ligne de base et politique en code), des exécutions en cours suivies en direct, des téléphones appairés qui ne font que lire par défaut, un accès distant plus sûr par défaut avec un verdict d'exposition, des lecteurs qui ne voient jamais les dépôts privés, une politique stricte de scripts pour la page, des skills IA mis à jour, un actualisateur qui n'installe rien sans signature sauf demande, des brouillons de release publiés seulement quand leurs signatures se vérifient, et bien moins de fausses alertes et de redémarrages. À savoir : avec un seul utilisateur, approuver une proposition de l'IA exige ai.actions.second_person à same_user_again.
 
 ### 2.2.1 - Corrections après une revue de la 2.2.0 et son usage réel
 

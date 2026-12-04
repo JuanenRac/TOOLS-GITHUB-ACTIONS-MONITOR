@@ -15,7 +15,7 @@ Every failure that the feed opens becomes one line of `data/failures.jsonl` (sch
 
 ## The classifier
 
-Each failure is filed under a category by rules, the first that matches wins: quota, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. The rules are in the program; to use your own, write `config/lessons_rules.json`: `{"rules": [{"category": "mine", "label": "My kind", "avoidable": true, "patterns": ["regular expression"]}]}`. The file replaces the built-in rules; a rule or a pattern that is not valid (or longer than 120 characters) is skipped.
+Each failure is filed under a category by rules, the first that matches wins: quota, blocked_egress (only with `lessons.blocked_egress`), oidc_exchange (only with `lessons.oidc_exchange`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. The rules are in the program; to use your own, write `config/lessons_rules.json`: `{"rules": [{"category": "mine", "label": "My kind", "avoidable": true, "patterns": ["regular expression"]}]}`. The file replaces the built-in rules; a rule or a pattern that is not valid (or longer than 120 characters) is skipped.
 
 ## The library of lessons
 
@@ -73,7 +73,7 @@ Reading is always allowed. Writing a lesson needs three things: `lessons.allow_w
 
 ## Settings
 
-`lessons.enabled`, `lessons.allow_write`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` and `lessons.recurring_from`, in the AI tab of the Settings. The panel **Lessons from the failures** is the **Lessons** tab (menu entry on the left, address `#lessons`).
+`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.oidc_exchange`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` and `lessons.recurring_from`, in the AI tab of the Settings. The panel **Lessons from the failures** is the **Lessons** tab (menu entry on the left, address `#lessons`).
 
 ## Close of a round
 

@@ -83,6 +83,8 @@
   "backup_storage",
   "check_api_contract",
   "extci_fake_servers",
+  "fuzz_lint",
+  "fuzz_lint_atheris",
   "make_migrations",
   "make_release",
   "migrate_layout",

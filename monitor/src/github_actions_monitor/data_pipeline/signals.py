@@ -59,6 +59,27 @@ _RANK = {"act": 2, "watch": 1, "info": 0}
 _BENIGN_UNAVAILABLE = ("off", "plan", "not_found")      # a feature that is off, not in the plan, or a repository without the file: a setting of the account, not a gap of the reading
 
 
+PERMISSION_NEEDED = {"dependabot": "Dependabot alerts (read)", "code_scanning": "Code scanning alerts (read)", "secret": "Secret scanning alerts (read)", "branch": "Administration (read)",
+                     "workflow": "Actions (read)"}      # what a fine-grained token needs on a repository so that the sentinel can read that source
+
+
+def _unreadable_rows(name, status):
+    """Rows that name the repositories GitHub would not let the security sentinel read, the permission that is missing and what to do (the monitor never changes a token): one row per source."""
+    repos = (status or {}).get("unavailable_repos") if isinstance(status, dict) else None
+    out = []
+    for reason, row in sorted((repos or {}).items()):
+        if reason != "permission" or not isinstance(row, dict):
+            continue
+        for signal, names in sorted(row.items()):
+            if not names:
+                continue
+            needed = PERMISSION_NEEDED.get(signal, signal)
+            fix = (f"give the token the permission \"{needed}\" on these repositories (GitHub > Settings > Developer settings > Fine-grained tokens), "
+                   f"or switch the source off with sentinels.{name}.signals.{signal}.enabled = false")
+            out.append(_row("", f"permission {signal}: {', '.join(str(n) for n in names[:20])}", "", None, fix))
+    return out
+
+
 def coverage_problems(status):
     """{cause: number} of what keeps a sentinel from having read everything, from its status: reads that failed (by cause), repositories not checked yet, a pause, and sources GitHub would not answer for a
     reason that is not a plain "off" or "not in the plan". Pure; {} when nothing is missing."""
@@ -115,7 +136,8 @@ def sentinel_signals(reports):
             transient = all(k.split(" ")[0] in ("read", "not", "paused") for k in problems)
             ordered = sorted(problems.items(), key=lambda kv: (-kv[1], kv[0]))
             out.append(_signal(f"sentinel.{name}.coverage", name, "watch", f"{name}: not everything was read - " + ", ".join(f"{k} {n}" for k, n in ordered[:8]),
-                               [_row("", f"{k}: {n}", "", None, "an empty list of alerts does not mean clean while this is open") for k, n in ordered[:8]], transient=transient))
+                               [_row("", f"{k}: {n}", "", None, "an empty list of alerts does not mean clean while this is open") for k, n in ordered[:8]]
+                               + _unreadable_rows(name, rep.get("status")), transient=transient))
     return out
 
 
@@ -310,7 +332,7 @@ def brief_sections(doc):
 def etag_health_signal(etag):
     """The health of the conditional reads in one signal: the share of calls answered 304, the full answers that came without an ETag (a proxy that strips it makes the cache do nothing), the reads made in full on purpose
     because they describe something still running, and the refusals remembered. `watch` only when the cache stores nothing and answers without an ETag keep arriving."""
-    calls, saved, bare = int(etag.get("calls") or 0), int(etag.get("saved") or 0), int(etag.get("no_etag") or 0)
+    calls, saved, bare = int(etag.get("calls") or 0), int(etag.get("saved_run", etag.get("saved")) or 0), int(etag.get("no_etag") or 0)
     broken = bare >= 10 and bare > saved
     text = (f"conditional reads: {etag.get('hit_pct', 0) or 0}% of {calls} calls answered 304; {bare} full answer(s) without ETag; {int(etag.get('skipped_active') or 0)} list(s) with running work and "
             f"{int(etag.get('skipped_stateful') or 0)} read(s) of a state in motion made in full; {int(etag.get('denied_hits') or 0)} refused read(s) not repeated")

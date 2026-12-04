@@ -15,7 +15,7 @@ Jeder Fehler, den der Feed öffnet, wird zu einer Zeile in `data/failures.jsonl`
 
 ## Der Klassifizierer
 
-Jeder Fehler wird per Regeln einer Kategorie zugeordnet, die erste passende gewinnt: quota, flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Die Regeln sind im Programm; für eigene schreiben Sie `config/lessons_rules.json`: `{"rules": [{"category": "mine", "label": "Meine Art", "avoidable": true, "patterns": ["regulärer Ausdruck"]}]}`. Die Datei ersetzt die eingebauten Regeln; eine ungültige (oder über 120 Zeichen lange) Regel oder ein solches Muster wird übersprungen.
+Jeder Fehler wird per Regeln einer Kategorie zugeordnet, die erste passende gewinnt: quota, blocked_egress (nur mit `lessons.blocked_egress`), oidc_exchange (nur mit `lessons.oidc_exchange`), flaky_network, workflow_config, permissions, secret_config, derived_files, dependencies, types, linter, test, other. Die Regeln sind im Programm; für eigene schreiben Sie `config/lessons_rules.json`: `{"rules": [{"category": "mine", "label": "Meine Art", "avoidable": true, "patterns": ["regulärer Ausdruck"]}]}`. Die Datei ersetzt die eingebauten Regeln; eine ungültige (oder über 120 Zeichen lange) Regel oder ein solches Muster wird übersprungen.
 
 ## Die Bibliothek der Lehren
 
@@ -73,7 +73,7 @@ Lesen ist immer erlaubt. Eine Lehre zu schreiben erfordert drei Dinge: `lessons.
 
 ## Einstellungen
 
-`lessons.enabled`, `lessons.allow_write`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` und `lessons.recurring_from`, im KI-Reiter der Einstellungen. Das Panel **Lehren aus den Fehlern** ist der Reiter **Lektionen** (Menüeintrag links, Adresse `#lessons`).
+`lessons.enabled`, `lessons.allow_write`, `lessons.blocked_egress`, `lessons.oidc_exchange`, `lessons.retention_days`, `lessons.max_entries`, `lessons.brief_max_bytes` und `lessons.recurring_from`, im KI-Reiter der Einstellungen. Das Panel **Lehren aus den Fehlern** ist der Reiter **Lektionen** (Menüeintrag links, Adresse `#lessons`).
 
 ## Abschluss einer Runde
 

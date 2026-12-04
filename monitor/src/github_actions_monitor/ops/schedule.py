@@ -44,26 +44,34 @@ def _save(folder, status):
 
 
 def list_backups(config=None, folder=None):
-    """The copies in the folder of the copies, newest first: [{"name", "bytes", "at", "epoch", "sealed"}]. Only files with the name of a copy are listed."""
+    """The copies in the folder of the copies, newest first: [{"name", "bytes", "at", "epoch", "sealed"}], plus "account" for a copy of one account. Only files with the name of a copy are listed."""
     out = []
     try:
         for item in opsconf.backup_dir(config, folder).iterdir():
-            if bundle.NAME_RE.match(item.name) and item.is_file():
+            found = bundle.NAME_RE.match(item.name)
+            if found and item.is_file():
                 info = item.stat()
-                out.append({"name": item.name, "bytes": info.st_size, "at": _iso(info.st_mtime), "epoch": info.st_mtime, "sealed": item.name.endswith(".enc")})
+                row = {"name": item.name, "bytes": info.st_size, "at": _iso(info.st_mtime), "epoch": info.st_mtime, "sealed": item.name.endswith(".enc")}
+                if found["account"]:
+                    row["account"] = found["account"]
+                out.append(row)
     except OSError:
         return []
     return sorted(out, key=lambda row: (row["epoch"], row["name"]), reverse=True)
 
 
 def rotate(config=None, folder=None):
-    """Removes the oldest copies beyond `ops.backup.keep` (only files with the name of a copy). Returns the names removed."""
+    """Removes the oldest copies beyond `ops.backup.keep` of each kind (the complete ones; the ones of each account), so a copy of one account never pushes out a complete one. Only files with the
+    name of a copy are touched. Returns the names removed."""
     from github_actions_monitor.storage import retention
     keep = opsconf.settings(config)["backup"]["keep"]
     removed = []
     if retention.held(config):
         return removed
-    for row in list_backups(config, folder)[keep:]:
+    kinds = {}
+    for row in list_backups(config, folder):
+        kinds.setdefault(row.get("account"), []).append(row)
+    for row in [old for rows in kinds.values() for old in rows[keep:]]:
         try:
             (opsconf.backup_dir(config, folder) / row["name"]).unlink()
             removed.append(row["name"])
@@ -73,7 +81,8 @@ def rotate(config=None, folder=None):
 
 
 def run(config=None, folder=None, inst=None, now=None, env=None, dest=None, **options):      # options: encrypt, key_env, include_config, level, account
-    """Makes one copy now and records the result. Returns the state. Never raises: an error is in the state (`error` is the stable code)."""
+    """Makes one copy now and records the result. Returns the state. Never raises: an error is in the state (`error` is the stable code). A copy of one account (`account`) is returned but not
+    recorded: the recorded state is what the purge, the doctor and the schedule read as "the installation has a copy"."""
     now = time.time() if now is None else now
     status = read_status(folder)
     status["last_attempt"], status["last_attempt_epoch"] = _iso(now), now
@@ -100,7 +109,8 @@ def run(config=None, folder=None, inst=None, now=None, env=None, dest=None, **op
                 pass
     status["runs"] = (status["runs"] + [{"at": _iso(now), "ok": status["ok"], "error": status["error"]}])[-RUNS_KEPT:]
     try:
-        _save(folder, status)
+        if not options.get("account"):
+            _save(folder, status)
     except OSError:
         status["saved"] = False
     return status

@@ -42,6 +42,8 @@ from github_actions_monitor.sentinels import readiness
 from github_actions_monitor.delivery import mainsource
 from github_actions_monitor.data_pipeline import paging
 from github_actions_monitor.data_pipeline import redrule
+from github_actions_monitor.data_pipeline import alert_noise
+from github_actions_monitor.data_pipeline import stuckrule
 from github_actions_monitor.data_pipeline import fork_ci
 from github_actions_monitor.data_pipeline import trend_day
 from github_actions_monitor.data_pipeline import upstream
@@ -82,7 +84,7 @@ SCHEDULE_DISABLE_DAYS = 60      # GitHub switches the scheduled workflows of a P
 DEFAULTS = {
     "audit_files": dict(DEFAULT_AUDIT_FILES),
     "enabled": True, "refresh_seconds": 900, "alerts_hot_seconds": 900, "alerts_cold_seconds": 3600,
-    "hygiene_seconds": 21600, "max_calls_per_tick": 70, "budget_per_hour": 600, "workers": 8, "deadline_s": 30,
+    "hygiene_seconds": 21600, "hygiene_flawed_seconds": 1800, "recheck_on_change": True, "recheck_min_seconds": 120, "max_calls_per_tick": 70, "budget_per_hour": 600, "workers": 8, "deadline_s": 30,
     "trend_green_pct": 90, "trend_health": 70, "trend_quota_pct": 80,      # the lines of the daily trend: share of green workflows and health below which the line is crossed, share of the API quota above which it is
     "candidate_days": 2.0, "schedule_countdown_after_days": 45, "pending_sign_hours": 24, "notify_command": [], "candidate_min_entries": 5, "stale_pr_days": 7, "hot_hours": 3,
     "required_files": [["README.md"], ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-APACHE", "LICENSE-MIT", "COPYING"], ["CHANGELOG.md"], ["SECURITY.md"]],
@@ -124,6 +126,29 @@ DEFAULTS = {
 }
 
 
+def perms_flawed(perms):
+    """True when the last reading of the permissions of a repository shows something to fix (the pinning to a full commit not required, or workflows disabled)."""
+    p = perms or {}
+    return p.get("sha_pinning_required") is False or bool(p.get("wf_disabled") or p.get("wf_manual"))
+
+
+def read_iso(entry):
+    """When a repository was last READ well (UTC ISO), from a stored reading of the alerts or of the settings; None when it never was. A reading that failed keeps the time of the one before it."""
+    at = (entry or {}).get("read_at") or (entry or {}).get("at")
+    if not isinstance(at, (int, float)) or isinstance(at, bool) or at <= 0:
+        return None
+    return datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def changed_since_read(info, entry, now, min_gap):
+    """True when the repository was pushed AFTER its last good reading and the last try is at least `min_gap` seconds old: what a person fixed shows up in the next turn, not at the end of a timer."""
+    pushed = parse_time((info or {}).get("pushed"))
+    read, tried = (entry or {}).get("read_at") or (entry or {}).get("at"), (entry or {}).get("at")
+    if pushed is None or not isinstance(read, (int, float)) or not isinstance(tried, (int, float)):
+        return False
+    return pushed.timestamp() > read and now - tried >= min_gap
+
+
 def sentinel_config(config):
     merged = dict(DEFAULTS)
     value = (config or {}).get("sentinel")
@@ -135,10 +160,19 @@ def sentinel_config(config):
     days = merged.get("schedule_countdown_after_days")
     if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days < SCHEDULE_DISABLE_DAYS:
         merged["schedule_countdown_after_days"] = DEFAULTS["schedule_countdown_after_days"]      # days without a push before the countdown of the scheduled workflows is shown
+    flawed = merged.get("hygiene_flawed_seconds")
+    if not isinstance(flawed, int) or isinstance(flawed, bool) or not 0 <= flawed <= 604800:
+        merged["hygiene_flawed_seconds"] = DEFAULTS["hygiene_flawed_seconds"]      # 0 = the same time for every repository
+    if not isinstance(merged.get("recheck_on_change"), bool):
+        merged["recheck_on_change"] = DEFAULTS["recheck_on_change"]      # read again at once the repository that has a finding and was pushed after its last reading
+    gap = merged.get("recheck_min_seconds")
+    if not isinstance(gap, int) or isinstance(gap, bool) or not 30 <= gap <= 86400:
+        merged["recheck_min_seconds"] = DEFAULTS["recheck_min_seconds"]      # never twice in less than this: a push after push does not spend the quota
     merged["surface"] = surface.settings(config)   # merged key by key: a partial block keeps the defaults of the rest
     merged["hygiene"] = hygiene_settings(config)
     merged["readiness"] = readiness.settings(config)
     merged["upstream"] = upstream.settings(config)      # follow the original repository of each fork (off by default)
+    merged["noise"] = stuckrule.settings(config)      # ci.stuck: the grouping of a saturated queue and the issues of a manual attempt on a side branch
     merged["ci_scope"] = workflow_scope.settings(config)      # reusable workflows out of the failure lists and the list of orphans (both off by default)
     return merged
 
@@ -160,6 +194,23 @@ def parse_time(text):
 
 def workflow_key(run):
     return run.get("path") or run.get("name") or ""
+
+
+SEEN_WORKFLOW_DAYS = 14
+
+
+def seen_workflows(memory, repos, runs_by_repo, now_ts):
+    """How many workflows are known in these repositories: the ones of the sample of this cycle and the ones seen in the last SEEN_WORKFLOW_DAYS days (`memory` is kept by the caller).
+    The sample of runs changes from one cycle to the next, so counting only it made "N red of M" change with nothing having changed."""
+    for repo in repos:
+        for run in runs_by_repo.get(repo, []):
+            if not redrule.is_dynamic(run):
+                memory[(repo, workflow_key(run))] = now_ts
+    known = set(repos)
+    for key, seen in list(memory.items()):
+        if key[0] not in known or now_ts - seen > SEEN_WORKFLOW_DAYS * 86400:
+            del memory[key]
+    return len(memory)
 
 
 def red_workflows(runs_by_repo, default_branches=None):
@@ -928,6 +979,12 @@ def compute_snapshot(inp):
     rate = data.get("rate")
     stuck = [{"repo": r["repo"], "name": r["name"], "seconds": r["seconds"], "url": r["url"], "status": r["status"], "reason": r.get("stuck_reason") or "build", "limit_minutes": r.get("stuck_limit")} for r in data.get("active", []) if r.get("stuck")]
     issues = [{"repo": i["repo"], "number": i["number"], "title": i["title"][:120], "url": i["url"], "labels": i["labels"], "created": i.get("created")} for i in data.get("issues", [])]
+    noise = cfg.get("noise") or stuckrule.settings({})
+    jam = alert_noise.congestion(stuck, noise["congestion_repos"])      # many repositories wait in the queue at once: GitHub Actions is saturated, one notice and not one alert per repository
+    stuck = alert_noise.mark_congested(stuck, jam)
+    side = alert_noise.side_run_issues(issues, runs_by_repo, branches, noise["side_run_window_minutes"], surface.workflow_in_title, surface.ISSUE_RUN) if noise["side_run_issues"] else set()
+    for issue in issues:
+        issue["side_run"] = (issue["repo"], issue["number"]) in side
     ttl = float(cfg.get("a2_resolve_ttl_seconds") or 0)
     resolved = inp.get("a2_resolved") or {}
     extra = a2_resolved_runs(resolved, branches, now.timestamp(), ttl)
@@ -951,7 +1008,7 @@ def compute_snapshot(inp):
     rows = []
     for repo, t in sorted(totals.items()):
         if any(t[k] for k in ("codeql", "dependabot", "secret")):
-            rows.append({"repo": repo, **t})
+            rows.append({"repo": repo, **t, "read_at": read_iso(alerts.get(repo))})
     sev_high = lambda sev: sev.get("critical", 0) + sev.get("high", 0)  # noqa: E731
     codeql_list = []
     for repo, a in alerts.items():
@@ -1009,7 +1066,7 @@ def compute_snapshot(inp):
             countdown = None      # the check of the scheduled workflows is left out: its countdown too
         if countdown and any(code == "schedule" for code, _text in probs) and countdown["days_left"] == 0:
             countdown = None      # already switched off and already said
-        hyg_rows.append({"repo": repo, "problems": [{"code": c, "text": t} for c, t in probs], "unknown": [{"code": c, "text": t} for c, t in unk], "checked": bool(p),
+        hyg_rows.append({"repo": repo, "problems": [{"code": c, "text": t} for c, t in probs], "unknown": [{"code": c, "text": t} for c, t in unk], "checked": bool(p), "read_at": read_iso(p),
                          "protection": protection_source((p or {}).get("branch_rules")), **({"info": [countdown]} if countdown else {})})
     mins = minutes(runs_by_repo, now, caps)
     errors = [{"section": k, "message": v["message"], "at": v["at"]} for k, v in sorted(inp["errors"].items())]
@@ -1022,7 +1079,7 @@ def compute_snapshot(inp):
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "enabled": True, "loading": inp.get("loading", ""),
         "cache_age_seconds": inp.get("cache_age"), "reduced": reduced, "language": i18n.language(), "repos": len(repos), "ecosystems": {r: eco.get(r, "other") for r in repos},
         "rate": rate, "min_rate": cfg["min_rate_remaining"], "errors": errors, "ai": inp.get("ai"),
-        "a1": {"stuck": stuck, "issues": issues, "stuck_minutes": data.get("stuck_minutes"), "ghosts": list(data.get("ghosts") or [])[:200],
+        "a1": {"stuck": stuck, "issues": issues, "congestion": jam, "stuck_minutes": data.get("stuck_minutes"), "ghosts": list(data.get("ghosts") or [])[:200],
                "ghost_days": ((data.get("figures") or {}).get("ghost_days"))},
         "a2": {"red": red, "disabled_by_hand": [{"repo": r["repo"], "workflow": r["workflow"]} for r in disabled_apart][:200], "groups": causes.groups(red), "workflows_checked": sum(1 for r in repos for _ in {workflow_key(x) for x in runs_by_repo.get(r, []) if not redrule.is_dynamic(x)}),
                "services": redrule.service_rows([x for r in repos for x in runs_by_repo.get(r, [])])[:200],
@@ -1058,7 +1115,9 @@ def compute_snapshot(inp):
     att = (inp.get("surface_glob") or {}).get("attestation") or {}
     for q in queue:   # existence of the build attestation (no signature check): True | False | "unknown" | None = not looked up
         q["attestation"] = att.get(f"{q['repo']}|{q.get('run_id')}")
-    s["a1"]["level"] = "bad" if (stuck or issues) else "ok"
+    real_stuck = [r for r in stuck if not r.get("congested")]
+    real_issues = [i for i in issues if not i.get("side_run")]
+    s["a1"]["level"] = "bad" if (real_stuck or real_issues) else ("warn" if (stuck or issues) else "ok")      # a saturated queue and a side-branch attempt are watched, not failures
     # unknown is not green: a repository with no run data at all could not be checked
     s["a2"]["level"] = "bad" if red else ("unknown" if (s["a2"]["unchecked"] or (cfg.get("a2_full_sample_unknown", True) and s["a2"]["inconclusive"])) else "ok")
     s["a3"]["level"] = "bad" if (s["a3"]["secret_total"] or s["a3"]["high_repos"]) else ("warn" if (s["a3"]["codeql_total"] or s["a3"]["dependabot_total"]) else "ok")
@@ -1077,8 +1136,8 @@ def compute_snapshot(inp):
     if lint and idle:      # the workflow files of a fork nobody works on are the ones of the upstream
         left = {r: items for r, items in lint["by_repo"].items() if r not in idle}
         lint = {**lint, "by_repo": left, "summary": lint_workflows.summarize(left)}
-    s["lint"] = {"enabled": False} if not lint else {"enabled": True, "summary": lint["summary"], "in_report": lint.get("in_report", True), "coverage": lint.get("coverage"), "maintenance": lint.get("maintenance"),
-                                                    "rows": [dict(f, repo=r) for r, items in sorted(lint["by_repo"].items()) for f in items][:200]}
+    s["lint"] = {"enabled": False} if not lint else {"enabled": True, "summary": lint["summary"], "in_report": lint.get("in_report", True), "coverage": lint.get("coverage"), "maintenance": lint.get("maintenance"), "policy": lint.get("policy"),
+                                                    "rows": [dict({k: v for k, v in f.items() if k != "snippet"}, repo=r) for r, items in sorted(lint["by_repo"].items()) for f in items][:200]}      # the extract of a file never reaches the page
     for key in ("a3", "a4", "a5", "a6"):  # an "ok" with the data still loading would be a false green
         if s[key]["level"] == "ok" and (inp.get("loading") or not info or (key == "a3" and s["a3"]["alerts_checked"] < len(info))):
             s[key]["level"] = "unknown"
@@ -1157,6 +1216,10 @@ class Sentinel:
         self.unreleased_notes = {}
         self.pins_cache = {"at": 0.0, "value": None}
         self.lint_cache = {"at": 0.0, "value": None, "version": -1}
+        self.lint_busy = threading.Lock()      # one scan at a time: the cycle and every request of the AI state ask for it
+        self.lint_spawn = threading.Lock()      # one thread of the scan at a time (see _lint_view)
+        self.lint_thread = None
+        self.read_lock = threading.Lock()      # one reading at a time of the files the picture needs (pins, audits, signed folders); never taken while holding self.lock
         self.action_health = None      # the look-up of archived actions of the rule `archived_action` (lint.maintenance), made on the first scan that needs it
         self.remote = remote_workflows.Reader(lambda endpoint: self._gh("api", endpoint, retries=1), toolconfig.github_owner)      # workflow files read without a clone (lint.source)
         self.sparse = {"running": False, "done": {}, "version": 0}      # repo -> {"at", "ok", "reason"} of the sparse clones of .github
@@ -1178,6 +1241,7 @@ class Sentinel:
         self.surface_paused = None   # {"remaining", "needed"} while A10 waits for the allowance, else None
         self.sign_probe = {}         # "repo|run id" -> what was found about a run of the signing queue (signstate.probe_of): dry run, draft releases, published tags
         self.failed_jobs = {}        # "repo|run id" -> the failed jobs of that red run, grouped (causes.summarize_jobs), see _failed_jobs_tick
+        self.known_workflows = {}    # (repo, workflow) -> when it was last in the sample (the count of A2)
         self.a2_resolved = {}        # "repo|workflow file" -> last run on the default branch (or none), see _a2_resolve_tick
         self.tick_began = None       # when the tick in progress began (None between ticks): the calls of the tick are counted from here
         self.a2_reason = "pending"   # why an unresolved workflow is still unresolved: "pending" (waiting its turn) or "quota"
@@ -1289,8 +1353,16 @@ class Sentinel:
             return None
         version = (self.remote.version, self.sparse["version"])
         if self.lint_cache["value"] is None or time.time() - self.lint_cache["at"] > cfg["refresh_seconds"] or self.lint_cache.get("version") != version:
+            if not self.lint_busy.acquire(blocking=False):
+                if self.lint_cache["value"] is not None:
+                    return self.lint_cache["value"]      # the previous picture: the scan that is running will replace it
+                with self.lint_busy:
+                    return self.lint_cache["value"]      # the first one: wait for it instead of reading every clone twice
             try:
                 clones = self._clone_repos(repos)
+                if cfg["ignore_errors"]:
+                    degraded.note("sentinel.lint_ignore", ValueError("; ".join(cfg["ignore_errors"][:5])))
+                mainsource.warm([GITHUB_DIR / r for r in clones])      # the first scan after a start (or an update) reads every clone: several at a time
                 health = self._action_health(cfg)
                 by_repo = lint_workflows.scan_clones(GITHUB_DIR, clones, cfg["rules"], cfg.get("ignore"), health) if clones else {}
                 sparse = [r for r in repos if r not in clones and (self._sparse_root() / r / ".github" / "workflows").is_dir()] if cfg["source"] == "sparse" else []
@@ -1298,20 +1370,44 @@ class Sentinel:
                     by_repo.update(lint_workflows.scan_clones(self._sparse_root(), sparse, cfg["rules"], cfg.get("ignore"), health))
                 if cfg["source"] == "auto":
                     by_repo.update(lint_workflows.lint_remote(self.remote, [r for r in repos if r not in clones], cfg["rules"], cfg.get("ignore"), health))
-                value = {"by_repo": by_repo, "summary": lint_workflows.summarize(by_repo), "in_report": cfg["in_report"],
+                value = {"by_repo": by_repo, "summary": lint_workflows.summarize(by_repo), "in_report": cfg["in_report"], "policy": cfg["policy"],
                          "coverage": remote_workflows.coverage(self.remote, repos, clones, sparse, cfg["source"]), "maintenance": health.summary() if health else None}
+                self.lint_cache = {"at": time.time(), "value": value, "version": version}
+                if value and (value.get("maintenance") or {}).get("skipped"):      # some actions were not read for lack of budget: look again soon, not in an hour
+                    self.lint_cache["at"] = time.time() - cfg["refresh_seconds"] + 120
             except Exception as error:   # a workflow file must never stop the picture
                 degraded.note("sentinel.lint", error)
-                value = None
-            self.lint_cache = {"at": time.time(), "value": value, "version": version}
-            if value and (value.get("maintenance") or {}).get("skipped"):      # some actions were not read for lack of budget: look again soon, not in an hour
-                self.lint_cache["at"] = time.time() - cfg["refresh_seconds"] + 120
+                self.lint_cache = {"at": time.time(), "value": None, "version": version}
+            finally:
+                self.lint_busy.release()
         return self.lint_cache["value"]
+
+    def _lint_view(self, repos):
+        """What the snapshot shows of the linter: the last picture, at once. A scan that is due runs in a thread of its own (one at a time) and replaces the picture when it ends, so nobody who asks
+        for the snapshot (the page, the panels, the cycle) waits for the reading of every clone: the first scan after a start took minutes on a busy computer and the page showed nothing behind it.
+        None until the first scan ends. `_lint` is the same scan for whoever wants to wait for it (the commands and the tests)."""
+        cfg = lint_workflows.settings(self.config)
+        if not cfg["enabled"] or (not workspace.has_workspace() and cfg["source"] == "clone"):
+            return None
+        cache = self.lint_cache
+        due = cache["value"] is None or time.time() - cache["at"] > cfg["refresh_seconds"] or cache.get("version") != (self.remote.version, self.sparse["version"])
+        if due:
+            with self.lint_spawn:
+                if not (self.lint_thread and self.lint_thread.is_alive()) and not self.lint_busy.locked():
+                    self.lint_thread = threading.Thread(target=self._lint_background, args=(list(repos),), daemon=True, name="lint-scan")
+                    self.lint_thread.start()
+        return self.lint_cache["value"]
+
+    def _lint_background(self, repos):
+        try:
+            self._lint(repos)
+        except Exception as error:   # noqa: BLE001 - a scan that fails leaves the previous picture
+            degraded.note("sentinel.lint", error)
 
     def _action_health(self, cfg):
         """The look-up of archived and unmaintained actions for this scan of the linter (rule `archived_action`, information only), or None when the rule is off. Reading costs calls of the shared allowance:
         the reads of a scan are capped by `lint.maintenance.max_calls_per_tick`, by the hourly budget of the Sentinel and by the same gate of the allowance as A10; without budget only what is already known is used."""
-        if not (cfg["rules"].get("archived_action") or {}).get("enabled"):
+        if not any((cfg["rules"].get(r) or {}).get("enabled") for r in ("archived_action", "repo_jacking", "ref_version_mismatch", "impostor_commit", "image_index_digest", "image_stale_digest")):
             return None
         mine = cfg["maintenance"]
         if self.action_health is None:
@@ -1410,6 +1506,10 @@ class Sentinel:
         pushed = parse_time(info.get("pushed"))
         return bool(pushed and (datetime.now(timezone.utc) - pushed).total_seconds() < self.cfg["hot_hours"] * 3600)
 
+    def _has_finding(self, repo):
+        a = self.alerts.get(repo) or {}
+        return bool(a.get("codeql") or a.get("secret"))
+
     def _alerts_due(self):
         now, due = time.time(), []
         for repo in self.repo_info:
@@ -1418,10 +1518,13 @@ class Sentinel:
                 due.append((0, repo))
             elif now - at > (self.cfg["alerts_hot_seconds"] if self._hot(repo) else self.cfg["alerts_cold_seconds"]):
                 due.append((at, repo))
+            elif self.cfg["recheck_on_change"] and self._has_finding(repo) and changed_since_read(self.repo_info.get(repo), self.alerts.get(repo), now, self.cfg["recheck_min_seconds"]):
+                due.append((at, repo))      # a push after the last reading of a repository with an alert: it may be the fix
         return [r for _, r in sorted(due)]
 
     def _fetch_alerts(self, repo):
-        res = {"at": time.time(), "codeql": [], "secret": 0, "note": ""}
+        res, old = {"at": time.time(), "codeql": [], "secret": 0, "note": ""}, (self.alerts.get(repo) or {})
+        failed = False
         try:
             res["codeql"] = [slim_alert(a) for a in (self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/code-scanning/alerts?state=open&per_page=100", retries=1) or [])]
         except Exception as error:
@@ -1431,21 +1534,30 @@ class Sentinel:
             elif any(k in text for k in ("not enabled", "advanced security", "404", "403")):
                 res["codeql"], res["note"] = None, "codeql_off"
             else:
-                res["codeql"], res["note"] = (self.alerts.get(repo) or {}).get("codeql"), "error: " + str(error)[:80]
+                res["codeql"], res["note"], failed = old.get("codeql"), "error: " + str(error)[:80], True
         try:
             res["secret"] = len(self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/secret-scanning/alerts?state=open&per_page=100", retries=1) or [])
         except Exception:
-            res["secret"] = (self.alerts.get(repo) or {}).get("secret")
+            res["secret"], failed = old.get("secret"), True
+        if failed:      # what is shown is the old figure: it keeps the time of the reading that gave it (it never looks fresh) and the repository is asked again in five minutes
+            res["read_at"] = old.get("read_at") or old.get("at")
+            interval = self.cfg["alerts_hot_seconds"] if self._hot(repo) else self.cfg["alerts_cold_seconds"]
+            res["at"] = res["at"] - max(0, interval - 300)
+        else:
+            res["read_at"] = res["at"]
         return repo, res
 
     def _perms_due(self):
         now = time.time()
-        due = [r for r in self.repo_info if now - (self.perms.get(r) or {}).get("at", 0) > self.cfg["hygiene_seconds"]]
+        flawed = self.cfg.get("hygiene_flawed_seconds") or self.cfg["hygiene_seconds"]      # a repository with a finding is read again sooner: the fix shows up in minutes, not hours
+        due = [r for r in self.repo_info if now - (self.perms.get(r) or {}).get("at", 0) > (flawed if perms_flawed(self.perms.get(r)) else self.cfg["hygiene_seconds"])
+               or (self.cfg["recheck_on_change"] and perms_flawed(self.perms.get(r)) and changed_since_read(self.repo_info.get(r), self.perms.get(r), now, self.cfg["recheck_min_seconds"]))]
         return sorted(due, key=lambda r: (self.perms.get(r) or {}).get("at", 0))      # the ones never read first, then the oldest: a repository that fails does not keep its place at the head of the batch
 
     def _fetch_perms(self, repo):
         owner = toolconfig.github_owner()
         res = {"at": time.time()}
+        res["read_at"] = res["at"]
         try:
             try:
                 p = self._gh("api", f"repos/{owner}/{repo}/actions/permissions", retries=1) or {}
@@ -1475,7 +1587,9 @@ class Sentinel:
             if hyg["community_fallback"]:
                 res["community"] = self._fetch_community(owner, repo)
         except Exception as error:
-            res = {**(self.perms.get(repo) or {}), "at": time.time() - self.cfg["hygiene_seconds"] + 600, "error": str(error)[:80]}      # asked again in ten minutes, after the ones never read
+            before = self.perms.get(repo) or {}
+            interval = (self.cfg.get("hygiene_flawed_seconds") or self.cfg["hygiene_seconds"]) if perms_flawed(before) else self.cfg["hygiene_seconds"]      # the timer this repository runs on
+            res = {**before, "at": time.time() - max(0, interval - 600), "read_at": before.get("read_at") or before.get("at"), "error": str(error)[:80]}      # asked again in ten minutes, after the ones never read
         return repo, res
 
     def _fetch_branch_rules(self, owner, repo, branch):
@@ -1998,24 +2112,33 @@ class Sentinel:
         now = datetime.now(timezone.utc)
         repos = self.ctx["repos_fn"]()
         runs = {r: list((self.ctx["runs_fn"]().get(r) or {}).get("runs", [])) for r in repos}
-        pins = self._pins(repos, {r: self.ctx["eco_fn"](r) for r in repos})
+        eco = {r: self.ctx["eco_fn"](r) for r in repos}
+        # Everything that reads files, runs git or may call GitHub happens BEFORE self.lock: the lock only protects the copy of what the ticks write. A slow scan inside it held every
+        # request of the page and the refresh cycle behind it until the watchdog restarted the loop.
+        with self.read_lock:
+            pins, audits, local = self._pins(repos, eco), self._audits(), self._local()
+        lint = self._lint_view(repos)      # the last picture at once; a scan that is due runs in its own thread
+        roadmaps, data = self.roadmaps.get(), self.ctx["data_fn"]()
         with self.lock:
             inp = {
-                "now": now, "today": now.strftime("%Y-%m-%d"), "cfg": self.cfg, "repos": repos, "eco": {r: self.ctx["eco_fn"](r) for r in repos},
-                "repo_info": dict(self.repo_info), "alerts": dict(self.alerts), "perms": dict(self.perms), "runs": runs, "data": self.ctx["data_fn"](),
+                "now": now, "today": now.strftime("%Y-%m-%d"), "cfg": self.cfg, "repos": repos, "eco": eco,
+                "repo_info": dict(self.repo_info), "alerts": dict(self.alerts), "perms": dict(self.perms), "runs": runs, "data": data,
                 "history": self.history, "unreleased": dict(self.unreleased), "unreleased_notes": dict(self.unreleased_notes), "targets": self.targets,
-                "scans": dict(self.surface.scans), "surface_raw": dict(self.surface.raw), "surface_glob": dict(self.surface.glob), "audits": self._audits(), "roadmaps": self.roadmaps.get(),
-                "local": self._local(), "sign_probe": dict(self.sign_probe), "finalize_fn": self.finalize_fn, "reduced": not workspace.has_workspace(),
+                "scans": dict(self.surface.scans), "surface_raw": dict(self.surface.raw), "surface_glob": dict(self.surface.glob), "audits": audits, "roadmaps": roadmaps,
+                "local": local, "sign_probe": dict(self.sign_probe), "finalize_fn": self.finalize_fn, "reduced": not workspace.has_workspace(),
                 "errors": dict(self.errors), "loading": self.loading, "ai": sentinel_ai.status(self.ai_cfg, self.ai_store) if self.ai_cfg["provider"] != "none" else
                 {"provider": "none", "enabled": False, "message": i18n.t("ai.off"), "label": i18n.t("ai.label")},
                 "cache_age": round(time.time() - self.saved_at) if (self.saved_at and not self.gql_at) else None,
                 "api": {"calls_last_hour": len([t for t in self.calls if t > time.time() - 3600]), "budget_per_hour": self.cfg["budget_per_hour"]},
                 "sample_caps": self._sample_caps(),
                 "surface_paused": self.surface_paused, "a2_resolved": dict(self.a2_resolved), "a2_pending_reason": self.a2_reason, "failed_jobs": dict(self.failed_jobs), "local_versions": dict(self.local_versions), "unreleased_notes": dict(self.unreleased_notes), "pins": pins,
-                "upstream": dict(self.upstream), "upstream_calls": self._upstream_requests(), "lint": self._lint(repos), "org_files": self.org_files["names"] if self.cfg["hygiene"]["community_fallback"] else None,
+                "upstream": dict(self.upstream), "upstream_calls": self._upstream_requests(), "lint": lint, "org_files": self.org_files["names"] if self.cfg["hygiene"]["community_fallback"] else None,
             }
         snap = compute_snapshot(inp)
         if isinstance(snap, dict):
+            if (snap.get("a2") or {}).get("workflows_checked"):      # nothing read yet stays nothing
+                with self.lock:
+                    snap["a2"]["workflows_checked"] = seen_workflows(self.known_workflows, repos, runs, now.timestamp())
             snap["not_checked"] = self.unchecked_reads()      # the repositories whose alerts or settings were never read: named, never shown as zero
         return snap
 

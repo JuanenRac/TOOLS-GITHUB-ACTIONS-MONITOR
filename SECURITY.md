@@ -15,3 +15,4 @@ Only the latest published version is supported. Security fixes are made in a new
 - By default the monitor does not store or show tokens; it calls your own authenticated `gh` client. The optional token kept by the monitor lives in the secure store of the system and is never written to a setting, a log or an answer.
 - Everything that writes to GitHub or runs a program is off by default, each action is confirmed on its own with a one-use token, and the AI assistant cannot start any of them.
 - The configuration page only writes a fixed list of keys, validated, after saving a backup copy.
+- The updater installs nothing that carries no signature unless you ask it to with `--allow-unsigned`, and a copy that is not encrypted carries no password hashes of the users.

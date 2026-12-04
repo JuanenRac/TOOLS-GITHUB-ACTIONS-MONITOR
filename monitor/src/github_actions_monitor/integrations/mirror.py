@@ -76,7 +76,9 @@ def prune(folder, index, cfg, now=None):
     for key, value in entries:
         if now - value.get("at", 0) > cfg["keep_days"] * 86400 or total > limit:
             try:
-                (Path(folder) / value["path"]).unlink()
+                target = (Path(folder) / str(value.get("path") or "")).resolve()
+                if Path(folder).resolve() in target.parents:      # the index is a file on disk: a path that leaves the folder is forgotten, never deleted
+                    target.unlink()
             except FileNotFoundError:
                 pass
             except OSError:
@@ -87,7 +89,7 @@ def prune(folder, index, cfg, now=None):
     return removed
 
 
-def cycle(config, runs, owner, lister, downloader, now=None):
+def cycle(config, runs, owner, lister, downloader, now=None, stop=None):
     """One cycle: `lister(endpoint) -> json`, `downloader(endpoint, destination)` writes a file. Returns {"copied", "skipped", "removed"}."""
     cfg = settings(config)
     result = {"copied": 0, "skipped": 0, "removed": 0}
@@ -99,7 +101,7 @@ def cycle(config, runs, owner, lister, downloader, now=None):
     budget = cfg["max_per_cycle"]
     size = sum(v.get("bytes", 0) for v in index.values())
     for run in runs:
-        if budget <= 0:
+        if budget <= 0 or (stop and stop()):      # stop(): the time of the cycle is used up (a run not listed yet is listed later)
             break
         if run.get("status") != "completed" or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", str(run.get("repo", ""))):
             continue

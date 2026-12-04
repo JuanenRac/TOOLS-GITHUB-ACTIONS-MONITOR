@@ -27,12 +27,14 @@ from github_actions_monitor.app import degraded
 from github_actions_monitor.app import viewers
 from github_actions_monitor.app import lastpicture
 from github_actions_monitor.app import cycle_watch
+import contextlib
 import argparse
 import hmac
 import json
 import os
 import random
 import re
+import secrets
 import signal
 import ssl
 import subprocess
@@ -53,6 +55,7 @@ from github_actions_monitor.data_pipeline import activity
 from github_actions_monitor.data_pipeline import fork_ci
 from github_actions_monitor.data_pipeline import discovery
 from github_actions_monitor.data_pipeline import etagcache, knownstates
+from github_actions_monitor.data_pipeline import gonebranch
 from github_actions_monitor.data_pipeline import eventfeed, githubstatus, redeliver
 from github_actions_monitor.security import wsforward
 from github_actions_monitor.integrations import heartbeat
@@ -60,8 +63,10 @@ from github_actions_monitor.data_pipeline import graphql_checks
 from github_actions_monitor import i18n
 from github_actions_monitor import families
 from github_actions_monitor.security import auth_http
+from github_actions_monitor.security import viewer_privacy
 from github_actions_monitor.security import envguard
 from github_actions_monitor.security import localguard
+from github_actions_monitor.security import exposure
 from github_actions_monitor.app import modes
 from github_actions_monitor.app import orglogo, screenmenu, screens
 from github_actions_monitor.util import exclusive
@@ -106,8 +111,8 @@ DEFAULTS = {
     "stuck_minutes": 120,
     "workspace_root": "", "audit_dir": "", "signed_dir": "",      # "" = look for them (the environment, then the folder that holds the repositories): workspace.py
     "alerts": {"silences_expire_days": 0, "silences": [], "service": {"enabled": False, "failures": 3, "rate_percent": 0, "workflows": []}, "group": {"by_commit": False, "min": 3}, "digest": {"minutes": 0, "threshold": 10}},      # what reaches the channels when there are many alerts (alertflow.py): all off or empty
-    "ci": {"red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"], "count_fork_runs": False, "automation_counts": False, "inactive_days": 90, "dormant_repos": True, "forks_need_own_ci": True, "fork_own_ci_days": 90, "red_ages": True, "red_age_days": 30, "stale_result_hours": 0, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False, "extra_branches": [], "branches_by_repo": [], "rerun_timing": False, "group": {"reusable": False, "min": 2}, "failed_jobs": {"enabled": False, "max_per_cycle": 4, "group_by": "auto"},
-           "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False}},      # which runs may make a branch red (redrule.py)
+    "ci": {"streak_by_commit": True, "red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"], "count_fork_runs": False, "automation_counts": False, "inactive_days": 90, "dormant_repos": True, "forks_need_own_ci": True, "fork_own_ci_days": 90, "red_ages": True, "red_age_days": 30, "stale_result_hours": 0, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False, "extra_branches": [], "branches_by_repo": [], "rerun_timing": False, "group": {"reusable": False, "min": 2}, "failed_jobs": {"enabled": False, "max_per_cycle": 4, "group_by": "auto"},
+           "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False, "congestion_repos": 5, "side_run_issues": True, "side_run_window_minutes": 120}},      # which runs may make a branch red (redrule.py)
     "watchdog_minutes": 10,      # a refresh cycle that runs longer than this is dumped to the log and restarted in a new thread (0 = off)
     "watchdog_max_abandoned": 8,      # calls to GitHub that gave up waiting but never returned: with this many still alive no new call is started and the health check says so (0 = no limit)
     "runs_per_repo": 20,
@@ -126,13 +131,13 @@ DEFAULTS = {
     "chatops": {"enabled": False, "slack": {"enabled": False, "signing_secret_env": "MONITOR_SLACK_SIGNING_SECRET"}, "discord": {"enabled": False, "public_key_env": "MONITOR_DISCORD_PUBLIC_KEY"}, "allowed_teams": [], "allowed_channels": [], "allowed_users": [],
                 "allowed_words": ["help", "status", "alerts", "red", "queue", "score"], "max_rows": 8, "show_repo_names": "public", "links": True, "max_age_seconds": 300, "rate_per_user_per_minute": 6, "rate_per_channel_per_minute": 20, "rate_per_minute": 60},   # read only commands from Slack and Discord, see chatops/inbound.py (off by default; the proofs are only in the environment)
     "config_check": {"strict": False},      # OFF: a key nobody reads, a wrong type or a number out of range is named at the start; ON: the monitor refuses to start (configcheck.py)
-    "cache": {"etag": {"enabled": True, "ttl_hours": 24, "skip_stateful": True, "revalidate_active": True}, "negative_ttl_s": 300, "heavy_fresh_s": 5, "stale_serve_h": 1},   # conditional reads: a 304 answer costs no quota; a refusal is remembered for negative_ttl_s seconds (etagcache.py)
+    "cache": {"etag": {"enabled": True, "ttl_hours": 24, "skip_stateful": True, "revalidate_active": True, "save_every_s": 120, "max_mb": 40}, "negative_ttl_s": 300, "heavy_fresh_s": 5, "stale_serve_h": 1},   # conditional reads: a 304 answer costs no quota; a refusal is remembered for negative_ttl_s seconds (etagcache.py)
     "cli": {"prefer_v1": True, "default_format": "text", "status_codes": "classic", "watch": {"min_interval_seconds": 2, "default_interval_seconds": 5, "branch_timeout_seconds": 900}},      # the command line (cli/formats.py, cli/watch.py): the format of the answers when no --format is given, and the interval of `watch`
     "kiosk": {"enabled": False, "font_scale_percent": 150, "high_contrast": False, "rotate_views": False, "rotate_seconds": 30, "safe_margin_percent": 0, "scale_with_window": False},      # the profile for a TV or a wall (surfaces/kiosk.py): ?kiosk=1 only counts when enabled
     "expected_red": {"enabled": False, "max_days": 30},      # a workflow known to be red for a while, marked with a reason, an owner and an end (data_pipeline/expected_red.py): listed apart, not alerted until the mark runs out
     "audit_feed": {"clone_alert": {"enabled": False, "threshold": 5, "window_hours": 24, "bot_patterns": ["-bot", "_bot", "deploy", "guardian"], "check_minutes": 30}},      # one person who clones many different repositories (sentinels/clone_anomaly.py)
     "pwa": {"enabled": False, "refresh_on_return": True},      # the monitor as an installable app (surfaces/pwa.py): manifest, service worker (only the offline page and the icons) and a refresh when the app returns to the front
-    "pairing": {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90},      # phones and tablets that join the network mode with a one-use code shown as a QR code (security/devices.py)
+    "pairing": {"enabled": False, "code_minutes": 5, "max_devices": 10, "device_days": 90, "allow_actions": False},      # phones and tablets that join the network mode with a one-use code shown as a QR code (security/devices.py)
     "startup": {"resume_max_age_hours": 12},   # the last picture is shown at once after a restart, with its age (lastpicture.py); 0 = off
     "display": {"timezone": "local", "blink_red_tiles": True, "live_throttle_s": 30, "whats_new": True, "density": "normal", "reduce_motion": "auto", "palette": "default"},   # blink_red_tiles: the red tiles and red items of the bar blink softly until the cause is solved; zone of the times written for people (log, reports, command line, notifications): local | utc | an IANA name such as Europe/Madrid
     "report_export": {"txt": True, "pdf": True, "json": False, "name": "monitor-{tab}-{date}", "paper": "a4", "pdf_path": "auto", "limits": True},      # save and print the report of a tab (reporting/tab_report.py): boxes marked at the start, suggested file name, paper of the PDF, way the PDF is made
@@ -150,7 +155,7 @@ DEFAULTS = {
     "sound": {"enabled": True, "on_new_red": True, "on_connection_lost": True, "on_warning": True, "on_resolved": True, "on_report": True, "on_lesson": True, "on_sentinel": True, "on_stuck": True, "on_score_drop": True, "on_info": True, "on_live_recovered": True, "cooldown_seconds": 30, "volume": 40, "server_beep": False, "theme": "classic", "quiet_enabled": False, "quiet_from_hour": 22, "quiet_to_hour": 7, "voices": "", "ambient": False, "ambient_volume": 10, "tick": False, "tick_seconds": 1},   # the "bing bing" of the page (soundalert.py: server_beep is the one for when the page is closed, off)
     "mcp": {"prompts": True, "write_tools": False},      # the MCP server (bin/mcp_server.py): guided prompts on, the governed write tool OFF (integrations/mcp_extras.py)
     "siem": {"queue_max": 500, "sinks": []},      # OFF: events towards Elasticsearch, Splunk, Loki, Sentinel, BigQuery or an HTTP receiver; each sink is enabled by hand in the file (integrations/siem.py)
-    "selfwatch": {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60},      # the monitor watches its own memory and threads (app/selfwatch.py)
+    "selfwatch": {"enabled": True, "rss_warn_mb": 1024, "threads_warn": 400, "interval_seconds": 60, "repeated_failure_after": 100, "swallowed_warns": False},      # the monitor watches its own memory and threads (app/selfwatch.py)
     "updates": {"check": True, "systemd_helper": False},    # tell when a newer version is published (read only, updatecheck.py); never installs anything
     "airgapped": False,            # True: nothing is requested from the network except GitHub's data you asked for; the update check is off
     "open_browser": True,
@@ -159,8 +164,8 @@ DEFAULTS = {
     "quota": {"billing_api": False, "chip": True, "warn_percent": 75, "alert_percent": 90, "default_runner": "linux", "failover": False, "failover_max_age_minutes": 60},
     "session_guard": True,         # the page asks for a one-use token before it changes a setting or confirms an action
     "discovery": {"events": True, "suggest_groups": True, "auto_frequency": False, "hide": [], "skip_archived": True, "fork_policy": "show", "fork_ci_days": 90, "fork_checks_per_pass": 30},
-    "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
-    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False},     # OFF: only this computer. On: a private address, with an access token for every request
+    "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10, "hide_private_from_viewers": False},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
+    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "allowed_networks": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False},     # OFF: only this computer. On: a private address, with an access token for every request
     "github_token": {"enabled": False, "store": "auto"},       # OFF: the monitor uses your own `gh login`. On: a token kept in the store of the system (secretstore.py)
     "github_actions": {"enabled": False, "allowed": ["rerun_failed", "cancel"], "merge_method": "squash", "require_reason": True, "operator": "", "comment_on_target": False, "preflight": True, "writer_lock": True},      # OFF: actions on GitHub, each one confirmed on its own (ghactions.py)
     "act": {"enabled": False, "allowed": [], "timeout_seconds": 900, "allow_symlinks": False},
@@ -188,10 +193,10 @@ DEFAULTS = {
     "savings": {"webhook_first": False, "webhook_live_per_repo": False, "webhook_window_minutes": 60, "webhook_full_minutes": 360, "feeds": {"enabled": False, "method": "atom", "max_age_minutes": 240}},      # read less: OFF (savings.py)
     "logs": {"failed_step": {"enabled": False, "lines": 12, "max_bytes": 2000, "max_per_minute": 10}},      # the log of the failed step in the page: OFF, one press of a button, steplog.py
     "reports": {"workflow_hygiene": {"enabled": False}, "queue": {"enabled": False}, "release_view": {"enabled": False}, "supply_chain": {"enabled": False}, "max_calls_per_cycle": 4},      # four optional reports, all OFF (reports.py)
-    "lessons": {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2},      # the book of failures and the library of lessons (lessons.py): local, read only; writing a lesson is OFF
+    "lessons": {"enabled": True, "allow_write": False, "retention_days": 180, "max_entries": 5000, "brief_max_bytes": 3000, "recurring_from": 2, "blocked_egress": False, "oidc_exchange": False},      # the book of failures and the library of lessons (lessons.py): local, read only; writing a lesson is OFF
     "live": {"sse": {"enabled": False, "max_seconds": 3600, "max_clients": 3}},      # OFF: GET /api/live-events/stream, the live events as server-sent events (webhook.py)
     "ai_alerts": {"enabled": False, "folder": "", "brief_max_bytes": 2048, "hook": {"enabled": False, "url": "", "max_per_hour": 6},
-                  "diagnose": {"enabled": False, "max_per_cycle": 3, "log_lines": 10, "max_bytes": 1500},      # OFF: reads logs of GitHub (the allowance)
+                  "diagnose": {"enabled": False, "max_per_cycle": 3, "log_lines": 10, "max_bytes": 1500, "startup_lint": False, "executed_refs": False},      # OFF: reads logs of GitHub (the allowance)
                   "cascade": {"enabled": True, "map": {}},
                   "stream": {"enabled": False, "max_seconds": 3600, "max_clients": 3},      # OFF: GET /api/ai/stream
                   "briefs": {"access_log": False},      # OFF: a record of which brief of a tab was read and by whom (GET /api/ai/briefs), no secret and no text
@@ -275,6 +280,15 @@ def _device_token_ok(token):
 
 
 localguard.DEVICE_CHECK["fn"] = _device_token_ok
+
+
+def _devices_may_act():
+    """`pairing.allow_actions`: off by default, a paired phone or tablet only reads."""
+    from github_actions_monitor.security import devices
+    return devices.settings(LIVE_CONFIG or toolconfig.raw_config())["allow_actions"]
+
+
+localguard.DEVICE_ACTIONS["fn"] = _devices_may_act
 AUTOSAVE = None                           # report_history.AutoSaver, created in main()
 ETAG = {"cache": None}                    # etagcache.EtagCache (None = plain reads)
 LINK = resilience.Link()                  # the connection: offline since..., back online
@@ -402,7 +416,7 @@ def savings_report(config):
     figures = savings.stats(config)
     graphql = graphql_checks.stats(config) or {}
     etag = ETAG["cache"].stats() if ETAG["cache"] else None
-    return {"ways": [{"id": "etag", "on": bool(config.get("network", {}).get("etag", True)), "spared": (etag or {}).get("saved", 0), "saved": (etag or {}).get("saved", 0), "calls": (etag or {}).get("calls", 0),
+    return {"ways": [{"id": "etag", "on": bool(config.get("network", {}).get("etag", True)), "spared": (etag or {}).get("saved_run", 0), "saved": (etag or {}).get("saved_run", 0), "calls": (etag or {}).get("calls", 0),
                       "no_etag": (etag or {}).get("no_etag", 0), "invalid": (etag or {}).get("invalid", 0), "hit_pct": (etag or {}).get("hit_pct"), "recent_cycles": (etag or {}).get("recent_cycles", [])[-10:]},
                      {"id": "graphql", "on": graphql_checks.settings(config)["enabled"], "spared": max(0, graphql.get("repos", 0) - graphql.get("calls", 0))},
                      {"id": "webhook", "on": cfg["webhook_first"], "spared": figures["webhook"]},
@@ -678,6 +692,23 @@ def read_visibility(config, force=False):
     PRIVATE.clear()
     PRIVATE.update(item["name"] for item in data if isinstance(item, dict) and item.get("isPrivate"))
     VISIBILITY["known"] = {item["name"] for item in data if isinstance(item, dict) and isinstance(item.get("name"), str) and "isPrivate" in item}
+
+
+def hidden_repo_names():
+    """The repositories whose name a user who only looks never sees (`auth.hide_private_from_viewers`): the private ones and every watched repository whose visibility was never read (it counts as private, as on
+    the screens). The set of the last cycle plus the list of the configuration, so a repository that has not been read yet is hidden too."""
+    names = set(PRIVATE)
+    seen = set(list(RUN_CACHE))
+    with LOCK:
+        data = dict(STATE.get("data") or {})
+    for item in data.get("repos") or []:
+        seen.add(item.get("name") if isinstance(item, dict) else item)
+    wanted = toolconfig.raw_config().get("repos")
+    if isinstance(wanted, list):
+        seen.update(wanted)
+    known = VISIBILITY["known"]
+    names.update(n for n in seen if isinstance(n, str) and n and n not in known)
+    return names
 
 
 def switched_on(names):
@@ -1452,7 +1483,8 @@ def build(config, repos, started, refreshed, loading, progress_text):
         expected_rows = [{k: row.get(k) for k in ("repo", "workflow", "since", "url", "streak", "conclusion", "reason", "owner", "until", "class")} for row in held["expected"]]      # red on purpose for a while (expected_red.py): listed apart
         figures["expected"] = len(expected_rows)
         figures["services_failing"] = len(held["services"])
-        ignored_rows = [{"repo": row["repo"], "workflow": "%s (%s)" % (row["workflow"], row["branch"]), "since": row.get("since"), "url": row.get("url"), "branch": row["branch"]} for row in held["ignored"]]      # failures on branches nobody asked to watch: counted, not alerted
+        there = gonebranch.still_there(held["ignored"], lambda endpoint: gh_read(endpoint, retries=0), toolconfig.github_owner()) if held["ignored"] else []      # a deleted branch is not listed
+        ignored_rows = [{"repo": row["repo"], "workflow": "%s (%s)" % (row["workflow"], row["branch"]), "since": row.get("since"), "url": row.get("url"), "branch": row["branch"]} for row in there]      # failures on branches nobody asked to watch: counted, not alerted
         figures["ignored"] = len(ignored_rows)
         aged_rows = [{k: row.get(k) for k in ("repo", "workflow", "since", "url", "streak", "conclusion")} for row in held["inactive"] if row.get("aged")]      # the reds that aged into "inactive" (ci.red_age_days) do not vanish without a trace
         figures["aged"], figures["aged_days"] = len(aged_rows), redrule.POLICY.get("red_age_days") or 0
@@ -2178,7 +2210,7 @@ def panel_list(lang=None):
 AI_MODEL_POST = ("/api/ai/models/refresh", "/api/ai/models/test", "/api/ai/models/data", "/api/ai/doctor")      # the list of models of the provider, the test of one model, the table of data, the doctor
 THIS_COMPUTER_ACTIONS = ("/api/ai/actions/confirm", "/api/ai/actions/review", "/api/ai/actions/unlock", "/api/ai/test", "/api/notify/test") + AI_MODEL_POST
 THIS_COMPUTER_ADVANCED = ("/api/gh-action/plan", "/api/gh-action/confirm", "/api/act/plan", "/api/act/confirm", "/api/act/stop", "/api/github-token", "/api/welcome", "/api/ai/ack", "/api/ai/lessons", "/api/ai/failures", "/api/ai/prompts/clear",
-                          "/api/alerts/mute", "/api/alerts/unmute", "/api/report-files/run", "/api/report-files/summary", "/api/ops/backup", "/api/ops/purge",
+                          "/api/alerts/mute", "/api/alerts/unmute", "/api/report-files/run", "/api/report-files/summary", "/api/ops/backup", "/api/ops/purge", "/api/sentinel/security/check",
                           "/api/updates/check", "/api/updates/plan", "/api/updates/apply", "/api/updates/rollback", "/api/updates/discard", "/api/webhook/redeliver", "/api/credential/probe")
 THIS_COMPUTER_POST = THIS_COMPUTER_ACTIONS + THIS_COMPUTER_ADVANCED
 
@@ -2210,7 +2242,8 @@ def ai_state(lang=None, data=None, panels=None):
     data = data if data is not None else (STATE.get("data") or {})
     if panels is None:
         try:
-            panels = panel_list(lang)
+            with timed_step("ai_state.panels", SLOW_ANSWER_SECONDS):
+                panels = panel_list(lang)
         except Exception as error:   # noqa: BLE001
             degraded.note("ai_alerts.panels", error)
             panels = []
@@ -2223,19 +2256,22 @@ def ai_state(lang=None, data=None, panels=None):
     warnings = []
     try:
         from github_actions_monitor.cli import doctor
-        for name, check in (("timezone", doctor.time_zone(config)), ("risks", doctor.risks(config))):
+        with timed_step("ai_state.doctor", SLOW_ANSWER_SECONDS):
+            found = (("timezone", doctor.time_zone(config)), ("risks", doctor.risks(config)))
+        for name, check in found:
             if check[0] != "ok":
                 warnings.append(f"{name}: {check[1]}")
     except Exception as error:   # noqa: BLE001
         degraded.note("loop.extra", error)
     swallowed = degraded.read(state_dir())[0] if hasattr(degraded, "read") else 0
-    if swallowed:
+    if swallowed and selfwatch.settings(config)["swallowed_warns"]:      # off by default: a failure swallowed on purpose is no reason to call the monitor degraded (the doctor lists it as information)
         warnings.append(f"degraded: {swallowed} failure(s) swallowed on purpose")
     stale = age is not None and age > 3 * int(data.get("refresh_seconds") or 120) + 60
     central = None
     try:
         from github_actions_monitor.sentinels import central_source
-        central = central_source.read(config, toolconfig.github_owner(config), workspace_root_text())
+        with timed_step("ai_state.central", SLOW_ANSWER_SECONDS):
+            central = central_source.read(config, toolconfig.github_owner(config), workspace_root_text())
         if central.get("source") == "off":
             central = None
         elif central.get("ok") and central.get("stale"):
@@ -2252,7 +2288,8 @@ def ai_state(lang=None, data=None, panels=None):
                                                                            "central": central}, version=TOOL_VERSION, trend=trend, sentinels=sentinel_reports())
     try:
         from github_actions_monitor.integrations import lessons
-        doc["lessons"] = lessons.apply_now(config, limit=5) if lessons.settings(config)["enabled"] else []      # what the failures of this CI have already taught, for the AI that reads the state
+        with timed_step("ai_state.lessons", SLOW_ANSWER_SECONDS):
+            doc["lessons"] = lessons.apply_now(config, limit=5) if lessons.settings(config)["enabled"] else []      # what the failures of this CI have already taught, for the AI that reads the state
     except Exception as error:   # noqa: BLE001 - the lessons never stop the state
         degraded.note("lessons.apply", error)
     return doc
@@ -2393,14 +2430,15 @@ def _feed_alerts(config, data, diagnose=True):
             sections = (sections or "") + lessons.brief_section(config)      # the lessons that apply now travel in the brief an AI reads
         except Exception as error:   # noqa: BLE001 - the lessons never stop the feed
             degraded.note("lessons.apply", error)
-        result = ai_alerts.update(config, red_rows(data), runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra,
+        red = red_rows(data)      # once: each reading builds a whole picture of the sentinel
+        result = ai_alerts.update(config, red, runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra,
                                   status=f"running, cycle complete ({len(data.get('repos') or [])} repositories read)")
     try:      # --demo writes nothing: no book and no ai/LESSONS.md in the folder it runs from
         from github_actions_monitor.integrations import lessons
         if DEMO["on"]:
             pass
         elif result["opened"]:
-            lessons.record(config, result["opened"], {(r.get("repo"), r.get("workflow")): r.get("sha") for r in red_rows(data) if r.get("sha")})      # a failure that opens goes into the book (local file)
+            lessons.record(config, result["opened"], {(r.get("repo"), r.get("workflow")): r.get("sha") for r in red if r.get("sha")})      # a failure that opens goes into the book (local file)
         if not DEMO["on"]:
             lessons.write_markdown(config, force=bool(result["opened"] or result["resolved"]))
     except Exception as error:   # noqa: BLE001 - the book never stops the feed
@@ -2441,6 +2479,15 @@ def notice_ai(config, alert):
         degraded.note("ai_alerts.hook", error)
 
 
+UPKEEP_READS = ("finops", "runner_model", "runners", "runner_workflows", "orgs", "pool", "reports", "mirror")      # the optional steps that read GitHub
+
+
+def upkeep_budget(config):
+    """Seconds the optional reads that follow a cycle may take before the rest wait for the next one: a third of the time the watchdog gives a whole cycle."""
+    limit = watchdog_limit(config)
+    return limit / 3 if limit else 200
+
+
 def maintain_extras(config, data):
     """The opt-in features that run after a cycle (each is OFF by default and costs nothing while off): exact costs, the local mirror of artifacts and the OpenTelemetry export."""
     if data.get("loading") or data["offline"]["offline"]:
@@ -2448,6 +2495,8 @@ def maintain_extras(config, data):
         return
     remaining = (data.get("rate") or {}).get("remaining")
     spare = remaining is None or remaining > 2 * config.get("min_rate_remaining", 800)
+    deadline = time.monotonic() + upkeep_budget(config)      # with GitHub slow, the optional reads one after another outlasted the watchdog
+    over = lambda: time.monotonic() >= deadline   # noqa: E731
     for name, job in (("ai_alerts", lambda: feed_alerts(config, data)),
                       ("finops", lambda: spare and read_costs(config, data)),
                       ("runner_model", lambda: spare and read_runner_jobs(config, data)),
@@ -2456,9 +2505,11 @@ def maintain_extras(config, data):
                       ("orgs", lambda: spare and read_extra_lists(config)),
                       ("pool", lambda: spare and refresh_pool_status()),
                       ("reports", lambda: spare and __import__("github_actions_monitor.integrations.reports", fromlist=["_"]).cycle(config, toolconfig.github_owner(config), list(data.get("repos") or []), source_runs(config, data),
-                                                                                                                                  lambda endpoint: gh_read(endpoint, retries=0))),
-                      ("mirror", lambda: spare and __import__("github_actions_monitor.integrations.mirror", fromlist=["_"]).cycle(config, source_runs(config, data), toolconfig.github_owner(config), lambda e: gh_read(e, retries=0), download_artifact)),
+                                                                                                                                  lambda endpoint: gh_read(endpoint, retries=0), stop=over)),
+                      ("mirror", lambda: spare and __import__("github_actions_monitor.integrations.mirror", fromlist=["_"]).cycle(config, source_runs(config, data), toolconfig.github_owner(config), lambda e: gh_read(e, retries=0), download_artifact, stop=over)),
                       ("otlp", lambda: __import__("github_actions_monitor.integrations.otlp", fromlist=["_"]).export(config, data, TOOL_VERSION))):
+        if name in UPKEEP_READS and over():
+            continue      # the time of this cycle for the optional reads is used up: they are read in the next one
         try:
             job()
             if name == "ai_alerts":
@@ -2626,7 +2677,7 @@ def report_gather():
     storage, account = runtime.process_storage(CHILD["account"] or None)
     snapshot = score_api.latest(storage, account, config)
     try:
-        alerts = alert_center.collect(SENTINEL["registry"], extra=credential_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
+        alerts = alert_center.collect(SENTINEL["registry"], extra=credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
     except Exception as error:   # noqa: BLE001 - the report still has the rest
         degraded.note("reports.alerts", error)
         alerts = []
@@ -2689,7 +2740,7 @@ def health_views(now=None, only=None):
     failing, active = data.get("failing") or [], data.get("active") or []
     registry = SENTINEL["registry"]
     try:
-        alerts = alert_center.collect(registry, extra=credential_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
+        alerts = alert_center.collect(registry, extra=credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts())
     except Exception as error:   # noqa: BLE001 - the health still answers without the alerts
         degraded.note("health.alerts", error)
         alerts = []
@@ -2754,10 +2805,51 @@ def digest_tick(config):
         degraded.note("notify", error)
 
 
+SLOW_STEP_SECONDS = 30      # a step of the upkeep that takes longer than this is named in the log
+SLOW_ANSWER_SECONDS = 10    # and so is a part of GET /api/ai/state
+JOB_FAILURES = {}           # run id -> passing failures while reading its jobs
+
+
+@contextlib.contextmanager
+def timed_step(name, limit=None):
+    """Writes in the log which step took long (only then): where a slow cycle or a slow answer spends its time."""
+    started = time.monotonic()
+    try:
+        yield
+    finally:
+        took = time.monotonic() - started
+        if took >= (SLOW_STEP_SECONDS if limit is None else limit):
+            degraded_line(f"slow step={name} took={int(took)}s")
+
+
+def sample_jobs(config, data, store, cfg, clock=time.monotonic):
+    """Reads the jobs of a few completed runs, for at most analytics.jobs_budget_s seconds: each read can wait for its whole timeout, and several of them in a row held the cycle for minutes.
+    A run GitHub refuses for good is skipped; a passing failure stops the sample until the next cycle (the third one on the same run skips it)."""
+    started = clock()
+    for run in analytics.pending_runs(source_runs(config, data), store, cfg["jobs_per_cycle"]):
+        if clock() - started >= cfg["jobs_budget_s"]:
+            return
+        try:
+            body = gh_read(f"repos/{toolconfig.github_owner()}/{run['repo']}/actions/runs/{run['id']}/jobs?per_page=100", retries=0)
+        except Exception as error:   # noqa: BLE001
+            text = str(error)
+            if "404" not in text and (resilience.is_transient(text) or "timeout" in text.lower() or "rate limit" in text.lower()):
+                JOB_FAILURES[run["id"]] = JOB_FAILURES.get(run["id"], 0) + 1
+                if JOB_FAILURES[run["id"]] < 3:
+                    return
+            JOB_FAILURES.pop(run["id"], None)
+            store.add_jobs(run["repo"], run["name"], run["id"], [], cfg["steps"])      # a job list that cannot be read is skipped for good
+            continue
+        JOB_FAILURES.pop(run["id"], None)
+        store.add_jobs(run["repo"], run["name"], run["id"], (body or {}).get("jobs") or [], cfg["steps"])
+
+
 def maintain(config, data):
     """After each cycle: the conditional-read cache is saved, a few completed runs have their jobs sampled and the analytics are refreshed."""
-    quota_watch(config)
-    digest_tick(config)
+    with timed_step("quota"):
+        quota_watch(config)
+    with timed_step("digest"):
+        digest_tick(config)
     clone_tick(config)
     try:      # the connection that goes down is announced once, by the same switch as a new red
         from github_actions_monitor.integrations import soundalert
@@ -2785,13 +2877,19 @@ def maintain(config, data):
             soundalert.beep_kinds(sound_config, kinds)
     except Exception as error:   # noqa: BLE001 - a sound never stops a cycle
         degraded.note("loop.extra2", error)
-    maintain_extras(toolconfig.raw_config() if not LITE["on"] else config, data)
-    retention_tick(toolconfig.raw_config() if not LITE["on"] else config)
-    backup_tick(toolconfig.raw_config() if not LITE["on"] else config)
-    score_tick(toolconfig.raw_config() if not LITE["on"] else config, data)
-    report_tick(toolconfig.raw_config() if not LITE["on"] else config)
+    current = toolconfig.raw_config() if not LITE["on"] else config
+    with timed_step("extras"):
+        maintain_extras(current, data)
+    with timed_step("retention"):
+        retention_tick(current)
+    with timed_step("backup"):
+        backup_tick(current)
+    with timed_step("score"):
+        score_tick(current, data)
+    with timed_step("report"):
+        report_tick(current)
     if not LITE["on"]:
-        families.run_ticks(toolconfig.raw_config(), data, degraded.note)
+        families.run_ticks(toolconfig.raw_config(), data, degraded.note, timed=timed_step)
     try:
         if ETAG["cache"]:
             ETAG["cache"].save()
@@ -2799,13 +2897,8 @@ def maintain(config, data):
         store = ANALYTICS["store"]
         if store is None or not cfg["enabled"] or data.get("loading") or data["offline"]["offline"]:
             return
-        for run in analytics.pending_runs(source_runs(config, data), store, cfg["jobs_per_cycle"]):
-            try:
-                body = gh_read(f"repos/{toolconfig.github_owner()}/{run['repo']}/actions/runs/{run['id']}/jobs?per_page=100", retries=0)
-            except Exception:   # noqa: BLE001 - a job list that cannot be read is skipped for good
-                store.add_jobs(run["repo"], run["name"], run["id"], [], cfg["steps"])
-                continue
-            store.add_jobs(run["repo"], run["name"], run["id"], (body or {}).get("jobs") or [], cfg["steps"])
+        with timed_step("jobs"):
+            sample_jobs(config, data, store, cfg)
         ranked = source_runs(config, data)
         if workflow_scope.settings(config)["reusable_out"]:      # ci.reusable_out_of_rankings: the runs of a workflow that only others call stay out of the rankings
             ranked = workflow_scope.drop_flat(ranked, local_reusable_files())
@@ -2847,11 +2940,23 @@ def write_cycle_log(data):
         row = ETAG["cache"].end_cycle() if ETAG["cache"] else None      # I-155: how the conditional reads did in THIS cycle (a few figures, never a title)
         etag_part = f" etag={row['saved']}/{row['calls']} no_etag={row['no_etag']}" if row and row["calls"] else ""
         with private_io.open_append(LOG_FILE) as log:
-            log.write(tzdisplay.localize(f"{data['updated']} repos={len(data['repos'])} hot={data['hot']} refreshed={data['refreshed']} active={len(data['active'])} issues={len(data['issues'])} rate={data['rate']}{etag_part}\n"))
+            now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")      # the moment of this line (data["updated"] is when the cycle read, minutes earlier: the lines went out of order)
+            log.write(tzdisplay.localize(f"{now} repos={len(data['repos'])} hot={data['hot']} refreshed={data['refreshed']} active={len(data['active'])} issues={len(data['issues'])} rate={data['rate']}{etag_part} read={data['updated']}\n"))
         WATCH.log_ok()
     except Exception as error:   # noqa: BLE001 - a log that cannot be written never stops the monitor, but it is said
         WATCH.log_failed(error)
         degraded.note("loop.log", error)
+
+
+def identity_first(config):
+    """Brings the saved state to the owner being watched BEFORE the cycle judges anything with it (also in the lite edition). Never raises."""
+    if DEMO["on"]:
+        return
+    try:
+        from github_actions_monitor.storage import identity_migration
+        identity_migration.tick(toolconfig.raw_config() if not LITE["on"] else config)
+    except Exception as error:   # noqa: BLE001 - a migration that fails never stops the cycle
+        degraded.note("identity.migration", error)
 
 
 def run_cycle(config, generation):
@@ -2873,6 +2978,7 @@ def run_cycle(config, generation):
     except Exception as error:   # noqa: BLE001
         WATCH.log_failed(error)
     brief_status(toolconfig.raw_config() if not LITE["on"] else config, "running, a cycle has started, the alerts below are from the last complete cycle")
+    identity_first(config)
     data = collect(config, publish)
     phase_marks["collect"] = time.time() - cycle_t0
     if WATCH.current(generation):      # the finished picture goes to the page NOW: the box "loading repositories" must not wait for the upkeep that follows (it may be slow)
@@ -3004,9 +3110,14 @@ def watchdog_once(config):
 
 
 def watchdog_loop(config, every=30):
+    last = WATCH.clock()
     while True:
         time.sleep(every)
         try:
+            now = WATCH.clock()
+            slept, last = cycle_watch.forgive_sleep(WATCH, last, every, now), now
+            if slept:
+                degraded_line(f"watchdog: the computer was asleep for {slept}s, not counted in the cycle")
             watchdog_once(config)
         except Exception as error:   # noqa: BLE001 - the watchdog never stops
             degraded.note("loop.watchdog", error)
@@ -3050,8 +3161,8 @@ def github_host():
     return host if HOST_RE.match(host) else "github.com"
 
 
-def render_page():
-    """actions_monitor.html with the catalogues of the interface (keys "ui.*") for the 8 languages and the default language inlined."""
+def render_page(nonce=""):
+    """actions_monitor.html with the catalogues of the interface (keys "ui.*") for the 8 languages and the default language inlined. With a `nonce` every script of the page carries it (listen.script_policy)."""
     page = (paths.STATIC / "actions_monitor.html").read_text(encoding="utf-8")
     data = {"default": i18n.language(), "langs": list(i18n.LANGS), "names": i18n.NATIVE_NAMES, "html": i18n.HTML_LANG, "locale": i18n.BROWSER_LOCALE, "catalogues": i18n.ui_catalogues(),
             "ecosystems": {**{"other": i18n.t("ui.eco_other")}, **{key: item["label"] for key, item in toolconfig.ecosystems().items()}}, "owner": toolconfig.github_owner(), "tz": tzdisplay.setting(), "screens": {k: v for k, v in (toolconfig.raw_config().get("ui") or {}).items() if k in DEFAULTS["ui"] and k != "theme"}, "kiosk": ({} if LITE["on"] else __import__("github_actions_monitor.surfaces.kiosk", fromlist=["_"]).public(toolconfig.raw_config())), "theme": screens.global_theme(toolconfig.raw_config()), "screen_menu": {k: v for k, v in screenmenu.menu_settings(toolconfig.raw_config()).items() if k in ("menu", "menu_target", "menu_max_windows")}, "blink": (toolconfig.raw_config().get("display") or {}).get("blink_red_tiles", True) is not False, "sound": {k: v for k, v in __import__("github_actions_monitor.integrations.soundalert", fromlist=["_"]).settings(toolconfig.raw_config()).items() if k != "server_beep"}, "host": github_host(), "lite": LITE["on"], "network": localguard.public_state(), "version": TOOL_VERSION, "author": AUTHOR, "license": LICENSE_ID}
@@ -3072,7 +3183,8 @@ def render_page():
         extras += "\n" + pwa.REGISTER_JS
     page = page.replace("/*EXTRAS_JS*/", extras, 1)
     page = page.replace("/*I18N_DATA*/null", blob, 1)
-    return page if LITE["on"] else families.inject_page(page)
+    page = page if LITE["on"] else families.inject_page(page)
+    return re.sub(r"<script(?=[\s>])", f'<script nonce="{nonce}"', page) if nonce else page
 
 
 def render_screen(kind, query):
@@ -3223,8 +3335,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
 
     def end_headers(self):
         """Every answer: the page cannot be put in a frame of another site (clickjacking) and the browser does not guess a type."""
+        sent = {line.split(b":", 1)[0].decode("latin-1").lower() for line in getattr(self, "_headers_buffer", []) if b":" in line}
         for name, value in localguard.SECURITY_HEADERS:
-            self.send_header(name, value)
+            if name.lower() not in sent:      # the policy of the page (listen.script_policy) already says frame-ancestors too
+                self.send_header(name, value)
         if getattr(self, "deprecated_access", False):
             self.send_header("Deprecation", "true")      # the ?access= address is deprecated: POST /api/access keeps the token out of the address bar
         if noindex_on(LIVE_CONFIG or DEFAULTS):      # no search engine indexes a monitor, whatever it is behind (`listen.noindex`, on by default)
@@ -3233,10 +3347,12 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             self.send_header(api_v1.VERSION_HEADER, api_v1.API_VERSION)
         super().end_headers()
 
-    def reply(self, body, kind):
+    def reply(self, body, kind, policy=""):
         payload = body.encode("utf-8")
         try:
             self.send_response(200)
+            if policy:
+                self.send_header("Content-Security-Policy", policy)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(payload)))
             self.send_header("Cache-Control", "no-store")
@@ -3460,7 +3576,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             if not self.guard() or not self.this_computer():
                 return True
             cfg = devices.settings(raw)
-            self.json_reply({"enabled": cfg["enabled"], "network": bool(localguard.STATE["network"]), "open": devices.is_open(), "max_devices": cfg["max_devices"], "code_minutes": cfg["code_minutes"],
+            self.json_reply({"enabled": cfg["enabled"], "network": bool(localguard.STATE["network"]), "open": devices.is_open(), "max_devices": cfg["max_devices"], "code_minutes": cfg["code_minutes"], "read_only": not cfg["allow_actions"],
                              "devices": devices.list_devices() if cfg["enabled"] else []})
             return True
         cfg = pwa.settings(raw)
@@ -3494,11 +3610,11 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         esc = lambda text: str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")      # noqa: E731
         page = ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>%s</title>'
                 '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;background:#0d1117;color:#e6edf3;text-align:center;padding:24px}'
-                'button{margin-top:16px;padding:12px 24px;min-height:44px;font:inherit;border:0;border-radius:8px;background:#2f81f7;color:#fff}#out{margin-top:12px;min-height:1.4em}</style></head>'
-                '<body><main><h1>%s</h1><p>%s</p><button id="go" type="button">%s</button><p id="out" role="status"></p></main>'
-                '<script>const code=%s,bad=%s;document.getElementById("go").onclick=async()=>{const o=document.getElementById("out");try{const r=await fetch("/api/pair/redeem",{method:"POST",'
+                'button{margin-top:16px;padding:12px 24px;min-height:44px;font:inherit;border:0;border-radius:8px;background:#2f81f7;color:#fff}#out{margin-top:12px;min-height:1.4em}a{color:#58a6ff}</style></head>'
+                '<body><main><h1>%s</h1><p>%s</p><button id="go" type="button">%s</button><p><a id="app" href="#">%s</a></p><p id="out" role="status"></p></main>'
+                '<script>const code=%s,bad=%s,app=document.getElementById("app");if(code){app.href="ghamon://pair?u="+encodeURIComponent(location.origin)+"&c="+encodeURIComponent(code)}else{app.hidden=true}document.getElementById("go").onclick=async()=>{const o=document.getElementById("out");try{const r=await fetch("/api/pair/redeem",{method:"POST",'
                 'headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});const j=await r.json();if(j.ok){location.href="/"}else{o.textContent=bad[j.error]||bad.wrong}}catch(e){o.textContent=bad.wrong}}</script></body></html>') % (
-            esc(i18n.language()), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_text")), esc(i18n.t("ui.pair_page_button")), json.dumps(code).replace("</", "<\\/"),
+            esc(i18n.language()), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_title")), esc(i18n.t("ui.pair_page_text")), esc(i18n.t("ui.pair_page_button")), esc(i18n.t("ui.pair_page_app")), json.dumps(code).replace("</", "<\\/"),
             json.dumps({k: i18n.t("ui.pair_err_" + k) for k in ("closed", "wrong", "full", "locked", "off")}).replace("</", "<\\/"))
         self.reply(page, "text/html; charset=utf-8")
 
@@ -3533,7 +3649,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 self.json_reply({"ok": False, "error": answer}, 403)
                 return
             audit_log.note(answer["id"])
-            body = json.dumps({"ok": True, "device": answer}).encode("utf-8")
+            body = json.dumps({"ok": True, "device": answer, **({"token": token} if request.get("client") == "api" else {})}).encode("utf-8")      # an app keeps the token of its device (the one the cookie carries); a browser only needs the cookie
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
@@ -3572,19 +3688,29 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if not self.request_ok():
             self.json_reply({"error": "forbidden"}, 403)
             return False
+        if not self.is_local() and not localguard.network_allowed(self.client_address, self.headers):      # listen.allowed_networks: an address outside the list is refused before its token is looked at
+            exposure.refuse("network", localguard.client_key(self.client_address, self.headers), self.path)
+            self.json_reply({"error": "forbidden"}, 403)
+            return False
         from urllib.parse import parse_qs
         query_token = (parse_qs(self.path.partition("?")[2]).get("access") or [""])[0]
         if query_token and not localguard.query_token_counts(self.command, self.path, LIVE_CONFIG or DEFAULTS):      # deprecated: only the first visit of a page, and only while listen.query_access is on
             query_token = ""
         peer = localguard.client_key(self.client_address, self.headers)
         if not self.is_local() and localguard.is_locked_out(self.client_address, self.headers, token_ok=localguard.access_ok(self.headers, query_token)):      # the lock is looked at FIRST for every address that is not this computer: a locked address cannot keep guessing, not even with the right token
+            exposure.refuse("locked", peer, self.path)
             self.json_reply({"error": "locked"}, 429)
             return False
         if not localguard.access_ok(self.headers, query_token):      # the person at this computer is never locked out of their own monitor; a shared proxy address is told apart with listen.trusted_proxy
             if localguard.presented(self.headers) or query_token:      # a request that carries NO token is not a guess: it is refused but it does not count against its address
                 localguard.note_failure(peer, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
                 localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
+                if not self.is_local():
+                    exposure.refuse("token", peer, self.path)
             self.json_reply({"error": "access"}, 401)
+            return False
+        if localguard.read_only_device(self.command, self.path.split("?")[0], self.headers, query_token):
+            self.json_reply({"ok": False, "code": "read_only_device", "error": i18n.t("mon.device_read_only")}, 403)
             return False
         self.deprecated_access = bool(query_token) and not localguard.presented(self.headers)      # the token came in the address: every answer says that way is deprecated
         # the token of the ADDRESS must be right by itself: a request that is let in by its cookie or header must not put whatever the address says into the cookie
@@ -3608,6 +3734,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             self.json_reply({"error": "forbidden"}, 403)
             return
         peer = localguard.client_key(self.client_address, self.headers)
+        if not self.is_local() and not localguard.network_allowed(self.client_address, self.headers):      # listen.allowed_networks, as in every other request
+            exposure.refuse("network", peer, self.path)
+            self.json_reply({"error": "forbidden"}, 403)
+            return
         if not self.is_local() and localguard.is_locked_out(self.client_address, self.headers, token_ok=True):      # the lock of this address, as in every other request (access_gate); the common one is looked at below, once the token is known
             self.json_reply({"error": "locked"}, 429)
             return
@@ -3629,6 +3759,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if not right:
             localguard.note_failure(peer, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
             localguard.note_proxy_failure(self.client_address, self.headers, localguard.max_failed(LIVE_CONFIG or DEFAULTS))
+            if not self.is_local():
+                exposure.refuse("token", peer, self.path)
             self.json_reply({"error": "access"}, 401)
             return
         body = json.dumps({"ok": True}).encode("utf-8")
@@ -3732,7 +3864,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     self.json_reply({"ok": False, "error": "forbidden", "code": "read_only_strict", "message": i18n.t("ui.compliance.refused")}, 403)
                 else:
                     try:
-                        self.handle_post()
+                        self.filtered_for_viewer(self.handle_post)
                     except Exception as error:      # noqa: BLE001 - see storage_failure
                         if not self.storage_failure(error):
                             raise
@@ -3877,7 +4009,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                     return
                 self.json_reply({"ok": True, "hot_only": set_hot_only(request["on"], LIVE_CONFIG or DEFAULTS)})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.hot", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path == "/api/webhook":   # off unless configured; no Host check (a tunnel changes it), but every request must carry a valid HMAC
             from github_actions_monitor.security import webhook
@@ -3968,7 +4101,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 request = request if isinstance(request, dict) else {}
                 self.json_reply(handle_action_post(path, request, auth_http.acting_user(self)), 200)
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.action", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path in THIS_COMPUTER_ADVANCED:
             if not self.guard() or not self.this_computer():
@@ -4030,7 +4164,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 done = SENTINEL["obj"].refresh_repos(names) if SENTINEL["obj"] is not None else []
                 self.json_reply({"ok": True, "repos": done})
             except Exception as error:
-                self.json_reply({"ok": False, "error": str(error)[:200]}, 400)
+                degraded.note("api.refresh", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"ok": False, "error": "failed"}, 400)
             return
         if path != "/api/sentinel/ai" or not self.guard():
             if path != "/api/sentinel/ai":
@@ -4053,7 +4188,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 return
             self.json_reply(sentinel.ai_explain(request) if sentinel else {"ok": False, "error": i18n.t("mon.sentinel_unavailable")})
         except Exception as error:
-            self.json_reply({"ok": False, "error": str(error)[:200]})
+            degraded.note("api.explain", error)      # the detail stays here: it may name folders of this computer
+            self.json_reply({"ok": False, "error": "failed"})
 
     def do_GET(self):
         self.reply_status = 0
@@ -4101,10 +4237,39 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             return
         viewers.touch(self.path)      # a page, a wall screen or a live stream asking for data is somebody looking (modes.idle_minutes)
         with i18n.use_language(self.request_language()):
-            if self.v1 and self.path.split("?")[0] in api_v1.OWN_ROUTES:
-                self.handle_v1()
-            else:
-                self.handle_get()
+            self.filtered_for_viewer(self.serve_routes)
+
+    def serve_routes(self):
+        if self.v1 and self.path.split("?")[0] in api_v1.OWN_ROUTES:
+            self.handle_v1()
+        else:
+            self.handle_get()
+
+    def filtered_for_viewer(self, call):
+        """Runs `call` (what answers a request). For a `viewer` with `auth.hide_private_from_viewers` on, ONE filter stands between every answer and the socket (security/viewer_privacy.py): a request that names a
+        private repository is a 404, and what is written has the private names taken out, whichever route wrote it."""
+        if viewer_privacy.applies(self, toolconfig.raw_config()):
+            hider = viewer_privacy.Hider(hidden_repo_names())
+        else:      # a page that asks as a kiosk (`kiosk=1`, the profile on) is given the names the wall screens give, from every route and not only from /api/data
+            from github_actions_monitor.surfaces import kiosk as kiosk_profile
+            with LOCK:
+                picture = STATE.get("data")
+            wanted = toolconfig.raw_config().get("repos")      # the list of the configuration and the cache of runs close the gap of a monitor whose first cycle has not finished: see kiosk.picture_with
+            picture = kiosk_profile.picture_with(picture, wanted if isinstance(wanted, list) else (), list(RUN_CACHE), PRIVATE)
+            hider = kiosk_profile.hider(toolconfig.raw_config(), self.path, picture) if self.command == "GET" else None
+            if hider is None:
+                return call()
+        if hider.names_request(self.path):
+            viewer_privacy.not_found(self)
+            return None
+        real = self.wfile
+        gate = viewer_privacy.Gate(real, hider, self.path)
+        self.wfile = gate
+        try:
+            return call()
+        finally:
+            gate.finish()
+            self.wfile = real
 
     def v1_enter(self):
         """The prefix `/api/v1/` (app/api_v1.py): 404 while `api.v1_enabled` is off (or "auto" outside the service mode), in the lite edition and for any other version. A route that already exists is served under its old path (so the
@@ -4566,7 +4731,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 panels = panel_list(lang)
                 self.json_reply({"data": {"panels": panels, "act": sum(1 for p in panels if p["level"] == "bad"), "watch": sum(1 for p in panels if p["level"] == "warn")}, "error": None})
             except Exception as error:   # noqa: BLE001
-                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": str(error)[:200]})
+                degraded.note("api.panels", error)      # the detail stays here: it may name folders of this computer
+                self.json_reply({"data": {"panels": [], "act": 0, "watch": 0}, "error": "failed"})
         elif path == "/api/runners/model":      # the model of the runners (kinds, queue and cost by kind, runaway workflows, self-hosted queues), read only; {"enabled": false} while it is off
             if not self.guard():
                 return
@@ -4777,7 +4943,11 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         elif path in ("/", "/index.html") or re.fullmatch(r"/screen/[1-3]/?", path):
             if not self.guard():      # the page checks the Host like the API does (a rebinding page gets a 403, not the monitor)
                 return
-            self.reply(render_page(), "text/html; charset=utf-8")
+            if localguard.script_policy_on(LIVE_CONFIG or toolconfig.raw_config()):
+                nonce = secrets.token_urlsafe(18)
+                self.reply(render_page(nonce), "text/html; charset=utf-8", localguard.script_policy(nonce))
+            else:
+                self.reply(render_page(), "text/html; charset=utf-8")
         else:
             self.send_response(404)
             self.end_headers()
@@ -4834,7 +5004,7 @@ def alerts_payload(ask):
     from github_actions_monitor.sentinels import alert_center
     refresh_feed()
     registry = SENTINEL["registry"]
-    extra = credential_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts()
+    extra = credential_alerts() + repeated_failure_alerts() + score_alerts() + runner_alerts() + mark_alerts() + external_ci("alerts", CHILD["account"] or "") + posture_alerts()
     everything = alert_center.collect(registry, extra=extra)
     chosen = alert_center.select(everything, ask.get("sentinel", ""), ask.get("level", ""), ask.get("muted", "show") if ask.get("muted") in ("show", "hide", "only") else "show")
     out = {"schema": 1, "account": CHILD["account"] or None, "alerts": chosen, "summary": alert_center.summary(everything), "mutes": alert_center.active(), "history": alert_center.history(20),
@@ -4959,6 +5129,24 @@ def credential_alerts():
     info = credential.snapshot()
     reason = i18n.t("credential.reason_" + info["reason"]) if info["reason"] else ""
     return credential.system_alerts(CHILD["account"] or "", i18n.t("credential.alert_title", reason=reason))
+
+
+def repeated_failure_alerts():
+    """One warning for each place of the monitor that keeps failing in silence (selfwatch.repeated_failure_after times, still happening; 0 switches it off). Reads only memory; never raises."""
+    try:
+        after = selfwatch.settings(LIVE_CONFIG or toolconfig.raw_config())["repeated_failure_after"]
+        account = CHILD["account"] or ""
+        out = []
+        for row in degraded.repeated(after):
+            since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row["since"]))
+            out.append({"id": f"system.repeated_failure:{account or 'main'}:{row['origin']}", "code": "system.repeated_failure", "level": "warning", "sentinel": "system", "account_id": account, "repo": None,
+                        "title": i18n.t("alert.repeated_failure", origin=row["origin"], n=row["count"]),
+                        "details": {"origin": row["origin"], "kind": row["kind"], "where": row["where"], "count": row["count"], "since": since,
+                                    "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(row["last"]))}, "created_at": since})
+        return out
+    except Exception as error:   # noqa: BLE001 - the list of alerts must still answer
+        degraded.note("alerts.repeated", error)
+        return []
 
 
 def verify_credential():
@@ -5259,13 +5447,13 @@ _register_cloud_hook()
 
 
 def ai_people(config):
-    """How many people can decide on a proposal of the AI: the active users who are not mere viewers in the team mode, else one."""
+    """How many people can decide on a proposal of the AI: the active administrators in the team mode (the only role that may approve), else one."""
     from github_actions_monitor.security import auth, auth_http
     try:
         if not os.environ.get(auth_http.CHILD_ENV) and not auth.settings(config)["enabled"]:      # the process of an account: the team mode is in the configuration of the supervisor, so the global users are counted
             return 1
         users = auth.list_users(auth.get_storage(config))
-        return max(1, sum(1 for u in users if u["active"] and u["role"] != "viewer"))
+        return max(1, sum(1 for u in users if u["active"] and u["role"] == "admin"))
     except Exception as error:   # noqa: BLE001 - when it cannot be known, the stricter rule
         degraded.note("ai.people", error)
         return 2
@@ -5283,7 +5471,8 @@ def handle_action_post(path, request, who=""):
     if path == "/api/ai/actions/review":     # approve or reject a proposal; the person with a session counts, never the name the request claims
         from github_actions_monitor.integrations import ai_actions
         people = ai_people(config)      # with several users the name is the one of the session, never the one the request claims
-        return ai_actions.ACTIONS.review(request.get("id"), request.get("decision"), who or ("" if people >= 2 else str(request.get("by") or "")[:60]), confirm=request.get("confirm"), people=people)
+        claimed = "" if people >= 2 or ai_actions.settings(config)["second_person"] == "other_user" else str(request.get("by") or "")[:60]      # a claimed name never makes "another user"
+        return ai_actions.ACTIONS.review(request.get("id"), request.get("decision"), who or claimed, confirm=request.get("confirm"), people=people, config=config)
     if path == "/api/ai/actions/unlock":
         from github_actions_monitor.integrations import ai_actions
         ai_actions.ACTIONS.unlock()
@@ -5446,6 +5635,11 @@ def handle_advanced_post(path, request, who=""):
     if path == "/api/credential/probe":      # does the login (and the GitHub App) work: a few small reads, nothing written; at most one real check every 10 seconds (a GET never starts gh, so this is a POST)
         from github_actions_monitor.integrations import credential_probe
         return credential_probe.probe(config, lambda args: run_gh(args[1:]), toolconfig.github_owner(config))
+    if path == "/api/sentinel/security/check":      # read again, now, the repositories with an open security alert (admin, from this computer); GET only towards GitHub
+        security = SENTINEL["registry"].get("security") if SENTINEL["registry"] else None
+        if security is None:
+            return {"ok": False, "status": "off"}
+        return security.check_open()
     if path == "/api/ops/backup":      # make a copy now (admin, from this computer); Complete only. The answer says whether it worked, never a path of the person or a secret
         if LITE["on"]:
             return {"ok": False, "status": "lite"}
@@ -5668,7 +5862,7 @@ def network_setup(config, lite=False):
         if tls["cert"] or tls["key"]:      # HTTPS served directly with YOUR certificate
             tls_ctx = localguard.tls_context(tls["cert"], tls["key"])
         localguard.configure(True, listen["host"], access_token, listen["allowed_hosts"], secure=tls_ctx is not None or tls["secure_cookie"], proxy_host=listen["proxy_public_host"], trusted_proxy=listen["trusted_proxy"],
-                           behind_proxy=tls["secure_cookie"], trusted_proxies=listen["trusted_proxies"])
+                           behind_proxy=tls["secure_cookie"], trusted_proxies=listen["trusted_proxies"], allowed_networks=listen["allowed_networks"])
     return listen, tls_ctx, access_token, generated
 
 
@@ -5693,6 +5887,7 @@ def supervisor_main(argv):
     from github_actions_monitor.accounts import accounts_supervisor
     port = ports.from_argv(argv, "complete")
     config = toolconfig.raw_config()
+    accounts_supervisor.arm_union()
     from github_actions_monitor.security import webhook as _webhook
     envguard.hold(_webhook.secret_env_name(config), *accounts_supervisor.webhook_names())      # the secrets of the webhook of the installation (the main one and the one of each account): held here, given to each account process explicitly, one to each
     from github_actions_monitor.chatops import inbound as _chat
@@ -5722,6 +5917,9 @@ def supervisor_main(argv):
         print(i18n.t("mon.network_on", host=listen["host"], port=server.server_address[1]), flush=True)
         if tls_ctx is None and not localguard.STATE["secure"]:
             print(i18n.t("mon.network_plain"), flush=True)
+        risky = exposure.findings(config)
+        if risky:
+            print(i18n.t("mon.exposure_risk", codes=", ".join(risky)), flush=True)      # the codes of security/exposure.py: the same ones `monitor_cli.py doctor` says
         if generated:
             print(i18n.t("mon.network_token_post", url=url, token=access_token), flush=True)      # the only place a generated token is shown
     if listen["network"] and listen["local_port"] and listen["local_port"] != server.server_address[1]:      # the way in of the person at this computer when a reverse proxy is declared
@@ -5923,7 +6121,9 @@ def main():
         print(i18n.t("mon.profile_qa", port=args.port), flush=True)
     ETAG["cache"] = etagcache.EtagCache(**({"path": qa_cache} if qa_cache is not None else {}), ttl_hours=etag_cfg.get("ttl_hours", 24) if isinstance(etag_cfg.get("ttl_hours"), int) else 24, enabled=etag_cfg.get("enabled", True) is True and (config.get("network") or {}).get("etag", True) is not False,      # network.etag is the switch of the Quota tab; cache.etag.enabled stays as it was
                                         negative_ttl=negative if isinstance(negative, int) and not isinstance(negative, bool) else 300, skip_stateful=etag_cfg.get("skip_stateful", True) is not False,
-                                        revalidate_active=etag_cfg.get("revalidate_active", True) is not False, identity=credential_fingerprint)
+                                        revalidate_active=etag_cfg.get("revalidate_active", True) is not False, identity=credential_fingerprint,
+                                        save_every=etag_cfg.get("save_every_s", 120) if type(etag_cfg.get("save_every_s", 120)) is int else 120,
+                                        max_mb=etag_cfg.get("max_mb", 40) if type(etag_cfg.get("max_mb", 40)) is int and 0 <= etag_cfg.get("max_mb", 40) <= 1024 else 40)
     acfg = analytics.settings(config)
     if not LITE["on"]:
         ANALYTICS["store"] = analytics.Store(keep_days=acfg["keep_days"], max_samples=acfg["max_samples"])
@@ -5936,6 +6136,7 @@ def main():
         print(banner_mode_line(MODE.name, "" if ok else why), flush=True)
     degraded.attach(state_dir() / ("degraded_lite.json" if LITE["on"] else "degraded.json"))
     degraded.set_writer(degraded_line)
+    private_io.sweep_leftovers(state_dir())      # temporary files of writes cut by an earlier process
     if not LITE["on"]:
         try:      # the page shows the last picture with its age while the first cycle reads GitHub
             resumed = lastpicture.load(state_dir(), config)
@@ -6002,6 +6203,9 @@ def main():
         print(i18n.t("mon.network_on", host=listen["host"], port=server.server_address[1]), flush=True)
         if tls_ctx is None and not localguard.STATE["secure"]:
             print(i18n.t("mon.network_plain"), flush=True)
+        risky = exposure.findings(config)
+        if risky:
+            print(i18n.t("mon.exposure_risk", codes=", ".join(risky)), flush=True)      # the codes of security/exposure.py: the same ones `monitor_cli.py doctor` says
         if localguard.query_access_allowed(config):
             print(i18n.t("mon.network_first_steps"), flush=True)      # first step of the network mode: the token must not travel in an address
         if access_generated and localguard.query_access_allowed(config):

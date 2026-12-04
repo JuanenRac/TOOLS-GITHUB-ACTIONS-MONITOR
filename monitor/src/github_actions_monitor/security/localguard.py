@@ -23,7 +23,18 @@ from github_actions_monitor.security import envguard
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
 #: on EVERY answer, of a monitor of one account and of the supervisor alike: the page cannot be put in a frame of another site (clickjacking) and the browser does not guess a type
 SECURITY_HEADERS = (("X-Frame-Options", "DENY"), ("Content-Security-Policy", "frame-ancestors 'none'"), ("X-Content-Type-Options", "nosniff"))
-STATE = {"network": False, "host": "127.0.0.1", "token": "", "allowed": set(), "secure": False, "proxy_host": "", "trusted_proxy": False, "behind_proxy": False, "proxy_nets": ()}
+def script_policy_on(config):
+    """`listen.script_policy`: the main page carries a Content-Security-Policy that lets only its own scripts run (off unless it is a real true)."""
+    listen = config.get("listen") if isinstance(config, dict) else None
+    return isinstance(listen, dict) and listen.get("script_policy") is True
+
+
+def script_policy(nonce):
+    """The policy of the page when `listen.script_policy` is on: its scripts carry this nonce and nothing else runs (no inline handler, no script of another site, no plug-in, no `<base>`)."""
+    return f"frame-ancestors 'none'; script-src 'nonce-{nonce}' 'self'; object-src 'none'; base-uri 'none'"
+
+
+STATE = {"network": False, "host": "127.0.0.1", "token": "", "allowed": set(), "secure": False, "proxy_host": "", "trusted_proxy": False, "behind_proxy": False, "proxy_nets": (), "allowed_nets": ()}
 #: the public name of an HTTPS proxy that forwards `Host` without a port (the proxy on port 443): a plain host name, never an address with a port, a path or a user
 PROXY_HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9.-]{0,98}[a-z0-9])?\Z")
 COOKIE = "monitor_access"
@@ -31,8 +42,11 @@ COOKIE = "monitor_access"
 LOCAL_ONLY_PREFIXES = ("listen.", "github_token.", "act.", "github_actions.")
 
 
+SHARED_SPACE = ipaddress.ip_network("100.64.0.0/10")      # the range a private network (VPN) such as Tailscale gives to a computer: not public, not RFC 1918
+
+
 def host_ok(value):
-    """True for the loopback address, a private (RFC 1918) or link-local IPv4 address or 0.0.0.0 ("every interface"). A public address is refused, and so is every IPv6 literal: the
+    """True for the loopback address, a private (RFC 1918), link-local or shared-space (100.64.0.0/10, the addresses of a VPN such as Tailscale) IPv4 address or 0.0.0.0 ("every interface"). A public address is refused, and so is every IPv6 literal: the
     server is bound with IPv4 only, so an IPv6 address would be accepted by the settings and then never listen where the page says."""
     text = str(value or "").strip()
     if text in ("localhost", "0.0.0.0"):
@@ -41,7 +55,7 @@ def host_ok(value):
         address = ipaddress.IPv4Address(text)
     except ValueError:
         return False
-    return address.is_loopback or address.is_private or address.is_link_local
+    return address.is_loopback or address.is_private or address.is_link_local or address in SHARED_SPACE
 
 
 def display_host(bound):
@@ -96,7 +110,7 @@ def proxy_networks(values):
     return tuple(nets[:32])
 
 
-def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, proxy_host="", trusted_proxy=False, behind_proxy=False, trusted_proxies=()):
+def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, proxy_host="", trusted_proxy=False, behind_proxy=False, trusted_proxies=(), allowed_networks=()):
     """Sets the mode of the process. `secure` = the connection is HTTPS (direct TLS or a proxy in front): the cookie then carries Secure. `proxy_host` = the public name of an HTTPS proxy that
     forwards `Host` and `Origin` without a port (a proxy on port 443); it only counts when the session is HTTPS. `behind_proxy` = the owner declared a reverse proxy in front (also
     implied by a public proxy name or by `trusted_proxy`): then a request that arrives over loopback is NOT "this computer", because the proxy sits on loopback and makes every client look
@@ -107,6 +121,7 @@ def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, pro
     STATE["trusted_proxy"] = bool(network and trusted_proxy)      # listen.trusted_proxy: off unless the owner says the proxy in front is theirs (see client_key)
     STATE["behind_proxy"] = bool(network and (behind_proxy or trusted_proxy or proxy_host_clean(proxy_host)))
     STATE["proxy_nets"] = proxy_networks(trusted_proxies) if network and trusted_proxy else ()      # listen.trusted_proxies: the proxy may also be in another container or machine, at these addresses
+    STATE["allowed_nets"] = proxy_networks(allowed_networks) if network else ()      # listen.allowed_networks: empty = any address; else only these (this computer's own door is never asked)
     STATE["host"] = host if network else "127.0.0.1"
     STATE["token"] = token if network else ""
     STATE["allowed"] = {str(a).lower() for a in allowed} | (own_addresses() if network and host == "0.0.0.0" else set())
@@ -280,6 +295,22 @@ def access_ok(headers, query_token=""):
     return False
 
 
+DEVICE_ACTIONS = {"fn": lambda: False}      # set by the server: True when `pairing.allow_actions` is on (a paired device may then act as the access token does)
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+OPEN_TO_DEVICES = ("/api/access", "/api/pair/redeem")      # the way in itself; the routes of /api/auth/ have their own roles
+
+
+def read_only_device(method, path, headers, query_token=""):
+    """True when the request is let in only by the token of a paired device (not the access token) and asks to change something while `pairing.allow_actions` is off: a paired phone reads by default."""
+    if not STATE["network"] or method in SAFE_METHODS or path in OPEN_TO_DEVICES or path.startswith("/api/auth/") or DEVICE_ACTIONS["fn"]():
+        return False
+    wanted = STATE["token"].encode()
+    candidates = [c for c in (presented(headers), query_token) if c]
+    if any(hmac.compare_digest(str(c).encode(), wanted) for c in candidates):
+        return False
+    return any(str(c).startswith("dev_") and DEVICE_CHECK["fn"] is not None and DEVICE_CHECK["fn"](str(c)) for c in candidates)
+
+
 def from_this_computer(client_address):
     """True when the TCP peer is this computer (the only origin allowed to change the keys of LOCAL_ONLY_PREFIXES in network mode)."""
     try:
@@ -324,6 +355,20 @@ def shares_proxy_key(client_address, headers):
     """True when this request reaches the monitor through the trusted proxy WITHOUT a usable address of its visitor (no valid `X-Forwarded-For`): the only requests that the common key of the
     proxy counts and locks. A request that carries the address of its visitor is counted against that address alone, so three visitors with wrong tokens cannot lock out everybody else."""
     return bool(STATE.get("trusted_proxy") and headers is not None and trusted_peer(client_address) and not client_key(client_address, headers).startswith("fwd:"))
+
+
+def network_allowed(client_address, headers=None):
+    """False when `listen.allowed_networks` lists addresses and the visitor is in none of them. The visitor is the last address a trusted proxy appended (`listen.trusted_proxy`), else the TCP peer;
+    a request whose address cannot be read is refused. With the list empty every address is allowed (the token and the lock-out still apply). The person at this computer is never asked."""
+    nets = STATE.get("allowed_nets") or ()
+    if not nets:
+        return True
+    key = client_key(client_address, headers)
+    try:
+        visitor = ipaddress.ip_address((key[4:] if key.startswith("fwd:") else key).split("%")[0])
+    except ValueError:
+        return False
+    return any(visitor in net for net in nets if net.version == visitor.version)
 
 
 def is_locked_out(client_address, headers=None, token_ok=False):
@@ -388,4 +433,5 @@ def settings_from(config):
     allowed = [h for h in (cfg.get("allowed_hosts") or []) if isinstance(h, str) and 0 < len(h) <= 100]
     return {"network": network, "host": host if network else "127.0.0.1", "token_env": env or "MONITOR_ACCESS_TOKEN", "allowed_hosts": allowed,
             "proxy_public_host": proxy_host_clean(cfg.get("proxy_public_host")), "trusted_proxy": cfg.get("trusted_proxy") is True, "local_port": door,
+            "allowed_networks": [h for h in (cfg.get("allowed_networks") or []) if isinstance(h, str) and 0 < len(h) <= 60] if isinstance(cfg.get("allowed_networks"), list) else [],
             "trusted_proxies": [h for h in (cfg.get("trusted_proxies") or []) if isinstance(h, str) and 0 < len(h) <= 60] if isinstance(cfg.get("trusted_proxies"), list) else []}

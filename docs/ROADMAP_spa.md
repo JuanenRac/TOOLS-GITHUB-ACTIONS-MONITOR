@@ -4,7 +4,7 @@ Lo ya publicado, lo que viene y lo que solo es una idea, en ese orden de certeza
 
 ## Dónde está el monitor ahora
 
-Versión 2.2.1. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
+Versión 2.2.3. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
 
 ## Previsto, en este orden
 
@@ -14,7 +14,11 @@ Aquello contra lo que las partes opcionales de la 2.2.0 no se han probado (servi
 
 Los workflows del propio monitor cumplen lo que el centinela de higiene pedirá a los demás: acciones fijadas a un commit, los permisos mínimos y un límite de tiempo en cada trabajo.
 
-## Hecho en la 1.8.2 a la 2.2.1
+## Hecho en la 1.8.2 a la 2.2.3
+
+### 2.2.3 - Todo desde la 2.2.1: un linter de flujos, ejecuciones en vivo y valores por defecto más seguros
+
+Todo lo construido desde la 2.2.1 (incluye la 2.2.2). Un linter de flujos de trabajo con más de 100 reglas opcionales que leen tus flujos de forma segura (rutas de ataque, acciones e imágenes fijadas, identidades OIDC, un fichero de bloqueo, reglas propias, línea base y política como código), ejecuciones en curso seguidas en vivo, móviles emparejados que solo leen por defecto, acceso remoto más seguro por defecto con un veredicto de exposición, visores que nunca ven repositorios privados, una política estricta de scripts para la página, habilidades para IA reescritas para lo nuevo, un actualizador que no instala nada sin firma salvo que se le diga, borradores de release que solo se publican cuando sus firmas verifican, y muchas menos falsas alarmas y reinicios. A tener en cuenta: con un solo usuario, aprobar una propuesta de la IA exige poner ai.actions.second_person en same_user_again.
 
 ### 2.2.1 - Correcciones tras una revisión de la 2.2.0 y su uso real
 

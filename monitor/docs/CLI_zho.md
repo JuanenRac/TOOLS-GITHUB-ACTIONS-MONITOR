@@ -98,6 +98,10 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 `python bin/gha_dispatch_all.py plan --inputs` 还会在每个目标下列出其工作流在手动触发时要求的输入(名称、类型、必填或可选、默认值、选择项的选项以及说明)。它们通过 `git show` 从本地克隆 `origin/main` 中的工作流文件读取:不会触发任何运行、不会发送任何内容,也不会调用 `gh`。`--json` 会为每一行添加 `inputs` 列表;当文件不在 `origin/main` 中或使用读取器不认识的写法(流式 `inputs: {…}`)时为 `null`,工作流不需要输入时为 `[]`。
 
+`gha_dispatch_all.py` 的其他选项： `--only NAME ...` (只处理指定的目标)；`--ecosystem E` (某个生态系统的所有目标)；`--min-rate N` (GitHub API 剩余调用次数低于此值时拒绝触发（默认取 profiles.json 的 min_rate_remaining，否则 1500；0 = 不设限）)；`--no-canary` (配合 --profile：一次触发全部目标，而不是先只触发第一个)；`--write-candidates` (把约定推导出的条目写入 targets.candidates.json（显式操作，不会应用任何更改）)；`--go` (真正触发 workflow（不加此选项只显示计划）)；`--real` (dry_run=false：创建未签名的草稿（需要所有者在 run 页面批准）)。
+
+`python bin/release_candidates.py [--days N] [--min-entries N] [--out FILE]` 以只读方式列出 [Unreleased] 至少有 `--min-entries` 条（默认 1）且最近一次发布已超过 `--days` 天（默认 2）的仓库，并给出条目数、该发布的天数和它包含的内容；`--out` 指定写入的文件。
+
 ## 备份与 doctor
 
 `backup` 和 `doctor` 直接作用于安装的文件夹，因此不需要监视器在运行。`doctor` 在一切正常时（含警告）以 `0` 退出，检查失败时为 `1`，只有警告且 `--strict`（或 `ops.doctor.strict_exit`）开启时为 `3`，doctor 本身无法运行时为 `4`；这些是 doctor 的退出码，其他命令保持上文的退出码。`backup` 完成时以 `0` 退出，被拒绝或备份包未通过验证时为 `1`。检查项、恢复和计划备份见指南 [OPS_zho.md](OPS_zho.md)。 doctor 还有 `compare_window`（两个时期的对比能否用它要求并保留的历史回溯两个窗口）和 `etag`（本机运行的监视器中条件读取以 304 应答的比例，以及 GitHub 的响应是否不带 ETag 返回）。
@@ -119,6 +123,7 @@ python bin/monitor_cli.py identity plan
 ```
 python bin/monitor_cli.py actions proposals
 python bin/monitor_cli.py runner-hook started
+python bin/monitor_cli.py runner-hook started --account ID
 ```
 
 [COLLABORATION_zho.md](COLLABORATION_zho.md)

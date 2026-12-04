@@ -130,7 +130,12 @@ def _b64(raw):
 
 def sign_context(key, context, account, now=None):
     """The value of the header CONTEXT_HEADER for one request: the user, the role and the accounts of a session, for `account`, with the time, signed with `key` (HMAC-SHA256). Never a password or a token."""
-    body = _b64(json.dumps({"u": context["user"], "r": context["role"], "c": context.get("accounts"), "a": account, "t": int(time.time() if now is None else now)}, separators=(",", ":")).encode("utf-8"))
+    claims = {"u": context["user"], "r": context["role"], "c": context.get("accounts"), "a": account, "t": int(time.time() if now is None else now)}
+    from github_actions_monitor.app import toolconfig
+    from github_actions_monitor.security import viewer_privacy
+    if context.get("hide") is True or (context["role"] == viewer_privacy.ROLE and viewer_privacy.enabled(toolconfig.raw_config())):      # the team says this viewer does not see the private repositories (auth.hide_private_from_viewers): the monitor of the account is told, signed
+        claims["h"] = 1
+    body = _b64(json.dumps(claims, separators=(",", ":")).encode("utf-8"))
     return body + "." + _b64(hmac.new(key.encode("utf-8"), body.encode("ascii"), hashlib.sha256).digest())
 
 
@@ -153,7 +158,10 @@ def read_context(key, value, account, now=None):
     accounts_of = data.get("c")
     if data.get("a") != account or not isinstance(who, str) or role not in auth.RANK or not -5 <= now - moment <= CONTEXT_WINDOW or not (accounts_of is None or isinstance(accounts_of, list)):
         return None
-    return {"user": who, "role": role, "accounts": accounts_of, "csrf": ""}
+    context = {"user": who, "role": role, "accounts": accounts_of, "csrf": ""}
+    if data.get("h") == 1:
+        context["hide"] = True
+    return context
 
 
 def revalidate(handler, config, path="/"):
@@ -301,7 +309,8 @@ def _me(handler, config, cfg):
 
 
 def _endpoint(handler, config, cfg, method, path):
-    if not localguard.local_request_ok(handler.headers, handler.server.server_address[1]):
+    door = bool(getattr(handler, "local_door", False) is True or getattr(handler, "door", False) is True)      # the second local port is plain HTTP and has its own names
+    if not localguard.local_request_ok(handler.headers, handler.server.server_address[1], door=door):
         return fail(handler, "forbidden", 403)      # one check, before any answer: a page on another name learns nothing, not even that a monitor is here
     if path == "/login":
         if method != "GET":
@@ -364,10 +373,10 @@ def _endpoint(handler, config, cfg, method, path):
         return False
     if path == "/api/auth/password":
         token, _ = presented_token(handler.headers, cfg)
-        code = auth.change_own_password(storage, context["user"], body.get("current"), body.get("new"), cfg, keep_token=token)
+        code = auth.change_own_password(storage, context["user"], body.get("current"), body.get("new"), cfg, keep_token=token, local=at_this_computer(handler))
         auth.audit(cfg, "password", context["user"], context["role"], address, path, "ok" if not code else "denied", code)
         if code:
-            return fail(handler, code, 400 if code != "invalid_credentials" else 403)
+            return fail(handler, code, {"invalid_credentials": 403, "locked": 429}.get(code, 400))
         _send(handler, {"ok": True})
         return False
     if path.startswith("/api/auth/me/notify"):
@@ -515,7 +524,7 @@ def login_page(config=None):
     root_attr = ' data-theme="%s"%s' % (chosen, ' data-studio="1"' if studio else "") if chosen != "auto" else ""
     theme_css = screens.theme_css() + "\n:root[data-studio]{--fg:var(--text);--card:var(--panel)}" if studio else ""
     t = i18n.t
-    texts = {k: t("auth." + k) for k in ("title", "user", "password", "sign_in", "bootstrap_note", "create_admin", "wrong", "locked", "failed", "rate")}
+    texts = {k: t("auth." + k) for k in ("title", "user", "password", "sign_in", "bootstrap_note", "create_admin", "wrong", "locked", "failed", "rate", "pw_show", "pw_hide")}
     from html import escape
     e = {k: escape(v, quote=True) for k, v in texts.items()}
     texts_json = json.dumps(texts).replace("</", "<\\/")
@@ -531,17 +540,19 @@ def login_page(config=None):
 body{{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif}}
 form{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;width:min(340px,86vw);display:grid;gap:12px}}
 h1{{font-size:18px;margin:0}}label{{display:grid;gap:4px;font-size:14px}}
+.pw{{display:flex;gap:6px}}.pw input{{flex:1;min-width:0}}#eye{{padding:9px;min-width:42px;background:transparent;border:1px solid var(--line);color:inherit}}
 input{{padding:9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit;font:inherit}}
 button{{padding:10px;border:0;border-radius:6px;background:var(--acc);color:var(--on,#fff);font:inherit;cursor:pointer}}
 #msg{{min-height:1.2em;font-size:14px;color:var(--bad)}}#note{{font-size:13px;opacity:.8}}
 </style></head><body>
 <form id="f" autocomplete="on"><h1>{e['title']}</h1><div id="note" hidden>{e['bootstrap_note']}</div>
 <label>{e['user']}<input id="u" name="username" autocomplete="username" required maxlength="40"></label>
-<label>{e['password']}<input id="p" name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+<label>{e['password']}<span class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required maxlength="200"><button id="eye" type="button" aria-pressed="false" aria-label="{e['pw_show']}" title="{e['pw_show']}">&#128065;</button></span></label>
 <div id="msg" role="alert"></div><button id="b" type="submit">{e['sign_in']}</button></form>
 <script>
 const T={texts_json};
 const f=document.getElementById('f'),m=document.getElementById('msg');let boot=false;
+const eye=document.getElementById('eye');eye.onclick=()=>{{const p=document.getElementById('p'),on=p.type==='password';p.type=on?'text':'password';const l=on?T.pw_hide:T.pw_show;eye.setAttribute('aria-label',l);eye.title=l;eye.setAttribute('aria-pressed',on?'true':'false');eye.innerHTML=on?'&#128584;':'&#128065;'}};
 fetch('/api/auth/me',{{credentials:'same-origin'}}).then(r=>r.json()).then(s=>{{if(s.authenticated){{location.href='/';return}}
  boot=!!s.bootstrap;if(boot){{document.getElementById('note').hidden=false;document.getElementById('b').textContent=T.create_admin;document.getElementById('p').autocomplete='new-password'}}}}).catch(()=>{{}});
 f.addEventListener('submit',async ev=>{{ev.preventDefault();m.textContent='';

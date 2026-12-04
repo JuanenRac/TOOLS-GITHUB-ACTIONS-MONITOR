@@ -15,3 +15,4 @@ o un file privato tramite la pagina o l'endpoint delle metriche, o un'iniezione 
 - Per impostazione predefinita il monitor non conserva né mostra token; chiama il tuo client `gh` autenticato. Il token opzionale conservato dal monitor vive nell'archivio sicuro del sistema e non viene mai scritto in un'impostazione, un log o una risposta.
 - Tutto ciò che scrive su GitHub o esegue un programma è spento di default, ogni azione è confermata a parte con un token monouso, e l'assistente IA non può avviarne nessuna.
 - La pagina di configurazione scrive solo un elenco fisso di chiavi, validate, dopo aver salvato una copia di riserva.
+- L'aggiornatore non installa nulla senza firma, a meno che non lo si chieda con `--allow-unsigned`, e una copia non cifrata non contiene gli hash delle password degli utenti.

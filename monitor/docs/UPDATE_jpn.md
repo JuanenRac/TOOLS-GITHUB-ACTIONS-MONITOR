@@ -32,9 +32,9 @@
 
 **2.1.x からの場合：** 手元のアップデーターはまだ署名を確認しません。今回の更新を確認させるには、移行先リリースの `monitor_updater.py` をダウンロードし、`py -3 -I monitor_updater.py apply --dir <インストール先>` を実行してください。
 
-リリースには zip のほかに `monitor_updater.py`、2 種類の部品表（CycloneDX の `github_actions_monitor.cdx.json` と SPDX の `github_actions_monitor.spdx.json`）、各ファイルの署名、そして GitHub によるビルドの証明（アテステーション）があり、`gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR` で確認できます。署名は鍵の保持者を、アテステーションはファイルをビルドしたワークフローを証明します。両者は別々の確認です。
+リリースには zip のほかに `monitor_updater.py`、2 種類の部品表（CycloneDX の `github_actions_monitor.cdx.json` と SPDX の `github_actions_monitor.spdx.json`）、各ファイルの署名、そして GitHub によるビルドの証明（アテステーション）があり、`gh attestation verify github_actions_monitor.zip --repo JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR --signer-workflow JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml --source-ref refs/heads/main` で確認できます。署名は鍵の保持者を、アテステーションはファイルをビルドしたワークフローを証明します。両者は別々の確認です。
 
-**鍵のローテーション。** 新しい鍵は、重複期間中に新旧両方を持つリリースで配布されます。信頼しなくなった鍵は後のリリースで削除（または失効扱い）します。cosign バンドル（`github_actions_monitor.zip.cosign.bundle`）はワークフローの鍵なし署名の記録で、`cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` で確認します。
+**鍵のローテーション。** 新しい鍵は、重複期間中に新旧両方を持つリリースで配布されます。信頼しなくなった鍵は後のリリースで削除（または失効扱い）します。単体の `monitor_updater.py` も鍵を終了できます。表 `RELEASE_KEY_LIMITS` には、公開鍵ごとに `expires` の日付（その日全体が有効）または `revoked` を、その鍵を退役させるリリースが書き込みます。表にない鍵は決して終了せず、テストがこの表を製品のキーリングと同一に保ちます。cosign バンドル（`github_actions_monitor.zip.cosign.bundle`）はワークフローの鍵なし署名の記録で、`cosign verify-blob --bundle github_actions_monitor.zip.cosign.bundle --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/.github/workflows/release-build.yml@refs/heads/main github_actions_monitor.zip` で確認します。
 
 ## 新しいバージョンの通知とコマンド
 
@@ -86,9 +86,11 @@
 | `--adopt-new-defaults` | 旧既定値のままの項目も新既定値へ移す |
 | `--start` | その後モニターを起動して確認する |
 | `--handover` | このプロセスを起動したモニターが自動的に停止します。それを待ち、適用し、再起動します (起動に失敗すると以前のバージョンに戻ります) |
+| `--systemd-unit` | モニターを実行する systemd のユーザーサービス (`systemctl --user`)。適用前に停止し、適用後に開始します (モニターを直接起動する代わり)。sudo は使いません。システムサービスには触れません |
 | `--status-file` | 進行状況をこの JSON ファイルに書き出します (「更新」メニューが読みます) |
 | `--edition` | complete か lite（判別できないとき） |
 | `--allow-downgrade` | 低いバージョンを許可する |
+| `--allow-unsigned` | 署名のない zip をインストールする（2.2.0 より前のバージョンのみ。指定しない限り署名のないものはインストールされません） |
 | `--allow-container` | コンテナー内でもあえて実行する（イメージは置き換えられない） |
 | `--no-gh` | `gh` プログラムを使わず公開 API のみ使う |
 | `--backups` | コピーのフォルダー（既定：インストール内の update_backups） |
