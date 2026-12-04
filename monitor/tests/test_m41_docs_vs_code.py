@@ -106,6 +106,7 @@ class TheGuidesAreWellFormed(unittest.TestCase):
             found += [f"{where}: {plain[max(0, m.start() - 20):m.end() + 20]}" for m in pronoun.finditer(plain)]
         self.assertEqual(found, [])
 
+    @unittest.skipUnless((HERE.parent / ".github" / "workflows").is_dir(), "the README of the repository does not travel in the zip of a release")
     def test_the_list_of_guides_of_the_readme_is_the_same_in_every_language(self):
         def linked(path):
             text = path.read_text(encoding="utf-8")

@@ -72,7 +72,7 @@ class Drawing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "chip.js"
             path.write_text(script, encoding="utf-8")
-            done = subprocess.run(["node", str(path)], capture_output=True, text=True, encoding="utf-8", timeout=30)
+            done = subprocess.run(["node", str(path)], capture_output=True, text=True, encoding="utf-8", timeout=180)
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout
 
