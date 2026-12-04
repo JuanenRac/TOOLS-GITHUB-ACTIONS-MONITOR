@@ -15,3 +15,4 @@ Só é suportada a última versão publicada. As correções de segurança saem 
 - Por defeito o monitor não guarda nem mostra tokens; chama o seu próprio cliente `gh` autenticado. O token opcional guardado pelo monitor vive no cofre seguro do sistema e nunca é escrito numa definição, num registo nem numa resposta.
 - Tudo o que escreve no GitHub ou executa um programa está desligado por defeito, cada ação é confirmada à parte com um token de uso único, e o assistente de IA não pode iniciar nenhuma.
 - A página de configuração só escreve uma lista fixa de chaves, validadas, depois de guardar uma cópia de segurança.
+- O atualizador não instala nada sem assinatura, salvo se lho pedir com `--allow-unsigned`, e uma cópia não cifrada não leva os hashes das palavras-passe dos utilizadores.

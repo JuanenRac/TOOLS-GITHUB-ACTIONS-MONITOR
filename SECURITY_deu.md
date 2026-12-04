@@ -15,3 +15,4 @@ Unterstützt wird nur die neueste veröffentlichte Version. Sicherheitskorrektur
 - Standardmäßig speichert oder zeigt der Monitor keine Tokens; er ruft Ihren eigenen angemeldeten `gh`-Client auf. Das optionale, vom Monitor gespeicherte Token liegt im sicheren Speicher des Systems und wird nie in eine Einstellung, ein Log oder eine Antwort geschrieben.
 - Alles, was auf GitHub schreibt oder ein Programm startet, ist standardmäßig aus, jede Aktion wird einzeln mit einem Einmal-Token bestätigt, und der KI-Assistent kann keine davon starten.
 - Die Konfigurationsseite schreibt nur eine feste Liste von Schlüsseln, geprüft, nachdem eine Sicherungskopie gespeichert wurde.
+- Der Aktualisierer installiert nichts Unsigniertes, außer Sie verlangen es mit `--allow-unsigned`, und eine unverschlüsselte Kopie enthält keine Passwort-Hashes der Benutzer.

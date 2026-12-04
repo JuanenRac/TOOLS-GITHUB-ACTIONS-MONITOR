@@ -15,3 +15,4 @@ Seule la dernière version publiée est prise en charge. Les correctifs de sécu
 - Par défaut le moniteur ne stocke ni n'affiche de jetons ; il appelle votre propre client `gh` authentifié. Le jeton optionnel conservé par le moniteur vit dans le coffre sécurisé du système et n'est jamais écrit dans un réglage, un journal ni une réponse.
 - Tout ce qui écrit sur GitHub ou lance un programme est désactivé par défaut, chaque action est confirmée séparément avec un jeton à usage unique, et l'assistant IA ne peut en lancer aucune.
 - La page de configuration n'écrit qu'une liste fixe de clés, validées, après avoir enregistré une copie de sauvegarde.
+- Le programme de mise à jour n'installe rien sans signature sauf si vous le demandez avec `--allow-unsigned`, et une copie non chiffrée ne contient pas les empreintes des mots de passe des utilisateurs.
