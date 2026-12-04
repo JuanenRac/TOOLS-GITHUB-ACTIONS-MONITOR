@@ -294,7 +294,8 @@ class InTheApp(unittest.TestCase):
     def test_asking_again_by_hand_works_even_when_the_schedule_is_off(self):
         calls = []
         config = {"webhook": {"redeliver": {"enabled": False, "hooks": ["repo:o/r#5"]}}}
-        run = lambda args: (calls.append(args) or (0, json.dumps([hook_item(1, "00000000-0000-0000-0000-000000000009", 502)]), "")) if "-X" not in args else (calls.append(args) or (0, "", ""))      # noqa: E731
+        an_hour_ago = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600))      # this path reads the real clock, so the delivery is dated from it
+        run = lambda args: (calls.append(args) or (0, json.dumps([hook_item(1, "00000000-0000-0000-0000-000000000009", 502, an_hour_ago)]), "")) if "-X" not in args else (calls.append(args) or (0, "", ""))      # noqa: E731
         with mock.patch.object(am, "run_gh", lambda args, timeout=40: run(args)):
             answer = am.webhook_redeliver_now(config)
         self.assertEqual(answer["asked"], 1)
