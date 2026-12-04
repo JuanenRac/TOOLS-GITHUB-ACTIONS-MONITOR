@@ -181,8 +181,18 @@ class SecondLook(unittest.TestCase):
         self.assertEqual((summary["low"], summary["low_count"], summary["waiting_count"]), (["R"], 1, 0))
 
 
+def no_aging(case):
+    """The runs of these cases have fixed dates and say nothing about age: aging (ci.red_age_days, ci.inactive_days) is off whatever an earlier test of the same process configured."""
+    patcher = mock.patch.dict(redrule.POLICY, {"red_age_days": 0, "inactive_days": 0})
+    patcher.start()
+    case.addCleanup(patcher.stop)
+
+
 class A2Together(unittest.TestCase):
     FILES = ["ci.yml", "a.yml", "b.yml", "c.yml", "d.yml"]
+
+    def setUp(self):
+        no_aging(self)
 
     def sentinel(self, tmp, listing, **cfg):
         calls = []
@@ -258,6 +268,9 @@ class A2Together(unittest.TestCase):
 
 
 class RedRuleStillWorks(unittest.TestCase):
+    def setUp(self):
+        no_aging(self)
+
     def test_a_run_marked_probe_counts_like_any_other_run_of_the_branch(self):
         merged, _ = sampling.merge_probe([], [dict(r, conclusion="failure") for r in runs(1)])
         rows, _approx = redrule.red_workflows({"R": merged}, {"R": "main"})
