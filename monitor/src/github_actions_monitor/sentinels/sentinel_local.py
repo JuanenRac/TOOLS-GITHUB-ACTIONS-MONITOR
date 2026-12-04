@@ -213,9 +213,9 @@ def seen_workflows(memory, repos, runs_by_repo, now_ts):
     return len(memory)
 
 
-def red_workflows(runs_by_repo, default_branches=None):
+def red_workflows(runs_by_repo, default_branches=None, now=None):
     """A2: the last completed run of each workflow on the default branch; red when it failed. Streak = consecutive reds. The rule lives in redrule.py (the lite edition uses it too)."""
-    return redrule.red_workflows(runs_by_repo, default_branches)[0]
+    return redrule.red_workflows(runs_by_repo, default_branches, now=now)[0]
 
 
 def a2_unchecked(runs_by_repo):
@@ -993,7 +993,7 @@ def compute_snapshot(inp):
     red_input = {r: runs + extra.get(r, []) for r, runs in runs_by_repo.items()}
     if scope.get("reusable_out"):      # ci.reusable_out_of_rankings: the old runs of a workflow that only others call do not make the repository red
         red_input, reusable_out = workflow_scope.drop_all(red_input, workflow_scope.reusable_files(inp.get("scans")))
-    red = red_workflows(red_input, branches)
+    red = red_workflows(red_input, branches, now.timestamp())      # the age of a red (ci.red_age_days) is measured from the time of the picture, not from the clock
     red, disabled_apart = redrule.split_disabled(red, perms)      # a workflow switched off by hand is not red (ci.disabled_apart)
     redrule.mark_stale(red, set(data.get("errors") or ()), now.timestamp())      # ci.stale_result_hours: information only, never red or green by itself
     jobs_known = inp.get("failed_jobs") or {}
@@ -1082,7 +1082,7 @@ def compute_snapshot(inp):
         "a1": {"stuck": stuck, "issues": issues, "congestion": jam, "stuck_minutes": data.get("stuck_minutes"), "ghosts": list(data.get("ghosts") or [])[:200],
                "ghost_days": ((data.get("figures") or {}).get("ghost_days"))},
         "a2": {"red": red, "disabled_by_hand": [{"repo": r["repo"], "workflow": r["workflow"]} for r in disabled_apart][:200], "groups": causes.groups(red), "workflows_checked": sum(1 for r in repos for _ in {workflow_key(x) for x in runs_by_repo.get(r, []) if not redrule.is_dynamic(x)}),
-               "services": redrule.service_rows([x for r in repos for x in runs_by_repo.get(r, [])])[:200],
+               "services": redrule.service_rows([x for r in repos for x in runs_by_repo.get(r, [])], now.timestamp())[:200],
                "unchecked": a2_unchecked(runs_by_repo), "full_sample": a2_full_sample(runs_by_repo, caps),
                "reusable_out": reusable_out[:200], "orphans": workflow_scope.orphans(perms, inp.get("scans"), scope.get("orphans") is True),
                "inconclusive": a2_repos, "inconclusive_workflows": a2_labels(a2_details), "inconclusive_details": a2_details},

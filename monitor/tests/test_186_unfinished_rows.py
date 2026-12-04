@@ -6,14 +6,15 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 import _testenv  # noqa: F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from github_actions_monitor import i18n  # noqa: E402
-from github_actions_monitor.data_pipeline import graphql_checks, report_history  # noqa: E402
+from github_actions_monitor.data_pipeline import graphql_checks, redrule, report_history  # noqa: E402
 from github_actions_monitor.sentinels import sentinel_local as sl  # noqa: E402
 from github_actions_monitor.sentinels import sentinel_panels  # noqa: E402
 
@@ -25,9 +26,9 @@ NODE = {"defaultBranchRef": {"name": "main", "target": {"oid": "abcdef0123456", 
                                                                                                          "workflow": {"name": "Build", "resourcePath": "/o/R/actions/workflows/b.yml"}}}]}}}}
 
 
-def snapshot(runs, rate):
+def snapshot(runs, rate, now=NOW):
     info = {"R": {"branch": "main", "pushed": "2026-11-04T10:00:00Z", "release": None, "vuln_total": 0, "vuln_sev": {}, "prs": [], "rulesets": [], "label_dependencies": True, "files": {}}}
-    return sl.compute_snapshot({"now": NOW, "today": "2026-11-04", "cfg": sl.DEFAULTS, "repos": ["R"], "eco": {"R": "armor"}, "repo_info": info, "alerts": {"R": {"at": 1, "codeql": [], "secret": 0}},
+    return sl.compute_snapshot({"now": now, "today": "2026-11-04", "cfg": sl.DEFAULTS, "repos": ["R"], "eco": {"R": "armor"}, "repo_info": info, "alerts": {"R": {"at": 1, "codeql": [], "secret": 0}},
                                 "perms": {}, "runs": {"R": runs}, "data": {"active": [], "issues": [], "rate": rate, "rate_sources": {}}, "history": {"days": {}}, "unreleased": {}, "targets": {},
                                 "errors": {}, "loading": "", "audits": None})
 
@@ -47,7 +48,10 @@ class RowsWithoutADuration(unittest.TestCase):
 
     def test_the_snapshot_the_panels_and_the_daily_report_are_made(self):
         pooled = {"remaining": 14000, "limit": 15600, "reset": "2026-11-04T13:00:00Z"}      # two sources added up
-        snap = snapshot(self.runs, pooled)
+        # the aging of a red is on, as in a real configuration: its age counts from the time of the picture, so this test says the same on any day it runs
+        with mock.patch.dict(redrule.POLICY, {"red_age_days": 30, "inactive_days": 90}):
+            snap = snapshot(self.runs, pooled)
+            self.assertEqual(snapshot(self.runs, pooled, NOW + timedelta(days=31))["totals"]["red"], 0)
         self.assertEqual(snap["totals"]["red"], 1)
         panels = sentinel_panels.panels(snap, lambda key, **values: i18n.tl("en", key, **values), analytics=None, collab=None, owner="o")
         self.assertTrue(panels)
