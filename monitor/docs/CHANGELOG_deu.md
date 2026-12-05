@@ -9,6 +9,32 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Sicherheit
+
+- **Wer unter Windows den Workflow-Linter von 2.2.3 nutzt, sollte aktualisieren:** mit `--init` oder `--select actionlint|zizmor|shellcheck` konnte ein Programm dieses Namens im geprüften Ordner mit Ihren Zugangsdaten ausgeführt werden. Programme kommen jetzt nur aus dem PATH, bekommen keine Zugangsdaten und ignorieren die Konfiguration des Repositorys.
+- Der Linter startet keine Programme mehr, die die lokale git-Konfiguration eines Ordners nennt (`--changed-from`), folgt keinem Link aus dem Ordner und lehnt reguläre Ausdrücke ab, die ihn blockieren könnten.
+- **Eine Sicherung enthält nie die gekoppelten Telefone** (ein Wiederherstellen kann ein entzogenes Telefon nicht zurückbringen; danach neu koppeln).
+- **Ein Besucher hinter einem angegebenen Proxy kann nicht alle Verbindungen belegen** (`listen.visitor_connections`, 64; 0 = aus), und für diesen Rechner bleiben Plätze frei.
+- **Der Schutz vor Betrachtern hält:** Ein vorübergehender Fehler der Liste vergisst nicht mehr, welche Repositories privat sind; ein verborgenes antwortet wie ein nicht vorhandenes; die Aliasse haben je Installation einen Schlüssel.
+- **Das signierte Aktionsprotokoll bemerkt ein abgeschnittenes Ende**, auch wenn der Anker entfernt oder durch einen älteren ersetzt wurde.
+- **Eine Einstellung kann nicht die Anmeldung eines anderen Programms** als ihr Token benennen; ohne TLS geht ein Token nur an eine als privat geschriebene Adresse; ein Benutzer mit Punkt in einer Adresse wird geschwärzt.
+- **Teamwork-Lesezugriffe warten, bis die Repository-Liste bekannt ist**; wer eine KI-Aktion anfragt, zählt nur als eine der zwei Personen, wenn die Rolle freigeben darf; die Ausgangsrichtlinie prüft auch private Adressen.
+
+### Behoben
+
+- **Nicht Gelesenes ist nie sauber:** fehlgeschlagene Lesevorgänge und nicht ausgeführte Regeln ergeben jetzt `unknown` und Exitcode 2.
+- `injection` erkennt mehr Text von Außenstehenden (Branch-Namen, Commit-Autoren und -Nachrichten, Review-Kommentare) und markiert die sichere `env:`-Form nicht mehr; `pr_target` erkennt mehr Wege, den Code eines Pull Requests zu holen.
+- Die Sperrdatei meldet ein verschobenes Tag; einem für das Token unsichtbaren Repository wird keine fehlende Action mehr nachgesagt; Registry-Abfragen folgen keiner Weiterleitung zu einem anderen Host und haben eine Frist.
+- Große Workflow-Dateien mit den Gültigkeitsregeln und das Panel der Roadmap-Definitionen brauchen nicht mehr Sekunden oder hängen.
+- **Nie Gelesenes ist nicht grün:** Die Wächter Security, Collab, Delivery und Supply bleiben `degraded` und `unknown`, bis jedes Repository angesehen wurde.
+- **Eine volle Lauf-Liste bleibt nach einem Webhook-Ereignis voll**, damit das Feld der roten Workflows nicht grün wird, ohne alles gesehen zu haben.
+- **Ein seit Stunden wartender Lauf wird nicht von einer vollen Warteschlange verdeckt** (`ci.stuck.congestion_max_minutes`, 120; 0 = ohne Grenze).
+- **Ein Konfigurationsblock vom falschen Typ verhindert den Start nicht mehr:** Er erhält seinen Standard und wird beim Start, in den Fehlern und von doctor genannt, der nun auch Werte außerhalb des Bereichs meldet.
+- **Ein einziger Satz Grundwerte:** Ohne diese Schlüssel gilt dasselbe wie im Beispiel (120 s, 1200 s, 10 Läufe, 8 Arbeiter, mindestens 1500 Anfragen).
+- **Eine fehlgeschlagene Zusicherung gilt nie als vorübergehend**, nur weil ihr Text "HTTP 500" oder "timed out" enthält.
+- Die Live-Verfolgung hält ihr Stundenlimit ein und behält nur das Ende eines Protokolls; der Aktualisierer verwirft während einer Operation keine Kopie; mit mehreren Konten bleibt die Skriptrichtlinie erhalten und Freigaben gehen auch bei ausgeschaltetem Teammodus.
+- Kleinere Korrekturen: Größengrenze des Lese-Cache, Läufe mit mehr als hundert Jobs, beschädigte Download-Zahlen, mehr als 300 Releases, zwei Gruppen mit derselben Adresse, `www`-Adressen in kopierten Berichten, Zeitpunkt der letzten Lesung einer Sicherheitsmeldung.
+
 ## [2.2.3]
 
 ### Hinzugefügt

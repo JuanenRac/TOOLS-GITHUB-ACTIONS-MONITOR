@@ -9,6 +9,32 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Sécurité
+
+- **Les utilisateurs Windows du linter de workflows 2.2.3 doivent mettre à jour :** avec `--init` ou `--select actionlint|zizmor|shellcheck`, un programme portant l'un de ces noms placé dans le dossier analysé pouvait être exécuté avec vos identifiants. Les programmes viennent désormais uniquement du PATH, ne reçoivent aucun identifiant et ignorent la configuration du dépôt.
+- Le linter ne lance plus les programmes nommés par la configuration git locale d'un dossier (`--changed-from`), ne suit aucun lien hors du dossier et refuse les expressions régulières capables de le bloquer.
+- **Une sauvegarde ne contient jamais les téléphones appairés** (une restauration ne peut pas ramener un téléphone révoqué ; appairez de nouveau ensuite).
+- **Un visiteur derrière un proxy déclaré ne peut pas prendre toutes les connexions** (`listen.visitor_connections`, 64 ; 0 = désactivé), et des places restent pour cet ordinateur.
+- **La confidentialité envers les lecteurs tient :** un échec passager de la liste n'oublie plus quels dépôts sont privés ; un dépôt caché répond comme un dépôt inexistant ; les alias ont une clé propre à l'installation.
+- **Le journal signé des actions remarque une fin coupée**, même si l'ancre a été supprimée ou remplacée par une plus ancienne.
+- **Un réglage ne peut pas désigner la connexion d'un autre programme** comme jeton ; sans TLS un jeton ne part que vers une adresse écrite comme privée ; un utilisateur avec un point dans une adresse est masqué.
+- **Les lectures de travail d'équipe attendent la liste des dépôts** ; la personne qui demande une action de l'IA ne compte comme l'une des deux que si son rôle peut approuver ; la politique de sortie juge aussi les adresses privées.
+
+### Corrigé
+
+- **Ce qui n'a pas été lu n'est jamais propre :** les lectures échouées et les règles non exécutées donnent désormais `unknown` et le code de sortie 2.
+- `injection` voit davantage de textes écrits par des tiers (noms de branche, auteurs et messages de commit, commentaires de revue) et ne signale plus la forme sûre avec `env:` ; `pr_target` voit davantage de façons de récupérer le code d'une pull request.
+- Le fichier de verrouillage signale une étiquette déplacée ; on ne dit plus qu'un dépôt invisible pour le jeton n'a pas d'action ; les lectures de registres ne suivent aucune redirection vers un autre hôte et ont un délai.
+- Les gros workflows avec les règles de validité et le panneau des définitions de roadmap ne prennent plus des secondes et ne bloquent plus.
+- **Ce qui n'a jamais été lu n'est pas vert :** les sentinelles Security, Collab, Delivery et Supply restent `degraded` et `unknown` tant que chaque dépôt n'a pas été examiné.
+- **Une liste d'exécutions pleine le reste après un événement webhook**, pour que le panneau des workflows rouges ne passe pas au vert sans avoir tout vu.
+- **Une exécution en attente depuis des heures n'est pas masquée par une file saturée** (`ci.stuck.congestion_max_minutes`, 120 ; 0 = sans limite).
+- **Un bloc de configuration du mauvais type n'empêche plus le démarrage :** il prend sa valeur par défaut et est nommé au démarrage, dans les échecs et par doctor, qui signale aussi les valeurs hors limites.
+- **Un seul jeu de valeurs de base :** sans ces clés, le comportement est celui de l'exemple (120 s, 1200 s, 10 exécutions, 8 travailleurs, un plancher de 1500 requêtes).
+- **Une assertion en échec n'est jamais classée passagère** parce que son texte dit « HTTP 500 » ou « timed out ».
+- Le suivi en direct respecte son plafond horaire et ne garde que la fin d'un journal ; l'outil de mise à jour n'écarte aucune copie pendant une opération ; avec plusieurs comptes la politique de scripts est conservée et l'approbation fonctionne mode équipe désactivé.
+- Petites corrections : limite de taille du cache, exécutions de plus de cent tâches, chiffres de téléchargement abîmés, plus de 300 releases, deux groupes à la même adresse, adresses `www` dans les rapports copiés, heure de la dernière lecture d'une alerte de sécurité.
+
 ## [2.2.3]
 
 ### Ajouté

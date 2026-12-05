@@ -5545,6 +5545,7 @@
  "lint.help_make_lock": "imprime el fichero de bloqueo (.github/workflows.lock.json) de los workflows de RUTA: el commit de cada acción sale de su referencia, de los registros dados con --log o, con --resolve, de GitHub",
  "lint.help_resolve": "con --make-lock, pregunta a GitHub el commit y el número de repositorio de las referencias que nada más resuelve (dentro del tope de llamadas; nunca en un equipo aislado)",
  "lint.online_summary": "Reglas que preguntan a GitHub: {calls} llamadas hechas, {unread} respuestas sin leer.",
+ "lint.rules_not_run": "Reglas encendidas que no se han ejecutado (modo aislado, o sin --use-settings o --check-actions): {rules}. El resultado no es limpio.",
  "lint.immutable_accepted": "{n} referencia(s) a una etiqueta se aceptaron como fijadas porque su versión es inmutable.",
  "lint.lock_airgapped": "Este equipo está aislado de la red: no se usó --resolve.",
  "lint.lock_not_locked": "{n} referencia(s) no se pudieron bloquear (falta el commit), por ejemplo {first}: da un registro con --log o usa --resolve.",

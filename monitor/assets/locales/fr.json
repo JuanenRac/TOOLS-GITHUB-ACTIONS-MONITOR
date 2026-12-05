@@ -5545,6 +5545,7 @@
  "lint.help_make_lock": "affiche le fichier de verrouillage (.github/workflows.lock.json) des workflows sous CHEMIN : le commit de chaque action vient de sa référence, des journaux donnés avec --log ou, avec --resolve, de GitHub",
  "lint.help_resolve": "avec --make-lock, demande à GitHub le commit et le numéro de dépôt des références que rien d'autre ne résout (dans la limite d'appels ; jamais sur un ordinateur isolé)",
  "lint.online_summary": "Règles qui interrogent GitHub : {calls} appels, {unread} réponses non lues.",
+ "lint.rules_not_run": "Règles activées qui ne se sont pas exécutées (mode isolé, ou sans --use-settings ni --check-actions) : {rules}. Le résultat n'est pas propre.",
  "lint.immutable_accepted": "{n} référence(s) à une étiquette acceptée(s) comme fixée(s) car leur version est immuable.",
  "lint.lock_airgapped": "Cet ordinateur est isolé du réseau : --resolve n'a pas été utilisé.",
  "lint.lock_not_locked": "{n} référence(s) n'ont pas pu être verrouillées (commit manquant), par exemple {first} : donnez un journal avec --log ou utilisez --resolve.",

@@ -8,6 +8,8 @@ import base64
 import datetime
 import re
 
+from github_actions_monitor.integrations import remote_workflows
+
 RULES = ("advisory_action", "composite_action", "fresh_action", "missing_action")
 
 MAX_CALLS, COOLDOWN_DAYS, MAX_DEPTH = 40, 14, 5
@@ -17,6 +19,13 @@ USES_RE = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)")
 NOTE_RE = re.compile(r"#\s*(?:tag\s*=\s*|pin@)?(v?\d{1,4}(?:\.\d{1,6}){0,3})(?![\w.-])")
 VERSION_RE = re.compile(r"^v?\d{1,4}\.\d{1,6}(?:\.\d{1,6}){0,2}\Z")
 SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
+STATUS_RE = re.compile(r"\bHTTP[ /](?:\d\.\d )?([1-5]\d\d)\b")
+
+
+def is_not_found(error):
+    """True only when GitHub answered 404: the status in the message wins over any "404" or "not found" elsewhere in it."""
+    statuses = STATUS_RE.findall(str(error))
+    return all(s == "404" for s in statuses) if statuses else remote_workflows.reason_of(error) == "not_found"
 
 
 def parse(spec):
@@ -47,7 +56,7 @@ class Online:
             try:
                 self.cache[endpoint] = ("ok", self.read(endpoint))
             except Exception as error:      # noqa: BLE001 - the answer is "not read", never a traceback
-                missing = "404" in str(error) or "Not Found" in str(error)
+                missing = is_not_found(error)
                 self.cache[endpoint] = ("missing" if missing else "unread", None)
                 self.unread += 0 if missing else 1
         return self.cache[endpoint]
@@ -144,7 +153,9 @@ def scan(lines, add, on, online):
                 add("fresh_action", number, spec, kind=str(max(0, age)) + "d", span=match.span(1))
         if "missing_action" in on:
             moved = online.moved_to(owner, repo)
-            if moved:
+            if online.get(f"repos/{owner}/{repo}")[0] == "missing":      # private and not visible to this token, or gone: GitHub answers the same 404
+                add("missing_action", number, spec, kind="not_visible", span=match.span(1))
+            elif moved:
                 add("missing_action", number, spec, kind="moved", span=match.span(1))
             elif not path.endswith((".yml", ".yaml")) and online.action_text(owner, repo, path, ref)[0] == "missing":
                 add("missing_action", number, spec, kind="no_action_file", span=match.span(1))

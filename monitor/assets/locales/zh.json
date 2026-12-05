@@ -5545,6 +5545,7 @@
  "lint.help_make_lock": "输出 PATH 下工作流的锁文件(.github/workflows.lock.json):每个动作的提交来自其引用、用 --log 给出的日志,或在使用 --resolve 时来自 GitHub",
  "lint.help_resolve": "与 --make-lock 一起使用时,向 GitHub 询问其他方式无法解析的引用的提交和仓库编号(受调用上限限制;隔离网络的电脑上从不执行)",
  "lint.online_summary": "向 GitHub 查询的规则:已调用 {calls} 次,未读到 {unread} 个应答。",
+ "lint.rules_not_run": "已启用但未运行的规则（隔离模式，或未使用 --use-settings 或 --check-actions）：{rules}。结果不能视为干净。",
  "lint.immutable_accepted": "有 {n} 个标签引用因其发布不可变而被视为已固定。",
  "lint.lock_airgapped": "此电脑处于隔离网络:未使用 --resolve。",
  "lint.lock_not_locked": "有 {n} 个引用无法锁定(缺少提交),例如 {first}:请用 --log 提供日志,或使用 --resolve。",

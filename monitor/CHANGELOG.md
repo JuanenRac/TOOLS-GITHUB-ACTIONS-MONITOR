@@ -13,6 +13,8 @@ when this file and `tool_version.py` disagree.
 
 ### Security
 
+- **Windows users of the 2.2.3 workflow linter should update:** with `--init` or `--select actionlint|zizmor|shellcheck`, a program with one of those names placed in the folder being checked could be run with your credentials. Programs now come only from PATH, get no credentials and ignore the configuration of the repository.
+- The linter no longer starts programs named by the local git configuration of a folder (`--changed-from`), follows no link out of the folder, and refuses regular expressions that could hang it.
 - **A backup never carries the paired phones** (a restore cannot bring a revoked phone back; pair again after restoring).
 - **One visitor behind a declared proxy cannot take every connection** (`listen.visitor_connections`, 64; 0 = off), and some places are always left for this computer.
 - **Privacy for viewers holds:** a passing failure of the repository listing no longer forgets which repositories are private; a hidden repository is answered like one that does not exist; the aliases are keyed per installation.
@@ -22,6 +24,10 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **What was not read is never clean:** failed reads and rules that could not run now give `unknown` and exit code 2.
+- `injection` sees more text that outsiders write (branch names, commit authors and messages, review comments) and no longer marks the safe `env:` form; `pr_target` sees more ways of taking the code of a pull request.
+- The lockfile reports a moved tag; a repository this token cannot see is not said to lack its action; registry reads follow no redirect to another host and have a deadline.
+- Large workflow files with the validity rules, and the roadmap definitions panel, no longer take seconds or hang.
 - **What was never read is not green:** the Security, Collab, Delivery and Supply sentinels stay `degraded` and `unknown` until every repository was looked at.
 - **A full list of runs stays full after a webhook event**, so the panel of red workflows does not turn green without having seen everything.
 - **A run that has waited for hours is not hidden by a saturated queue** (`ci.stuck.congestion_max_minutes`, 120; 0 = no limit).

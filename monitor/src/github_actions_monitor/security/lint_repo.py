@@ -11,6 +11,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from github_actions_monitor.security import safe_programs
+
 RULES = ("workflow_owners", "package_registry", "package_lifecycle", "package_cooldown", "lockfile_integrity", "versioned_binary", "sts_policy", "self_repository", "dependabot_cooldown", "evil_merge", "workflow_lockfile")
 
 MAX_BYTES = 262144
@@ -150,8 +152,7 @@ def _git(root, *args):
     if not (Path(root) / ".git").exists():
         return None
     try:
-        done = subprocess.run(["git", "-C", str(root), "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", *args], capture_output=True, timeout=60,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        done = safe_programs.git(root, *args)
     except (OSError, subprocess.SubprocessError):
         return None
     return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else None

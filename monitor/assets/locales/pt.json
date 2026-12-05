@@ -5545,6 +5545,7 @@
  "lint.help_make_lock": "imprime o ficheiro de bloqueio (.github/workflows.lock.json) dos workflows em CAMINHO: o commit de cada ação vem da sua referência, dos registos dados com --log ou, com --resolve, do GitHub",
  "lint.help_resolve": "com --make-lock, pergunta ao GitHub o commit e o número do repositório das referências que mais nada resolve (dentro do limite de chamadas; nunca num computador isolado)",
  "lint.online_summary": "Regras que perguntam ao GitHub: {calls} chamadas feitas, {unread} respostas não lidas.",
+ "lint.rules_not_run": "Regras ativadas que não foram executadas (modo isolado, ou sem --use-settings ou --check-actions): {rules}. O resultado não é limpo.",
  "lint.immutable_accepted": "{n} referência(s) a uma etiqueta aceite(s) como fixada(s) porque a versão é imutável.",
  "lint.lock_airgapped": "Este computador está isolado da rede: --resolve não foi usado.",
  "lint.lock_not_locked": "{n} referência(s) não puderam ser bloqueadas (falta o commit), por exemplo {first}: dê um registo com --log ou use --resolve.",

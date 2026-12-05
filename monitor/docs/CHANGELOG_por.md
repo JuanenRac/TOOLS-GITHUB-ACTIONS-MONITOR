@@ -9,6 +9,32 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+### Segurança
+
+- **Quem usa no Windows o linter de workflows da 2.2.3 deve atualizar:** com `--init` ou `--select actionlint|zizmor|shellcheck`, um programa com um desses nomes colocado na pasta analisada podia ser executado com as suas credenciais. Os programas vêm agora apenas do PATH, não recebem credenciais e ignoram a configuração do repositório.
+- O linter já não arranca programas indicados pela configuração git local de uma pasta (`--changed-from`), não segue ligações para fora da pasta e recusa expressões regulares que o podiam bloquear.
+- **Uma cópia de segurança nunca leva os telemóveis emparelhados** (repor não pode devolver o acesso a um telemóvel revogado; volte a emparelhar depois).
+- **Um visitante atrás de um proxy declarado não pode ficar com todas as ligações** (`listen.visitor_connections`, 64; 0 = desligado), e ficam sempre lugares para este computador.
+- **A privacidade perante quem só vê mantém-se:** uma falha passageira da listagem já não esquece quais os repositórios privados; um oculto responde como um inexistente; os pseudónimos têm uma chave por instalação.
+- **O registo assinado de ações deteta um fim cortado**, mesmo que a âncora tenha sido removida ou substituída por uma antiga.
+- **Uma definição não pode indicar o início de sessão de outro programa** como o seu token; sem TLS um token só vai para um endereço escrito como privado; um utilizador com ponto num endereço é ocultado.
+- **As leituras de trabalho em equipa esperam pela lista de repositórios**; quem pede uma ação da IA só conta como uma das duas pessoas se a sua função puder aprovar; a política de saída avalia também os endereços privados.
+
+### Corrigido
+
+- **O que não foi lido nunca é limpo:** as leituras falhadas e as regras que não puderam correr dão agora `unknown` e código de saída 2.
+- `injection` vê mais texto escrito por terceiros (nomes de ramo, autores e mensagens de commit, comentários de revisão) e já não assinala a forma segura com `env:`; `pr_target` vê mais formas de obter o código de um pull request.
+- O ficheiro de bloqueio assinala uma etiqueta movida; de um repositório que o token não vê já não se diz que lhe falta a ação; as leituras de registos não seguem redirecionamentos para outro servidor e têm prazo.
+- Os workflows grandes com as regras de validade e o painel das definições do roadmap já não demoram segundos nem bloqueiam.
+- **O que nunca foi lido não está verde:** as sentinelas Security, Collab, Delivery e Supply ficam `degraded` e `unknown` até todos os repositórios terem sido vistos.
+- **Uma lista de execuções cheia continua cheia após um evento webhook**, para que o painel de fluxos a vermelho não fique verde sem ter visto tudo.
+- **Uma execução à espera há horas não fica escondida por uma fila saturada** (`ci.stuck.congestion_max_minutes`, 120; 0 = sem limite).
+- **Um bloco de configuração do tipo errado já não impede o arranque:** usa a predefinição e é indicado no arranque, nas falhas e pelo doctor, que agora também avisa de valores fora do intervalo.
+- **Um único conjunto de predefinições básicas:** sem essas chaves vale o mesmo que no exemplo (120 s, 1200 s, 10 execuções, 8 trabalhadores, um mínimo de 1500 pedidos).
+- **Uma asserção falhada nunca é classificada como passageira** por o texto dizer "HTTP 500" ou "timed out".
+- O seguimento em direto respeita o limite por hora e guarda só o fim de um registo; o atualizador não descarta cópias durante uma operação; com várias contas mantém-se a política de scripts e é possível aprovar com o modo de equipa desligado.
+- Correções menores: limite de tamanho da cache, execuções com mais de cem trabalhos, números de transferências danificados, mais de 300 releases, dois grupos com o mesmo endereço, endereços `www` em relatórios copiados, hora da última leitura de um alerta de segurança.
+
 ## [2.2.3]
 
 ### Adicionado

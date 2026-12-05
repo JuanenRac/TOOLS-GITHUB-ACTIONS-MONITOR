@@ -5545,6 +5545,7 @@
  "lint.help_make_lock": "PATH 以下のワークフローのロックファイル(.github/workflows.lock.json)を出力します。各アクションのコミットは参照自体、--log で渡したログ、または --resolve 指定時は GitHub から得ます",
  "lint.help_resolve": "--make-lock と併用し、他で解決できない参照のコミットとリポジトリ番号を GitHub に尋ねます(呼び出し上限内。エアギャップ環境では行いません)",
  "lint.online_summary": "GitHub に問い合わせるルール: 呼び出し {calls} 回、読み取れなかった応答 {unread} 件。",
+ "lint.rules_not_run": "有効なのに実行されなかったルール（隔離モード、または --use-settings や --check-actions の指定なし）: {rules}。結果は「問題なし」ではありません。",
  "lint.immutable_accepted": "{n} 件のタグ参照を、リリースがイミュータブルなので固定済みとして受け入れました。",
  "lint.lock_airgapped": "このコンピューターはエアギャップ環境のため、--resolve は使われませんでした。",
  "lint.lock_not_locked": "{n} 件の参照をロックできませんでした(コミットがありません)。例: {first}。--log でログを渡すか --resolve を使ってください。",

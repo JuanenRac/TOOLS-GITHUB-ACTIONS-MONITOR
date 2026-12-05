@@ -11,6 +11,7 @@ with an answer that cannot be read nothing is judged. Read only; standard librar
 import hashlib
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +29,7 @@ ACCEPT = ", ".join(("application/vnd.oci.image.index.v1+json", "application/vnd.
                     "application/vnd.docker.distribution.manifest.v2+json"))
 MAX_BODY = 1 << 20
 TIMEOUT = 10
+DEADLINE = 20      # seconds for a whole read: a registry that drips bytes does not hold the run
 CREDENTIAL_SECONDS = 240
 INDEX_TYPES = ("application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json")
 
@@ -53,14 +55,43 @@ def parse(spec):
     return HOSTS[host], path, tag, digest
 
 
+class _SameHost(urllib.request.HTTPRedirectHandler):
+    """A redirect is followed only to the same host over https: the credential and the verdict never leave it."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        there, here = urllib.parse.urlsplit(newurl), urllib.parse.urlsplit(req.full_url)
+        if there.scheme != "https" or there.netloc.lower() != here.netloc.lower():
+            raise ValueError("redirect refused")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _opener():
+    return urllib.request.build_opener(_SameHost)
+
+
+def _body(answer, deadline):
+    parts, size = [], 0
+    read = getattr(answer, "read1", None) or answer.read
+    while size < MAX_BODY:
+        if time.monotonic() > deadline:
+            raise TimeoutError("the answer took too long")
+        piece = read(min(65536, MAX_BODY - size))
+        if not piece:
+            break
+        parts.append(piece)
+        size += len(piece)
+    return b"".join(parts)
+
+
 def _fetch(url, headers):
     """(status, headers, body) of one https read; raises on a failure of the network. A 4xx answer is returned, not raised."""
     if urllib.parse.urlsplit(url).scheme != "https":
         raise ValueError("only https")
     request = urllib.request.Request(url, headers={"User-Agent": "github-actions-monitor", **headers})
+    deadline = time.monotonic() + DEADLINE
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:      # noqa: S310 - https only, the host comes from a short list
-            return answer.status, {k.lower(): v for k, v in answer.headers.items()}, answer.read(MAX_BODY + 1)[:MAX_BODY]
+        with _opener().open(request, timeout=TIMEOUT) as answer:      # noqa: S310 - https only, the host comes from a short list
+            return answer.status, {k.lower(): v for k, v in answer.headers.items()}, _body(answer, deadline)
     except urllib.error.HTTPError as error:
         return error.code, {k.lower(): v for k, v in error.headers.items()}, b""
 
@@ -127,6 +158,8 @@ class Images:
                     result = ("sha256:" + hashlib.sha256(answer[2]).hexdigest(), document if isinstance(document, dict) else {})
                 except ValueError:
                     result = None
+            if result is None:
+                health.missed += 1      # no budget, no network or an answer that cannot be read: not judged
             if result is not None or answer is not None:
                 self.cache[key] = (health.clock(), result)
             return result
