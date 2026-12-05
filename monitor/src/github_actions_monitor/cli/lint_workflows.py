@@ -1140,7 +1140,7 @@ def main(argv=None):
     if health is not None:
         summary = health.summary()
         _say_maintenance(summary)
-        unread += summary["unread"] + summary["skipped"] + health.missed
+        unread += health.missed      # references and images; `archived_action` only informs and never moves the verdict, it just says what it could not read
     if online is not None:
         unread += online.unread
     if with_reader is not None:

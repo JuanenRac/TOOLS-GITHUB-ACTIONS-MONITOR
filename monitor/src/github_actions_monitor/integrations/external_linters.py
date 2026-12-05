@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from github_actions_monitor.security import lint_attack, lint_model, redactor, safe_programs
+from github_actions_monitor.security import lint_attack, lint_model, private_io, redactor, safe_programs
 
 RULES = ("actionlint", "zizmor", "shellcheck")
 TIMEOUT_S, MAX_FILES, MAX_FINDINGS = 60, 40, 200
@@ -55,7 +55,7 @@ def _read(tool, program, path):
     if tool == "actionlint":
         with tempfile.TemporaryDirectory(prefix="monitor-lint-", ignore_cleanup_errors=True) as own:
             config = os.path.join(own, "actionlint.yaml")
-            Path(config).write_text("{}\n", encoding="utf-8")      # ours, so the `.github/actionlint.yaml` of the repository cannot silence anything
+            private_io.write_private(config, "{}\n")      # ours, so the `.github/actionlint.yaml` of the repository cannot silence anything
             data = _run([program, "-config-file", config, "-format", "{{json .}}", os.path.abspath(path)])
         return None if data is None else [(int(i.get("line") or 1), "%s: %s" % (i.get("kind"), i.get("message"))) for i in data]
     if tool == "zizmor":

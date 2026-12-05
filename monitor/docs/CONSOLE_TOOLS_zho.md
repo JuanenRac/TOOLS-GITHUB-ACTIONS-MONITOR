@@ -171,7 +171,7 @@
 许可证是 GitHub 为该动作仓库显示的许可证;来源是其页面。该表只是已知情况的清单,不是扫描:不在表中的动作并不代表没有问题。
 
 
-**不是你编写的仓库。** `actionlint`、`zizmor` 和 `shellcheck` 只在 PATH 的绝对目录中查找，绝不从当前目录或仓库内运行（Windows 上仅限 `.exe`）；它们拿不到任何令牌或其他凭据，忽略仓库自带的配置文件，并且只能按名称（`--select`）或在设置中启用，`--init` 不会启用它们。git 运行时会关闭本地配置中的程序。指向目录之外的链接不会交给任何组件。重复部分可能匹配同一段文本的表达式（`\s*\s*x`、`.*a.*b`）会被拒绝。`pr_target` 规则还能识别带引号的 `"on":`、`refs/pull/N/merge` 以及对拉取请求执行的 `git fetch`/`gh pr checkout`。读取失败，或已启用但无法运行的规则（隔离模式，或没有 `--check-actions`），会使结论为 `unknown`，退出码为 2。GitHub 不向该令牌显示的引用记为 `not_visible`；锁定文件还会报告 `sha_moved`（标签或分支如今指向另一个提交）和 `ref_gone`。
+**不是你编写的仓库。** `actionlint`、`zizmor` 和 `shellcheck` 只在 PATH 的绝对目录中查找，绝不从当前目录或仓库内运行（Windows 上仅限 `.exe`）；它们拿不到任何令牌或其他凭据，忽略仓库自带的配置文件，并且只能按名称（`--select`）或在设置中启用，`--init` 不会启用它们。git 运行时会关闭本地配置中的程序。指向目录之外的链接不会交给任何组件。重复部分可能匹配同一段文本的表达式（`\s*\s*x`、`.*a.*b`）会被拒绝。`pr_target` 规则还能识别带引号的 `"on":`、`refs/pull/N/merge` 以及对拉取请求执行的 `git fetch`/`gh pr checkout`。读取失败，或已启用但无法运行的规则（隔离模式，或没有 `--check-actions`），会使结论为 `unknown`，退出码为 2（仅作提示的规则 `archived_action` 只说明未能读取的内容）。GitHub 不向该令牌显示的引用记为 `not_visible`；锁定文件还会报告 `sha_moved`（标签或分支如今指向另一个提交）和 `ref_gone`。
 
 ## 工作流锁文件(`workflow_lockfile`)
 

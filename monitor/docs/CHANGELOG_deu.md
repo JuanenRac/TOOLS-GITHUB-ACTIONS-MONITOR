@@ -11,7 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Sicherheit
 
-- **Wer unter Windows den Workflow-Linter von 2.2.3 nutzt, sollte aktualisieren:** mit `--init` oder `--select actionlint|zizmor|shellcheck` konnte ein Programm dieses Namens im geprüften Ordner mit deinen Zugangsdaten ausgeführt werden. Programme kommen jetzt nur aus dem PATH, bekommen keine Zugangsdaten und ignorieren die Konfiguration des Repositorys.
+- **Wer unter Windows den Workflow-Linter von 2.2.3 nutzt, sollte aktualisieren:** mit `--init` oder `--select actionlint|zizmor|shellcheck` konnte ein Programm dieses Namens im geprüften Ordner mit Ihren Zugangsdaten ausgeführt werden. Programme kommen jetzt nur aus dem PATH, bekommen keine Zugangsdaten und ignorieren die Konfiguration des Repositorys.
 - Der Linter startet keine Programme mehr, die die lokale git-Konfiguration eines Ordners nennt (`--changed-from`), folgt keinem Link aus dem Ordner und lehnt reguläre Ausdrücke ab, die ihn blockieren könnten.
 
 ### Behoben
