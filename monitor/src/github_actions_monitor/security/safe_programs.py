@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+CONVERTS = ("diff", "log", "archive", "status")
 NO_CURRENT_FOLDER = "NoDefaultCurrentDirectoryInExePath"      # Windows: do not look for a program in the current folder
 CHILD_VARIABLES = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "PROGRAMDATA", "PROGRAMFILES", "LANG", "LC_ALL", "LC_CTYPE")
 
@@ -69,8 +70,10 @@ def git(root, *args, timeout=60, **extra):
     for key in ("GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS"):
         env.pop(key, None)
     # reading the configuration starts nothing; what the folder itself defines as a program is then emptied
-    listed = _run_git(program, root, ["config", "--null", "--show-scope", "--includes", "--name-only", "--get-regexp", r"^(filter|merge|diff)\."], env, timeout)
-    words = listed.stdout.decode("utf-8", "replace").split("\0")
+    words = []
+    if args and args[0] in CONVERTS:      # only these read file contents through the filters; the others stay one process
+        listed = _run_git(program, root, ["config", "--null", "--show-scope", "--includes", "--name-only", "--get-regexp", r"^(filter|merge|diff)\."], env, timeout)
+        words = listed.stdout.decode("utf-8", "replace").split("\0")
     for scope, key in zip(words[0::2], words[1::2]):
         if scope in ("local", "worktree") and key.rsplit(".", 1)[-1] in ("clean", "smudge", "process", "driver", "textconv", "command", "required"):
             fixed.append((key, "false" if key.endswith(".required") else ""))
