@@ -59,35 +59,38 @@ def _declared(row_id):
     return next((row for row in families.egress() if row.id == row_id), None)
 
 
-def _dynamic_hosts(row_id, config):
-    """The hosts that come from the configuration (the provider of the AI, the endpoint of OTLP, the sinks of the SIEM)."""
+def _dynamic_hosts(row_id, config, every=False):
+    """The hosts that come from the configuration (the provider of the AI, the endpoint of OTLP, the sinks of the SIEM). With `every` the addresses of the local network are kept too: no firewall has to
+    open them, and the policy still has to judge them."""
+    def kept(host):
+        return bool(host) and (every or _is_remote(host))
     part = _declared(row_id)
     if part is not None and part.hosts_from is not None:
-        return sorted({h for h in part.hosts_from(config) if _is_remote(h)})
+        return sorted({h for h in part.hosts_from(config) if kept(h)})
     if row_id == "ai":
         provider = _get(config, "ai.provider")
         base = _get(config, "ai.base_url")
         if base:
-            return [h for h in [_host(base)] if _is_remote(h)]
+            return [h for h in [_host(base)] if kept(h)]
         return {"anthropic": ["api.anthropic.com"], "openai-compatible": ["api.openai.com"], "copilot": ["api.github.com"]}.get(provider, [])
     if row_id == "otlp":
-        return [h for h in [_host(_get(config, "otlp.endpoint"))] if _is_remote(h)]
+        return [h for h in [_host(_get(config, "otlp.endpoint"))] if kept(h)]
     if row_id == "siem":
         sinks = _get(config, "siem.sinks")
-        return sorted({h for s in (sinks if isinstance(sinks, list) else []) if isinstance(s, dict) and s.get("enabled") is True for h in [_host(s.get("url"))] if _is_remote(h)})
+        return sorted({h for s in (sinks if isinstance(sinks, list) else []) if isinstance(s, dict) and s.get("enabled") is True for h in [_host(s.get("url"))] if kept(h)})
     return []
 
 
-def _active(config, rule):
+def _active(config, rule, every=False):
     if rule is None:
         return True
     for key in rule.split("|"):
         value = _get(config, key)
         if key == "ai.provider":
-            if value in ("anthropic", "openai-compatible", "copilot") or (value == "ollama" and _is_remote(_host(_get(config, "ai.base_url")))):
+            if value in ("anthropic", "openai-compatible", "copilot") or (value == "ollama" and (_is_remote(_host(_get(config, "ai.base_url"))) or (every and bool(_host(_get(config, "ai.base_url")))))):
                 return True
         elif key == "siem.sinks":
-            if _dynamic_hosts("siem", config):
+            if _dynamic_hosts("siem", config, every):
                 return True
         elif key == "updates.check":
             if value is not False:
@@ -107,7 +110,9 @@ def table(config):
         part = _declared(row_id)
         on = part.active(config) is True if part is not None and part.active is not None else _active(config, rule)
         active = (not airgapped) and on and bool(found)
-        rows.append({"id": row_id, "hosts": found, "active": active, "setting": rule or "", "airgapped": airgapped})
+        used = part.active(config) is True if part is not None and part.active is not None else _active(config, rule, True)
+        judged = sorted(set(found) | set(_dynamic_hosts(row_id, config, True))) if used and not airgapped else []
+        rows.append({"id": row_id, "hosts": found, "active": active, "setting": rule or "", "airgapped": airgapped, "judged": judged})
     return rows
 
 

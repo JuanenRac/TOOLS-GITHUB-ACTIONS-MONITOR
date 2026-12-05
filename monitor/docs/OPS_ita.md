@@ -16,7 +16,7 @@ Per un monitor che resta acceso per mesi (edizione Completa). Copre il backup co
 | Membro | Cosa contiene |
 |---|---|
 | `dump.jsonl` | ogni account (le sue impostazioni, lo stato delle sentinelle, i piccoli documenti, gli eventi, le analisi, le istantanee del punteggio) e i record globali (utenti e account che possono vedere; mai le sessioni) |
-| `files.json` | le impostazioni della pagina e gli elenchi dell'installazione (`targets.json`, `ecosystems.json`, `profiles.json`, i silenziamenti), ripuliti; anche gli archivi dei moduli opzionali, se esistono (`proposals.json`, `devices.json`) |
+| `files.json` | le impostazioni della pagina e gli elenchi dell'installazione (`targets.json`, `ecosystems.json`, `profiles.json`, i silenziamenti), ripuliti; anche gli archivi dei moduli opzionali, se esistono (`proposals.json`; i telefoni abbinati non vengono mai copiati: abbinali di nuovo dopo un ripristino) |
 | `manifest.json` | il formato, la versione del prodotto, lo schema, i conteggi e la dimensione e lo SHA-256 di ogni membro |
 
 **Cosa non viaggia mai:** token e chiavi di GitHub o di una App, password, il valore di qualunque variabile `*_env` (solo il suo nome), il segreto del webhook, le chiavi dei provider di IA, le sessioni e il contenuto dell'archivio dei segreti. Le impostazioni passano da una lista bianca (le stesse chiavi che la pagina delle Impostazioni può mostrare) e poi da una pulizia che scarta ogni chiave che sembra un segreto e ogni testo che sembra un token o una chiave privata. Con `ops.backup.include_config` spento, impostazioni ed elenchi restano del tutto fuori. Un ripristino non riporta alcuna credenziale: rimetti a posto l'accesso a GitHub (lo dice la sua lista di cose da fare).

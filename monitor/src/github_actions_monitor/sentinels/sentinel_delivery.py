@@ -332,6 +332,13 @@ class SentinelDelivery(sentinel_base.BaseSentinel):
                 out[str(reason)] = out.get(str(reason), 0) + 1
         return out
 
+    def never_read(self):
+        if not self.enabled:
+            return set()
+        repos = self.scope()
+        with self.lock:
+            return set(sentinel_base.never_looked(repos, self.state["per_repo"]))
+
     def get_status(self):
         """The state, with its `lifecycle` (healthy | degraded | paused | error | off): no alerts only means something when it is healthy."""
         status = self._status()
@@ -352,9 +359,13 @@ class SentinelDelivery(sentinel_base.BaseSentinel):
         level = "unknown" if not checked else ("bad" if any(a["level"] in ("critical", "error") for a in alerts) else ("warn" if alerts else "ok"))
         if level == "ok" and checked and readable / checked < MIN_COVERAGE:
             level = "unknown"      # nothing open because most of what was looked at could not be read: not a clean bill of health
+        unseen = len(self.never_read())
+        waiting = bool(unseen and level == "ok")      # nothing open in what was read says nothing of what was not
+        if waiting:
+            level = "unknown"
         return {"enabled": True, "level": level, "loading": "" if checked or not repos else "starting", "errors": [{"section": r, "at": e["at"]} for r, e in sorted(self.errors.items())],
                 "refresh_seconds": self.refresh_seconds, "repos_in_scope": len(repos), "repos_checked": checked, "repos_readable": readable, "last_full_scan": last, "paused": self.paused,
-                "unavailable": self.unavailable(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
+                "unavailable": self.unavailable(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "unchecked_count": unseen, "waiting_unread": waiting, "round_cut": self.round_cut}
 
     def get_metrics(self):
         if not self.enabled:

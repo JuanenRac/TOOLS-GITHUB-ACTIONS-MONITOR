@@ -234,12 +234,16 @@ def record(config, action, user="", role="", account="", target="", result="ok",
                 signed = compliance_checkpoints.enabled(config)
                 if signed:      # a tail that was cut off since the last line stays written in the chain, not only in the anchor that follows
                     expected = _read_anchor(where)
+                    last_written = compliance_checkpoints.read_tail(where)
                     if expected is not None and expected != entry["prev"]:
                         entry["gap_after"] = expected
+                    elif last_written and last_written != entry["prev"] and not compliance_checkpoints.line_is_kept(where, last_written):      # the anchor was removed or replaced with an older one
+                        entry["gap_after"] = last_written
                 entry["hash"] = _digest(entry["prev"], {k: v for k, v in entry.items() if k != "hash"})
                 with private_io.open_append(where) as handle:
                     handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
                 _write_anchor(where, entry["hash"], compliance_checkpoints.anchor_mac(entry["hash"]) if signed else "")
+                compliance_checkpoints.remember_tail(where, entry["hash"] if signed else "")
                 if signed:
                     compliance_checkpoints.after_write(where, entry["hash"], now)
                 _last.update(path=str(where), hash=entry["hash"])

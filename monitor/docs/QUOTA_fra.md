@@ -43,7 +43,7 @@ N'utilisez pas plusieurs comptes ni plusieurs jetons du même utilisateur pour c
 | `cache.etag.enabled` | activé |
 | `modes.auto_low` / `modes.auto_low_enter` / `modes.auto_low_exit` | activé / 1000 / 2500 |
 | `modes.low.*` (`refresh_seconds`, `cold_refresh_seconds`, `runs_per_repo`, `hot_hours`) | 240 / 1800 / 10 / 2 |
-| `min_rate_remaining` | 800 |
+| `min_rate_remaining` | 1500 |
 | `central.source` / `central.max_age_minutes` | off / 120 |
 | `github_app.enabled` / `github_app.app_id` / `github_app.key_path` / `github_app.installation_id` | off / vide / vide / vide |
 

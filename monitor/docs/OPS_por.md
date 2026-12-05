@@ -16,7 +16,7 @@ Para um monitor que fica a funcionar durante meses (edição Completa). Cobre a 
 | Membro | O que contém |
 |---|---|
 | `dump.jsonl` | cada conta (as suas definições, o estado das sentinelas, os pequenos documentos, os eventos, as análises, os instantâneos da pontuação) e os registos globais (utilizadores e as contas que podem ver; nunca as sessões) |
-| `files.json` | as definições da página e as listas da instalação (`targets.json`, `ecosystems.json`, `profiles.json`, os silêncios), limpas; também os armazenamentos dos módulos opcionais, se existirem (`proposals.json`, `devices.json`) |
+| `files.json` | as definições da página e as listas da instalação (`targets.json`, `ecosystems.json`, `profiles.json`, os silêncios), limpas; também os armazenamentos dos módulos opcionais, se existirem (`proposals.json`; os telemóveis emparelhados nunca são copiados: volte a emparelhá-los depois de repor) |
 | `manifest.json` | o formato, a versão do produto, o esquema, as contagens e o tamanho e o SHA-256 de cada membro |
 
 **O que nunca viaja:** tokens e chaves do GitHub ou de uma App, palavras-passe, o valor de qualquer variável `*_env` (só o seu nome), o segredo do webhook, as chaves dos fornecedores de IA, as sessões e o conteúdo do armazém de segredos. As definições passam por uma lista branca (as mesmas chaves que a página de Definições pode mostrar) e depois por uma limpeza que descarta qualquer chave que pareça um segredo e qualquer texto que pareça um token ou uma chave privada. Com `ops.backup.include_config` desligado, as definições e as listas ficam totalmente de fora. Um restauro não traz de volta nenhuma credencial: volte a configurar o acesso ao GitHub (a lista de tarefas diz-o).

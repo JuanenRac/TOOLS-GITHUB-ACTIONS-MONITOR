@@ -403,4 +403,4 @@ def status():
 def violations(config, rows):
     """The destinations that are configured (`ops/egress.table`: rows with "active") and that the policy of `config` does not let through: [(row id, host)]."""
     _strict, policy, allow, ghe = wanted(config)
-    return [(row["id"], host) for row in rows if row["active"] for host in row["hosts"] if not host_allowed(host, policy, allow, ghe)]
+    return [(row["id"], host) for row in rows for host in row.get("judged", row["hosts"] if row["active"] else []) if not host_allowed(host, policy, allow, ghe)]

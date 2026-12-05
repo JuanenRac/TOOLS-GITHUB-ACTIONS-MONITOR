@@ -148,7 +148,7 @@ def send_http(cfg, rows, env=None):
     headers = {"Content-Type": "application/x-ndjson", "User-Agent": "github-actions-monitor"}
     secret = env.get(cfg["token_env"], "") if envguard.NamePattern().match(cfg["token_env"]) else ""
     if secret:
-        if cfg["url"].startswith("http://") and not (cfg["allow_private_targets"] and netguard.only_private(cfg["url"])):
+        if cfg["url"].startswith("http://") and not (cfg["allow_private_targets"] and netguard.literal_private(cfg["url"])):
             raise ValueError("a token is not sent without TLS")
         headers["Authorization"] = "Bearer " + secret
     request = urllib.request.Request(cfg["url"], data=("\n".join(line_of(r) for r in rows) + "\n").encode("utf-8"), headers=headers, method="POST")

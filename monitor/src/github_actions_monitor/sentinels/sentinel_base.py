@@ -34,6 +34,11 @@ def unchecked(repos, per_repo, limit=20):
     return [r for r in repos if not (per_repo.get(r) or {}).get("scanned")][:limit]
 
 
+def never_looked(repos, per_repo):
+    """All the repositories in scope that no round has looked at yet: neither read nor found unreadable."""
+    return [r for r in repos if not ((per_repo.get(r) or {}).get("scanned") or (per_repo.get(r) or {}).get("unread_since"))]
+
+
 def guarded(errors, key, fn, *args, now=None, default=None, **kwargs):
     """Runs one element of a round (a repository, a file, a stage, a channel) inside its own try: whatever it raises is written down in `errors[key]` with its cause and `default` comes back, so
     one bad element never knocks down the rest of the round and is never left without a record. The caller keeps what it knew about the element (it is not closed as fixed by not looking: see
@@ -65,7 +70,7 @@ HOLD_WHEN_UNREAD = True
 
 def lifecycle(status):
     """Where a sentinel stands, from its status: `off` (not switched on), `paused` (waiting for allowance), `error` (it fails and has read nothing yet), `degraded` (some reads fail, a source
-    cannot be read, or it has not finished its first look) or `healthy`. "No alerts" only means something when this is `healthy`: a sentinel that could not look has no alerts either."""
+    cannot be read, or it has not finished its first look: some repository in scope was never looked at) or `healthy`. "No alerts" only means something when this is `healthy`: a sentinel that could not look has no alerts either."""
     if not isinstance(status, dict) or not status.get("enabled", True) or status.get("level") == "off":
         return "off"
     if status.get("paused"):
@@ -73,7 +78,7 @@ def lifecycle(status):
     errors = status.get("errors") or []
     if errors and not status.get("repos_checked") and status.get("level") in (None, "unknown"):
         return "error"
-    if errors or status.get("unavailable") or status.get("loading") or status.get("level") == "unknown":
+    if errors or status.get("unavailable") or status.get("loading") or status.get("unchecked_count") or status.get("level") == "unknown":
         return "degraded"
     return "healthy"
 
@@ -123,6 +128,10 @@ class BaseSentinel(ABC):
     @abstractmethod
     def get_config_schema(self) -> dict:
         """The options this sentinel reads, with their types and defaults, for the Settings page."""
+
+    def never_read(self) -> set:
+        """The repositories in scope that this sentinel has not looked at yet (empty for one that reads everything in each cycle)."""
+        return set()
 
     def start(self) -> None:
         """Runs `tick()` in a thread of its own every `refresh_seconds`. A sentinel with a loop of its own (the CI one) overrides this."""

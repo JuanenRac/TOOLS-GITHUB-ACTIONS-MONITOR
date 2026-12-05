@@ -50,7 +50,9 @@ class Hardening(unittest.TestCase):
                 return {"total_count": 120, "jobs": [{"steps": [{"name": "Build"}]}] * 100}
             return {"workflow_runs": [{"id": 5, "name": "ci"}]}
 
-        self.assertEqual(checks.runner(get, "repos/o/a", {"cfg": {"runner_runs": 3}, "memory": {}}), [])
+        with self.assertRaises(checks.Unread) as raised:      # nothing found, and the group says it did not see everything
+            checks.runner(get, "repos/o/a", {"cfg": {"runner_runs": 3}, "memory": {}})
+        self.assertEqual((raised.exception.reason, raised.exception.partial), ("too_many", []))
 
 
 if __name__ == "__main__":

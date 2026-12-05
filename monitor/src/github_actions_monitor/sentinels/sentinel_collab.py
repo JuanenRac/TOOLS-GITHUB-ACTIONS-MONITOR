@@ -439,6 +439,13 @@ class SentinelCollab(sentinel_base.BaseSentinel):
         return [{"id": a["id"], "code": a["code"], "level": a["level"], "sentinel": self.name, "account_id": self.account_id, "repo": a["repo"], "title": self._title(a),
                  "details": {"number": a["number"], "title": a["title"], "url": a["url"], "labels": a.get("labels") or [], "updated": a.get("updated")}, "created_at": a["created_at"]} for a in sorted(items, key=lambda x: x["id"])]
 
+    def never_read(self):
+        if not self.enabled:
+            return set()
+        repos = self.scope()
+        with self.lock:
+            return set(sentinel_base.never_looked(repos, self.state["per_repo"]))
+
     def get_status(self):
         """The state, with its `lifecycle` (healthy | degraded | paused | error | off): no alerts only means something when it is healthy."""
         status = self._status()
@@ -455,10 +462,14 @@ class SentinelCollab(sentinel_base.BaseSentinel):
             last = self.state["last_full_scan"]
             cut = sorted(r for r in repos if any(((self.state["per_repo"].get(r) or {}).get("cut") or {}).values()))
         level = "unknown" if not checked else ("bad" if any(a["level"] == "error" for a in alerts) else ("warn" if alerts else "ok"))
+        unseen = len(self.never_read())
+        waiting = bool(unseen and level == "ok")      # nothing open in what was read says nothing of what was not
+        if waiting:
+            level = "unknown"
         return {"enabled": True, "level": level, "loading": "" if checked or not repos else "starting", "errors": [{"section": r, "at": e["at"]} for r, e in sorted(self.errors.items())],
                 "refresh_seconds": self.refresh_seconds, "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused,
                 "truncated": cut[:20], "truncated_count": len(cut), "pages": self.pages, "search_cut": list(self.search_cut),
-                "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
+                "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "unchecked_count": unseen, "waiting_unread": waiting, "round_cut": self.round_cut}
 
     def get_metrics(self):
         if not self.enabled:

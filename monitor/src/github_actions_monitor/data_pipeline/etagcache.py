@@ -223,12 +223,17 @@ class EtagCache:
             code, out, err = run(["api", "-i", endpoint])
             status, headers, body = split_response(out)
         with self.lock:
-            if status == 304 and etag:
-                entry = self.entries[key]
+            entry = self.entries.get(key) if status == 304 and etag else None
+            if entry is not None:
                 entry["at"] = now or time.time()
                 self.saved += 1
                 self.dirty = True
                 return entry["data"], "304"
+        if status == 304 and etag:      # the size limit dropped the entry meanwhile: read in full
+            with self.lock:
+                self.cap_misses += 1
+            code, out, err = run(["api", "-i", endpoint])
+            status, headers, body = split_response(out)
         if code == 0 and status == 204:      # an answer without a body ("yes, it is on")
             with self.lock:
                 self.denied.pop(key, None)

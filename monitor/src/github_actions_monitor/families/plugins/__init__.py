@@ -69,9 +69,9 @@ def _text(pattern):
     return re.compile(pattern)
 
 
-def _env_name():
+def _env_name(own=()):
     """The name of a variable of the person: never one of the system or a secret of the monitor (security/envguard.py); empty means none."""
-    barred = "|".join(re.escape(name) for name in envguard.SYSTEM_NAMES + envguard.SECRET_NAMES)
+    barred = "|".join(re.escape(name) for name in envguard.SYSTEM_NAMES + envguard.SECRET_NAMES + envguard.LOGIN_NAMES if name not in own)
     return re.compile(rf"^(?!(?:{barred})\Z)(?:[A-Z_][A-Z0-9_]{{0,63}})?\Z")
 
 
@@ -89,7 +89,7 @@ FAMILY = Family(
               _p("breaker.failures", "int", (1, 50)), _p("reverify_on_start", "bool", secure=True), _p("entry_points", "bool", secure=True),
               _s("backend", "enum", ("local", "vault", "sops", "bitwarden", "aws", "azure", "gcp")), _s("reload_on_rotate", "bool"), _s("reload_seconds", "int", (60, 86400), unit="s"),
               _s("vault.addr", "text", _text(r"^(https?://[^\s]{1,200})?\Z")), _s("vault.path", "text", _text(r"^[A-Za-z0-9_./-]{0,200}\Z")),
-              _s("vault.field", "text", _text(r"^[A-Za-z0-9_.-]{1,100}\Z")), _s("vault.token_env", "text", _env_name()),
+              _s("vault.field", "text", _text(r"^[A-Za-z0-9_.-]{1,100}\Z")), _s("vault.token_env", "text", _env_name(("VAULT_TOKEN",))),
               _s("sops.file", "text", _text(r"^[^\x00-\x1f]{0,260}\Z")), _s("sops.field", "text", _text(r"^[A-Za-z0-9_.-]{1,100}\Z")),
               _s("bitwarden.item", "text", _text(r"^[A-Za-z0-9-]{0,100}\Z")), _s("cloud.ref", "text", _text(r"^[A-Za-z0-9_./:@=+-]{0,300}\Z"))),
     settings_tabs=(("plugins", "outputs"),),

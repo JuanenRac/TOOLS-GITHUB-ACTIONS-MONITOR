@@ -396,7 +396,7 @@ def ollama_chat(cfg, system, user):
     return (body.get("message") or {}).get("content", "")
 
 
-ENV_NAME = envguard.NamePattern()      # the NAME of the variable of the key: a plain name that is not a variable of the system or a secret of the monitor
+ENV_NAME = envguard.NamePattern(own=envguard.AI_KEY_NAMES)      # the NAME of the variable of the key: a plain name that is not a variable of the system or a secret of the monitor
 
 
 def compat_problem(cfg):

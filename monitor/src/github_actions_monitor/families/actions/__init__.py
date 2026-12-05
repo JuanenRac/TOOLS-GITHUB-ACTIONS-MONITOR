@@ -48,8 +48,12 @@ def _state(request):
 def _not_watched(request):
     """A 404 for a repository the monitor does not watch, else None: the token reaches more than what is watched."""
     data = _monitor_data()
-    names = {str((r.get("name") if isinstance(r, dict) else r) or "").split("/")[-1] for r in data.get("repos") or []}
-    return None if not names or request.query.get("repo", "") in names else (404, {"ok": False, "reason": "not_watched"})
+    listed = request.config.get("repos")
+    wanted = list(data.get("repos") or []) or (listed if isinstance(listed, list) else [])      # before the first cycle only the list of the configuration says what is watched
+    names = {str((r.get("name") if isinstance(r, dict) else r) or "").split("/")[-1] for r in wanted}
+    if not names:
+        return 409, {"ok": False, "reason": "waiting_cycle"}
+    return None if request.query.get("repo", "") in names else (404, {"ok": False, "reason": "not_watched"})
 
 
 def _monitor_data():

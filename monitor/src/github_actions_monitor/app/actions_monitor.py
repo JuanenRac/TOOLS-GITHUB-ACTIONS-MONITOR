@@ -102,8 +102,8 @@ DEFAULTS = {
     "ecosystems": "all",    # "all" or a list of the ecosystem names of the ecosystems file
     "exclude": [],
     "mode": "full",
-    "refresh_seconds": 45,
-    "cold_refresh_seconds": 600,
+    "refresh_seconds": 120,
+    "cold_refresh_seconds": 1200,
     "issues_refresh_seconds": 180,
     "discover_refresh_seconds": 3600,
     "discover_limit": 1000,        # the most repositories listed for the account
@@ -112,14 +112,14 @@ DEFAULTS = {
     "workspace_root": "", "audit_dir": "", "signed_dir": "",      # "" = look for them (the environment, then the folder that holds the repositories): workspace.py
     "alerts": {"silences_expire_days": 0, "silences": [], "service": {"enabled": False, "failures": 3, "rate_percent": 0, "workflows": []}, "group": {"by_commit": False, "min": 3}, "digest": {"minutes": 0, "threshold": 10}},      # what reaches the channels when there are many alerts (alertflow.py): all off or empty
     "ci": {"streak_by_commit": True, "red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"], "count_fork_runs": False, "automation_counts": False, "inactive_days": 90, "dormant_repos": True, "forks_need_own_ci": True, "fork_own_ci_days": 90, "red_ages": True, "red_age_days": 30, "stale_result_hours": 0, "disabled_apart": True, "dependabot_alerts": True, "copilot_alerts": False, "extra_branches": [], "branches_by_repo": [], "rerun_timing": False, "group": {"reusable": False, "min": 2}, "failed_jobs": {"enabled": False, "max_per_cycle": 4, "group_by": "auto"},
-           "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False, "congestion_repos": 5, "side_run_issues": True, "side_run_window_minutes": 120}},      # which runs may make a branch red (redrule.py)
+           "reusable_out_of_rankings": False, "orphan_workflows": False, "stuck": {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0, "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False, "congestion_repos": 5, "congestion_max_minutes": 120, "side_run_issues": True, "side_run_window_minutes": 120}},      # which runs may make a branch red (redrule.py)
     "watchdog_minutes": 10,      # a refresh cycle that runs longer than this is dumped to the log and restarted in a new thread (0 = off)
     "watchdog_max_abandoned": 8,      # calls to GitHub that gave up waiting but never returned: with this many still alive no new call is started and the health check says so (0 = no limit)
     "runs_per_repo": 20,
-    "cold_runs_per_repo": 5,
+    "cold_runs_per_repo": 10,
     "hot_hours": 3,
-    "max_workers": 20,
-    "min_rate_remaining": 800,
+    "max_workers": 8,
+    "min_rate_remaining": 1500,
     "report_history_days": 30,   # (before 1.5.0: parte_history_days, still read)
     "sentinel": {"enabled": True},
     "ai": {"provider": "none"},
@@ -165,7 +165,7 @@ DEFAULTS = {
     "session_guard": True,         # the page asks for a one-use token before it changes a setting or confirms an action
     "discovery": {"events": True, "suggest_groups": True, "auto_frequency": False, "hide": [], "skip_archived": True, "fork_policy": "show", "fork_ci_days": 90, "fork_checks_per_pass": 30},
     "auth": {"enabled": False, "session_hours": 12, "max_failed_logins": 5, "lockout_minutes": 15, "min_length": 10, "allow_bearer": False, "audit": True, "stream_revalidate_min": 10, "hide_private_from_viewers": False},     # OFF: one person, no login. On: users with roles once the first administrator exists (security/auth.py)
-    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "allowed_networks": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False},     # OFF: only this computer. On: a private address, with an access token for every request
+    "listen": {"network": False, "noindex": True, "trusted_proxy": False, "trusted_proxies": [], "local_port": 0, "host": "127.0.0.1", "token_env": "MONITOR_ACCESS_TOKEN", "allowed_hosts": [], "allowed_networks": [], "tls_cert_file": "", "tls_key_file": "", "secure_cookie": False, "proxy_public_host": "", "max_failed_attempts": 10, "query_access": False, "script_policy": False, "visitor_connections": 64},     # OFF: only this computer. On: a private address, with an access token for every request
     "github_token": {"enabled": False, "store": "auto"},       # OFF: the monitor uses your own `gh login`. On: a token kept in the store of the system (secretstore.py)
     "github_actions": {"enabled": False, "allowed": ["rerun_failed", "cancel"], "merge_method": "squash", "require_reason": True, "operator": "", "comment_on_target": False, "preflight": True, "writer_lock": True},      # OFF: actions on GitHub, each one confirmed on its own (ghactions.py)
     "act": {"enabled": False, "allowed": [], "timeout_seconds": 900, "allow_symlinks": False},
@@ -317,10 +317,21 @@ class AuthError(RuntimeError):
     pass
 
 
+def usable_blocks(found):
+    """What was read from the file without the blocks that are not objects (each one is named in the failures and at the start): they take their defaults instead of stopping the monitor."""
+    from github_actions_monitor.app import configcheck
+    if not isinstance(found, dict):
+        raise ValueError("not an object")
+    clean, dropped = configcheck.readable(found, DEFAULTS)
+    for path in dropped:
+        degraded.note("config.block", path)
+    return clean
+
+
 def load_config():
     config = dict(DEFAULTS)
     try:
-        config.update(json.loads(CONFIG_FILE.read_text(encoding="utf-8")))
+        config.update(usable_blocks(json.loads(CONFIG_FILE.read_text(encoding="utf-8"))))
     except FileNotFoundError:
         example = paths.EXAMPLES / "actions_monitor.example.json"   # the template that travels with the package; the defaults are only the fallback
         try:
@@ -580,12 +591,35 @@ def run_gh(args, timeout=40):
         return 1, "", "timeout"
 
 
+def run_gh_tail(args, limit, timeout=40):
+    """run_gh for an answer of any size: only its last `limit` bytes are kept, so a huge job log never sits whole in memory."""
+    process = subprocess.Popen(["gh", *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **secretstore.gh_kwargs())
+    timer = threading.Timer(timeout, process.kill)
+    timer.daemon = True
+    timer.start()
+    kept = bytearray()
+    try:
+        for chunk in iter(lambda: process.stdout.read(65536), b""):
+            kept += chunk
+            if len(kept) > 2 * limit:
+                del kept[:-limit]
+        code = process.wait()
+    finally:
+        timer.cancel()
+        process.stdout.close()
+    return code, bytes(kept[-limit:]).decode("utf-8", "replace"), ""
+
+
 def report_config_problems(config):
     """Names what the configuration file has that nobody reads (a typo), a value of the wrong type and a number out of range, one line each. False when `config_check.strict` is on and there is something
     to say (the monitor must not start); True otherwise. A check that itself fails never stops the start."""
     from github_actions_monitor.app import configcheck
     try:
-        found = configcheck.check(toolconfig.raw_config())
+        try:
+            written = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))      # the file as it was written: the cached copy has already left out the blocks that are not objects
+        except (OSError, ValueError):
+            written = toolconfig.raw_config()
+        found = configcheck.check(written)
         clashes = configcheck.conflicts(toolconfig.raw_config())
         strict = configcheck.settings(toolconfig.raw_config())["strict"]
     except Exception as error:   # noqa: BLE001 - a notice never stops the start
@@ -706,6 +740,9 @@ def hidden_repo_names():
     wanted = toolconfig.raw_config().get("repos")
     if isinstance(wanted, list):
         seen.update(wanted)
+    seen.update(DISCOVERED.get("names") or [])
+    seen.update(HIDDEN.get("names") or [])      # the repositories left out by the filters are named on the page too
+    seen.update(n for group in DISCOVERY.get("suggestions") or [] for n in group.get("repos") or [])
     known = VISIBILITY["known"]
     names.update(n for n in seen if isinstance(n, str) and n and n not in known)
     return names
@@ -754,9 +791,10 @@ def watched_repos(config, force=False):
                 DISCOVERED["at"] = time.time() - max(0, config["discover_refresh_seconds"] - 300)      # asked again in five minutes, not in the next cycle
             else:
                 LISTING.update({"suspect": False, "verdict": "ok", "before": before, "now": len(data), "at": time.time()})
-                PRIVATE.clear()
-                PRIVATE.update(item["name"] for item in data if item.get("isPrivate"))
-                VISIBILITY["known"] = {item["name"] for item in data if "isPrivate" in item}      # the plain listing of an older gh has no such field: nothing is known then
+                if any("isPrivate" in item for item in data):      # the plain listing (an older gh, or a passing failure of the full one) says nothing of the visibility: what is known stays
+                    PRIVATE.clear()
+                    PRIVATE.update(item["name"] for item in data if item.get("isPrivate"))
+                    VISIBILITY["known"] = {item["name"] for item in data if "isPrivate" in item}
                 snapshot = {item["name"]: {"archived": bool(item.get("isArchived"))} for item in data}
                 if rules["events"]:
                     found = discovery.diff(DISCOVERED.get("snapshot"), snapshot)
@@ -1773,7 +1811,9 @@ def apply_live_event(record, config):
             else:
                 run = {**old, **{k: v for k, v in run.items() if v not in ("", None) and not (k == "event" and v == "webhook")}, "conclusion": run.get("conclusion")}
         runs = [r for r in entry["runs"] if r.get("id") != run["id"]]
-        entry["runs"] = sorted(runs + [run], key=lambda r: r.get("started") or "", reverse=True)[:max(config.get("runs_per_repo", 20), 5)]
+        held = entry["runs"]
+        entry["runs"] = sorted(runs + [run], key=lambda r: r.get("started") or "", reverse=True)[:max(tuned(config, "runs_per_repo") if config.get("runs_per_repo") else DEFAULTS["runs_per_repo"], 5)]
+        keep_sample_full(record["repo"], held, entry["runs"], config)      # a list that was full stays full: the event never says that every older run was seen
         entry["at"] = time.time()
     elif entry is not None:
         entry["at"] = 0
@@ -2732,7 +2772,7 @@ def health_views(now=None, only=None):
     """The health of every repository the monitor watches, from what it already holds (runs, red and stuck, the alerts of every sentinel, the readiness of the releases). Never calls GitHub.
     The runs, the red workflows, the active runs and the alerts are grouped by repository ONCE, so the cost grows with the data and not with repositories x runs; `only` = one repository name."""
     from github_actions_monitor.health import repo_view
-    from github_actions_monitor.sentinels import alert_center
+    from github_actions_monitor.sentinels import alert_center, sentinel_base
     now = time.time() if now is None else now
     with LOCK:
         data = dict(STATE.get("data") or {})
@@ -2744,10 +2784,15 @@ def health_views(now=None, only=None):
     except Exception as error:   # noqa: BLE001 - the health still answers without the alerts
         degraded.note("health.alerts", error)
         alerts = []
-    sources = {}
+    sources, partial = {}, {}      # partial: sentinel -> (repositories it has not looked at yet, its state for the ones it has)
     try:
         for name, status in (registry.status() if registry else {}).items():
             sources[name] = (status or {}).get("lifecycle") or ("healthy" if (status or {}).get("enabled", True) else "off")
+            item = registry.items.get(name)
+            if (status or {}).get("unchecked_count") and hasattr(item, "never_read"):
+                rest = dict(status, unchecked_count=0, level="ok" if status.get("waiting_unread") else status.get("level"))
+                rest.pop("lifecycle", None)
+                partial[name] = (item.never_read(), sentinel_base.lifecycle(rest))
     except Exception as error:   # noqa: BLE001
         degraded.note("health.sources", error)
     ready = {}
@@ -2769,7 +2814,8 @@ def health_views(now=None, only=None):
     views = []
     for repo in names:
         eco = toolconfig.ecosystem_of(repo)
-        view = repo_view.repo_view(repo, runs_by.get(repo, []), failing_by.get(repo, []), active_by.get(repo, []), alerts_by.get(repo, []), ready.get(repo), sources, eco, now, summary_by.get(repo) if summary_by else None, all_active)
+        seen_by = {**sources, **{name: ("degraded" if repo in unread else life) for name, (unread, life) in partial.items()}}
+        view = repo_view.repo_view(repo, runs_by.get(repo, []), failing_by.get(repo, []), active_by.get(repo, []), alerts_by.get(repo, []), ready.get(repo), seen_by, eco, now, summary_by.get(repo) if summary_by else None, all_active)
         view["ecosystem_label"] = toolconfig.label_of(eco)
         views.append(view)
     return views
@@ -4099,7 +4145,8 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
                 size = int(self.headers.get("Content-Length") or 0)
                 request = json.loads(self.rfile.read(size) if 0 < size <= 4096 else b"{}")
                 request = request if isinstance(request, dict) else {}
-                self.json_reply(handle_action_post(path, request, auth_http.acting_user(self)), 200)
+                team_off = bool(os.environ.get(auth_http.CHILD_ENV)) and self.headers.get(auth_http.TEAM_HEADER) == "off"
+                self.json_reply(handle_action_post(path, request, auth_http.acting_user(self), team_off), 200)
             except Exception as error:   # noqa: BLE001
                 degraded.note("api.action", error)      # the detail stays here: it may name folders of this computer
                 self.json_reply({"ok": False, "error": "failed"}, 400)
@@ -4247,7 +4294,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
 
     def filtered_for_viewer(self, call):
         """Runs `call` (what answers a request). For a `viewer` with `auth.hide_private_from_viewers` on, ONE filter stands between every answer and the socket (security/viewer_privacy.py): a request that names a
-        private repository is a 404, and what is written has the private names taken out, whichever route wrote it."""
+        private repository is answered as one that does not exist, and what is written has the private names taken out, whichever route wrote it."""
         if viewer_privacy.applies(self, toolconfig.raw_config()):
             hider = viewer_privacy.Hider(hidden_repo_names())
         else:      # a page that asks as a kiosk (`kiosk=1`, the profile on) is given the names the wall screens give, from every route and not only from /api/data
@@ -4259,9 +4306,9 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             hider = kiosk_profile.hider(toolconfig.raw_config(), self.path, picture) if self.command == "GET" else None
             if hider is None:
                 return call()
-        if hider.names_request(self.path):
-            viewer_privacy.not_found(self)
-            return None
+        asked = self.path
+        if hider.names_request(asked):      # a hidden repository is answered like one that does not exist: neither the status nor the body says which of the two it is
+            self.path = hider.unname(asked)
         real = self.wfile
         gate = viewer_privacy.Gate(real, hider, self.path)
         self.wfile = gate
@@ -4270,6 +4317,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         finally:
             gate.finish()
             self.wfile = real
+            self.path = asked
 
     def v1_enter(self):
         """The prefix `/api/v1/` (app/api_v1.py): 404 while `api.v1_enabled` is off (or "auto" outside the service mode), in the lite edition and for any other version. A route that already exists is served under its old path (so the
@@ -5459,7 +5507,7 @@ def ai_people(config):
         return 2
 
 
-def handle_action_post(path, request, who=""):
+def handle_action_post(path, request, who="", team_off=False):
     """The endpoints that DO something on request of the page: confirm an action of the AI, unlock the actions, test the AI connection, send a test notification."""
     config = toolconfig.raw_config()
     if path in AI_MODEL_POST:
@@ -5467,10 +5515,10 @@ def handle_action_post(path, request, who=""):
         return ai_models.handle_post(path, request, sentinel_ai.ai_config(config), ai_store())
     if path == "/api/ai/actions/confirm":
         from github_actions_monitor.integrations import ai_actions
-        return ai_actions.ACTIONS.run(request.get("id"), request.get("command"), config, people=ai_people(config))
+        return ai_actions.ACTIONS.run(request.get("id"), request.get("command"), config, people=1 if team_off else ai_people(config))
     if path == "/api/ai/actions/review":     # approve or reject a proposal; the person with a session counts, never the name the request claims
         from github_actions_monitor.integrations import ai_actions
-        people = ai_people(config)      # with several users the name is the one of the session, never the one the request claims
+        people = 1 if team_off else ai_people(config)      # with several users the name is the one of the session, never the one the request claims
         claimed = "" if people >= 2 or ai_actions.settings(config)["second_person"] == "other_user" else str(request.get("by") or "")[:60]      # a claimed name never makes "another user"
         return ai_actions.ACTIONS.review(request.get("id"), request.get("decision"), who or claimed, confirm=request.get("confirm"), people=people, config=config)
     if path == "/api/ai/actions/unlock":
@@ -5862,7 +5910,8 @@ def network_setup(config, lite=False):
         if tls["cert"] or tls["key"]:      # HTTPS served directly with YOUR certificate
             tls_ctx = localguard.tls_context(tls["cert"], tls["key"])
         localguard.configure(True, listen["host"], access_token, listen["allowed_hosts"], secure=tls_ctx is not None or tls["secure_cookie"], proxy_host=listen["proxy_public_host"], trusted_proxy=listen["trusted_proxy"],
-                           behind_proxy=tls["secure_cookie"], trusted_proxies=listen["trusted_proxies"], allowed_networks=listen["allowed_networks"])
+                           behind_proxy=tls["secure_cookie"], trusted_proxies=listen["trusted_proxies"], allowed_networks=listen["allowed_networks"],
+                             visitor_connections=(config.get("listen") or {}).get("visitor_connections", 64))
     return listen, tls_ctx, access_token, generated
 
 

@@ -35,6 +35,19 @@ def _watched():
     return [r for r in ((actions_monitor.STATE["data"] or {}).get("repos") or []) if isinstance(r, str)]
 
 
+def _may_decide(config, user):
+    """True when the person who asks is an active administrator, the only role that approves (or nobody has a name); False when it cannot be known."""
+    if not user:
+        return True
+    from github_actions_monitor.app import degraded
+    from github_actions_monitor.security import auth
+    try:
+        return any(u["username"] == user and u["active"] and u["role"] == "admin" for u in auth.list_users(auth.get_storage(config)))
+    except Exception as error:   # noqa: BLE001 - the stricter rule
+        degraded.note("ai.creator_role", error)
+        return False
+
+
 def _propose(config, message, answer, user):
     """With ai.assistant.can_propose (and ai.actions.enabled): a command of the closed list in the answer, about the one repository the question names, becomes a proposal people must approve."""
     repo = ai_chat.named_repo(message, _watched())
@@ -43,7 +56,7 @@ def _propose(config, message, answer, user):
     data = actions_monitor.STATE["data"] or {}
     runs = lambda r: (actions_monitor.RUN_CACHE.get(r) or {}).get("runs", [])      # noqa: E731
     return ai_actions.ACTIONS.propose(answer, repo, config, _watched(), lambda r, n: any(x.get("id") == n for x in runs(r)),
-                                      lambda r, n: any(i.get("repo") == r and i.get("number") == n for i in data.get("issues", [])), toolconfig.github_owner(config), creator=user or "")
+                                      lambda r, n: any(i.get("repo") == r and i.get("number") == n for i in data.get("issues", [])), toolconfig.github_owner(config), creator=user or "", creator_decides=_may_decide(config, user))
 
 
 def chat(request):

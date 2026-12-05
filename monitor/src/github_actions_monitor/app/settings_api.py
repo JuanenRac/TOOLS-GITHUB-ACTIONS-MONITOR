@@ -77,12 +77,14 @@ WORKSPACE_RE = re.compile(r"^[A-Za-z0-9._-]{1,40}=(?!\\\\|//)(?!.*://)[^\x00-\x1
 WS_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{0,40}\Z")      # workspaces.active: the name of one of the list, or nothing
 WORKDAY_RE = re.compile(r"^[1-7]\Z")      # compare.workdays: one day of the week, Monday = 1
 ENV_NAME_RE = re.compile(r"^([A-Z_][A-Z0-9_]{0,63})?\Z")
-AI_ENV_RE = re.compile(r"^(?!(?:GH_TOKEN|GITHUB_TOKEN|GITHUB_PAT|PATH|HOME|USERPROFILE|SYSTEMROOT|TEMP|TMP|APPDATA|LOCALAPPDATA|PYTHONPATH|MONITOR_[A-Z0-9_]*)\Z)([A-Z_][A-Z0-9_]{0,63})?\Z")   # the NAME of the variable of the key of a provider: never a variable of the system or of the monitor   # the NAME of an environment variable, never the key itself
+AI_ENV_RE = re.compile(r"^(?!(?:GH_TOKEN|GITHUB_TOKEN|GITHUB_PAT|PATH|HOME|USERPROFILE|SYSTEMROOT|TEMP|TMP|APPDATA|LOCALAPPDATA|PYTHONPATH|MONITOR_[A-Z0-9_]*|"
+                       + "|".join(n for n in envguard.LOGIN_NAMES if n not in envguard.AI_KEY_NAMES)
+                       + r")\Z)([A-Z_][A-Z0-9_]{0,63})?\Z")   # the NAME of the variable of the key of a provider: never a variable of the system, of the monitor or the login of another program
 
 
 def _env_name_except(own):
     """The pattern of the NAME of a variable that holds a secret of the monitor: never the system, the login to GitHub or a secret of the monitor that belongs to another setting (`own` = this one's)."""
-    barred = [name for name in envguard.SYSTEM_NAMES + envguard.SECRET_NAMES if name != own]
+    barred = [name for name in envguard.SYSTEM_NAMES + envguard.SECRET_NAMES + envguard.LOGIN_NAMES if name != own]
     return re.compile(r"^(?!(?:" + "|".join(re.escape(name) for name in barred) + r")\Z)([A-Z_][A-Z0-9_]{0,63})?\Z")
 
 
@@ -416,6 +418,7 @@ _f(_T_SENT, "stuck", "ci.stuck.ghost_enabled", "bool", restart=False)
 _f(_T_SENT, "stuck", "ci.stuck.ghost_days", "int", (1, 3650), restart=False)
 _f(_T_SENT, "stuck", "ci.stuck.no_runner_check", "bool", restart=False)
 _f(_T_SENT, "stuck", "ci.stuck.congestion_repos", "int", (0, 1000), restart=False, unit="")
+_f(_T_SENT, "stuck", "ci.stuck.congestion_max_minutes", "int", (0, 100000), restart=False, unit="")
 _f(_T_SENT, "stuck", "ci.stuck.side_run_issues", "bool", restart=False)
 _f(_T_SENT, "stuck", "ci.stuck.side_run_window_minutes", "int", (1, 10080), unit="min", restart=False)
 _f(_T_SENT, "stuck", "ci.stuck.workflow_minutes", "names", restart=False)
@@ -928,6 +931,7 @@ _f("advanced", "network", "listen.script_policy", "bool", restart=False, secure=
 _f("advanced", "network", "listen.trusted_proxy", "bool", secure=True)
 _f("advanced", "network", "listen.trusted_proxies", "names", secure=True)
 _f("advanced", "network", "listen.allowed_networks", "names", secure=True)
+_f("advanced", "network", "listen.visitor_connections", "int", (0, 256), unit="", secure=True)
 # --- Team mode: users with roles (off by default; one person alone needs nothing of this)
 _f("advanced", "auth", "auth.enabled", "bool", restart=False, secure=True)
 _f("advanced", "auth", "auth.session_hours", "int", (1, 720), restart=False, secure=True, unit="h")

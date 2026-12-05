@@ -110,13 +110,14 @@ def proxy_networks(values):
     return tuple(nets[:32])
 
 
-def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, proxy_host="", trusted_proxy=False, behind_proxy=False, trusted_proxies=(), allowed_networks=()):
+def configure(network, host="127.0.0.1", token="", allowed=(), secure=False, proxy_host="", trusted_proxy=False, behind_proxy=False, trusted_proxies=(), allowed_networks=(), visitor_connections=64):
     """Sets the mode of the process. `secure` = the connection is HTTPS (direct TLS or a proxy in front): the cookie then carries Secure. `proxy_host` = the public name of an HTTPS proxy that
     forwards `Host` and `Origin` without a port (a proxy on port 443); it only counts when the session is HTTPS. `behind_proxy` = the owner declared a reverse proxy in front (also
     implied by a public proxy name or by `trusted_proxy`): then a request that arrives over loopback is NOT "this computer", because the proxy sits on loopback and makes every client look
     local; the person at this computer uses the second, loopback-only port (`listen.local_port`). Returns the state (the token is never part of it)."""
     STATE["network"] = bool(network)
     STATE["secure"] = bool(network and secure)
+    STATE["visitor_connections"] = visitor_connections if isinstance(visitor_connections, int) and not isinstance(visitor_connections, bool) and 0 <= visitor_connections <= 256 else 64      # listen.visitor_connections: 0 = no limit
     STATE["proxy_host"] = proxy_host_clean(proxy_host) if network and secure else ""
     STATE["trusted_proxy"] = bool(network and trusted_proxy)      # listen.trusted_proxy: off unless the owner says the proxy in front is theirs (see client_key)
     STATE["behind_proxy"] = bool(network and (behind_proxy or trusted_proxy or proxy_host_clean(proxy_host)))

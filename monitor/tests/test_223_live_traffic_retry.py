@@ -21,7 +21,7 @@ class DueT(unittest.TestCase):
     def test_a_second_read_of_the_day_keeps_the_new_downloads_of_the_first(self):
         counts = {"value": 10}
         original = engine.read_assets
-        engine.read_assets = lambda get, full: {"v1/app.zip": counts["value"]}
+        engine.read_assets = lambda get, full, cut=None: {"v1/app.zip": counts["value"]}
         try:
             entry = {"latest": {"v1/app.zip": 4}}
             engine.read_one(None, "o/r", entry, {"views_clones": False}, "2030-01-02")

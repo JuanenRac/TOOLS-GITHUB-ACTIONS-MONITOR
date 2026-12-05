@@ -11,6 +11,26 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Security
+
+- **A backup never carries the paired phones** (a restore cannot bring a revoked phone back; pair again after restoring).
+- **One visitor behind a declared proxy cannot take every connection** (`listen.visitor_connections`, 64; 0 = off), and some places are always left for this computer.
+- **Privacy for viewers holds:** a passing failure of the repository listing no longer forgets which repositories are private; a hidden repository is answered like one that does not exist; the aliases are keyed per installation.
+- **The signed log of actions notices a cut end** even when the anchor was removed or replaced with an older one.
+- **A setting cannot name the login of another program** as its token, a token is only sent without TLS to an address written as private, and a user with a dot in an address is redacted.
+- **Teamwork reads wait until the list of repositories is known**; the person who asks for an AI action only counts as one of the two when that role may approve; the egress policy is judged against private addresses too.
+
+### Fixed
+
+- **What was never read is not green:** the Security, Collab, Delivery and Supply sentinels stay `degraded` and `unknown` until every repository was looked at.
+- **A full list of runs stays full after a webhook event**, so the panel of red workflows does not turn green without having seen everything.
+- **A run that has waited for hours is not hidden by a saturated queue** (`ci.stuck.congestion_max_minutes`, 120; 0 = no limit).
+- **A block of the configuration written with the wrong type no longer stops the start:** it takes its default and is named at the start, in the failures and by the doctor, which now also reports values out of range.
+- **One set of basic defaults:** a configuration without those keys now behaves as the example does (120 s, 1200 s, 10 runs, 8 workers, a floor of 1500 requests).
+- **A failed assertion is never classed as a passing failure** because its text says "HTTP 500" or "timed out".
+- Live follow keeps to its hourly cap and holds only the end of a job log; the updater does not discard a copy while an operation is running; several accounts keep the script policy of the page and allow approvals with the team mode off.
+- Smaller fixes: the size limit of the read cache, run jobs beyond one hundred, damaged download figures, more than 300 releases, two ecosystem groups with the same address, bare `www` addresses in copied reports, the time of the last read of a security alert.
+
 ## [2.2.3]
 
 ### Added

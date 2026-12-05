@@ -116,6 +116,13 @@ def groups(view):
         out.setdefault(row["group"], []).append(row)
     result = [{"slug": slug_of(key), "key": key, "state": worst(r["state"] for r in rows), "repos": len(rows), "red": sum(1 for r in rows if r["state"] == "red"), "rows": sorted(rows, key=lambda r: (-ORDER.get(r["state"], 1), r["repo"]))}
               for key, rows in out.items()]
+    taken = set()
+    for group in sorted(result, key=lambda g: str(g["key"])):      # two keys that are written alike in an address get a number, always the same one
+        stem, number = group["slug"], 1
+        while group["slug"] in taken:
+            number += 1
+            group["slug"] = f"{stem[:36]}-{number}"
+        taken.add(group["slug"])
     return sorted(result, key=lambda g: (-ORDER.get(g["state"], 1), g["key"]))
 
 

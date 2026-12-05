@@ -107,6 +107,9 @@ class Host:
         am = self._am()
         return am.run_gh(args)
 
+    def run_gh_tail(self, args, limit):
+        return self._am().run_gh_tail(args, limit)
+
     def note_charge(self):
         self._am().CALLS["n"] += 1      # a charged request is a call of this monitor (the trend of the consumption)
 
@@ -152,6 +155,7 @@ class Follower:
             self.graphs = {}            # (repo, path, sha) -> graph or {}
             self.logs = {}              # (repo, run, job) -> {step number: lines}
             self.spent = deque()        # moments of the requests that were charged, last hour
+            self.cap = 0                # follow.max_calls_per_hour of the turn in progress
             self.asked = 0.0
             self.turned = 0.0
             self.forced = 0.0
@@ -175,6 +179,10 @@ class Follower:
             while self.spent and now - self.spent[0] > 3600:
                 self.spent.popleft()
 
+    def _within_cap(self):
+        if self.cap and self.charged() >= self.cap:
+            raise Refused("hour_cap")
+
     def charged(self):
         now = self.clock()
         with self.lock:
@@ -190,6 +198,7 @@ class Follower:
 
     def read(self, endpoint):
         """The JSON of one GET, conditional when the same address was read before."""
+        self._within_cap()
         kept = self.etags.get(endpoint)
         conditional = kept is not None and kept[2] < FULL_EVERY
         args = ["api", "-i"] + (["-H", f"If-None-Match: {kept[0]}"] if conditional else []) + [endpoint]
@@ -298,6 +307,7 @@ class Follower:
             reason = self._blocked(config)
             if reason:
                 return reason
+            self.cap = _number(cfg, "max_calls_per_hour", 60, 3000, 600)
             keys, listed = self._choose(_number(cfg, "max_runs", 1, 15, 5))
             owner = self.host.owner()
             left = [ANNOTATIONS_PER_TURN]
@@ -309,13 +319,15 @@ class Follower:
                     try:
                         self._follow(owner, key, self.runs[key], key in listed, cfg, left)
                     except Refused as error:
-                        if error.reason in ("rate_limited", "auth"):
+                        if error.reason in ("rate_limited", "auth", "hour_cap"):
                             raise
                         self.runs[key]["error"] = error.reason
                         self.runs[key]["gone"] = error.reason == "missing"
                 self.strikes, self.problem = 0, ""
                 self.read_at = self.clock()
             except Refused as error:
+                if error.reason == "hour_cap":      # its own ceiling, not a refusal of GitHub: no strike and no pause
+                    return error.reason
                 self.strikes += 1
                 wait = error.wait or min(900, (60 if error.reason == "rate_limited" else 300) * 2 ** (self.strikes - 1))
                 self.pause_until, self.problem = self.clock() + wait, error.reason
@@ -374,7 +386,7 @@ class Follower:
                 answer = self.read(f"{base}/contents/{detail['path'].replace(' ', '%20')}?ref={detail['sha']}")
                 graph = follow_graph.job_graph(base64.b64decode(answer.get("content") or "").decode("utf-8", "replace"))
             except Refused as error:
-                if error.reason in ("rate_limited", "auth"):
+                if error.reason in ("rate_limited", "auth", "hour_cap"):
                     raise
                 graph = {}
             except ValueError:
@@ -391,6 +403,7 @@ class Follower:
             if left[0] <= 0:
                 entry["done_at"] = 0.0      # a finished run whose annotations were not all read yet stays on the list of what is read
                 return
+            self._within_cap()
             left[0] -= 1
             try:
                 code, out, err = self.host.run_gh(["api", "-i", f"{base}/check-runs/{job['id']}/annotations?per_page={MAX_ANNOTATIONS}"])
@@ -530,7 +543,9 @@ class Follower:
                 reason = self._blocked(config)
                 if reason:
                     return {"ok": False, "error": reason}
-                code, out, _err = self.host.run_gh(["api", f"repos/{self.host.owner()}/{key[0]}/actions/jobs/{job_id}/logs"])
+                args = ["api", f"repos/{self.host.owner()}/{key[0]}/actions/jobs/{job_id}/logs"]
+                tail = getattr(self.host, "run_gh_tail", None)      # the job writes its log: only its end is ever held in memory
+                code, out, _err = tail(args, LOG_BYTES) if tail else self.host.run_gh(args)
                 self._charge()
                 if code != 0 or not out:
                     return {"ok": False, "error": "unavailable"}

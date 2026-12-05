@@ -2152,7 +2152,7 @@ class Updater:
         if found is None or folder is None or not within(folder, self.backups) or folder.is_symlink():
             report.update(code=USAGE, reason="unknown_copy", error=tr("r.no_copy", name=str(name)[:80]))
             return report
-        if found["reason"] == "running":
+        if found["reason"] == "running" or self.lock_state() is not None:      # an update or a way back is working: it may be reading this very copy
             report.update(code=BLOCKED, reason="running", error=tr("r.copy_running"))
             return report
         if found["reason"] == "way_back" and not force:

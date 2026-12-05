@@ -16,7 +16,7 @@ Para un monitor que se deja en marcha durante meses (edición Completa). Cubre l
 | Miembro | Qué contiene |
 |---|---|
 | `dump.jsonl` | cada cuenta (sus ajustes, el estado de los centinelas, los documentos pequeños, los eventos, las analíticas, las instantáneas de la puntuación) y los registros globales (usuarios y las cuentas que pueden ver; nunca las sesiones) |
-| `files.json` | los ajustes de la página y las listas de la instalación (`targets.json`, `ecosystems.json`, `profiles.json`, los silencios), limpios; también los almacenes de los módulos opcionales si existen (`proposals.json`, `devices.json`) |
+| `files.json` | los ajustes de la página y las listas de la instalación (`targets.json`, `ecosystems.json`, `profiles.json`, los silencios), limpios; también los almacenes de los módulos opcionales si existen (`proposals.json`; los teléfonos emparejados no se copian nunca: vuelve a emparejarlos tras restaurar) |
 | `manifest.json` | el formato, la versión del producto, el esquema, los recuentos y el tamaño y el SHA-256 de cada miembro |
 
 **Lo que nunca viaja:** tokens y claves de GitHub o de una App, contraseñas, el valor de cualquier variable `*_env` (solo su nombre), el secreto del webhook, las claves de los proveedores de IA, las sesiones y el contenido del almacén de secretos. Los ajustes pasan por una lista blanca (las mismas claves que puede mostrar la página de Ajustes) y luego por una limpieza que descarta cualquier clave que parezca un secreto y cualquier texto que parezca un token o una clave privada. Con `ops.backup.include_config` apagado se dejan fuera por completo los ajustes y las listas. Una restauración no devuelve ninguna credencial: vuelve a poner el acceso a GitHub (su lista de pendientes lo dice).

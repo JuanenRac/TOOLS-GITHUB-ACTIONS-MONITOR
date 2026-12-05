@@ -49,6 +49,9 @@ def raw_config():
         try:
             value = json.loads(path.read_text(encoding="utf-8"))
             value = value if isinstance(value, dict) else {}
+            if path == CONFIG_FILE:
+                from github_actions_monitor.app import configcheck
+                value = configcheck.readable(value)[0]      # a block that is not an object counts as not written
             break
         except (OSError, ValueError):
             continue
