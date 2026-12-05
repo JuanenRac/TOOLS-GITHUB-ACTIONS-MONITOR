@@ -92,8 +92,8 @@ class TheCycle(Reset):
         cfg = {**am.DEFAULTS, **config(), "mode": "full"}
         now = time.time()
         savings.note_webhook(now - 5, repo="alive")
-        am.RUN_CACHE["alive"] = dict(QUIET, at=now - 1000, full_at=now - 1000)
-        am.RUN_CACHE["silent"] = dict(QUIET, at=now - 1000, full_at=now - 1000)
+        am.RUN_CACHE["alive"] = dict(QUIET, at=now - 2 * cfg["cold_refresh_seconds"], full_at=now - 2 * cfg["cold_refresh_seconds"])
+        am.RUN_CACHE["silent"] = dict(QUIET, at=now - 2 * cfg["cold_refresh_seconds"], full_at=now - 2 * cfg["cold_refresh_seconds"])
         reads = []
         with mock.patch.object(am, "fetch_runs", side_effect=lambda repo, n: reads.append(repo) or ([], None)), mock.patch.object(am, "graphql_cold", return_value={}):
             am.refresh_runs(["alive", "silent"], cfg)
