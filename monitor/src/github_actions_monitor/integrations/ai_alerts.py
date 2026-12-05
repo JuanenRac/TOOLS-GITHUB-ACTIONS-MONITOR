@@ -111,7 +111,7 @@ def folder_of(cfg):
     return own / "accounts" / ACCOUNT["id"] if ACCOUNT["id"] else own      # one feed, one brief and one ledger for each account of an installation with several
 
 
-ASSERTION_RE = re.compile(r"(?i)\bassert|\bFAIL(?:ED)?\b(?!:? to )|\bexpected\b|\bunit test\b|^E\s")      # the output of the tests of the project itself, not of the platform
+ASSERTION_RE = re.compile(r"(?i:\bassert|\bexpected\b|\bunit test\b)|\bFAIL(?:ED)?\b|^E\s")      # the output of the tests of the project itself, not of the platform
 
 
 def classify(conclusion, text="", patterns=None):
