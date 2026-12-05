@@ -143,7 +143,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 |---|---|
 | **Reifegrad** | functional |
 | **Tests** | 6962 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
-| **Einstellungen** | 1308 Einstellungen, alle mit Hilfe |
+| **Einstellungen** | 1339 Einstellungen, alle mit Hilfe |
 | **Sprachen** | 8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch) |
 | **Im CI getestet auf** | ubuntu, windows, Python 3.11, 3.13 |
 

@@ -74,7 +74,7 @@ Quando il punteggio cala di `score.alert.drop_points` punti (10 per impostazione
 
 ## Le impostazioni
 
-Nella pagina Impostazioni, sotto-scheda Sentinella, blocchi Punteggio dell'account, Pesi del punteggio e Lettere del punteggio: `score.enabled`, `score.source`, `score.window_days`, `score.calibrating_hours`, `score.min_runs`, `score.min_coverage`, `score.trend_flat`, `score.weights.reliability`, `score.weights.speed`, `score.weights.recovery`, `score.weights.collaboration`, `score.weights.security`, da `score.grades.A` a `score.grades.D`, `score.alert.enabled`, `score.alert.drop_points` e `score.alert.notify_external` (spento per impostazione predefinita). I limiti buono e cattivo di ogni parte si leggono dal file, sotto `score.limits` (vedi il file di esempio); non si modificano nella pagina.
+Nella pagina Impostazioni, sotto-scheda Sentinella, blocchi Punteggio dell'account, Pesi del punteggio e Lettere del punteggio: `score.enabled`, `score.source`, `score.window_days`, `score.calibrating_hours`, `score.min_runs`, `score.min_coverage`, `score.trend_flat`, `score.weights.reliability`, `score.weights.speed`, `score.weights.recovery`, `score.weights.collaboration`, `score.weights.security`, da `score.grades.A` a `score.grades.D`, `score.alert.enabled`, `score.alert.drop_points` e `score.alert.notify_external` (spento per impostazione predefinita). Anche i limiti buono e cattivo di ogni parte si modificano lì: `score.limits.reliability.good`, `score.limits.reliability.bad`, `score.limits.speed.good`, `score.limits.speed.bad`, `score.limits.recovery.good`, `score.limits.recovery.bad`, `score.limits.collaboration.good`, `score.limits.collaboration.bad`, `score.limits.security.good`, `score.limits.security.bad`.
 
 ## Rispetto al periodo precedente
 

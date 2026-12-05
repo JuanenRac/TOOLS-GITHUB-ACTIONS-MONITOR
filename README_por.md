@@ -143,7 +143,7 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 |---|---|
 | **Maturidade** | functional |
 | **Testes** | 6962 testes, exato, contado pelo executor de testes (`python -m unittest discover -s monitor/tests`) |
-| **Definições** | 1308 definições, todas com ajuda |
+| **Definições** | 1339 definições, todas com ajuda |
 | **Idiomas** | 8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português) |
 | **Testado no CI em** | ubuntu, windows, Python 3.11, 3.13 |
 

@@ -84,6 +84,7 @@ from pathlib import Path
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.integrations import action_health, action_refs, external_linters, image_digests  # noqa: E402
 from github_actions_monitor.util import paths  # noqa: E402
+from github_actions_monitor.security import lint_cap  # noqa: E402
 from github_actions_monitor.security import config_guard, lint_attack, lint_context, lint_expr, lint_images, lint_places, lint_flow, lint_model, lint_policy, lint_project, lint_reach, lint_registry, lint_schema, lint_scripts, lint_supply, lint_uses, lint_validity  # noqa: E402
 from github_actions_monitor.integrations import action_health  # noqa: E402
 from github_actions_monitor.security import lint_attack, lint_flow, lint_hygiene, lint_identity, lint_lock, lint_model, lint_online, lint_phone, lint_policy, lint_registry, lint_repo, lint_runlog, lint_validity  # noqa: E402
@@ -250,12 +251,14 @@ def bounded(text):
     return [line[:MAX_LINE] for line in lines]
 
 
-def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
+def lint_text(text, name="workflow.yml", rules=None, maintenance=None, cut=None):
     """The findings of one workflow file, each in the shape of `security/lint_model.py`. `rules` = settings()["rules"] (all on when None). `maintenance` = an `action_health.Health` (or None): only
-    then, and only when the rule `archived_action` is on, are the actions named by the file looked up for being archived or without activity."""
+    then, and only when the rule `archived_action` is on, are the actions named by the file looked up for being archived or without activity. A file with more findings than
+    `security/lint_cap.py` keeps is named in the list `cut`: what went over the limit was not judged."""
     rules = rules or settings(None)["rules"]
     lines = bounded(text)
     found = []
+    cap = lint_cap.Cap()
     whole = {match.group(1) for line in lines for match in [IGNORE_FILE_RE.match(line)] if match}
     never = rules.get("_never") or ()
 
@@ -277,6 +280,8 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
             base = DEFAULT_SEVERITY[rule] if lint_registry.RULES[rule]["fixed_severity"] else cfg.get("severity", DEFAULT_SEVERITY[rule])      # a rule that only informs never goes above it
             if severity and ORDER[severity] < ORDER[base]:
                 base = severity      # a weaker class never gets more serious than the rule says, only less
+            if not cap.room(rule, base):
+                return
             text = "" if whole_file else lines[line - 1]
             secret_like = any(pattern.search(text) for _label, pattern in LEAK_SHAPES) or bool(ASSIGN_RE.search(text))
             found.append(lint_model.finding(name, line, rule, base, detail, kind, end_line, text, secret_like, span, observed, message))
@@ -378,6 +383,8 @@ def lint_text(text, name="workflow.yml", rules=None, maintenance=None):
         by_exposure(found, lint_attack.triggers(lines))
     if (rules.get("custom") or {}).get("enabled", False) and rules.get("_custom"):
         lint_custom.scan(lines, add, rules["_custom"])
+    if cap.full:
+        lint_cap.mark(cut, name)
     if context:      # only when a report or a trigger class is asked for: the shape of a finding does not change otherwise
         kinds, digest = lint_context.classes(lint_context.events(lines)), lint_context.sha(text)
         found = [dict(f, triggers=kinds, text_sha=digest) for f in found]
@@ -528,7 +535,7 @@ def files_inside(path):
 def lint_path_status(path, rules=None, root=None, maintenance=None):
     """(findings, problems) of every workflow file under `path`; file names are shown relative to `root` when given. A file that cannot be read is skipped and named in `problems` as
     (file, reason): one bad file never stops the others and never reads as a clean one. A path that does not exist gives ([], [(path, "not_found")]), never a clean bill of health."""
-    out, problems = [], []
+    out, problems, cut = [], [], []
     if not Path(path).exists():
         return out, [(str(path), "not_found")]
     for file in workflow_files(path):
@@ -542,18 +549,18 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
             problems.append((str(file), type(error).__name__))
             continue
         label = str(file.relative_to(root)).replace("\\", "/") if root and Path(root) in file.parents else file.name
-        out += lint_text(text, label, rules, maintenance)
+        out += lint_text(text, label, rules, maintenance, cut)
     base = repo_root(path, root)
     if base is not None and workflow_files(path):
         texts = {file.name: _read_inside(base, ".github/workflows/" + file.name) or "" for file in files_inside(path)[0]}
-        out += lint_project.scan(texts, lambda name: _read_inside(base, name), rules or settings(None)["rules"], (rules or {}).get("_with_reader"))
+        out += lint_cap.trim(lint_project.scan(texts, lambda name: _read_inside(base, name), rules or settings(None)["rules"], (rules or {}).get("_with_reader")), cut)
     if base is not None and (rules or {}).get("_local_actions"):
-        out += lint_project.composite_findings(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules))
+        out += lint_project.composite_findings(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules, cut=cut))
     if base is not None and (rules or {}).get("_scripts"):
         under = sorted(p.relative_to(base).as_posix() for p in (base / ".github").rglob("*") if p.suffix in lint_scripts.SUFFIXES and p.is_file())[:lint_scripts.MAX_FILES]
-        out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules), under)
+        out += lint_scripts.scan(texts, lambda name: _read_inside(base, name), lambda text, name: lint_text(text, name, rules, cut=cut), under)
     if any(((rules or {}).get(tool) or {}).get("enabled", False) for tool in external_linters.RULES):
-        extra, failed = external_linters.scan(files_inside(path)[0], rules)
+        extra, failed = external_linters.scan(files_inside(path)[0], rules, cut=cut)
         out += extra
         problems += [(tool, "not_run") for tool in failed]      # a tool that is on and did not run is never a clean file
     cfg = (rules or {}).get("container_input_name") or {}
@@ -565,9 +572,9 @@ def lint_path_status(path, rules=None, root=None, maintenance=None):
                 traps.append(lint_model.finding(file, number, "container_input_name", cfg.get("severity", DEFAULT_SEVERITY["container_input_name"]), declared))
             out += lint_model.seal(traps)
     if ((rules or {}).get("dependabot_exec") or {}).get("enabled", False):
-        out += lint_dependabot(_read_text(Path(root or path) / ".github" / "dependabot.yml"), rules)
-    out += repository_findings(root or path, rules)
-    return out, problems
+        out += lint_dependabot(_read_text(Path(root or path) / ".github" / "dependabot.yml"), rules, cut)
+    out += repository_findings(root or path, rules, cut)
+    return out, problems + [(name, "too_many") for name in cut]
 
 
 
@@ -579,7 +586,7 @@ def _read_text(path):
         return ""
 
 
-def lint_dependabot(text, rules):
+def lint_dependabot(text, rules, cut=None):
     """The findings of `.github/dependabot.yml` (rule `dependabot_exec`)."""
     lines, found = bounded(text or ""), []
     severity = (rules.get("dependabot_exec") or {}).get("severity", DEFAULT_SEVERITY["dependabot_exec"])
@@ -588,10 +595,10 @@ def lint_dependabot(text, rules):
         found.append(lint_model.finding(".github/dependabot.yml", line, rule, severity, detail, text=lines[line - 1]))
 
     lint_supply.dependabot_findings(lines, add)
-    return lint_model.seal(found)
+    return lint_model.seal(lint_cap.trim(found, cut))
 
 
-def repository_findings(root, rules):
+def repository_findings(root, rules, cut=None):
     """The findings of the rules about files that are not workflows, for a local folder; nothing is read when none of them is on."""
     wanted = {rule for rule in lint_repo.RULES if ((rules or {}).get(rule) or {}).get("enabled", False)}
     if not wanted or Path(root).is_file():
@@ -602,7 +609,7 @@ def repository_findings(root, rules):
         found.append(lint_model.finding(file, line, rule, rules[rule].get("severity", DEFAULT_SEVERITY[rule]), detail, kind))
 
     lint_repo.scan(root, add, wanted, rules.get("_lists"), rules.get("_online"), rules.get("_options"))
-    return lint_model.seal(found)
+    return lint_model.seal(lint_cap.trim(found, cut))
 def repo_root(path, root=None):
     """The folder of the repository a linted path belongs to, or None when it cannot be told."""
     if root:
@@ -636,9 +643,9 @@ def ignored(repo, finding, patterns):
     return any(fnmatch.fnmatchcase(f"{repo}:{name}:{finding['rule']}", pattern) for name in names for pattern in patterns or ())
 
 
-def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None):
+def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None, cut=None):
     """{repo: [findings]} for the repositories that have a clone with workflows, read from the default branch of the remote that the clone knows (`git show`, no fetch, no network) and, when it has
-    none, from the working tree. `ignore` = the patterns of lint.ignore."""
+    none, from the working tree. `ignore` = the patterns of lint.ignore. `cut` (a list) receives `repository/file` of every file with more findings than are kept."""
     from github_actions_monitor.delivery import mainsource
     result = {}
     for repo in repos:
@@ -646,38 +653,44 @@ def scan_clones(workspace_root, repos, rules=None, ignore=None, maintenance=None
         if not (clone / ".github" / "workflows").is_dir() and not (clone / ".git").exists():
             continue
         texts, _note = mainsource.workflow_texts(clone)      # the default branch of the remote, not the working tree: a clone on an old branch is judged by what main says
-        found = _lint_repo(repo, texts, rules, ignore, maintenance, lambda name, at=clone: mainsource.read_file(at, name)[0])
+        found = _lint_repo(repo, texts, rules, ignore, maintenance, lambda name, at=clone: mainsource.read_file(at, name)[0], cut)
         if ((lint_policy.rules_for(rules, repo) or {}).get("dependabot_exec") or {}).get("enabled", False):
-            more = lint_dependabot(mainsource.read_file(clone, ".github/dependabot.yml")[0], rules)
+            many = []
+            more = lint_dependabot(mainsource.read_file(clone, ".github/dependabot.yml")[0], rules, many)
+            for name in many:
+                lint_cap.mark(cut, f"{repo}/{name}")
             found += [f for f in more if not ignored(repo, f, ignore) and not lint_policy.exempted(rules, repo, f)]
         if (rules or {}).get("_branches"):
             for branch, other in mainsource.branch_workflow_texts(clone, rules["_branches"], texts):
-                more = _lint_repo(repo, other, rules, ignore, maintenance)
+                more = _lint_repo(repo, other, rules, ignore, maintenance, cut=cut)
                 found += [{**f, "branch": branch, "file": f"{branch}:{f['file']}"} for f in more]
         if found:
             result[repo] = found
     return result
 
 
-def _lint_repo(repo, texts, rules, ignore, maintenance, read=None):
+def _lint_repo(repo, texts, rules, ignore, maintenance, read=None, cut=None):
     """The findings of the files of one repository, with what the policy says about it and without what it or `lint.ignore` exempts."""
     mine = lint_policy.rules_for(rules, repo)
     never = (mine or {}).get("_never") or ()
-    found = [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance)]
+    many = []
+    found = [f for name in sorted(texts) for f in lint_text(texts[name], ".github/workflows/" + name, mine, maintenance, many)]
     if read is not None and texts:
-        found += lint_project.scan(texts, read, mine or settings(None)["rules"])
+        found += lint_cap.trim(lint_project.scan(texts, read, mine or settings(None)["rules"]), many)
     if read is not None and (mine or {}).get("_local_actions"):
-        found += lint_project.composite_findings(texts, read, lambda text, name: lint_text(text, name, mine))
+        found += lint_project.composite_findings(texts, read, lambda text, name: lint_text(text, name, mine, cut=many))
     if read is not None and (mine or {}).get("_scripts"):
-        found += lint_scripts.scan(texts, read, lambda text, name: lint_text(text, name, mine))
+        found += lint_scripts.scan(texts, read, lambda text, name: lint_text(text, name, mine, cut=many))
+    for name in many:      # marked before anything is exempted
+        lint_cap.mark(cut, f"{repo}/{name}")
     return [f for f in found if f["rule"] in never or (not ignored(repo, f, ignore) and not lint_policy.exempted(mine, repo, f))]
 
 
-def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None):
+def lint_remote(reader, repos, rules=None, ignore=None, maintenance=None, cut=None):
     """{repo: [findings]} for the repositories whose workflow files were read without a clone (`remote_workflows.Reader`). Same rules and same `ignore` as `scan_clones`; no network here."""
     result = {}
     for repo in repos:
-        found = _lint_repo(repo, reader.texts(repo), rules, ignore, maintenance)
+        found = _lint_repo(repo, reader.texts(repo), rules, ignore, maintenance, cut=cut)
         if found:
             result[repo] = found
     return result
@@ -711,7 +724,12 @@ def lint_remote_status(name, read=None, anon=False, config=None, maintenance=Non
     if reason:
         print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason." + reason)), file=sys.stderr)
         return [], reason
-    return lint_remote(reader, [repo], rules=rules, maintenance=maintenance).get(repo, []), None
+    cut = []
+    found = lint_remote(reader, [repo], rules=rules, maintenance=maintenance, cut=cut).get(repo, [])
+    if cut:
+        print(i18n.t("lint.remote_failed", name=f"{owner}/{repo}", reason=i18n.t("lint.reason.too_many")), file=sys.stderr)
+        return found, "too_many"
+    return found, None
 
 
 def anonymous_allowed(config):
@@ -786,7 +804,9 @@ def lint_log_file(name, rules, ledger=None):
                 text = handle.read(lint_runlog.MAX_CHARS)
     except OSError as error:
         return [], "not_found" if isinstance(error, FileNotFoundError) else "error"
-    return lint_runlog.lint_log(text, "stdin" if name == "-" else Path(name).name, rules, ledger), None
+    cut = []
+    found = lint_runlog.lint_log(text, "stdin" if name == "-" else Path(name).name, rules, ledger, cut)
+    return found, "too_many" if cut else None
 
 
 def lint_remote_name(name, read=None):
@@ -1018,7 +1038,7 @@ def main(argv=None):
         except ValueError as error:
             print(i18n.t("lint.bad_repos_file", name=args.repos_file, reason=str(error)), file=sys.stderr)
             return EXIT_NOT_READ
-    changed, skipped, calls = None, [], 0
+    changed, skipped, calls, unread_branches = None, [], 0, 0
     if args.changed_from:
         try:
             changed = lint_run.changed_workflows((args.paths or ["."])[0], args.changed_from)
@@ -1081,18 +1101,22 @@ def main(argv=None):
     if args.branches:
         try:
             for text, refs, name in lint_collect.branch_texts(paths[0] if paths else ".", args.branches).values():      # the same text on several branches is judged once
-                lines = bounded(text)
-                for f in lint_text(text, name, rules):
+                lines, cut = bounded(text), []
+                for f in lint_text(text, name, rules, cut=cut):
                     findings.append(dict(f, branches=refs, alias_lines=lint_collect.alias_lines(lines, f)))
+                for what in cut:
+                    print(i18n.t("lint.path_unread", name=what, reason=i18n.t("lint.reason.too_many")), file=sys.stderr)
+                    unread_branches += 1
         except ValueError as error:
             print(i18n.t("lint.bad_ref", ref=",".join(args.branches)[:80], reason=str(error)), file=sys.stderr)
             return EXIT_NOT_READ
+    unread += unread_branches
     for path in paths:
         found, problems = lint_path_status(path, rules, None, health)
         findings += [f for f in found if not ignored(Path(path).resolve().name, f, ignore) and not lint_policy.exempted(rules, Path(path).resolve().name, f)]
         skipped += problems
         for name, reason in problems:      # a path that is not there, or a file that cannot be read, is said and is never a clean one
-            print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + ("not_found" if reason == "not_found" else "error"))), file=sys.stderr)
+            print(i18n.t("lint.path_unread", name=name, reason=i18n.t("lint.reason." + (reason if reason in ("not_found", "too_many") else "error"))), file=sys.stderr)
             unread += 1
     ledger = None
     if (rules or {}).get("mutable_ref_moved", {}).get("enabled") and args.log:      # the ledger of the commits that mutable references had: the rule says nothing without it

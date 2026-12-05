@@ -22,6 +22,11 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Un file con decine di migliaia di risultati non dura più all'infinito:** per ogni file se ne tengono al massimo 500 per regola e 1000 per gravità; il file è nominato, il verdetto è `unknown` (mai `clear`) prima di qualsiasi baseline o esenzione, e il pannello e il resoconto lo dicono.
+- **Un avviso di sicurezza ignorato sparisce prima:** il suo elenco viene riletto dopo `sentinels.security.open_alert_recheck_seconds` (1 ora), al massimo `sentinels.security.open_alert_calls_per_hour` richieste (30). Ogni avviso dice quando è stato letto; `updated` cambia quando cambia ciò che dice.
+- Il controllo nel browser della demo porta la propria copia di Pyodide, ogni file verificato con il suo SHA-256, e non carica nulla da un altro indirizzo.
+- Le impostazioni delle modalità, dei limiti del punteggio, delle penalità di sicurezza e delle regole richieste sul ramo sono nella pagina; quelle modificabili solo nel file sono controllate all'avvio; l'esempio di configurazione elenca ogni impostazione che non fissa, senza congelarne il valore predefinito.
+- **Cifre in contraddizione:** l'andamento della quota confronta quanto speso (un `304` non costa) e non attribuisce mai al monitor più che all'account; le risposte `304` sono quelle della stessa esecuzione delle chiamate (anche nella stima delle modalità); un avviso di un pannello non è mai indicato come rosso per colpa di un altro; il pannello della CI rossa dice perché è `unknown`.
 - **Ciò che non è stato letto non è mai pulito:** le letture fallite e le regole non eseguite danno ora `unknown` e codice di uscita 2.
 - `injection` vede più testo scritto da estranei (nomi di ramo, autori e messaggi dei commit, commenti di revisione) e non segnala più la forma sicura con `env:`; `pr_target` vede più modi di prendere il codice di una pull request.
 - Il file di blocco segnala un tag spostato; di un repository invisibile al token non si dice più che manca l'azione; le letture dei registri non seguono reindirizzamenti verso un altro host e hanno una scadenza.

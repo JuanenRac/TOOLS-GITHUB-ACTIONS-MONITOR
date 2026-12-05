@@ -719,11 +719,21 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `modes.auto_low` | `-` | quota | Low mode by itself |
 | `modes.auto_low_enter` | `-` | quota | Calls left to enter Low |
 | `modes.auto_low_exit` | `-` | quota | Calls left to leave Low |
+| `modes.default_minutes` | `60` | quota | Minutes of a temporary mode |
+| `modes.fast.cold_refresh_seconds` | `-` | quota | Fast: seconds between readings of the rest |
+| `modes.fast.hot_hours` | `-` | quota | Fast: hours a repository stays hot |
+| `modes.fast.refresh_seconds` | `-` | quota | Fast: seconds between readings of hot repositories |
+| `modes.fast.runs_per_repo` | `-` | quota | Fast: runs read per repository |
 | `modes.idle_minutes` | `0` | quota | Minutes without viewers before going cold |
 | `modes.low.cold_refresh_seconds` | `-` | quota | Low: seconds between readings of the rest |
 | `modes.low.hot_hours` | `-` | quota | Low: hours a repository stays hot |
 | `modes.low.refresh_seconds` | `-` | quota | Low: seconds between readings of hot repositories |
 | `modes.low.runs_per_repo` | `-` | quota | Low: runs read per repository |
+| `modes.start` | `"normal"` | quota | Mode at start |
+| `modes.turbo.cold_refresh_seconds` | `-` | quota | Turbo: seconds between readings of the rest |
+| `modes.turbo.hot_hours` | `-` | quota | Turbo: hours a repository stays hot |
+| `modes.turbo.refresh_seconds` | `-` | quota | Turbo: seconds between readings of hot repositories |
+| `modes.turbo.runs_per_repo` | `-` | quota | Turbo: runs read per repository |
 | `network.etag` | `true` | quota | Conditional reads (ETag) |
 | `network.graphql_batch` | `20` | quota | Repositories per GraphQL batch |
 | `network.graphql_checks` | `true` | quota | Read quiet repositories through GraphQL (own allowance) |
@@ -939,6 +949,16 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `score.grades.B` | `-` | sentinel | Least score for B |
 | `score.grades.C` | `-` | sentinel | Least score for C |
 | `score.grades.D` | `-` | sentinel | Least score for D |
+| `score.limits.collaboration.bad` | `-` | sentinel | Collaboration: value for 0 |
+| `score.limits.collaboration.good` | `-` | sentinel | Collaboration: value for 100 |
+| `score.limits.recovery.bad` | `-` | sentinel | Recovery: value for 0 |
+| `score.limits.recovery.good` | `-` | sentinel | Recovery: value for 100 |
+| `score.limits.reliability.bad` | `-` | sentinel | Reliability: value for 0 |
+| `score.limits.reliability.good` | `-` | sentinel | Reliability: value for 100 |
+| `score.limits.security.bad` | `-` | sentinel | Security: value for 0 |
+| `score.limits.security.good` | `-` | sentinel | Security: value for 100 |
+| `score.limits.speed.bad` | `-` | sentinel | Speed: value for 0 |
+| `score.limits.speed.good` | `-` | sentinel | Speed: value for 100 |
 | `score.min_coverage` | `-` | sentinel | Least coverage for a score |
 | `score.min_runs` | `-` | sentinel | Least finished runs |
 | `score.source` | `-` | sentinel | Runs the score reads |
@@ -1168,10 +1188,21 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sentinels.security.enabled` | `-` | sentinel | Security sentinel on |
 | `sentinels.security.max_repos_per_tick` | `-` | sentinel | Repositories per round |
 | `sentinels.security.min_rate_remaining` | `-` | sentinel | Allowance kept free |
+| `sentinels.security.open_alert_calls_per_hour` | `-` | sentinel | Reads of open alerts per hour |
+| `sentinels.security.open_alert_recheck_seconds` | `-` | sentinel | Read open alerts again after |
+| `sentinels.security.penalty.branch` | `-` | sentinel | Penalty: unprotected branch |
+| `sentinels.security.penalty.codeowners` | `-` | sentinel | Penalty: missing CODEOWNERS |
+| `sentinels.security.penalty.critical` | `-` | sentinel | Penalty: critical alert |
+| `sentinels.security.penalty.high` | `-` | sentinel | Penalty: high alert |
+| `sentinels.security.penalty.low` | `-` | sentinel | Penalty: low alert |
+| `sentinels.security.penalty.medium` | `-` | sentinel | Penalty: medium alert |
+| `sentinels.security.penalty.runs_deleted` | `-` | sentinel | Penalty: deleted runs |
+| `sentinels.security.penalty.workflow` | `-` | sentinel | Penalty: workflows with write permission |
 | `sentinels.security.plan_na` | `-` | sentinel | Count what the plan lacks as N/A |
 | `sentinels.security.refresh_seconds` | `-` | sentinel | Security cycle |
 | `sentinels.security.repos` | `-` | sentinel | Repositories watched for security |
 | `sentinels.security.signals.branch.enabled` | `-` | sentinel | Branch protection |
+| `sentinels.security.signals.branch.require` | `-` | sentinel | Rules the branch must have |
 | `sentinels.security.signals.code_scanning.by_tool` | `-` | sentinel | Code scanning by tool |
 | `sentinels.security.signals.code_scanning.enabled` | `-` | sentinel | Code scanning alerts |
 | `sentinels.security.signals.code_scanning.min_severity` | `-` | sentinel | Code scanning: least severity |

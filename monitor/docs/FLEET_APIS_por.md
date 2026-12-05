@@ -31,6 +31,8 @@ Uma cópia estática da demonstração (dados inventados, sem início de sessão
 python tools/make_public_demo.py demo-site
 ```
 
+Os ficheiros do Pyodide viajam dentro do site (`lint/pyodide/`, cerca de 12 MB, Mozilla Public License 2.0; CPython sob a licença PSF; ver `NOTICE.txt`). A ferramenta obtém cada um da CDN pública do Pyodide, ou de `--pyodide-dir`, apenas quando o SHA-256 é o escrito na ferramenta; a página não carrega nada de outro endereço.
+
 O workflow *Demo site* guarda-a como artefacto. Publicá-la é uma decisão à parte do dono do repositório; nada a publica sozinho. A verificação no navegador não foi experimentada num sítio publicado.
 
 ## Todas as definições

@@ -23,6 +23,11 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **A file with tens of thousands of findings no longer takes seconds without end:** at most 500 of each rule and 1000 of each severity are kept for one file; the file is named, the verdict is `unknown` (never `clear`) before any baseline or exemption is applied, and the panel and the report say so.
+- **A dismissed security alert leaves sooner:** its own list is read again after `sentinels.security.open_alert_recheck_seconds` (1 hour), at most `sentinels.security.open_alert_calls_per_hour` requests (30). Each alert says when it was read; `updated` changes when what it says changes.
+- The browser check of the demo carries its own copy of Pyodide, each file checked by its SHA-256, and loads nothing from another address.
+- The settings of the modes, of the score limits, of the security penalties and of the required branch rules are on the page; the settings changed only in the file are checked at the start; the example configuration lists every setting it does not set, without freezing its default.
+- **Figures that disagreed:** the trend of the allowance compares what was spent (a `304` costs nothing) and never gives the monitor more than the account; the count of `304` answers is that of the same run as the calls (the estimate of the working modes too); a notice of a panel is never listed as red because of another; the red CI panel says why it is `unknown`.
 - **What was not read is never clean:** failed reads and rules that could not run now give `unknown` and exit code 2.
 - `injection` sees more text that outsiders write (branch names, commit authors and messages, review comments) and no longer marks the safe `env:` form; `pr_target` sees more ways of taking the code of a pull request.
 - The lockfile reports a moved tag; a repository this token cannot see is not said to lack its action; registry reads follow no redirect to another host and have a deadline.

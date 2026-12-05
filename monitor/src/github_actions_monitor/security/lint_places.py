@@ -24,7 +24,7 @@ PLACES = {      # (place, key) -> contexts
 }
 FUNCTIONS = ("contains", "startswith", "endswith", "format", "join", "tojson", "fromjson", "hashfiles", "success", "always", "cancelled", "failure", "case")
 STATUS = ("success", "always", "cancelled", "failure")
-EXPR_RE = re.compile(r"\$\{\{(.{0,2000}?)\}\}", re.DOTALL)
+EXPR_RE = re.compile(r"\$\{\{((?:(?!\$\{\{|\}\}).){0,2000})\}\}", re.DOTALL)      # never over another `${{`: thousands of unclosed ones took seconds
 STRING_RE = re.compile(r"'(?:[^']|'')*'")
 CONTEXT_RE = re.compile(r"(?<![A-Za-z0-9_.\]-])([A-Za-z_][A-Za-z0-9_-]{0,60})\s{0,4}[.\[]")
 FUNCTION_RE = re.compile(r"(?<![A-Za-z0-9_.-])([A-Za-z_][A-Za-z0-9_-]{0,60})\s{0,4}\(")

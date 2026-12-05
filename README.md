@@ -143,7 +143,7 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 |---|---|
 | **Maturity** | functional |
 | **Tests** | 6962 tests, exact, counted by the test runner (`python -m unittest discover -s monitor/tests`) |
-| **Settings** | 1308 settings, all with help |
+| **Settings** | 1339 settings, all with help |
 | **Languages** | 8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese) |
 | **Tested in the CI on** | ubuntu, windows, Python 3.11, 3.13 |
 

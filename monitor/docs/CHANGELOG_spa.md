@@ -22,6 +22,11 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **Un fichero con decenas de miles de hallazgos ya no tarda sin fin:** de un fichero se conservan como mucho 500 por regla y 1000 por gravedad; el fichero se nombra, el veredicto es `unknown` (nunca `clear`) antes de aplicar ninguna línea base o exención, y el panel y el parte lo dicen.
+- **Una alerta de seguridad descartada desaparece antes:** su lista se vuelve a leer pasados `sentinels.security.open_alert_recheck_seconds` (1 hora), con un máximo de `sentinels.security.open_alert_calls_per_hour` peticiones (30). Cada alerta dice cuándo se leyó; `updated` cambia cuando cambia lo que dice.
+- La comprobación en el navegador de la demo lleva su propia copia de Pyodide, cada fichero comprobado por su SHA-256, y no carga nada de otra dirección.
+- Los ajustes de los modos, de los límites de la puntuación, de las penalizaciones de seguridad y de las reglas exigidas a la rama están en la página; los que solo se cambian en el fichero se comprueban al arrancar; el ejemplo de configuración lista cada ajuste que no fija, sin congelar su valor por defecto.
+- **Cifras que se contradecían:** la tendencia de la cuota compara lo gastado (un `304` no cuesta) y nunca da al monitor más que a la cuenta; las respuestas `304` se cuentan en la misma ejecución que las llamadas (también la estimación de los modos); un aviso de un panel nunca figura como rojo por culpa de otro; el panel de CI roja dice por qué está `unknown`.
 - **Lo no leído nunca es limpio:** las lecturas fallidas y las reglas que no pudieron ejecutarse dan ahora `unknown` y código de salida 2.
 - `injection` ve más texto escrito por terceros (nombres de rama, autores y mensajes de commit, comentarios de revisión) y ya no marca la forma segura con `env:`; `pr_target` ve más formas de coger el código de una pull request.
 - El fichero de bloqueo avisa de una etiqueta movida; de un repositorio que el token no ve ya no se dice que le falte la acción; las lecturas de registros no siguen redirecciones a otro servidor y tienen plazo.

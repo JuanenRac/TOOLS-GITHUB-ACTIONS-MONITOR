@@ -462,7 +462,7 @@ def rate_probes(config):
     return out
 
 
-CALLS = {"n": 0}
+CALLS = {"n": 0, "free": 0}
 
 
 def read_source(args, source=None):
@@ -531,6 +531,8 @@ def gh(*args, timeout=40, retries=2, as_user=False, source=None):
         attempt += 1
         try:
             CALLS["n"] += 1      # the calls of this monitor: the trend of the consumption tells them from the ones other tools make (quotawatch.py)
+            if "rate_limit" in args[:2] or "graphql" in args[:2]:      # free, or spent from another bucket than the one the trend reads
+                CALLS["free"] += 1
             extra = via or secretstore.gh_kwargs()
             result = cycle_watch.bounded(lambda: subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", timeout=timeout, **extra), timeout + 15, abandoned_limit(None))      # a child that keeps its pipes open cannot hold the loop
         except subprocess.TimeoutExpired:
@@ -1495,8 +1497,9 @@ def build(config, repos, started, refreshed, loading, progress_text):
     rate_user = (rate_sources.get("user") if rate is not None else None)
     try:
         from github_actions_monitor.data_pipeline import quotawatch
-        if rate_user:      # the allowance of the user, the one the other tools spend too
-            quotawatch.note(rate_user["remaining"], rate_user["limit"], rate_user["reset"], CALLS["n"], time.time())
+        spent_by_me = CALLS["n"] - CALLS["free"] - (ETAG["cache"].saved_run() if ETAG["cache"] else 0)      # a 304 and `rate_limit` cost no allowance
+        for name, info in (rate_sources if rate is not None else {}).items():
+            quotawatch.note(info["remaining"], info["limit"], info["reset"], spent_by_me, time.time(), name)
     except Exception as error:   # noqa: BLE001
         degraded.note("loop.extra", error)
     hot = sum(1 for repo in repos if is_hot(repo, config, time.time()))
@@ -5257,7 +5260,7 @@ def mode_payload():
         data = STATE.get("data") or {}
     etag = data.get("etag") or {}
     calls = max(1, etag.get("calls") or 0)
-    saved = (etag.get("saved") or 0) / calls if etag.get("calls") else 0.0
+    saved = min(1.0, (etag.get("saved_run") or 0) / calls) if etag.get("calls") else 0.0      # of this run, like `calls` (`saved` also counts earlier starts)
     return {"mode": name, "auto": bool(MODE.auto), "seconds_left": MODE.seconds_left(), "notice": MODE.notice, "names": list(modes.NAMES), "allowed": not (isinstance(limit, int) and limit <= 60),
             "limit": limit, "remaining": remaining, "floor": int(config.get("min_rate_remaining", 800)), "default_minutes": modes.settings(config)["default_minutes"],
             "estimate": modes.estimate(config, len(data.get("repos") or []), data.get("hot") or 0, remaining, saved), "presets": modes.presets(config), "saved_share": round(saved, 2)}

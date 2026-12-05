@@ -9,7 +9,7 @@
     python tools/check_demo_site.py SITE_FOLDER [--require]
 
 The folder is served on 127.0.0.1 only. Two pages are opened with a small probe added on the way (the files are not changed): the static demo (it must draw, raise nothing and refuse a write) and the
-workflow check (Python must load with Pyodide, which comes from its public CDN, and a workflow with known mistakes must give their rules). The probe sends what it saw back to this server; a request
+workflow check (Python must load with the copy of Pyodide that the site carries, and a workflow with known mistakes must give their rules). The probe sends what it saw back to this server; a request
 that would write anything else is counted and fails the check. Without a browser the check passes with a message, unless --require."""
 import argparse
 import json

@@ -1707,7 +1707,7 @@ function renderSent0(){
   const s=SENT,t=s.totals,nbad=t.red+t.stuck+(t.secret||0);dot.hidden=!(errs.length||nbad);dot.textContent=errs.length?"!":nbad;
   const loadingText=s.loading==="starting"?T("ui.starting"):s.loading;
   $("s-stamp").textContent=(s.loading?T("ui.s_loading",{n:loadingText})+" ":"")+"· "+clock(s.generated)+(s.cache_age_seconds?" "+T("ui.s_cache",{dur:fmt(s.cache_age_seconds)}):"")+((s.a7&&s.a7.by_ecosystem)?T("ui.s_min24")+s.a7.by_ecosystem.filter(m=>m.min24).map(m=>m.ecosystem+" "+m.min24).join(", "):"");
-  const sems=[["a1","ui.a1",s.a1.level],["a2","ui.a2",s.a2.level],["a3","ui.a3",s.a3.level],["a4","ui.a4",s.a4.level],["a5","ui.a5",s.a5.level],["a6","ui.a6",s.a6.level],["a7","ui.a7",s.a7.level],["a8","ui.a8",s.a8.level],["a9","ui.a9",(s.a9||{}).level||"unknown"],["a10","ui.a10",(s.a10||{}).level||"unknown"],["a11","ui.a11",(s.a11||{}).level||"unknown"],["a12","ui.a12",ANA&&ANA.enabled!==false&&(ANA.slower||[]).length?"warn":(ANA&&(ANA.duration||[]).length?"ok":"unknown")],["a13","ui.a13",(s.lint&&s.lint.enabled)?(s.lint.summary.bad?"bad":(s.lint.summary.warn?"warn":"ok")):"unknown"]];
+  const sems=[["a1","ui.a1",s.a1.level],["a2","ui.a2",s.a2.level],["a3","ui.a3",s.a3.level],["a4","ui.a4",s.a4.level],["a5","ui.a5",s.a5.level],["a6","ui.a6",s.a6.level],["a7","ui.a7",s.a7.level],["a8","ui.a8",s.a8.level],["a9","ui.a9",(s.a9||{}).level||"unknown"],["a10","ui.a10",(s.a10||{}).level||"unknown"],["a11","ui.a11",(s.a11||{}).level||"unknown"],["a12","ui.a12",ANA&&ANA.enabled!==false&&(ANA.slower||[]).length?"warn":(ANA&&(ANA.duration||[]).length?"ok":"unknown")],["a13","ui.a13",(s.lint&&s.lint.enabled)?(s.lint.summary.bad?"bad":((s.lint.truncated||[]).length?"unknown":(s.lint.summary.warn?"warn":"ok"))):"unknown"]];
   const semTip=(k,l)=>{const was=LAMPS.get("sem:"+k);return LVN(l)+(k==="a2"?T("ui.sem_a2"):(k==="a5"?T("ui.sem_a5"):""))+(was&&was!==l?" \u00b7 "+T("ui.lamp_was",{level:LVN(was)}):"")};
   $("s-sems").innerHTML=sems.map(([k,n,l])=>`<button type="button" class="sem ${l}" data-goto="${k}" data-tip="${esc(semTip(k,l))}" aria-description="${esc(semTip(k,l))}"><i></i>${esc(T(n))}</button>`).join("");
   sems.forEach(([k,n,l])=>lampTrack("sem:"+k,$("s-sems").querySelector('[data-goto="'+k+'"] i'),l));
@@ -1788,7 +1788,7 @@ function renderSent0(){
    +section("a10",T("ui.a10_title"),a10o.level||"unknown",T("ui.sc_a10",{n:(a10o.sections||[]).filter(x=>x.count&&["bad","warn"].includes(x.level)).length,m:(a10o.sections||[]).length}),a10)
    +section("a11",T("ui.a11_title"),a11o.level||"unknown",T("ui.sc_a11",{n:a11o.ready||0,m:a11o.behind||0}),a11)
    +section("a12",T("ui.a12_title"),ANA&&ANA.enabled!==false&&(ANA.slower||[]).length?"warn":(ANA&&(ANA.duration||[]).length?"ok":"unknown"),T("ui.sc_a12",{n:(ANA&&ANA.duration||[]).length,m:(ANA&&ANA.flaky||[]).length}),analyticsBox())
-   +section("a13",T("ui.a13_title"),(s.lint&&s.lint.enabled)?(s.lint.summary.bad?"bad":(s.lint.summary.warn?"warn":"ok")):"unknown",s.lint&&s.lint.enabled?T("ui.sc_a13",{n:s.lint.summary.findings,m:s.lint.summary.repos}):"",lintBox(s));
+   +section("a13",T("ui.a13_title"),(s.lint&&s.lint.enabled)?(s.lint.summary.bad?"bad":((s.lint.truncated||[]).length?"unknown":(s.lint.summary.warn?"warn":"ok"))):"unknown",s.lint&&s.lint.enabled?T("ui.sc_a13",{n:s.lint.summary.findings,m:s.lint.summary.repos}):"",lintBox(s));
 }
 function listLevel(c){return !c||c.enabled===false?"unknown":(c.level||"unknown")}
 function secLevel(){const c=SECUR;return !c||c.enabled===false?"unknown":(c.level||"unknown")}
@@ -1881,7 +1881,9 @@ function lintBox(s){
   const L=s.lint;if(!L||!L.enabled)return mut_(T("ui.a13_off"));
   const all=(L.rows||[]).filter(r=>sVis(r.repo)),rows=all.filter(r=>LINTLV.has(r.severity));
   const chips=`<div class="lvl" role="group" aria-label="${esc(T("ui.lvl_filter"))}">`+["info","warn","bad"].map(k=>`<button type="button" class="ib" data-lvl="${k}" aria-pressed="${LINTLV.has(k)}">${esc(T("ui.lvl_"+k))} (${all.filter(r=>r.severity===k).length})</button>`).join("")+"</div>";
-  return lintPolicy(L)+lintCov(L)+(all.length?chips+(rows.length?`<table>${thk(["ui.th_repo","ui.th_file","ui.th_line","ui.th_rule","ui.th_severity"])}<tbody>${rows.slice(0,80).map(r=>`<tr><td>${esc(r.repo)}</td><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(T("lint.rule."+r.rule))}${r.detail&&r.detail!=="missing"?" · "+esc(r.detail):""}${r.rule==="archived_action"&&r.kind?" · "+esc(T("lint.kind."+r.kind)):""}</td><td><span class="chip ${r.severity==="bad"?"bad":(r.severity==="warn"?"warn":"")}">${esc(T("ui.lvl_"+r.severity))}</span></td></tr>`).join("")}</tbody></table>`:mut_(T("ui.help_none"))):ok_(T("ui.a13_none")));
+  const cut=(L.truncated||[]).filter(f=>sVis(f.split("/")[0]));
+  const cutLine=cut.length?`<p><span class="chip warn">${esc(T("ui.a13_cut",{n:cut.length}))}</span> ${esc(cut.slice(0,6).join(", "))}</p>`:"";
+  return lintPolicy(L)+lintCov(L)+cutLine+(all.length?chips+(rows.length?`<table>${thk(["ui.th_repo","ui.th_file","ui.th_line","ui.th_rule","ui.th_severity"])}<tbody>${rows.slice(0,80).map(r=>`<tr><td>${esc(r.repo)}</td><td>${esc(r.file)}</td><td>${r.line}</td><td>${esc(T("lint.rule."+r.rule))}${r.detail&&r.detail!=="missing"?" · "+esc(r.detail):""}${r.rule==="archived_action"&&r.kind?" · "+esc(T("lint.kind."+r.kind)):""}</td><td><span class="chip ${r.severity==="bad"?"bad":(r.severity==="warn"?"warn":"")}">${esc(T("ui.lvl_"+r.severity))}</span></td></tr>`).join("")}</tbody></table>`:mut_(T("ui.help_none"))):(cut.length?"":ok_(T("ui.a13_none"))));
 }
 async function copyText(btn){try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent=T("ui.copied")}catch(err){btn.textContent=T("ui.copy_manual")}}
 $("t-sent").addEventListener("click",async e=>{

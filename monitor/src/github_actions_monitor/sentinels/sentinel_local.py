@@ -922,6 +922,8 @@ def build_parte(s):
         summary = lint["summary"]
         lines.append({"level": "bad" if summary["bad"] else "warn", "code": "workflow_lint",
                       "text": t("parte.lint", n=summary["findings"], repos=summary["repos"], bad=summary["bad"], warn=summary["warn"], list=short_list(f"{r} ({n})" for r, n in summary["top"]))})
+    if lint.get("enabled") and lint.get("in_report") and lint.get("truncated"):      # a file that was not judged whole is never part of a clean answer
+        lines.append({"level": "warn", "code": "workflow_lint_cut", "text": t("parte.lint_cut", n=len(lint["truncated"]), list=short_list(lint["truncated"]))})
     a11 = s.get("a11") or {}
     if a11.get("low_health"):
         lines.append({"level": "warn", "text": t("parte.a11_health", limit=a11.get("warn_below"), list=short_list(f"{toolconfig.label_of(h['ecosystem'])} ({h['score']})" for h in a11["low_health"]))})
@@ -1136,7 +1138,7 @@ def compute_snapshot(inp):
     if lint and idle:      # the workflow files of a fork nobody works on are the ones of the upstream
         left = {r: items for r, items in lint["by_repo"].items() if r not in idle}
         lint = {**lint, "by_repo": left, "summary": lint_workflows.summarize(left)}
-    s["lint"] = {"enabled": False} if not lint else {"enabled": True, "summary": lint["summary"], "in_report": lint.get("in_report", True), "coverage": lint.get("coverage"), "maintenance": lint.get("maintenance"), "policy": lint.get("policy"),
+    s["lint"] = {"enabled": False} if not lint else {"enabled": True, "summary": lint["summary"], "truncated": lint.get("truncated") or [], "in_report": lint.get("in_report", True), "coverage": lint.get("coverage"), "maintenance": lint.get("maintenance"), "policy": lint.get("policy"),
                                                     "rows": [dict({k: v for k, v in f.items() if k != "snippet"}, repo=r) for r, items in sorted(lint["by_repo"].items()) for f in items][:200]}      # the extract of a file never reaches the page
     for key in ("a3", "a4", "a5", "a6"):  # an "ok" with the data still loading would be a false green
         if s[key]["level"] == "ok" and (inp.get("loading") or not info or (key == "a3" and s["a3"]["alerts_checked"] < len(info))):
@@ -1363,14 +1365,14 @@ class Sentinel:
                 if cfg["ignore_errors"]:
                     degraded.note("sentinel.lint_ignore", ValueError("; ".join(cfg["ignore_errors"][:5])))
                 mainsource.warm([GITHUB_DIR / r for r in clones])      # the first scan after a start (or an update) reads every clone: several at a time
-                health = self._action_health(cfg)
-                by_repo = lint_workflows.scan_clones(GITHUB_DIR, clones, cfg["rules"], cfg.get("ignore"), health) if clones else {}
+                health, cut = self._action_health(cfg), []
+                by_repo = lint_workflows.scan_clones(GITHUB_DIR, clones, cfg["rules"], cfg.get("ignore"), health, cut) if clones else {}
                 sparse = [r for r in repos if r not in clones and (self._sparse_root() / r / ".github" / "workflows").is_dir()] if cfg["source"] == "sparse" else []
                 if sparse:
-                    by_repo.update(lint_workflows.scan_clones(self._sparse_root(), sparse, cfg["rules"], cfg.get("ignore"), health))
+                    by_repo.update(lint_workflows.scan_clones(self._sparse_root(), sparse, cfg["rules"], cfg.get("ignore"), health, cut))
                 if cfg["source"] == "auto":
-                    by_repo.update(lint_workflows.lint_remote(self.remote, [r for r in repos if r not in clones], cfg["rules"], cfg.get("ignore"), health))
-                value = {"by_repo": by_repo, "summary": lint_workflows.summarize(by_repo), "in_report": cfg["in_report"], "policy": cfg["policy"],
+                    by_repo.update(lint_workflows.lint_remote(self.remote, [r for r in repos if r not in clones], cfg["rules"], cfg.get("ignore"), health, cut))
+                value = {"by_repo": by_repo, "truncated": sorted(cut), "summary": lint_workflows.summarize(by_repo), "in_report": cfg["in_report"], "policy": cfg["policy"],
                          "coverage": remote_workflows.coverage(self.remote, repos, clones, sparse, cfg["source"]), "maintenance": health.summary() if health else None}
                 self.lint_cache = {"at": time.time(), "value": value, "version": version}
                 if value and (value.get("maintenance") or {}).get("skipped"):      # some actions were not read for lack of budget: look again soon, not in an hour

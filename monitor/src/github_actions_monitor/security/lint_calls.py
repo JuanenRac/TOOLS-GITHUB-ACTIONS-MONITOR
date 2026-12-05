@@ -11,7 +11,7 @@ CALL_PREFIX = "./.github/workflows/"
 DECLARED_ONLY = ("inputs", "secrets")
 SECRET_RE = re.compile(r"(?<![A-Za-z0-9_.-])secrets\.([A-Za-z_][A-Za-z0-9_-]{0,99})")
 INPUT_RE = re.compile(r"(?<![A-Za-z0-9_.-])inputs\.([A-Za-z_][A-Za-z0-9_-]{0,99})")
-EXPR_RE = re.compile(r"\$\{\{(.{0,2000}?)\}\}")
+EXPR_RE = re.compile(r"\$\{\{((?:(?!\$\{\{|\}\}).){0,2000})\}\}")      # never over another `${{`: thousands of unclosed ones took seconds
 
 
 def tree(text):

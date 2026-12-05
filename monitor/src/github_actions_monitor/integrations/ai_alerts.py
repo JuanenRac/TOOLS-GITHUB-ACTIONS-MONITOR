@@ -285,7 +285,12 @@ def _words(text):
 def group_cascades(alerts, links=None):
     """Marks as `origin` (id, repo, workflow) the alerts that are red because of another red repository: the base repository is named by a rule of `ai_alerts.cascade.map` or by the log of the
     alert itself. The root of a chain wins; two repositories that name each other have no origin. Alerts without one lose a stale mark."""
-    live = [a for a in alerts if a.get("state") != "resolved"]
+    live = []
+    for a in alerts:      # only a failed run can be red because of another one: a notice of a panel (and of the monitor itself) is no failed run, whatever its text names
+        if a.get("conclusion") == "panel":
+            a["origin"] = None
+        elif a.get("state") != "resolved":
+            live.append(a)
     by_repo = {}
     for a in sorted(live, key=lambda x: (x["repo"], x["workflow"])):
         by_repo.setdefault(a["repo"], a)

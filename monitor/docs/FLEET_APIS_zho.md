@@ -31,6 +31,8 @@
 python tools/make_public_demo.py demo-site
 ```
 
+Pyodide 的文件随站点一起提供（`lint/pyodide/`，约 12 MB，Mozilla Public License 2.0；CPython 采用 PSF 许可证；见其中的 `NOTICE.txt`）。工具仅在 SHA-256 与工具内记录的一致时，才从 Pyodide 公共 CDN 或 `--pyodide-dir` 取用各文件；页面不从其他地址加载任何内容。
+
 *Demo site* 工作流将其保存为构建产物。发布到网址是仓库所有者另行决定的事，不会自动发布。浏览器检查尚未在已发布的站点上试过。
 
 ## 全部设置

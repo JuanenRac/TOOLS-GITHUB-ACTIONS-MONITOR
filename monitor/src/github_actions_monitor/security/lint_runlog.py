@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 
 from github_actions_monitor.security import lint_model, lint_online, lint_registry, private_io
+from github_actions_monitor.security import lint_cap
 
 RULES = ("executed_sha", "mutable_ref_moved", "unresolved_action", "oidc_exchange")
 LEDGER_FORMAT, MAX_REFS, MAX_HISTORY, MAX_LEDGER_BYTES = 1, 5000, 5, 4_000_000
@@ -194,15 +195,19 @@ def scan(lines, add, on, ledger=None, online=None):
                 add("mutable_ref_moved", number, f"{spec} {before} {sha}", "moved", raw)
 
 
-def lint_log(text, name, rules, ledger=None):
+def lint_log(text, name, rules, ledger=None, cut=None):
     """The findings of one log, sealed. `rules` = the `rules` of `settings()`; with no rule on, nothing is read. `ledger` = the Ledger of mutable_ref_moved (the caller saves it)."""
     on = {rule for rule in RULES if ((rules or {}).get(rule) or {}).get("enabled", False)}
     if not on:
         return []
-    found = []
+    found, cap = [], lint_cap.Cap()
 
     def add(rule, line, detail, kind="", raw=""):
+        if not cap.room(rule, rules[rule].get("severity", lint_registry.DEFAULT_SEVERITY[rule])):
+            return
         found.append(lint_model.finding(name, line, rule, rules[rule].get("severity", lint_registry.DEFAULT_SEVERITY[rule]), detail, kind, text=raw))
 
     scan(bounded(text), add, on, ledger, (rules or {}).get("_online"))
+    if cap.full:
+        lint_cap.mark(cut, name)
     return lint_model.seal(found)

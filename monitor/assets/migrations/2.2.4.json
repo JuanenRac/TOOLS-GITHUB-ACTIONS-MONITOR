@@ -4,7 +4,7 @@
  "format": 1,
  "version": "2.2.4",
  "previous": "2.2.3",
- "digest": "3c58b49a16124b43e7f2b6ce8857ef9efe4ab2143bbb745be691beb60c4d1f3e",
+ "digest": "ab3e71ac5c78f8a8d8b4702e74212d0bf91990c34b9b26594d4ae582cd19a766",
  "data_schema": 2,
  "settings": {
   "added": [
@@ -25,6 +25,237 @@
      256
     ],
     "default": 64
+   },
+   {
+    "key": "modes.fast.cold_refresh_seconds",
+    "kind": "int",
+    "bounds": [
+     30,
+     86400
+    ]
+   },
+   {
+    "key": "modes.fast.hot_hours",
+    "kind": "int",
+    "bounds": [
+     1,
+     48
+    ]
+   },
+   {
+    "key": "modes.fast.refresh_seconds",
+    "kind": "int",
+    "bounds": [
+     10,
+     3600
+    ]
+   },
+   {
+    "key": "modes.fast.runs_per_repo",
+    "kind": "int",
+    "bounds": [
+     5,
+     100
+    ]
+   },
+   {
+    "key": "modes.turbo.cold_refresh_seconds",
+    "kind": "int",
+    "bounds": [
+     30,
+     86400
+    ]
+   },
+   {
+    "key": "modes.turbo.hot_hours",
+    "kind": "int",
+    "bounds": [
+     1,
+     48
+    ]
+   },
+   {
+    "key": "modes.turbo.refresh_seconds",
+    "kind": "int",
+    "bounds": [
+     10,
+     3600
+    ]
+   },
+   {
+    "key": "modes.turbo.runs_per_repo",
+    "kind": "int",
+    "bounds": [
+     5,
+     100
+    ]
+   },
+   {
+    "key": "score.limits.collaboration.bad",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.collaboration.good",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.recovery.bad",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.recovery.good",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.reliability.bad",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "key": "score.limits.reliability.good",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     1.0
+    ]
+   },
+   {
+    "key": "score.limits.security.bad",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.security.good",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.speed.bad",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "score.limits.speed.good",
+    "kind": "int",
+    "bounds": [
+     0,
+     31536000
+    ]
+   },
+   {
+    "key": "sentinels.security.open_alert_calls_per_hour",
+    "kind": "int",
+    "bounds": [
+     0,
+     600
+    ]
+   },
+   {
+    "key": "sentinels.security.open_alert_recheck_seconds",
+    "kind": "int",
+    "bounds": [
+     0,
+     86400
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.branch",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.codeowners",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.critical",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.high",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.low",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.medium",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.runs_deleted",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.penalty.workflow",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100.0
+    ]
+   },
+   {
+    "key": "sentinels.security.signals.branch.require",
+    "kind": "names",
+    "bounds": {
+     "re": "^[a-z_]{1,40}\\Z"
+    }
    }
   ],
   "removed": [],
@@ -141,6 +372,30 @@
     },
     "new": {
      "default": 1500
+    }
+   },
+   {
+    "key": "modes.default_minutes",
+    "old": {},
+    "new": {
+     "kind": "int",
+     "bounds": [
+      1,
+      1440
+     ]
+    }
+   },
+   {
+    "key": "modes.start",
+    "old": {},
+    "new": {
+     "kind": "enum",
+     "bounds": [
+      "normal",
+      "fast",
+      "turbo",
+      "low"
+     ]
     }
    },
    {

@@ -12,6 +12,7 @@ another one that is off, quiet hours that start and end at the same hour...). It
 """
 import difflib
 import json
+import re
 
 from github_actions_monitor.util import paths
 
@@ -106,6 +107,10 @@ def check(config):
             if not isinstance(key, str) or key.startswith("_"):
                 continue
             path = prefix + key
+            if path in FILE_ONLY:
+                if not FILE_ONLY[path](value):
+                    out.append({"path": path, "problem": "type", "hint": ""})
+                continue
             if path in fields:
                 if path in defaults and defaults[path] == value:      # what the monitor itself holds as the default is never a defect
                     continue
@@ -125,6 +130,20 @@ def check(config):
     from github_actions_monitor.app import actions_monitor
     walk(readable(config, actions_monitor.DEFAULTS)[0], "")
     return (blocks + out)[:MAX_PROBLEMS]
+
+
+def _texts(value, limit=200):
+    return isinstance(value, list) and len(value) <= limit and all(isinstance(v, str) for v in value)
+
+
+#: settings that are changed in the file only and never from the page (they run a program, hold a trust anchor, or are a free map or list): each one with the check of its shape
+FILE_ONLY = {
+    "sentinel.notify_command": _texts,
+    "sentinel.signature_pubkeys": lambda v: isinstance(v, dict) and all(isinstance(x, str) and re.fullmatch(r"[0-9a-fA-F]{64}", x) for x in v.values()),
+    "sentinel.surface.checks.release_assets.required": lambda v: isinstance(v, dict) and all(_texts(x, 20) for x in v.values()),
+    "siem.sinks": lambda v: isinstance(v, list) and all(isinstance(x, dict) for x in v),
+    "notify.report_schedule.max_items": lambda v: isinstance(v, int) and not isinstance(v, bool) and 5 <= v <= 200,
+}
 
 
 def _inside_free_form(path, fields):

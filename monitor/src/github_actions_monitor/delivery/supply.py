@@ -77,7 +77,10 @@ def findings(repo, texts, config=None, owner="", ignore=(), ignore_uses=(), skip
     for name in sorted(texts):
         label = ".github/workflows/" + name
         try:
-            items = list(lint_workflows.lint_text(texts[name], label, rules))
+            cut = []
+            items = list(lint_workflows.lint_text(texts[name], label, rules, cut=cut))
+            if cut and unlintable is not None:      # too many findings: the file was not judged whole
+                unlintable.append(name)
         except Exception:   # noqa: BLE001 - one file that cannot be linted never takes the repository with it
             if unlintable is not None:
                 unlintable.append(name)

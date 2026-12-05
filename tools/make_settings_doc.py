@@ -128,9 +128,46 @@ def patched(text, block):
     return text[:a] + block + "\n\n" + text[b:]
 
 
+EXAMPLE = MON / "assets" / "examples" / "actions_monitor.example.json"
+NOTE_KEY = "_available_settings"
+NOTE = "Settings of this version that this file does not set, each with the value used while it is absent. Nothing reads this block: to change one, write it in its own block (for example follow.enabled as \"follow\": {\"enabled\": true}). A setting left out follows the default of every new version."
+
+
+def example_text(old):
+    """The example file with the block of the settings it does not set written again, at its end (generated: a default written as a value would freeze it for whoever copies the file)."""
+    from github_actions_monitor import families
+    text = old.replace("\r\n", "\n")
+    cut = text.find(',\n  "%s": {' % NOTE_KEY)      # the block is always the last one of the file
+    if cut >= 0:
+        text = text[:cut] + "\n}\n"
+    data = json.loads(text)
+
+    def has(tree, dotted):
+        for part in dotted.split("."):
+            if not isinstance(tree, dict) or part not in tree:
+                return False
+            tree = tree[part]
+        return True
+    listed = {"_note": NOTE}
+    for key in sorted(sa.FIELDS):
+        if sa.FIELDS[key][2] != "status" and not has(data, key):
+            listed[key] = families.default_of(key)
+    block = ",\n".join("    %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in listed.items())
+    return text.rstrip()[:-1].rstrip() + ',\n  "%s": {\n%s\n  }\n}\n' % (NOTE_KEY, block)
+
+
 def main():
     check = "--check" in sys.argv
     bad = 0
+    old = EXAMPLE.read_text(encoding="utf-8")
+    new = example_text(old)
+    if new != old.replace(chr(13), ""):
+        if check:
+            print("out of date:", EXAMPLE.name)
+            bad += 1
+        else:
+            EXAMPLE.write_text(new, encoding="utf-8", newline="\n")
+            print("written", EXAMPLE.name)
     for lang, name in FILES.items():
         path = MON / "docs" / name
         old = path.read_text(encoding="utf-8")

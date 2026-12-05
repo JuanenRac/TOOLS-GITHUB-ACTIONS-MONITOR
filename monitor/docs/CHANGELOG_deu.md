@@ -22,6 +22,11 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Eine Datei mit Zehntausenden Funden dauert nicht mehr endlos:** je Datei werden höchstens 500 pro Regel und 1000 pro Schweregrad behalten; die Datei wird genannt, das Urteil ist `unknown` (nie `clear`), bevor eine Baseline oder Ausnahme greift, und Panel und Bericht sagen es.
+- **Eine verworfene Sicherheitswarnung verschwindet früher:** ihre Liste wird nach `sentinels.security.open_alert_recheck_seconds` (1 Stunde) erneut gelesen, höchstens `sentinels.security.open_alert_calls_per_hour` Anfragen (30). Jede Warnung nennt die Lesezeit; `updated` ändert sich, wenn sich ihr Inhalt ändert.
+- Die Browserprüfung der Demo bringt ihre eigene Pyodide-Kopie mit, jede Datei per SHA-256 geprüft, und lädt nichts von einer anderen Adresse.
+- Die Einstellungen der Modi, der Bewertungsgrenzen, der Sicherheitsabzüge und der verlangten Branch-Regeln stehen auf der Seite; nur in der Datei änderbare werden beim Start geprüft; die Beispielkonfiguration listet jede nicht gesetzte Einstellung auf, ohne ihren Standard festzuschreiben.
+- **Widersprüchliche Zahlen:** der Kontingenttrend vergleicht das Verbrauchte (ein `304` kostet nichts) und gibt dem Monitor nie mehr als dem Konto; die `304`-Antworten zählen im selben Lauf wie die Aufrufe (auch in der Schätzung der Modi); ein Hinweis eines Panels gilt nie als Folge eines anderen Rots; das Panel der roten CI sagt, warum es `unknown` ist.
 - **Nicht Gelesenes ist nie sauber:** fehlgeschlagene Lesevorgänge und nicht ausgeführte Regeln ergeben jetzt `unknown` und Exitcode 2.
 - `injection` erkennt mehr Text von Außenstehenden (Branch-Namen, Commit-Autoren und -Nachrichten, Review-Kommentare) und markiert die sichere `env:`-Form nicht mehr; `pr_target` erkennt mehr Wege, den Code eines Pull Requests zu holen.
 - Die Sperrdatei meldet ein verschobenes Tag; einem für das Token unsichtbaren Repository wird keine fehlende Action mehr nachgesagt; Registry-Abfragen folgen keiner Weiterleitung zu einem anderen Host und haben eine Frist.
