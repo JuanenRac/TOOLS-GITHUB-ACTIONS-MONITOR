@@ -20,7 +20,8 @@ Frontier with the CI sentinel (one owner per finding): the panels A3 (alerts by 
 of the Alerts tab about these signals come only from here.
 
 Cost: a round reads at most `max_repos_per_tick` repositories (seven calls each at most, most of them answered 304), the ones scanned longest ago first and the ones with an open alert a little sooner,
-and it pauses while the allowance is below `min_rate_remaining`. The state (`security_state.json`) keeps the open alerts so that a restart announces nothing again; the events of the first look at a
+and it pauses while the allowance is below `min_rate_remaining`. Besides that, an open Dependabot, code scanning or secret alert not read for
+`open_alert_recheck_seconds` has only its own source read again (one conditional request, more only for several pages), at most `open_alert_calls_per_hour` of them in an hour (0 switches it off). The state (`security_state.json`) keeps the open alerts so that a restart announces nothing again; the events of the first look at a
 repository are not written. The metrics carry `security_penalty`: points taken off the security part of the score for what is open.
 """
 import json
@@ -53,13 +54,14 @@ PLAN_RE = re.compile(r"upgrade to github|github (pro|team|enterprise)|make this 
 SEVERITIES = ("low", "medium", "high", "critical")
 SIGNALS = ("dependabot", "code_scanning", "secret", "branch", "workflow", "codeowners", "runs_deleted")
 DEFAULTS = {
-    "enabled": False, "refresh_seconds": 1800, "max_repos_per_tick": 5, "deadline_s": 30, "min_rate_remaining": 1500, "repos": "all", "plan_na": True,
+    "enabled": False, "refresh_seconds": 1800, "max_repos_per_tick": 5, "open_alert_recheck_seconds": 3600, "open_alert_calls_per_hour": 30, "deadline_s": 30, "min_rate_remaining": 1500, "repos": "all", "plan_na": True,
     "signals": {"dependabot": {"enabled": True, "min_severity": "high"}, "code_scanning": {"enabled": True, "min_severity": "high", "by_tool": False}, "secret": {"enabled": True},
                 "branch": {"enabled": True, "require": []}, "workflow": {"enabled": True}, "codeowners": {"enabled": False},
                 "runs_deleted": {"enabled": False, "check_window_days": deleted_runs.WINDOW_DAYS, "max_checks": deleted_runs.MAX_CHECKS}},
     "penalty": {"critical": 25, "high": 10, "medium": 3, "low": 1, "branch": 5, "workflow": 3, "codeowners": 1, "runs_deleted": 10},
 }
-BOUNDS = {"refresh_seconds": (300, 86400), "max_repos_per_tick": (1, 100), "deadline_s": (0, 600), "min_rate_remaining": (100, 5000)}
+BOUNDS = {"refresh_seconds": (300, 86400), "max_repos_per_tick": (1, 100), "deadline_s": (0, 600), "min_rate_remaining": (100, 5000),
+          "open_alert_recheck_seconds": (0, 86400), "open_alert_calls_per_hour": (0, 600)}
 TITLE_KEYS = {"security.dependabot": "security.t.dependabot", "security.code_scanning": "security.t.code_scanning", "security.secret": "security.t.secret",
               "security.branch_unprotected": "security.t.branch", "security.workflow_write": "security.t.workflow", "security.codeowners_missing": "security.t.codeowners", "security.runs_deleted": "security.t.runs_deleted"}
 SIGNAL_OF = {"security.dependabot": "dependabot", "security.code_scanning": "code_scanning", "security.secret": "secret", "security.branch_unprotected": "branch",
@@ -368,10 +370,10 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         rate = ((self.ctx.get("data_fn") or (lambda: None))() or {}).get("rate")
         return bool(rate and rate.get("remaining", 10 ** 9) < self.cfg["min_rate_remaining"])
 
-    def _scan_or_note(self, repo, now):
+    def _scan_or_note(self, repo, now, only=None):
         """Reads one repository; a failure is noted with its retry time and answers False."""
         try:
-            self.scan(repo, now)
+            self.scan(repo, now) if only is None else self.scan(repo, now, only)
             self.errors.pop(repo, None)
             return True
         except Exception as error:      # one repository that fails never stops the round
@@ -383,10 +385,36 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                 record["retry"] = now + RETRY_AFTER[min(record["fails"], len(RETRY_AFTER)) - 1]
             return False
 
-    def alerts_read_at(self):
-        """The time of the oldest reading among the repositories with an open alert (None when there is none): how old what the panel shows is."""
+    def _read_time(self, alert):
+        """When what this alert says was last read: the time of its own source, else of the whole repository (0 when never)."""
+        record = self.state["per_repo"].get(alert["repo"]) or {}
+        return (record.get("source_read") or {}).get(SIGNAL_OF.get(alert.get("code"))) or record.get("scanned") or 0
+
+    def _recheck_open(self, now, done, deadline):
+        """Reads again only the sources of the open alerts that were not read for `open_alert_recheck_seconds`, the oldest first, within the calls allowed in an hour. `done` = repositories this
+        round already read. A dismissed alert leaves without waiting for the turn of its repository."""
+        every, limit = self.cfg["open_alert_recheck_seconds"], self.cfg["open_alert_calls_per_hour"]
+        if not every or not limit:
+            return
+        self.rechecks = [t for t in getattr(self, "rechecks", []) if 0 <= now - t < 3600]
         with self.lock:
-            times = [(self.state["per_repo"].get(a["repo"]) or {}).get("scanned") or 0 for a in self.state["alerts"].values()]
+            due = {}
+            for alert in self.state["alerts"].values():
+                kind, repo, at = SIGNAL_OF.get(alert.get("code")), alert["repo"], self._read_time(alert)
+                record = self.state["per_repo"].get(repo) or {}
+                if kind in WEIGHTY and repo not in done and self.cfg["signals"][kind]["enabled"] and at and now - at >= every and record.get("retry", 0) <= now:
+                    oldest, kinds = due.get(repo) or (at, set())
+                    due[repo] = (min(oldest, at), kinds | {kind})
+        for repo, (_at, kinds) in sorted(due.items(), key=lambda kv: (kv[1][0], kv[0])):
+            if len(self.rechecks) + len(kinds) > limit or sentinel_base.expired(deadline):
+                break
+            self.rechecks += [now] * len(kinds)
+            self._scan_or_note(repo, now, kinds)
+
+    def alerts_read_at(self):
+        """The time of the oldest reading among the open alerts (None when there is none): how old what the panel shows is."""
+        with self.lock:
+            times = [self._read_time(a) for a in self.state["alerts"].values()]
         times = [t for t in times if t]
         return stamp(min(times)) if times else None
 
@@ -433,11 +461,14 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
             return False
         repos = self.scope()
         deadline, self.round_cut = sentinel_base.round_deadline(self.cfg["deadline_s"]), False
+        done = set()
         for repo in self._order(repos, now)[:self.cfg["max_repos_per_tick"]]:
             if sentinel_base.expired(deadline):      # the round ran out of time: the rest waits for the next one and is named as not checked
                 self.round_cut = True
                 break
+            done.add(repo)
             self._scan_or_note(repo, now)
+        self._recheck_open(now, done, deadline)
         with self.lock:
             for gone in [r for r in self.state["per_repo"] if r not in repos]:
                 self.state["per_repo"].pop(gone, None)
@@ -449,13 +480,15 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         self.persist()
         return True
 
-    def scan(self, repo, now):
+    def scan(self, repo, now, only=None):
+        """Reads one repository; with `only` (a set of alert sources) just those, and the repository does not count as read again."""
         owner = toolconfig.github_owner()
         with self.lock:
             mine = dict(self.state["per_repo"].get(repo) or {})
         etag, facts, unavailable = dict(mine.get("etag") or {}), dict(mine.get("facts") or {}), dict(mine.get("unavailable") or {})
         why = dict(mine.get("unavailable_why") or {})
         unread, silent = dict(mine.get("unread_since") or {}), set()
+        source_read = dict(mine.get("source_read") or {})
         rules = self.cfg["signals"]
 
         def read(key, endpoint):
@@ -471,7 +504,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                 why[key] = why_of(status, self.last_message)
             return status, body
 
-        status, body = read("repo", f"repos/{owner}/{repo}")
+        status, body = read("repo", f"repos/{owner}/{repo}") if only is None else (0, None)
         if status == 200 and isinstance(body, dict):
             facts["default_branch"] = body.get("default_branch") or "main"
             facts["archived"] = bool(body.get("archived"))
@@ -480,7 +513,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
             etag = {k: v for k, v in etag.items() if k == "repo"}      # what was dropped is read in full again if it is ever unarchived
         else:
             for kind, key, endpoint in (("dependabot", "dependabot", "dependabot/alerts"), ("code_scanning", "code_scanning", "code-scanning/alerts"), ("secret", "secret", "secret-scanning/alerts")):
-                if not rules[kind]["enabled"]:
+                if not rules[kind]["enabled"] or (only is not None and kind not in only):
                     continue
                 status, body = read(key, f"repos/{owner}/{repo}/{endpoint}?state=open&per_page={PER_PAGE}")
                 if status == 200 and isinstance(body, list):
@@ -495,6 +528,8 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                 elif status == 200:      # a 200 that is not a list is not a reading
                     unavailable[key] = 0
                     status = 0
+                if status in (200, 304):
+                    source_read[kind] = now
                 if status == 304:
                     unread.pop(kind, None)
                 elif status != 200:
@@ -503,7 +538,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                     if now - since >= UNREAD_KEEP:
                         facts.pop(kind, None)
                         silent.add(kind)
-            if rules["branch"]["enabled"]:
+            if rules["branch"]["enabled"] and only is None:
                 branch = quote(facts.get("default_branch") or "main", safe="")
                 # an ETag is only sent while the answer it stands for is still held: "304, unchanged" says nothing about an answer that was forgotten
                 for key, fact in zip(BRANCH_ETAGS, ("branch_protected", "branch_flag", "branch_types")):
@@ -539,13 +574,15 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                             facts.pop("branch_rules", None)
                 elif status != 304:
                     facts.pop("branch_protected", None)
-            if rules["workflow"]["enabled"]:
+            if rules["workflow"]["enabled"] and only is None:
                 status, body = read("workflow", f"repos/{owner}/{repo}/actions/permissions/workflow")
                 if status == 200 and isinstance(body, dict):
                     facts["workflow_permissions"] = body.get("default_workflow_permissions")
                 elif status != 304:
                     facts.pop("workflow_permissions", None)
-            if rules["runs_deleted"]["enabled"]:
+            if only is not None:
+                pass
+            elif rules["runs_deleted"]["enabled"]:
                 status, body = read("runs", f"repos/{owner}/{repo}/actions/runs?per_page=100")      # a 304 means the list did not change, so nothing left it
 
                 def ask(run_id):
@@ -557,7 +594,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
             else:
                 facts.pop("runs_seen", None)
                 facts.pop("runs_deleted", None)
-            if rules["codeowners"]["enabled"] and (facts.get("codeowners") is not True) and now - mine.get("codeowners_at", 0) >= CODEOWNERS_EVERY:
+            if only is None and rules["codeowners"]["enabled"] and (facts.get("codeowners") is not True) and now - mine.get("codeowners_at", 0) >= CODEOWNERS_EVERY:
                 found_file = False
                 for path in CODEOWNERS_PATHS:
                     status, _body, _tag = self.fetch(f"repos/{owner}/{repo}/contents/{path}")
@@ -566,9 +603,9 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                         break
                 facts["codeowners"] = found_file
                 mine["codeowners_at"] = now
-        self._commit(repo, facts, etag, unavailable, mine.get("codeowners_at", 0), now, unread, silent, {k: v for k, v in why.items() if k in unavailable})
+        self._commit(repo, facts, etag, unavailable, mine.get("codeowners_at", 0), now, unread, silent, {k: v for k, v in why.items() if k in unavailable}, source_read, None if only is None else mine.get("scanned"))
 
-    def _commit(self, repo, facts, etag, unavailable, codeowners_at, now, unread=None, silent=(), why=None):
+    def _commit(self, repo, facts, etag, unavailable, codeowners_at, now, unread=None, silent=(), why=None, source_read=None, scanned=None):
         """Applies the rules to what is known of one repository, replaces its alerts, and writes the events of what changed (nothing the first time the repository is looked at)."""
         with self.lock:
             before = {k: a for k, a in self.state["alerts"].items() if a["repo"] == repo}
@@ -576,8 +613,13 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
             found = evaluate(repo, facts, self.cfg, now, before)
             for key in before:
                 self.state["alerts"].pop(key, None)
+            for key, alert in found.items():      # `updated` = when what the alert says last changed (a silence "until it changes" ends then); `read_at` = when it was last read
+                old = before.get(key)
+                if old:
+                    same = old.get("detail") == alert.get("detail") and old.get("level") == alert.get("level")
+                    alert["changed_at"] = (old.get("changed_at") or old["created_at"]) if same else stamp(now)
             self.state["alerts"].update(found)
-            self.state["per_repo"][repo] = {"scanned": now, "etag": etag, "facts": facts, "unavailable": unavailable, "unavailable_why": dict(why or {}), "codeowners_at": codeowners_at, "unread_since": dict(unread or {}), "logic": BRANCH_LOGIC}
+            self.state["per_repo"][repo] = {"scanned": scanned or now, "source_read": dict(source_read or {}), "etag": etag, "facts": facts, "unavailable": unavailable, "unavailable_why": dict(why or {}), "codeowners_at": codeowners_at, "unread_since": dict(unread or {}), "logic": BRANCH_LOGIC}
         if first:
             return
         # an alert that disappears because its source stopped answering (silent) was not fixed: no "fixed" event
@@ -613,9 +655,9 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         with self.lock:
             items = list(self.state["alerts"].values())
             unread = {r: dict(v.get("unread_since") or {}) for r, v in self.state["per_repo"].items()}
-            read = {r: v.get("scanned") for r, v in self.state["per_repo"].items()}
+            read = {a["id"]: self._read_time(a) for a in items}
         return [{"id": a["id"], "code": a["code"], "level": a["level"], "sentinel": self.name, "account_id": self.account_id, "repo": a["repo"], "title": self._title(a),
-                 "details": {"signal": SIGNAL_OF[a["code"]], **(a.get("detail") or {}), "updated": a["created_at"], "opened_at": a["created_at"], **({"read_at": stamp(read[a["repo"]])} if read.get(a["repo"]) else {}), **({"unread_since": stamp(unread[a["repo"]][SIGNAL_OF[a["code"]]])} if SIGNAL_OF[a["code"]] in unread.get(a["repo"], {}) else {})},
+                 "details": {"signal": SIGNAL_OF[a["code"]], **(a.get("detail") or {}), "updated": a.get("changed_at") or a["created_at"], "opened_at": a["created_at"], **({"read_at": stamp(read[a["id"]])} if read.get(a["id"]) else {}), **({"unread_since": stamp(unread[a["repo"]][SIGNAL_OF[a["code"]]])} if SIGNAL_OF[a["code"]] in unread.get(a["repo"], {}) else {})},
                  "created_at": a["created_at"]} for a in sorted(items, key=lambda x: x["id"])]
 
     def unavailable(self):

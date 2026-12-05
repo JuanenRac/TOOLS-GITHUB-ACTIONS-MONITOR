@@ -31,6 +31,8 @@ A static copy of the demo (invented data, no login, no action, no request elsewh
 python tools/make_public_demo.py demo-site
 ```
 
+The files of Pyodide travel inside the site (`lint/pyodide/`, about 12 MB, Mozilla Public License 2.0; CPython under the PSF License; see `NOTICE.txt` there). The tool takes each one from the public CDN of Pyodide, or from `--pyodide-dir`, only when its SHA-256 is the one written in the tool; the page loads nothing from another address.
+
 The workflow *Demo site* keeps it as an artifact. Publishing it on a web address is a separate decision that the repository owner takes; nothing publishes it by itself. The browser check has not been tried on a published site.
 
 ## All settings

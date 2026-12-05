@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from github_actions_monitor.security import lint_attack, lint_model, private_io, redactor, safe_programs
+from github_actions_monitor.security import lint_cap
 
 RULES = ("actionlint", "zizmor", "shellcheck")
 TIMEOUT_S, MAX_FILES, MAX_FINDINGS = 60, 40, 200
@@ -88,7 +89,7 @@ def _repositories(files):
     return out
 
 
-def scan(files, rules, which=None):
+def scan(files, rules, which=None, cut=None):
     """(findings, [tools that are switched on but could not run]) for the workflow files (paths)."""
     findings, failed = [], []
     forbidden = _repositories(files)
@@ -98,6 +99,8 @@ def scan(files, rules, which=None):
         program = safe_programs.find(tool, forbidden) if which is None else which(tool)
         if program and not safe_programs.allowed(program, forbidden):      # a program that came with what is being checked is never run
             program = None
+        for path in files[MAX_FILES:]:
+            lint_cap.mark(cut, path.name)
         for path in files[:MAX_FILES]:
             try:
                 got = _read(tool, program, path) if program else None
@@ -106,5 +109,7 @@ def scan(files, rules, which=None):
             if got is None:
                 failed.append(tool)
                 break
+            if len(got) > MAX_FINDINGS:      # what is over the limit was not judged
+                lint_cap.mark(cut, path.name)
             findings += [lint_model.finding(path.name, max(1, line), tool, rules[tool].get("severity", "warn"), redactor.redact(message)[:200]) for line, message in got[:MAX_FINDINGS]]
     return lint_model.seal(findings), failed

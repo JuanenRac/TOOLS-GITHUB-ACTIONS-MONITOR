@@ -73,8 +73,11 @@ def settings(config):
     if isinstance(limits, dict):
         for name in PARTS:
             entry = limits.get(name)
-            if isinstance(entry, dict) and _number(entry.get("good")) and _number(entry.get("bad")) and entry["good"] != entry["bad"] and entry["good"] >= 0 and entry["bad"] >= 0:
-                merged["limits"][name] = {"good": entry["good"], "bad": entry["bad"]}
+            if not isinstance(entry, dict):
+                continue
+            pair = {**merged["limits"][name], **{k: entry[k] for k in ("good", "bad") if k in entry}}      # the page may save only one of the two
+            if _number(pair["good"]) and _number(pair["bad"]) and pair["good"] != pair["bad"] and pair["good"] >= 0 and pair["bad"] >= 0:
+                merged["limits"][name] = pair
     grades = user.get("grades")
     if isinstance(grades, dict):
         trial = {k: grades.get(k) for k in ("A", "B", "C", "D")}

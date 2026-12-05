@@ -45,6 +45,8 @@ GitHub 对某个仓库不回应的来源（该功能在那里是关闭的，或�
 
 每轮最多读取 `sentinels.security.max_repos_per_tick` 个仓库（默认 5 个），先读很久没看的，有未处理告警的稍早一些，每 `sentinels.security.refresh_seconds` 秒一个周期（默认 30 分钟）。每个仓库最多七次读取，几乎都是条件读取，所以未变化的仓库不消耗额度；CODEOWNERS 文件在需要时每天最多查找一次。剩余额度低于 `sentinels.security.min_rate_remaining` 时哨兵会暂停。其状态（`security_state.json`）保存未处理的告警，因此重启不会重复通知，第一次查看某个仓库时也不写事件。 一轮在 `sentinels.security.deadline_s` 秒后(默认 30;0 = 无上限)也不再开始新的仓库:没轮到的等待下一轮,状态会把它们按名称列为 `unchecked`(并带有 `round_cut`),而不是算作零告警。
 
+未关闭的 Dependabot、代码扫描或密钥告警无需等待其仓库的轮次：超过 `sentinels.security.open_alert_recheck_seconds`（默认 1 小时）未读取时，只重新读取其自身列表，每小时最多 `sentinels.security.open_alert_calls_per_hour` 次请求（30）；任一设为 0 即关闭。每条告警都注明读取时间（`read_at`）和打开时间（`opened_at`）。
+
 ## 每个发现只有一个负责者
 
 安全相关数字原本就在哨兵标签页中显示的面板（按仓库的告警、过期告警、Dependabot 和 CodeQL 的覆盖率、Dependabot 拉取请求）仍然是面板。告警标签页中关于这些信号的告警只来自这个哨兵，因此不会重复触发。 每个工作流文件的内容（未固定到提交的 Action、`write-all`、没有权限块、带检出的 `pull_request_target`）归[供应链哨兵](SENTINEL_SUPPLY_zho.md)负责；`security.workflow_write` 留在这里，因为它是仓库的设置。
@@ -55,7 +57,7 @@ GitHub 对某个仓库不回应的来源（该功能在那里是关闭的，或�
 
 ## 设置
 
-在设置页面的“哨兵”子标签中，“安全”区块：`sentinels.security.enabled`、`sentinels.security.refresh_seconds`、`sentinels.security.max_repos_per_tick`、`sentinels.security.min_rate_remaining`、`sentinels.security.repos`, `sentinels.security.plan_na`、`sentinels.security.signals.dependabot.enabled`、`sentinels.security.signals.dependabot.min_severity`、`sentinels.security.signals.code_scanning.enabled`、`sentinels.security.signals.code_scanning.min_severity`, `sentinels.security.signals.code_scanning.by_tool`、`sentinels.security.signals.secret.enabled`、`sentinels.security.signals.branch.enabled`、`sentinels.security.signals.workflow.enabled` 和 `sentinels.security.signals.codeowners.enabled`, `sentinels.security.signals.runs_deleted.enabled`, `sentinels.security.signals.runs_deleted.check_window_days`, `sentinels.security.signals.runs_deleted.max_checks`。每个发现从评分的安全部分扣除的点数（`sentinels.security.penalty`）从文件中读取；见示例文件。
+在设置页面的“哨兵”子标签中，“安全”区块：`sentinels.security.enabled`、`sentinels.security.refresh_seconds`、`sentinels.security.max_repos_per_tick`、`sentinels.security.open_alert_recheck_seconds`、`sentinels.security.open_alert_calls_per_hour`、`sentinels.security.min_rate_remaining`、`sentinels.security.repos`, `sentinels.security.plan_na`、`sentinels.security.signals.dependabot.enabled`、`sentinels.security.signals.dependabot.min_severity`、`sentinels.security.signals.code_scanning.enabled`、`sentinels.security.signals.code_scanning.min_severity`, `sentinels.security.signals.code_scanning.by_tool`、`sentinels.security.signals.secret.enabled`、`sentinels.security.signals.branch.enabled`、`sentinels.security.signals.workflow.enabled` 和 `sentinels.security.signals.codeowners.enabled`, `sentinels.security.signals.runs_deleted.enabled`, `sentinels.security.signals.runs_deleted.check_window_days`, `sentinels.security.signals.runs_deleted.max_checks`。页面上还可设置受保护分支必须具备的规则（`sentinels.security.signals.branch.require`），以及每个发现从评分的安全部分扣除的点数（`sentinels.security.penalty.critical`, `sentinels.security.penalty.high`, `sentinels.security.penalty.medium`, `sentinels.security.penalty.low`, `sentinels.security.penalty.branch`, `sentinels.security.penalty.workflow`, `sentinels.security.penalty.codeowners`, `sentinels.security.penalty.runs_deleted`）。
 
 ## 通过规则集的分支保护
 

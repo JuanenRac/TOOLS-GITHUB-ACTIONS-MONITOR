@@ -268,6 +268,13 @@ _f("quota", "modes", "modes.low.refresh_seconds", "int", (10, 3600), restart=Fal
 _f("quota", "modes", "modes.low.cold_refresh_seconds", "int", (30, 86400), restart=False, unit="s")
 _f("quota", "modes", "modes.low.runs_per_repo", "int", (5, 100), restart=False)
 _f("quota", "modes", "modes.low.hot_hours", "int", (1, 48), restart=False, unit="h")
+_f("quota", "modes", "modes.start", "enum", ("normal", "fast", "turbo", "low"))
+_f("quota", "modes", "modes.default_minutes", "int", (1, 1440), restart=False, unit="min")
+for _m in ("fast", "turbo"):
+    _f("quota", "modes", f"modes.{_m}.refresh_seconds", "int", (10, 3600), restart=False, unit="s")
+    _f("quota", "modes", f"modes.{_m}.cold_refresh_seconds", "int", (30, 86400), restart=False, unit="s")
+    _f("quota", "modes", f"modes.{_m}.runs_per_repo", "int", (5, 100), restart=False)
+    _f("quota", "modes", f"modes.{_m}.hot_hours", "int", (1, 48), restart=False, unit="h")
 _f("quota", "saving", "network.etag", "bool", restart=True)
 _f("quota", "saving", "network.graphql_checks", "bool", restart=False)
 _f("quota", "saving", "network.graphql_batch", "int", (1, 30), restart=False)
@@ -468,10 +475,12 @@ _f(_T_SENT, "clones", "audit_feed.clone_alert.window_hours", "int", (1, 168), re
 _f(_T_SENT, "clones", "audit_feed.clone_alert.check_minutes", "int", (5, 1440), restart=False)
 _f(_T_SENT, "clones", "audit_feed.clone_alert.bot_patterns", "names", restart=False)
 _f(_T_SENT, "collab", "sentinels.collab.rules.ignore_labels", "names")
-# --- Security sentinel (1.9.1; the weights of the penalty it puts on the score, sentinels.security.penalty.*, are read from the file)
+# --- Security sentinel (1.9.1)
 _f(_T_SENT, "security", "sentinels.security.enabled", "bool")
 _f(_T_SENT, "security", "sentinels.security.refresh_seconds", "int", (300, 86400))
 _f(_T_SENT, "security", "sentinels.security.max_repos_per_tick", "int", (1, 100), unit="calls")
+_f(_T_SENT, "security", "sentinels.security.open_alert_recheck_seconds", "int", (0, 86400), unit="s")
+_f(_T_SENT, "security", "sentinels.security.open_alert_calls_per_hour", "int", (0, 600), unit="calls")
 _f(_T_SENT, "security", "sentinels.security.deadline_s", "int", (0, 600), unit="s")
 _f(_T_SENT, "security", "sentinels.security.min_rate_remaining", "int", (100, 5000), unit="calls")
 _f(_T_SENT, "security", "sentinels.security.repos", "repos")
@@ -488,6 +497,9 @@ _f(_T_SENT, "security", "sentinels.security.signals.codeowners.enabled", "bool")
 _f(_T_SENT, "security", "sentinels.security.signals.runs_deleted.enabled", "bool")
 _f(_T_SENT, "security", "sentinels.security.signals.runs_deleted.check_window_days", "int", (1, 90), unit="d")
 _f(_T_SENT, "security", "sentinels.security.signals.runs_deleted.max_checks", "int", (1, 500), unit="calls")
+_f(_T_SENT, "security", "sentinels.security.signals.branch.require", "names", re.compile(r"^[a-z_]{1,40}\Z"))
+for _p in ("critical", "high", "medium", "low", "branch", "workflow", "codeowners", "runs_deleted"):
+    _f(_T_SENT, "security", f"sentinels.security.penalty.{_p}", "float", (0.0, 100.0), unit="pts")
 # --- Supply chain sentinel (2.1.1; off by default; read only; the weights of its informative penalty, sentinels.supply.penalty.*, are read from the file)
 _f(_T_SENT, "supply", "sentinels.supply.enabled", "bool")
 _f(_T_SENT, "supply", "sentinels.supply.incremental", "bool")
@@ -578,7 +590,7 @@ for _w in ("red", "stuck", "secret", "high_alert", "alert", "stale_pr", "unsigne
 _f(_T_READY, "pins", "sentinel.readiness.pins.refresh_seconds", "int", (60, 86400))
 _f(_T_READY, "pins", "sentinel.readiness.pins.max_depth", "int", (1, 12))
 _f(_T_READY, "pins", "sentinel.readiness.pins.sources", "sources")
-# --- Score of the account (Complete only). The limits of every part (score.limits.*) are read from the file and shown in the guide, not edited here.
+# --- Score of the account (Complete only)
 _f(_T_SENT, "score", "score.enabled", "bool", restart=False)
 _f(_T_SENT, "score", "score.source", "enum", ("recent600", "ledger"), restart=False)
 _f(_T_SENT, "score", "score.window_days", "int", (1, 90), restart=False)
@@ -593,6 +605,12 @@ for _w in ("reliability", "speed", "recovery", "collaboration", "security"):
     _f(_T_SENT, "score_weights", f"score.weights.{_w}", "int", (0, 1000), restart=False, unit="pts")
 for _g in ("A", "B", "C", "D"):
     _f(_T_SENT, "score_grades", f"score.grades.{_g}", "int", (0, 100), restart=False, unit="pts")
+for _p in ("reliability", "speed", "recovery", "collaboration", "security"):
+    for _end in ("good", "bad"):
+        if _p == "reliability":
+            _f(_T_SENT, "score_limits", f"score.limits.{_p}.{_end}", "float", (0.0, 1.0), restart=False, unit="x")
+        else:
+            _f(_T_SENT, "score_limits", f"score.limits.{_p}.{_end}", "int", (0, 31536000), restart=False, unit="pts" if _p == "security" else "s")
 # --- Memory and comparison (Complete only): this period against the one before, from the ledger and the snapshots of the score
 _f(_T_SENT, "compare", "compare.enabled", "bool", restart=False)
 _f(_T_SENT, "compare", "compare.default_window_days", "int", (1, 90), restart=False)

@@ -58,8 +58,10 @@ class ReleaseT(unittest.TestCase):
 
     def test_the_interpreter_of_the_static_demo_is_loaded_with_its_hash(self):
         text = repository_file(self, "tools/make_public_demo.py")
-        self.assertIn('integrity="%(integrity)s" crossorigin="anonymous"', text)
-        self.assertRegex(text, r'PYODIDE_SRI = \{"\d+\.\d+\.\d+": "sha384-[A-Za-z0-9+/]{64}"\}')
+        for name in ("pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"):
+            self.assertRegex(text, '"%s": "[0-9a-f]{64}"' % name.replace(".", "[.]"))
+        self.assertIn('<script src="pyodide/pyodide.js"></script>', text)
+        self.assertIn('loadPyodide({indexURL:"pyodide/"})', text)
 
 
 class SlowSecretT(unittest.TestCase):

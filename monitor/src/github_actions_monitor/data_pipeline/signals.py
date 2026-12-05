@@ -197,7 +197,7 @@ def inventory(data, panels=None, health=None, now=None, daily_trend=None, sentin
     gql = data.get("graphql") or {}
     if etag.get("calls") is not None or len(sources) > 1 or gql.get("calls"):
         rows = [_row(name, f"{info.get('remaining')}/{info.get('limit')} calls left, renews {info.get('reset')}", "", None, "") for name, info in sources.items()]
-        out.append(_signal("quota.accounting", "now", "info", f"reads: {etag.get('calls', 0)} conditional calls, {etag.get('saved', 0)} answered 304 (no allowance spent)" + (f"; {len(sources)} sources read the repositories" if len(sources) > 1 else "") +
+        out.append(_signal("quota.accounting", "now", "info", f"reads: {etag.get('calls', 0)} conditional calls, {etag.get('saved_run', etag.get('saved', 0))} answered 304 (no allowance spent)" + (f"; {len(sources)} sources read the repositories" if len(sources) > 1 else "") +
                            (f"; GraphQL: {gql.get('calls')} batch(es) read {gql.get('repos', 0)} repositories for {gql.get('cost', 0)} point(s), {gql.get('fallbacks', 0)} went to REST" if gql.get("calls") else ""), rows))
     if etag.get("calls"):
         out.append(etag_health_signal(etag))

@@ -22,6 +22,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Un fichier avec des dizaines de milliers de constats ne dure plus sans fin :** au plus 500 par règle et 1000 par gravité sont conservés par fichier ; le fichier est nommé, le verdict est `unknown` (jamais `clear`) avant toute ligne de base ou exemption, et le panneau et le rapport le disent.
+- **Une alerte de sécurité écartée disparaît plus tôt :** sa liste est relue après `sentinels.security.open_alert_recheck_seconds` (1 heure), au plus `sentinels.security.open_alert_calls_per_hour` requêtes (30). Chaque alerte dit quand elle a été lue ; `updated` change quand son contenu change.
+- La vérification dans le navigateur de la démo embarque sa propre copie de Pyodide, chaque fichier vérifié par son SHA-256, et ne charge rien d'une autre adresse.
+- Les réglages des modes, des limites du score, des pénalités de sécurité et des règles exigées sur la branche sont dans la page ; ceux qui ne se changent que dans le fichier sont vérifiés au démarrage ; l'exemple de configuration liste chaque réglage qu'il ne fixe pas, sans figer sa valeur par défaut.
+- **Chiffres contradictoires :** la tendance du quota compare ce qui est dépensé (un `304` ne coûte rien) et ne donne jamais au moniteur plus qu'au compte ; les réponses `304` sont celles de la même exécution que les appels (l'estimation des modes aussi) ; une notice de panneau n'est jamais dite rouge à cause d'une autre ; le panneau de la CI rouge dit pourquoi il est `unknown`.
 - **Ce qui n'a pas été lu n'est jamais propre :** les lectures échouées et les règles non exécutées donnent désormais `unknown` et le code de sortie 2.
 - `injection` voit davantage de textes écrits par des tiers (noms de branche, auteurs et messages de commit, commentaires de revue) et ne signale plus la forme sûre avec `env:` ; `pr_target` voit davantage de façons de récupérer le code d'une pull request.
 - Le fichier de verrouillage signale une étiquette déplacée ; on ne dit plus qu'un dépôt invisible pour le jeton n'a pas d'action ; les lectures de registres ne suivent aucune redirection vers un autre hôte et ont un délai.

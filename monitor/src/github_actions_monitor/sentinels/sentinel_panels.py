@@ -45,7 +45,12 @@ def _a2(s, owner, t):
     rows = [_row(r.get("repo"), f"{r.get('workflow')}: {r.get('conclusion')} x{r.get('streak')}", r.get("url"), "bad", f"red:{r.get('workflow')}") for r in s.get("red") or []]
     if not rows and not s.get("workflows_checked"):      # right after a start nothing has been read: that is not "0 red of 0"
         return rows, t("ui.loading")
-    return rows, t("ui.a2_count", n=len(rows), w=s.get("workflows_checked", 0))
+    text = t("ui.a2_count", n=len(rows), w=s.get("workflows_checked", 0))
+    if s.get("level") == "unknown":      # a verdict that is not green says what keeps it from being one
+        for key, items in (("ui.a2_unchecked", s.get("unchecked")), ("ui.a2_inconclusive", s.get("inconclusive_workflows") or s.get("inconclusive"))):
+            if items:
+                text += t(key, n=len(items), list=", ".join(str(i) for i in items[:6]) + ("..." if len(items) > 6 else ""))
+    return rows, text
 
 
 def _a3(s, owner, t):

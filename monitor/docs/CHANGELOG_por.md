@@ -22,6 +22,11 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **Um ficheiro com dezenas de milhares de resultados já não demora sem fim:** de cada ficheiro mantêm-se no máximo 500 por regra e 1000 por gravidade; o ficheiro é nomeado, o veredito é `unknown` (nunca `clear`) antes de qualquer linha de base ou isenção, e o painel e o relatório dizem-no.
+- **Um alerta de segurança descartado desaparece mais cedo:** a sua lista volta a ser lida após `sentinels.security.open_alert_recheck_seconds` (1 hora), no máximo `sentinels.security.open_alert_calls_per_hour` pedidos (30). Cada alerta diz quando foi lido; `updated` muda quando muda o que diz.
+- A verificação no navegador da demonstração leva a sua própria cópia do Pyodide, cada ficheiro verificado pelo SHA-256, e não carrega nada de outro endereço.
+- As definições dos modos, dos limites da pontuação, das penalizações de segurança e das regras exigidas no ramo estão na página; as que só se alteram no ficheiro são verificadas no arranque; o exemplo de configuração lista cada definição que não fixa, sem congelar o seu valor por omissão.
+- **Números que se contradiziam:** a tendência da quota compara o que foi gasto (um `304` não custa) e nunca atribui ao monitor mais do que à conta; as respostas `304` são as da mesma execução que as chamadas (também na estimativa dos modos); um aviso de um painel nunca aparece como vermelho por causa de outro; o painel da CI vermelha diz porque está `unknown`.
 - **O que não foi lido nunca é limpo:** as leituras falhadas e as regras que não puderam correr dão agora `unknown` e código de saída 2.
 - `injection` vê mais texto escrito por terceiros (nomes de ramo, autores e mensagens de commit, comentários de revisão) e já não assinala a forma segura com `env:`; `pr_target` vê mais formas de obter o código de um pull request.
 - O ficheiro de bloqueio assinala uma etiqueta movida; de um repositório que o token não vê já não se diz que lhe falta a ação; as leituras de registos não seguem redirecionamentos para outro servidor e têm prazo.
