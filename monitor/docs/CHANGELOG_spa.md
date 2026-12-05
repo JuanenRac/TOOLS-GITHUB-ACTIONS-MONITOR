@@ -9,6 +9,18 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Seguridad
+
+- **Quien use en Windows el linter de flujos de la 2.2.3 debe actualizar:** con `--init` o `--select actionlint|zizmor|shellcheck`, un programa con uno de esos nombres puesto en la carpeta analizada podía ejecutarse con tus credenciales. Los programas salen ya solo del PATH, no reciben credenciales e ignoran la configuración del repositorio.
+- El linter ya no arranca programas que nombre la configuración local de git de una carpeta (`--changed-from`), no sigue enlaces fuera de la carpeta y rechaza expresiones regulares que podían colgarlo.
+
+### Corregido
+
+- **Lo no leído nunca es limpio:** las lecturas fallidas y las reglas que no pudieron ejecutarse dan ahora `unknown` y código de salida 2.
+- `injection` ve más texto escrito por terceros (nombres de rama, autores y mensajes de commit, comentarios de revisión) y ya no marca la forma segura con `env:`; `pr_target` ve más formas de coger el código de una pull request.
+- El fichero de bloqueo avisa de una etiqueta movida; de un repositorio que el token no ve ya no se dice que le falte la acción; las lecturas de registros no siguen redirecciones a otro servidor y tienen plazo.
+- Los flujos grandes con las reglas de validez y el panel de definiciones del roadmap ya no tardan segundos ni se cuelgan.
+
 ## [2.2.3]
 
 ### Añadido

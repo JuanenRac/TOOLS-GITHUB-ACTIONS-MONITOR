@@ -9,6 +9,18 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Sicherheit
+
+- **Wer unter Windows den Workflow-Linter von 2.2.3 nutzt, sollte aktualisieren:** mit `--init` oder `--select actionlint|zizmor|shellcheck` konnte ein Programm dieses Namens im geprüften Ordner mit Ihren Zugangsdaten ausgeführt werden. Programme kommen jetzt nur aus dem PATH, bekommen keine Zugangsdaten und ignorieren die Konfiguration des Repositorys.
+- Der Linter startet keine Programme mehr, die die lokale git-Konfiguration eines Ordners nennt (`--changed-from`), folgt keinem Link aus dem Ordner und lehnt reguläre Ausdrücke ab, die ihn blockieren könnten.
+
+### Behoben
+
+- **Nicht Gelesenes ist nie sauber:** fehlgeschlagene Lesevorgänge und nicht ausgeführte Regeln ergeben jetzt `unknown` und Exitcode 2.
+- `injection` erkennt mehr Text von Außenstehenden (Branch-Namen, Commit-Autoren und -Nachrichten, Review-Kommentare) und markiert die sichere `env:`-Form nicht mehr; `pr_target` erkennt mehr Wege, den Code eines Pull Requests zu holen.
+- Die Sperrdatei meldet ein verschobenes Tag; einem für das Token unsichtbaren Repository wird keine fehlende Action mehr nachgesagt; Registry-Abfragen folgen keiner Weiterleitung zu einem anderen Host und haben eine Frist.
+- Große Workflow-Dateien mit den Gültigkeitsregeln und das Panel der Roadmap-Definitionen brauchen nicht mehr Sekunden oder hängen.
+
 ## [2.2.3]
 
 ### Hinzugefügt

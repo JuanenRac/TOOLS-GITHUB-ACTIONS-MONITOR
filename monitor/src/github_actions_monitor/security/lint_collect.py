@@ -8,6 +8,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from github_actions_monitor.security import safe_programs
+
 MAX_REFS, MAX_FILES, MAX_BYTES = 10, 40, 1_048_576
 _REF = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._/~^-]{0,199}\Z")
 PREFIX = ".github/workflows/"
@@ -25,8 +27,10 @@ def find_root(path):
 
 
 def _git(root, *args):
-    flags = 0x08000000 if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
-    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=60, creationflags=flags)
+    try:
+        done = safe_programs.git(root, *args)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError(type(error).__name__) from error
     if done.returncode:
         raise ValueError((done.stderr.decode("utf-8", "replace").strip().splitlines() or ["git"])[-1][:200])
     return done.stdout

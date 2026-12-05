@@ -5539,6 +5539,7 @@
  "lint.help_make_lock": "gibt die Lock-Datei (.github/workflows.lock.json) der Workflows unter PFAD aus: der Commit jeder Action stammt aus ihrer Referenz, aus den mit --log gegebenen Logs oder, mit --resolve, von GitHub",
  "lint.help_resolve": "fragt mit --make-lock GitHub nach Commit und Repository-Nummer der Referenzen, die sonst nichts auflöst (im Aufruflimit; nie auf einem abgeschotteten Rechner)",
  "lint.online_summary": "Regeln, die GitHub fragen: {calls} Aufrufe, {unread} Antworten nicht gelesen.",
+ "lint.rules_not_run": "Eingeschaltete Regeln, die nicht gelaufen sind (isolierter Modus oder ohne --use-settings bzw. --check-actions): {rules}. Das Ergebnis ist nicht sauber.",
  "lint.immutable_accepted": "{n} Referenz(en) auf ein Tag wurden als fixiert akzeptiert, weil ihr Release unveränderlich ist.",
  "lint.lock_airgapped": "Dieser Rechner ist abgeschottet: --resolve wurde nicht verwendet.",
  "lint.lock_not_locked": "{n} Referenz(en) konnten nicht gesperrt werden (Commit fehlt), zum Beispiel {first}: geben Sie ein Log mit --log an oder nutzen Sie --resolve.",

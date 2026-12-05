@@ -7,7 +7,7 @@ import base64
 import hashlib
 import re
 
-from github_actions_monitor.security import private_io
+from github_actions_monitor.security import lint_online, private_io
 from github_actions_monitor.util import paths
 
 MAX_CALLS, MAX_BYTES = 20, 262144
@@ -17,7 +17,7 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}\Z")
 
 class Reader:
     def __init__(self, read, folder=None):
-        self.read, self.calls, self.seen = read, 0, {}
+        self.read, self.calls, self.seen, self.unread = read, 0, {}, 0
         self.folder = folder if folder is not None else paths.folder("data") / "action_yml"
 
     def text(self, spec):
@@ -33,14 +33,17 @@ class Reader:
         if kept is not None and kept.is_file():
             self.seen[spec] = kept.read_text(encoding="utf-8", errors="replace")
             return self.seen[spec]
+        refused = False      # something other than "no such file" kept the text from being read
         for file in ("action.yml", "action.yaml"):
             if self.calls >= MAX_CALLS:
+                self.unread += 1
                 return None
             self.calls += 1
             try:
                 data = self.read("repos/%s/%s/contents/%s?ref=%s" % (parts[0], parts[1], "/".join(parts[2:] + [file]), ref))
                 text = base64.b64decode(data["content"])[:MAX_BYTES].decode("utf-8", "replace")
-            except Exception:      # noqa: BLE001 - not there, not allowed or no network: the action is simply not known
+            except Exception as error:      # noqa: BLE001 - not there, not allowed or no network: the action is simply not known
+                refused = refused or not lint_online.is_not_found(error)
                 continue
             self.seen[spec] = text
             if kept is not None:
@@ -50,4 +53,6 @@ class Reader:
                 except OSError:
                     pass
             return text
+        if refused or not name.endswith((".yml", ".yaml")):
+            self.unread += 1
         return None

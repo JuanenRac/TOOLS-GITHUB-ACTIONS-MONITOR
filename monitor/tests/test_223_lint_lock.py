@@ -75,11 +75,13 @@ class Lockfile(unittest.TestCase):
             asked.append(endpoint)
             if endpoint == "repos/actions/checkout":
                 return {"id": 99}
+            if endpoint == "repos/actions/checkout/commits/v4":
+                return {"sha": good()["actions"]["actions/checkout@v4"]["sha"]}      # the tag has not moved
             raise RuntimeError("HTTP 404: Not Found")
         root = repo(self.folder.name, good(), "* @a/b\n")
         online = lint_online.Online(read, 40, 14, TODAY)
         self.assertEqual(run(root, online), [(lint_lock.NAME, "actions/checkout@v4", "repo_changed")])
-        self.assertEqual(asked, ["repos/actions/checkout"])      # only the entries that carry a number, once
+        self.assertEqual(asked, ["repos/actions/checkout", "repos/actions/checkout/commits/v4"])      # the number, and what the tag means today, once each
         self.assertEqual(run(root, lint_online.Online(read, 0, 14, TODAY)), [])      # the limit: nothing asked, nothing said
         self.assertEqual(run(root, None), [])
 

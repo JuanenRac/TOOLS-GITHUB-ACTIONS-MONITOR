@@ -5539,6 +5539,7 @@
  "lint.help_make_lock": "print the lockfile (.github/workflows.lock.json) of the workflows under PATH: the commit of each action comes from its reference, from the logs given with --log or, with --resolve, from GitHub",
  "lint.help_resolve": "with --make-lock, ask GitHub for the commit and the repository number of the references that nothing else resolves (within the limit of calls; never on an air-gapped computer)",
  "lint.online_summary": "Rules that ask GitHub: {calls} calls made, {unread} answers not read.",
+ "lint.rules_not_run": "Rules that are switched on but did not run (isolated mode, or without --use-settings or --check-actions): {rules}. The result is not clean.",
  "lint.immutable_accepted": "{n} reference(s) to a tag were accepted as pinned because their release is immutable.",
  "lint.lock_airgapped": "This computer is air-gapped: --resolve was not used.",
  "lint.lock_not_locked": "{n} reference(s) could not be locked (a commit is missing), for example {first}: give a log with --log or use --resolve.",

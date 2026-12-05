@@ -79,6 +79,7 @@ class Health:
         with self.lock:
             self.left = max(0, int(budget))
             self.seen = {}      # "owner/repo" -> state, for summary()
+            self.missed = 0      # reads of the rules about references and images that gave no answer
 
     def _fresh(self, key):
         item = self.cache.get(key)

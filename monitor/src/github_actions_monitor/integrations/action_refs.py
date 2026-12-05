@@ -31,6 +31,7 @@ class Refs:
             if kept and health.clock() - kept[0] <= (action_health.FAILURE_PAUSE if kept[1] is None else health.refresh_seconds):
                 return kept[1]
             if health.left < 1:
+                health.missed += 1
                 return None
             health.left -= 1
             try:
@@ -38,6 +39,7 @@ class Refs:
             except Exception as error:      # noqa: BLE001 - no network, no access, allowance spent: nothing is judged
                 from github_actions_monitor.integrations import remote_workflows
                 answer = MISSING if remote_workflows.reason_of(error) == "not_found" else None
+                health.missed += answer is None
             self.cache[endpoint] = (health.clock(), answer)
             return answer
 

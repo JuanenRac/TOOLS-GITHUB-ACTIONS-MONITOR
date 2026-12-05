@@ -14,6 +14,8 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from github_actions_monitor.security import safe_programs
+
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 UNRELEASED_RE = re.compile(r"^## \[Unreleased\]\s*\n(.*?)(?=^## \[|\Z)", re.S | re.M)
 ENTRY_RE = re.compile(r"^\s*[-*] ", re.M)
@@ -29,7 +31,7 @@ def unreleased_count(text):
 def _git(clone, *args):
     """(ok, output) of one git command in `clone`."""
     try:
-        done = subprocess.run(["git", "-C", str(clone), *args], capture_output=True, timeout=20, creationflags=NO_WINDOW)
+        done = safe_programs.git(clone, *args, timeout=20)
     except (OSError, subprocess.SubprocessError):
         return False, ""
     return done.returncode == 0, done.stdout.decode("utf-8", errors="replace")
