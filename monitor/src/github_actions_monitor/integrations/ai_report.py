@@ -19,7 +19,7 @@ def view_of(views, repo):
 def _line(text):
     """One line of Markdown from a text a repository may have written: no line break, no mention that would notify somebody, no markup of its own."""
     one = " ".join(str(text if text is not None else "").split())[:200].replace("`", "'").replace("|", "\\|").replace("<", "&lt;")
-    if "://" in one or "](" in one or "![" in one:      # a link or a picture of somebody else is shown as text, never followed or loaded
+    if "://" in one or "](" in one or "![" in one or "www." in one.lower():      # a link or a picture of somebody else is shown as text, never followed or loaded
         return "`" + one.replace("\\|", "|") + "`"
     return MENTION_RE.sub(r"`\1`", one)      # inside code a name notifies nobody
 

@@ -123,7 +123,7 @@ class Actions:
                 self.pending.setdefault(str(row["id"]), dict(kept, id=str(row["id"]), action=row["action"], command=command, runnable=row.get("runnable") is True and argv is not None, argv=argv,
                                                              repo=row["repo"], at=float(row["at"]), ttl=int(row["ttl"]), number=row.get("number"), origin="ia", hash=digest_of(command, row["repo"]),
                                                              status=row.get("status") if row.get("status") in ("pending", "approved", "rejected") else "pending",
-                                                             approvers=[str(a)[:60] for a in row.get("approvers") or []][:5]))
+                                                             approvers=[str(a)[:60] for a in row.get("approvers") or []][:5], creator_decides=row.get("creator_decides") is not False))
                 first = row.get("first_at")
                 if isinstance(first, (int, float)) and not isinstance(first, bool):
                     self.pending[str(row["id"])]["first_at"] = float(first)
@@ -142,7 +142,7 @@ class Actions:
             pass      # kept in memory
 
     # ---- level 3
-    def propose(self, text, repo, config, watched, known_run, known_issue, owner, creator=""):
+    def propose(self, text, repo, config, watched, known_run, known_issue, owner, creator="", creator_decides=True):
         """The proposals of one answer for one repository: [{"id", "action", "command", "runnable", "argv"}] (only the ones that pass every check).
         known_run(repo, run_id) and known_issue(repo, number) say whether the monitor knows that target."""
         cfg = settings(config)
@@ -169,7 +169,7 @@ class Actions:
                 command = " ".join(argv)
             ident = secrets.token_hex(8)
             proposal = {"id": ident, "action": action, "command": command, "runnable": action in RUNNABLE and cfg["execute"], "argv": argv, "repo": repo, "at": self.clock(), "ttl": cfg["ttl_seconds"], "status": "pending", "by": "",
-                        "number": number, "owner": owner, "origin": "ia", "creator": str(creator or "")[:60], "hash": digest_of(command, repo), "approvers": []}
+                        "number": number, "owner": owner, "origin": "ia", "creator": str(creator or "")[:60], "creator_decides": creator_decides is True, "hash": digest_of(command, repo), "approvers": []}
             with self.lock:
                 self._load()
                 self.pending[ident] = proposal
@@ -307,7 +307,8 @@ class Actions:
         if why:
             return why, False
         approvers.append(who)
-        return "", len(approvers) >= (1 if creator else 2)
+        first_counts = creator and (people < 2 or proposal.get("creator_decides") is not False)      # who asked is one of the two only when that role may decide
+        return "", len(approvers) >= (1 if first_counts else 2)
 
     def unlock(self):
         with self.lock:

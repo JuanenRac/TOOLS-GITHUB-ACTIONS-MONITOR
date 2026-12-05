@@ -241,11 +241,11 @@ class EveryRoute(unittest.TestCase):
         status, body, _ = served.get("/api/live-events")
         self.assertEqual([e["repo"] for e in json.loads(body)["events"]], [OPEN])
 
-    def test_a_request_that_names_the_private_repository_is_a_404_and_the_report_pdf_is_never_sent(self):
+    def test_a_hidden_name_answers_like_a_missing_one_and_the_report_pdf_is_never_sent(self):
         served = Served(self, hide=True)
-        for path in (f"/api/data?repo={SECRET}", f"/api/runs/{SECRET}/x", f"/api/v1/repos?q={SECRET}"):
-            status, body, _ = served.get(path)
-            self.assertEqual(status, 404, path)
+        for path in ("/api/data?repo={}", "/api/runs/{}/x", "/api/v1/repos?q={}"):
+            status, body, _ = served.get(path.format(SECRET))
+            self.assertEqual(status, served.get(path.format("zz-no-such-repo"))[0], path)
             self.assertNotIn(SECRET.encode(), body)
         status, body, _ = served.get("/api/report/tab.pdf")
         self.assertNotIn(b"%PDF", body)

@@ -111,8 +111,13 @@ def folder_of(cfg):
     return own / "accounts" / ACCOUNT["id"] if ACCOUNT["id"] else own      # one feed, one brief and one ledger for each account of an installation with several
 
 
+ASSERTION_RE = re.compile(r"(?i:\bassert|\bexpected\b|\bunit test\b)|\bFAIL(?:ED)?\b|^E\s")      # the output of the tests of the project itself, not of the platform
+
+
 def classify(conclusion, text="", patterns=None):
     """('transient' | 'real', cause): an infrastructure conclusion or a known passing message is transient; everything else is a real failure until a log says otherwise."""
+    if patterns is None and text and any(ASSERTION_RE.search(line) for line in text.splitlines()):      # a test that failed says "HTTP 500" or "timed out" about the code it tests
+        patterns = ()
     for pattern in patterns if patterns is not None else TRANSIENT_DEFAULT:
         try:
             if text and re.search(pattern, text, re.I):

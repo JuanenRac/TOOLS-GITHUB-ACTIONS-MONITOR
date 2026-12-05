@@ -613,8 +613,9 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         with self.lock:
             items = list(self.state["alerts"].values())
             unread = {r: dict(v.get("unread_since") or {}) for r, v in self.state["per_repo"].items()}
+            read = {r: v.get("scanned") for r, v in self.state["per_repo"].items()}
         return [{"id": a["id"], "code": a["code"], "level": a["level"], "sentinel": self.name, "account_id": self.account_id, "repo": a["repo"], "title": self._title(a),
-                 "details": {"signal": SIGNAL_OF[a["code"]], **(a.get("detail") or {}), "updated": a["created_at"], **({"unread_since": stamp(unread[a["repo"]][SIGNAL_OF[a["code"]]])} if SIGNAL_OF[a["code"]] in unread.get(a["repo"], {}) else {})},
+                 "details": {"signal": SIGNAL_OF[a["code"]], **(a.get("detail") or {}), "updated": a["created_at"], "opened_at": a["created_at"], **({"read_at": stamp(read[a["repo"]])} if read.get(a["repo"]) else {}), **({"unread_since": stamp(unread[a["repo"]][SIGNAL_OF[a["code"]]])} if SIGNAL_OF[a["code"]] in unread.get(a["repo"], {}) else {})},
                  "created_at": a["created_at"]} for a in sorted(items, key=lambda x: x["id"])]
 
     def unavailable(self):
@@ -683,6 +684,13 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         from github_actions_monitor.scoring import engine as score_engine
         return score_engine.settings(self.config)["min_coverage"]
 
+    def never_read(self):
+        if not self.enabled:
+            return set()
+        repos = self.scope()
+        with self.lock:
+            return set(sentinel_base.never_looked(repos, self.state["per_repo"]))
+
     def get_status(self):
         """The state, with its `lifecycle` (healthy | degraded | paused | error | off): no alerts only means something when it is healthy."""
         status = self._status()
@@ -702,8 +710,12 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         readable, total, na_plan = self.source_counts()
         if level == "ok" and ((total and readable / total < self.min_source_coverage()) or (na_plan and not total)):
             level = "unknown"      # nothing open because most of what weighs could not be read (or the plan has none of it): not a clean bill of health
+        unseen = len(self.never_read())
+        waiting = bool(unseen and level == "ok")      # nothing open in what was read says nothing of what was not
+        if waiting:
+            level = "unknown"
         return {"sources_readable": readable, "sources_total": total, "sources_na_plan": na_plan, "unavailable_why": self.unavailable_why(), "enabled": True, "level": level, "loading": "" if checked or not repos else "starting", "errors": [{"section": r, "at": e["at"], "message": e.get("message", ""), "kind": e.get("kind") or error_kind(e.get("message"))} for r, e in sorted(self.errors.items())], "error_kinds": error_counts(self.errors),
-                "refresh_seconds": self.refresh_seconds, "alerts_read_at": self.alerts_read_at(), "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused, "unavailable": self.unavailable(), "unavailable_repos": self.unavailable_repos(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "round_cut": self.round_cut}
+                "refresh_seconds": self.refresh_seconds, "alerts_read_at": self.alerts_read_at(), "repos_in_scope": len(repos), "repos_checked": checked, "last_full_scan": last, "paused": self.paused, "unavailable": self.unavailable(), "unavailable_repos": self.unavailable_repos(), "unchecked": sentinel_base.unchecked(repos, self.state["per_repo"]), "unchecked_count": unseen, "waiting_unread": waiting, "round_cut": self.round_cut}
 
     def get_metrics(self):
         if not self.enabled:

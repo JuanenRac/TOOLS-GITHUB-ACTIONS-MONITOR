@@ -23,7 +23,7 @@ from datetime import datetime
 
 DEFAULTS = {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0,
             "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False,
-            "congestion_repos": 5, "side_run_issues": True, "side_run_window_minutes": 120}
+            "congestion_repos": 5, "congestion_max_minutes": 120, "side_run_issues": True, "side_run_window_minutes": 120}
 REASONS = ("queue", "awaiting_approval", "runner_down", "no_runner", "ghost", "build")
 GENERIC_LABELS = ("self-hosted", "linux", "windows", "macos", "x64", "x86", "arm", "arm64")      # the labels every runner of a system carries: they never say which runner is wanted
 HOSTED_PATTERNS = ("ubuntu-*", "windows-*", "macos-*")      # the labels of the runners GitHub itself hosts (ubuntu-latest, ubuntu-24.04, windows-2022, macos-14-xlarge...)
@@ -59,6 +59,7 @@ def settings(config):
             "ghost_enabled": block.get("ghost_enabled") is not False, "ghost_days": _int(block.get("ghost_days"), 1, 3650, DEFAULTS["ghost_days"]),
             "no_runner_check": block.get("no_runner_check") is True,
             "congestion_repos": _int(block.get("congestion_repos"), 0, 1000, DEFAULTS["congestion_repos"]), "side_run_issues": block.get("side_run_issues") is not False,
+            "congestion_max_minutes": _int(block.get("congestion_max_minutes"), 0, 100000, DEFAULTS["congestion_max_minutes"]),
             "side_run_window_minutes": _int(block.get("side_run_window_minutes"), 1, 10080, DEFAULTS["side_run_window_minutes"])}
 
 

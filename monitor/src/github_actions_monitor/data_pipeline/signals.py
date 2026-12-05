@@ -90,8 +90,8 @@ def coverage_problems(status):
         out["read " + kind] = out.get("read " + kind, 0) + 1
     if status.get("paused"):
         out["paused"] = 1
-    if status.get("unchecked"):
-        out["not checked yet"] = len(status["unchecked"])
+    if status.get("unchecked") or status.get("unchecked_count"):
+        out["not checked yet"] = max(int(status.get("unchecked_count") or 0), len(status.get("unchecked") or []))
     why = status.get("unavailable_why")
     if isinstance(why, dict):      # the security sentinel: {reason: {signal: repositories}}
         for reason, row in why.items():

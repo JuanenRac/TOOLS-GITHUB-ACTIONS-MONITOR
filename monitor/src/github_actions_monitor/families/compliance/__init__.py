@@ -164,7 +164,7 @@ FAMILY = Family(
               _s(_KEEP, "retention.ai_log_days", "int", (0, 3650), unit="d"), _s(_KEEP, "retention.backups_days", "int", (0, 3650), unit="d"),
               _s(_EXPORT, "audit_export.enabled", "bool"), _s(_EXPORT, "audit_export.target", "enum", ("file", "syslog", "http")), _s(_EXPORT, "audit_export.path", "text", TEXT_RE),
               _s(_EXPORT, "audit_export.host", "text", SERVER_RE), _s(_EXPORT, "audit_export.port", "int", (1, 65535)), _s(_EXPORT, "audit_export.tls", "bool"),
-              _s(_EXPORT, "audit_export.ca_file", "text", TEXT_RE), _s(_EXPORT, "audit_export.url", "text", URL_RE), _s(_EXPORT, "audit_export.token_env", "text", re.compile(r"^(?!(?:" + "|".join(envguard.SYSTEM_NAMES + envguard.SECRET_NAMES) + r")\Z)(?:[A-Z_][A-Z0-9_]{0,63})?\Z")),
+              _s(_EXPORT, "audit_export.ca_file", "text", TEXT_RE), _s(_EXPORT, "audit_export.url", "text", URL_RE), _s(_EXPORT, "audit_export.token_env", "text", re.compile(r"^(?!(?:" + "|".join(envguard.SYSTEM_NAMES + envguard.SECRET_NAMES + envguard.LOGIN_NAMES) + r")\Z)(?:[A-Z_][A-Z0-9_]{0,63})?\Z")),
               _s(_EXPORT, "audit_export.batch", "int", (1, 1000)), _s(_EXPORT, "audit_export.spool_mb", "int", (1, 10000), unit="MB"),
               _s(_EXPORT, "audit_export.max_mb", "int", (1, 1000), unit="MB"), _s(_EXPORT, "audit_export.allow_private_targets", "bool")),
     settings_tabs=(("compliance", "extci"),),

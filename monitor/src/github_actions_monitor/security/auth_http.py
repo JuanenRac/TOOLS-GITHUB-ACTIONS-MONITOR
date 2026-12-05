@@ -118,6 +118,7 @@ def _address(handler):
 
 USER_HEADER = "X-Monitor-User"       # the supervisor tells the monitor of an account who is acting (the child trusts it only when it is an account child)
 ACCOUNT_HEADER = "X-Monitor-Account"      # ... and for which account it resolved the request: the child refuses a user that was resolved for another account
+TEAM_HEADER = "X-Monitor-Team"      # "off": the supervisor says the team mode is off (believed only behind child_gate, which checks its key)
 CONTEXT_HEADER = "X-Monitor-Context"      # who acts, with which role and for which account, SIGNED by the supervisor with the key it gave to that account process
 CONTEXT_WINDOW = 30                        # seconds a signed context is good for: a copy of one is no use a moment later
 OWN_ACCOUNT = {"id": ""}      # set by accounts/account_child.py: the account this process is the monitor of

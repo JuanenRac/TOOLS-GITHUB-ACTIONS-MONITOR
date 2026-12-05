@@ -17,6 +17,8 @@ A repository whose visibility was never read counts as private (the same rule as
 """
 import gzip
 import hashlib
+import hmac
+import secrets
 import json
 import re
 from urllib.parse import unquote
@@ -47,8 +49,35 @@ def applies(handler, config):
     return context["hide"] is True if "hide" in context else enabled(config)
 
 
+ALIAS_KEY_FILE = "viewer_alias.key"
+_ALIAS_KEY = {}
+
+
+def alias_key():
+    """The secret of the installation behind the aliases: made once, kept in the data folder. When it cannot be kept, one for this run."""
+    from github_actions_monitor.security import private_io
+    from github_actions_monitor.util import paths
+    where = paths.folder("data") / ALIAS_KEY_FILE
+    held = _ALIAS_KEY.get(str(where))
+    if held:
+        return held
+    try:
+        text = where.read_text(encoding="ascii").strip()
+    except (OSError, ValueError):
+        text = ""
+    if len(text) != 64:
+        text = secrets.token_hex(32)
+        try:
+            private_io.private_dir(where.parent)
+            private_io.write_private(where, text + "\n")
+        except OSError:
+            pass
+    _ALIAS_KEY[str(where)] = text
+    return text
+
+
 def alias(name):
-    return ALIAS + hashlib.sha256(("viewer-hide|" + name.lower()).encode("utf-8")).hexdigest()[:6]
+    return ALIAS + hmac.new(alias_key().encode("ascii"), name.lower().encode("utf-8"), hashlib.sha256).hexdigest()[:6]
 
 
 class Hider:
@@ -120,6 +149,19 @@ class Hider:
     def frame(self, text):
         """What goes out of a frame of a live stream: the frame itself, or None when it is about a hidden repository (it is not sent at all)."""
         return None if self.mentions(text) else text
+
+    def unname(self, path):
+        """The address with every part that names a hidden repository replaced by a name no repository has, so the answer is the very one of a repository that does not exist."""
+        route, mark, query = path.partition("?")
+        nobody = "unknown-" + secrets.token_hex(8)
+        shown = [nobody if n > 2 and self.mentions(unquote(p)) else p for n, p in enumerate(route.split("/"))]
+        pairs = []
+        for pair in query.split("&"):
+            key, equals, _value = pair.partition("=")
+            if self.mentions(unquote(pair.replace("+", " "))):
+                pair = (nobody if self.mentions(unquote(key.replace("+", " "))) else key) + (equals + nobody if equals else "")
+            pairs.append(pair)
+        return "/".join(shown) + mark + "&".join(pairs)
 
     def names_request(self, path):
         """True when the address NAMES a hidden repository after the first two parts of the route (`/api/<thing>/<repo>`) or anywhere in its query (`?repo=<name>`)."""

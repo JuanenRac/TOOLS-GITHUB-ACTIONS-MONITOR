@@ -16,7 +16,7 @@ For a monitor that is left running for months (Complete edition). It covers the 
 | Member | What it holds |
 |---|---|
 | `dump.jsonl` | every account (its settings, the state of the sentinels, the small documents, the events, the analytics, the score snapshots) and the global records (users and the accounts they may see; never the sessions) |
-| `files.json` | the settings of the page and the lists of the installation (`targets.json`, `ecosystems.json`, `profiles.json`, the silences), cleaned; also the stores of the optional modules when they exist (`proposals.json`, `devices.json`) |
+| `files.json` | the settings of the page and the lists of the installation (`targets.json`, `ecosystems.json`, `profiles.json`, the silences), cleaned; also the stores of the optional modules when they exist (`proposals.json`; the paired phones are never copied: pair them again after a restore) |
 | `manifest.json` | the format, the version of the product, the schema, the counts and the size and SHA-256 of every member |
 
 **What never travels:** tokens and keys of GitHub or of an App, passwords, the value of any `*_env` variable (only its name), the secret of the webhook, the keys of the AI providers, the sessions and the content of the secret store. The settings go through a white list (the same keys the Settings page can show) and then through a scrub that drops any key that looks like a secret and any text that looks like a token or a private key. `ops.backup.include_config` off leaves the settings and the lists out altogether. A restore does not bring a credential back: put the login of GitHub in place again (its checklist says so).

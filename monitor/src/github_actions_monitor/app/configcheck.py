@@ -50,6 +50,46 @@ def known_paths():
     return names, _KNOWN["fields"]
 
 
+def drop_wrong_blocks(config, template, prefix=""):
+    """(a copy of `config` without the blocks that must be objects and are something else, their paths). `template` says which keys hold a block; what is left out takes its default."""
+    out, dropped = {}, []
+    for key, value in config.items():
+        wanted = template.get(key)
+        if isinstance(wanted, dict) and wanted:
+            if not isinstance(value, dict):
+                dropped.append(prefix + str(key))
+                continue
+            value, inner = drop_wrong_blocks(value, wanted, prefix + str(key) + ".")
+            dropped.extend(inner)
+        out[key] = value
+    return out, dropped
+
+
+def _merge_templates(first, second):
+    out = dict(first)
+    for key, value in second.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = _merge_templates(out[key], value)
+        elif key not in out:
+            out[key] = value
+    return out
+
+
+def readable(config, defaults=None):
+    """The configuration as the monitor can use it: (config, paths of the blocks left out). The shape comes from the example file that ships with the product and from `defaults`."""
+    try:
+        example = json.loads((paths.EXAMPLES / "actions_monitor.example.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        example = {}
+    return drop_wrong_blocks(config, _merge_templates(example if isinstance(example, dict) else {}, defaults or {}))
+
+
+def wrong_blocks(config):
+    """[{"path", "problem": "type", "hint": ""}] for the blocks of the file that are not objects."""
+    from github_actions_monitor.app import actions_monitor
+    return [{"path": p, "problem": "type", "hint": ""} for p in readable(config, actions_monitor.DEFAULTS)[1]]
+
+
 def check(config):
     """[{"path", "problem": unknown | type | range, "hint"}] for a configuration read from its file. Never raises; at most MAX_PROBLEMS entries."""
     from github_actions_monitor.app import settings_api
@@ -81,8 +121,10 @@ def check(config):
                 continue
             close = difflib.get_close_matches(path, sorted(names), n=1, cutoff=0.8)
             out.append({"path": path, "problem": "unknown", "hint": close[0] if close else ""})
-    walk(config, "")
-    return out
+    blocks = wrong_blocks(config)
+    from github_actions_monitor.app import actions_monitor
+    walk(readable(config, actions_monitor.DEFAULTS)[0], "")
+    return (blocks + out)[:MAX_PROBLEMS]
 
 
 def _inside_free_form(path, fields):

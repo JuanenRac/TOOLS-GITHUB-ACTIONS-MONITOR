@@ -37,7 +37,8 @@ def _columns(request):
 def _group(request):
     view, at = _table(request)
     wanted = request.query.get("slug", "")
-    found = next((g for g in _views().groups(view) if wanted in (g["key"], g["slug"])), None)
+    every = _views().groups(view)
+    found = next((g for g in every if wanted == g["slug"]), None) or next((g for g in every if wanted == g["key"]), None)
     return dict(found, rows=_as_on_a_screen(request, found["rows"]), ok=True, at=int(at), roles=view["roles"]) if found else (404, {"ok": False, "error": "unknown_group"})
 
 

@@ -333,14 +333,23 @@ def runner(get, base, ctx):
     count = ctx["cfg"].get("runner_runs") or 0
     if not count:
         return out
-    covered = {}
+    covered, cut = {}, False
     for run in _dicts(_dict(get(f"{base}/actions/runs?status=completed&per_page={count}")).get("workflow_runs")):
         name = str(run.get("name") or run.get("path"))
         if name in covered:
             continue
-        answer = _dict(get(f"{base}/actions/runs/{int(run.get('id') or 0)}/jobs?per_page=100"))
-        jobs = _dicts(answer.get("jobs"))
-        if isinstance(answer.get("total_count"), int) and answer["total_count"] > len(jobs):      # not all the jobs were seen: this workflow is not judged from this run
+        endpoint, jobs, total = f"{base}/actions/runs/{int(run.get('id') or 0)}/jobs?per_page=100", [], 0
+        for number in range(1, PAGES + 1):
+            answer = _dict(get(endpoint + (f"&page={number}" if number > 1 else "")))
+            found = _dicts(answer.get("jobs"))
+            jobs.extend(found)
+            total = answer["total_count"] if isinstance(answer.get("total_count"), int) else total
+            if len(found) < 100:
+                break
+        else:
+            total = max(total, len(jobs) + 1)
+        if total > len(jobs):      # not all the jobs were seen: this workflow is not judged from this run, and the group says so
+            cut = True
             continue
         hosted = [j for j in jobs if j.get("steps")]
         if hosted:
@@ -351,6 +360,8 @@ def runner(get, base, ctx):
             out.append(finding("runner.coverage_lost" if before.get(name) else "runner.not_hardened", name))
     now = {name: yes or bool(before.get(name)) for name, yes in covered.items()}
     ctx["memory"]["hardened"] = dict(list({**before, **now}.items())[-200:])      # a workflow that did not run lately is not forgotten
+    if cut:
+        raise Unread("too_many", out)
     return out
 
 

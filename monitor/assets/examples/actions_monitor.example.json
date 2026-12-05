@@ -36,6 +36,7 @@
     "branches_by_repo": [],
     "stuck": {
       "congestion_repos": 5,
+      "congestion_max_minutes": 120,
       "side_run_issues": true,
       "side_run_window_minutes": 120,
       "learned": false,
@@ -50,6 +51,7 @@
       "ghost_days": 7,
       "no_runner_check": false,
       "congestion_repos": 5,
+      "congestion_max_minutes": 120,
       "side_run_issues": true,
       "side_run_window_minutes": 120,
       "workflow_minutes": [],
@@ -1461,7 +1463,8 @@
     "local_port": 0,
     "proxy_public_host": "",
     "trusted_proxies": [],
-    "trusted_proxy": false
+    "trusted_proxy": false,
+    "visitor_connections": 64
   },
   "github_token": {
     "enabled": false,

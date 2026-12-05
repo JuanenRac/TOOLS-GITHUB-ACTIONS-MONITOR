@@ -22,10 +22,10 @@ from pathlib import Path
 
 from github_actions_monitor.util import paths
 from github_actions_monitor.util.paths import ROOT as HERE   # the product folder
-ORDER = ("python", "gh", "login", "quota", "access", "estimate", "network", "folder", "port", "running", "docker", "rich", "textual", "targets", "token", "exposure", "risks", "conflicts", "backend", "degraded", "credential", "timezone", "github_app", "layout", "storage", "retention", "compare_window", "etag")
+ORDER = ("python", "gh", "login", "quota", "access", "estimate", "network", "folder", "port", "running", "docker", "rich", "textual", "targets", "token", "exposure", "risks", "conflicts", "config_values", "backend", "degraded", "credential", "timezone", "github_app", "layout", "storage", "retention", "compare_window", "etag")
 FIX = {"plugins": "python bin/monitor_cli.py plugin audit", "access": "gh auth refresh -h github.com -s repo,read:org   |   https://github.com/settings/tokens (Configure SSO)", "estimate": "", "python": "https://www.python.org/downloads/", "gh": "winget install --id GitHub.cli   |   brew install gh   |   sudo apt install gh", "login": "gh auth login",
        "quota": "gh api rate_limit", "network": "gh api rate_limit", "folder": "", "port": "python bin/actions_monitor.py --port 8800", "running": "", "docker": "", "rich": "pip install rich",
-       "textual": "pip install textual", "targets": "python bin/actions_monitor.py --init-catalog", "token": "", "exposure": "", "risks": "", "conflicts": "", "backend": "", "degraded": "", "credential": "", "timezone": "", "github_app": "", "layout": "python -m github_actions_monitor.util.rootmigrate --apply", "storage": "python tools/migrate_storage.py --from file --to sqlite", "retention": "", "compare_window": "", "etag": "",
+       "textual": "pip install textual", "targets": "python bin/actions_monitor.py --init-catalog", "token": "", "exposure": "", "risks": "", "conflicts": "", "config_values": "", "backend": "", "degraded": "", "credential": "", "timezone": "", "github_app": "", "layout": "python -m github_actions_monitor.util.rootmigrate --apply", "storage": "python tools/migrate_storage.py --from file --to sqlite", "retention": "", "compare_window": "", "etag": "",
        "volumes": "", "supervisor": "python bin/monitor_cli.py health --deep", "limits": "", "capacity": "python bin/monitor_cli.py doctor --json", "sqlite_hot": "python tools/backup_storage.py backup FILE.zip --backend sqlite", "backup_age": "python bin/monitor_cli.py backup create", "disk": "", "metrics": "", "latency": "python bin/monitor_cli.py doctor --latency"}
 ORDER_OPS = ("volumes", "supervisor", "limits", "capacity", "sqlite_hot", "backup_age", "disk", "metrics", "plugins")
 EXIT_OK, EXIT_FAIL, EXIT_WARN, EXIT_DOCTOR_ERROR = 0, 1, 3, 4
@@ -167,6 +167,7 @@ def run(runner=default_runner, folder=HERE, ports=None, python=None, config=None
     out["exposure"] = ("warn" if network else "ok", exposure_detail(config, listen) if network else "127.0.0.1")
     out["risks"] = risks(config)
     out["conflicts"] = conflicts(config)
+    out["config_values"] = config_values(config)
     out["backend"] = token_backend(config)
     from github_actions_monitor.app import degraded, selfwatch
     swallowed, origins = degraded.read(paths.folder("data", folder))
@@ -555,6 +556,20 @@ def conflicts(config):
     except Exception:   # noqa: BLE001 - a check never stops the doctor
         return "warn", "?"
     return ("warn" if found else "ok"), "; ".join("%s (%s)" % (item["id"], ", ".join(item["paths"])) for item in found)
+
+
+def config_values(config):
+    """("ok" | "warn", paths): keys of the configuration file that nobody reads, values of the wrong type and numbers out of their range (configcheck.check), read from the file as it was written."""
+    from github_actions_monitor.app import configcheck, toolconfig
+    try:
+        try:
+            written = json.loads(toolconfig.CONFIG_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            written = config
+        found = configcheck.check(written)
+    except Exception:   # noqa: BLE001 - a check never stops the doctor
+        return "warn", "?"
+    return ("warn" if found else "ok"), ", ".join("%s (%s)" % (item["path"], item["problem"]) for item in found[:10])
 
 
 def token_backend(config, store_factory=None):

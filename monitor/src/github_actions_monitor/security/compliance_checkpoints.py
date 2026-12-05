@@ -105,6 +105,38 @@ def read_witness(where):
     return text if len(text) == 64 else None
 
 
+def tail_path(where):
+    """Next to the key too: the hash of the last line written to the log `where`."""
+    name = witness_path(where)
+    return name.with_name(name.name.replace(".last-", ".tail-"))
+
+
+def read_tail(where):
+    """The hash of the last line this installation wrote to the log, or "" when none was remembered (or it cannot be read)."""
+    try:
+        text = tail_path(where).read_text(encoding="ascii").strip()
+    except (OSError, ValueError):
+        return ""
+    return text if len(text) == 64 else ""
+
+
+def remember_tail(where, line_hash):
+    """Remembers the last line; with "" forgets it (lines written without checkpoints are not followed)."""
+    try:
+        if line_hash:
+            private_io.private_dir(key_path().parent)
+            private_io.write_private(tail_path(where), line_hash + "\n")
+        else:
+            tail_path(where).unlink()
+    except OSError:
+        pass      # nothing to forget, or a key on a read only volume
+
+
+def line_is_kept(where, line_hash):
+    """True when a line with that hash is in the log or in one of its rotated files."""
+    return any(line_hash in line for _name, lines in _segments(where) for line in lines)
+
+
 def mark(where, line_hash, now=None, kind="mark"):
     """Signs the hash of a line. Returns the checkpoint, or None when it could not be signed or written."""
     key = load_key(create=True)
@@ -165,6 +197,7 @@ def verify(target=None, from_entry=1, config=None):
     """The answer of `audit_log.verify` plus {"checkpoints", "bad_checkpoints", "gaps", "key", "purged"}. `from_entry` (1 = the first line kept) checks the chain from that line on."""
     from github_actions_monitor.security import audit_log
     where = Path(target) if target else audit_log.path()
+    tail = read_tail(where)      # read before the log: a line written meanwhile is then among the entries too
     found = audit_log.verify(where)
     kept = entries(where)
     if from_entry > 1:
@@ -200,6 +233,8 @@ def verify(target=None, from_entry=1, config=None):
         witness = read_witness(where)
         if witness != "" and witness not in {m.get("mac") for m in marks}:      # the tail of the checkpoints was taken away, or all of them
             bad.append({"checkpoint": 0, "why": "checkpoints_cut"})
+    if enabled(config) and tail and tail not in hashes:      # the last line the monitor wrote is gone: the end was cut, whatever anchor is there now
+        bad.append({"checkpoint": 0, "why": "anchor_rolled_back"})
     if enabled(config) and kept:      # with checkpoints on, a log without them or without a signed anchor was not left like that by the monitor
         if not marks:
             bad.append({"checkpoint": 0, "why": "checkpoints_missing"})

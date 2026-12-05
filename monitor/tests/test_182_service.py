@@ -22,6 +22,11 @@ from github_actions_monitor.accounts import accounts  # noqa: E402
 from github_actions_monitor.cli import healthcheck, monitor_cli  # noqa: E402
 
 
+def own_environment():
+    """The environment without the access token the person who runs the tests may have set for a monitor of their own."""
+    return {k: v for k, v in os.environ.items() if not k.startswith(("MONITOR_ACCESS_TOKEN", "MONITOR_TOKEN", "MONITOR_LISTEN"))}
+
+
 class Folder(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -106,24 +111,24 @@ class AccessToken(Folder):
     CONFIG = {"listen": {"network": True}}
 
     def test_nothing_is_made_without_the_network_mode(self):
-        env = dict(os.environ)
+        env = dict(own_environment())
         self.assertEqual(service.ensure_access_token({}, env), "")
         self.assertFalse(service.token_file(env).exists())
 
     def test_a_token_from_the_environment_is_used_as_it_is(self):
-        env = dict(os.environ, MONITOR_ACCESS_TOKEN="x" * 20)
+        env = dict(own_environment(), MONITOR_ACCESS_TOKEN="x" * 20)
         self.assertEqual(service.ensure_access_token(self.CONFIG, env), "env")
         self.assertFalse(service.token_file(env).exists())
 
     def test_a_token_from_a_file_of_the_platform(self):
         secret = self.dir / "token"
         secret.write_text("y" * 24 + "\n", encoding="utf-8")
-        env = dict(os.environ, MONITOR_ACCESS_TOKEN_FILE=str(secret))
+        env = dict(own_environment(), MONITOR_ACCESS_TOKEN_FILE=str(secret))
         self.assertEqual(service.ensure_access_token(self.CONFIG, env), "file")
         self.assertEqual(env["MONITOR_ACCESS_TOKEN"], "y" * 24)
 
     def test_otherwise_one_is_made_once_kept_private_and_never_printed(self):
-        env = dict(os.environ)
+        env = dict(own_environment())
         self.assertEqual(service.ensure_access_token(self.CONFIG, env), "created")
         made = env["MONITOR_ACCESS_TOKEN"]
         self.assertGreaterEqual(len(made), 16)
@@ -131,14 +136,14 @@ class AccessToken(Folder):
         self.assertEqual(path.read_text(encoding="utf-8").strip(), made)
         if os.name != "nt":
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
-        again = dict(os.environ)
+        again = dict(own_environment())
         self.assertEqual(service.ensure_access_token(self.CONFIG, again), "file")
         self.assertEqual(again["MONITOR_ACCESS_TOKEN"], made, "the same volume asks for the same token at every start")
-        code, out = self.lines(dict(os.environ, MONITOR_LISTEN_NETWORK="1"))
+        code, out = self.lines(dict(own_environment(), MONITOR_LISTEN_NETWORK="1"))
         self.assertNotIn(made, "\n".join(out))
 
     def test_the_health_command_reads_the_same_token_the_service_made(self):
-        env = dict(os.environ)
+        env = dict(own_environment())
         service.ensure_access_token(self.CONFIG, env)
         self.assertEqual(healthcheck.token({"MONITOR_STATE_DIR": env["MONITOR_STATE_DIR"]}), env["MONITOR_ACCESS_TOKEN"])
         self.assertEqual(healthcheck.token({}), "")

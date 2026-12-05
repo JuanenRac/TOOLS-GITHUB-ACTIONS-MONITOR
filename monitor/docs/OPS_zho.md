@@ -16,7 +16,7 @@
 | 成员 | 内容 |
 |---|---|
 | `dump.jsonl` | 每个账户（其设置、哨兵的状态、小型文档、事件、分析、评分快照）和全局记录（用户及其可见的账户；绝不含会话） |
-| `files.json` | 页面的设置和安装的列表（`targets.json`、`ecosystems.json`、`profiles.json`、静音），已清理；若存在可选模块的存储，也会一并保存 (`proposals.json`, `devices.json`) |
+| `files.json` | 页面的设置和安装的列表（`targets.json`、`ecosystems.json`、`profiles.json`、静音），已清理；若存在可选模块的存储，也会一并保存 (`proposals.json`；已配对的手机永远不会复制：恢复后请重新配对) |
 | `manifest.json` | 格式、产品版本、模式、计数，以及每个成员的大小和 SHA-256 |
 
 **绝不会带上的内容：** GitHub 或 App 的令牌和密钥、密码、任何 `*_env` 变量的值（只有名称）、webhook 的密钥、AI 提供方的密钥、会话以及密钥库的内容。设置先经过白名单（与设置页面能显示的键相同），再经过清理，丢弃任何看起来像密钥的键以及任何看起来像令牌或私钥的文本。关闭 `ops.backup.include_config` 时，设置和列表完全不包含。恢复不会带回任何凭据：请重新设置 GitHub 登录（恢复清单会提醒）。

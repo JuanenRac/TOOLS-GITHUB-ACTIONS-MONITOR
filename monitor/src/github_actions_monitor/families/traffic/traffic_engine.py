@@ -158,7 +158,7 @@ def _count(value):
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
 
 
-def read_assets(get, full):
+def read_assets(get, full, cut=None):
     """{"tag/file": downloads} of the files attached to the releases. The "Source code" archives of GitHub are not files of a release and have no count."""
     out = {}
     for page in range(1, RELEASE_PAGES + 1):
@@ -174,6 +174,9 @@ def read_assets(get, full):
                     out[f"{tag}/{str(asset['name'])[:200]}"] = _count(asset.get("download_count"))
         if len(rows) < 100:
             break
+    else:
+        if cut is not None:
+            cut.append("releases")      # the last page was full: older releases were not read
     return out
 
 
@@ -193,7 +196,8 @@ def read_one(get, full, entry, cfg, today):
     """Reads one repository into its entry. A rate limit goes up (nothing of the day is marked); any other refusal is written in the entry and is not an error."""
     days = entry.setdefault("days", {})
     try:
-        assets = read_assets(get, full)
+        cut = []
+        assets = read_assets(get, full, cut)
     except Refused as refused:
         if refused.reason == "rate_limited":
             raise
@@ -209,7 +213,7 @@ def read_one(get, full, entry, cfg, today):
             row.setdefault("assets", {}).update(changed)
         entry["latest"] = assets
         entry["releases_status"] = "ok"
-        entry["assets_cut"] = len(assets) >= MAX_ASSETS      # the total is "at least" this
+        entry["assets_cut"] = bool(cut) or len(assets) >= MAX_ASSETS      # the total is "at least" this
     if cfg.get("views_clones") is not True:
         entry["traffic_status"] = "off"
     else:
@@ -321,7 +325,7 @@ def report(config, owner, account=""):
         days = [dict({"date": date}, **{field: row.get(field) for field in DAY_FIELDS}) for date, row in sorted((entry.get("days") or {}).items())][-SHOWN_DAYS:]
         latest = entry.get("latest")
         repos.append({"repo": full, "day": entry.get("day", ""), "releases_status": entry.get("releases_status", "pending"), "assets_cut": entry.get("assets_cut") is True, "traffic_status": entry.get("traffic_status", "pending"),
-                      "downloads": sum(latest.values()) if isinstance(latest, dict) else None, "days": days})
+                      "downloads": sum(_count(v) for v in latest.values()) if isinstance(latest, dict) else None, "days": days})
     return dict({"ok": True, "enabled": active(config), "repos": repos}, **history_state(account))
 
 

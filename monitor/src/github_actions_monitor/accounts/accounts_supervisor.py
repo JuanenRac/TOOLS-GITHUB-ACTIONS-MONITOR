@@ -416,7 +416,7 @@ SUPERVISOR = {"obj": None}
 #: what the supervisor answers itself; everything else under /api/ goes to the account asked for
 OWN_PATHS = ("/api/accounts", "/api/health", "/api/paths", "/api/score/global")
 MAX_SCORE_ACCOUNTS = 50      # accounts asked for the score of the installation
-NO_FORWARD = ("host", "connection", "content-length", "transfer-encoding", "accept-encoding", "x-account-id", "x-monitor-remote", "x-monitor-supervisor", "x-monitor-peer", "x-monitor-context")
+NO_FORWARD = ("host", "connection", "content-length", "transfer-encoding", "accept-encoding", "x-account-id", "x-monitor-remote", "x-monitor-supervisor", "x-monitor-peer", "x-monitor-context", "x-monitor-team")
 #: the headers of a child's answer that are passed on
 PASS_BACK = ("content-type", "set-cookie", "cache-control", "location", "referrer-policy", "x-api-version", "content-security-policy")
 
@@ -773,13 +773,14 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         headers["Host"] = f"127.0.0.1:{child.port}"
         if localguard.STATE["network"] and not self.this_computer():
             headers[REMOTE_HEADER] = "1"
-        status, data, _ = fetch(child.url("/" + ("?" + strip_account(self.path).partition("?")[2] if "?" in self.path else "")), timeout=FORWARD_TIMEOUT, headers=headers)
+        status, data, back = fetch(child.url("/" + ("?" + strip_account(self.path).partition("?")[2] if "?" in self.path else "")), timeout=FORWARD_TIMEOUT, headers=headers)
         if status != 200:
             self.json({"error": "account not answering", "account": account_id}, 502)
             return
         page = data.decode("utf-8", "replace")
         info = json.dumps({"current": account_id, "default": accounts.default_account(sup.base), "listening": localguard.listening(), "accounts": auth_http.visible_accounts(self, [a["id"] for a in sup.summary()["accounts"]])}).replace("</", "<\\/")
-        self.reply(200, page.replace("/*ACCOUNTS_DATA*/null", info, 1), "text/html; charset=utf-8")
+        policy = {k: v for k, v in back.items() if k.lower() == "content-security-policy"}      # listen.script_policy: the nonces of the page are only good with the header that names them
+        self.reply(200, page.replace("/*ACCOUNTS_DATA*/null", info, 1), "text/html; charset=utf-8", policy)
 
     def forward(self, sup, method, route):
         account_id = self.resolved_account if self.resolved_account in accounts.enabled_accounts(sup.base) else None      # the very account the gate of the team mode judged
@@ -806,6 +807,9 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             headers[auth_http.USER_HEADER] = context["user"]
             headers[auth_http.CONTEXT_HEADER] = auth_http.sign_context(child.key, context, account_id)
             headers[auth_http.ACCOUNT_HEADER] = account_id          # and for which account: the process of that account refuses a user that is not its own
+        from github_actions_monitor.security import auth as team_auth
+        if not team_auth.settings(self.team_config())["enabled"]:
+            headers[auth_http.TEAM_HEADER] = "off"      # the users that stay stored are nobody while the team mode is off
         headers["Host"] = f"127.0.0.1:{child.port}"           # the child answers to its own address: the supervisor already checked the one the browser used
         if localguard.STATE["network"] and not self.this_computer():
             headers[REMOTE_HEADER] = "1"          # the account then treats the request like a remote one: the keys that decide exposure and the actions on GitHub stay with the computer of the monitor

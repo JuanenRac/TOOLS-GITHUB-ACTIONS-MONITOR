@@ -16,7 +16,7 @@ Pour un moniteur laissé en marche pendant des mois (édition Complète). Ce gui
 | Membre | Ce qu'il contient |
 |---|---|
 | `dump.jsonl` | chaque compte (ses réglages, l'état des sentinelles, les petits documents, les événements, les analyses, les instantanés du score) et les enregistrements globaux (utilisateurs et comptes qu'ils peuvent voir ; jamais les sessions) |
-| `files.json` | les réglages de la page et les listes de l'installation (`targets.json`, `ecosystems.json`, `profiles.json`, les silences), nettoyés ; aussi les magasins des modules facultatifs s'ils existent (`proposals.json`, `devices.json`) |
+| `files.json` | les réglages de la page et les listes de l'installation (`targets.json`, `ecosystems.json`, `profiles.json`, les silences), nettoyés ; aussi les magasins des modules facultatifs s'ils existent (`proposals.json` ; les téléphones appairés ne sont jamais copiés : appairez-les de nouveau après une restauration) |
 | `manifest.json` | le format, la version du produit, le schéma, les comptages et la taille et le SHA-256 de chaque membre |
 
 **Ce qui ne voyage jamais :** jetons et clés de GitHub ou d'une App, mots de passe, la valeur de toute variable `*_env` (seulement son nom), le secret du webhook, les clés des fournisseurs d'IA, les sessions et le contenu du magasin de secrets. Les réglages passent par une liste blanche (les mêmes clés que la page des Réglages peut montrer) puis par un nettoyage qui écarte toute clé qui ressemble à un secret et tout texte qui ressemble à un jeton ou à une clé privée. Avec `ops.backup.include_config` désactivé, les réglages et les listes restent entièrement dehors. Une restauration ne ramène aucun identifiant : remettez l'accès à GitHub en place (sa liste de tâches le dit).

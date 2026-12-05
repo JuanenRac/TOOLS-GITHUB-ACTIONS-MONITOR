@@ -13,6 +13,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 - **Quien use en Windows el linter de flujos de la 2.2.3 debe actualizar:** con `--init` o `--select actionlint|zizmor|shellcheck`, un programa con uno de esos nombres puesto en la carpeta analizada podía ejecutarse con tus credenciales. Los programas salen ya solo del PATH, no reciben credenciales e ignoran la configuración del repositorio.
 - El linter ya no arranca programas que nombre la configuración local de git de una carpeta (`--changed-from`), no sigue enlaces fuera de la carpeta y rechaza expresiones regulares que podían colgarlo.
+- **Una copia de seguridad nunca lleva los teléfonos emparejados** (restaurar no puede devolver el acceso a un teléfono revocado; vuelve a emparejar tras restaurar).
+- **Un visitante tras un proxy declarado no puede quedarse con todas las conexiones** (`listen.visitor_connections`, 64; 0 = desactivado), y siempre quedan plazas para este equipo.
+- **La privacidad de los lectores se mantiene:** un fallo pasajero del listado ya no olvida qué repositorios son privados; uno oculto responde como uno que no existe; los alias usan una clave de cada instalación.
+- **El registro firmado de acciones detecta un final cortado** aunque se haya borrado el ancla o repuesto una antigua.
+- **Un ajuste no puede nombrar el inicio de sesión de otro programa** como su token; un token solo va sin TLS a una dirección escrita como privada; se oculta el usuario con punto de una dirección.
+- **Las lecturas de trabajo en equipo esperan a conocer la lista de repositorios**; quien pide una acción de la IA solo cuenta como una de las dos personas si su rol puede aprobar; la política de salida juzga también las direcciones privadas.
 
 ### Corregido
 
@@ -20,6 +26,14 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - `injection` ve más texto escrito por terceros (nombres de rama, autores y mensajes de commit, comentarios de revisión) y ya no marca la forma segura con `env:`; `pr_target` ve más formas de coger el código de una pull request.
 - El fichero de bloqueo avisa de una etiqueta movida; de un repositorio que el token no ve ya no se dice que le falte la acción; las lecturas de registros no siguen redirecciones a otro servidor y tienen plazo.
 - Los flujos grandes con las reglas de validez y el panel de definiciones del roadmap ya no tardan segundos ni se cuelgan.
+- **Lo que nunca se leyó no está en verde:** los centinelas Security, Collab, Delivery y Supply siguen `degraded` y `unknown` hasta haber mirado todos los repositorios.
+- **Una lista de ejecuciones llena sigue llena tras un evento del webhook**, así que el panel de flujos en rojo no pasa a verde sin haberlo visto todo.
+- **Una ejecución que espera desde hace horas no queda oculta por una cola saturada** (`ci.stuck.congestion_max_minutes`, 120; 0 = sin límite).
+- **Un bloque de la configuración con tipo equivocado ya no impide arrancar:** toma su valor por defecto y se nombra al arrancar, en los fallos y en doctor, que ahora avisa también de valores fuera de rango.
+- **Un solo juego de valores por defecto básicos:** sin esas claves se actúa como el ejemplo (120 s, 1200 s, 10 ejecuciones, 8 trabajadores, un mínimo de 1500 peticiones).
+- **Un aserto fallido nunca se clasifica como fallo pasajero** porque su texto diga "HTTP 500" o "timed out".
+- El seguimiento en vivo respeta su tope por hora y solo guarda el final de un registro; el actualizador no descarta copias mientras hay una operación; con varias cuentas se mantiene la política de scripts y se puede aprobar con el modo equipo apagado.
+- Arreglos menores: el límite de tamaño de la caché, ejecuciones de más de cien trabajos, cifras de descargas dañadas, más de 300 releases, dos grupos con la misma dirección, direcciones `www` en informes copiados y la hora de la última lectura de una alerta de seguridad.
 
 ## [2.2.3]
 

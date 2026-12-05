@@ -13,6 +13,12 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 - **Chi usa su Windows il linter dei workflow della 2.2.3 deve aggiornare:** con `--init` o `--select actionlint|zizmor|shellcheck`, un programma con uno di quei nomi messo nella cartella analizzata poteva essere eseguito con le tue credenziali. Ora i programmi arrivano solo dal PATH, non ricevono credenziali e ignorano la configurazione del repository.
 - Il linter non avvia più i programmi indicati dalla configurazione git locale di una cartella (`--changed-from`), non segue collegamenti fuori dalla cartella e rifiuta le espressioni regolari che potevano bloccarlo.
+- **Un backup non contiene mai i telefoni abbinati** (un ripristino non può riportare un telefono revocato; abbinali di nuovo dopo).
+- **Un visitatore dietro un proxy dichiarato non può prendersi tutte le connessioni** (`listen.visitor_connections`, 64; 0 = disattivato) e restano posti per questo computer.
+- **La riservatezza verso chi guarda regge:** un errore passeggero dell'elenco non dimentica più quali repository sono privati; uno nascosto risponde come uno inesistente; gli alias hanno una chiave per installazione.
+- **Il registro firmato delle azioni nota una fine tagliata** anche se l'ancora è stata rimossa o sostituita con una più vecchia.
+- **Un'impostazione non può indicare l'accesso di un altro programma** come token; senza TLS un token va solo a un indirizzo scritto come privato; un utente con il punto in un indirizzo viene oscurato.
+- **Le letture del lavoro di squadra attendono l'elenco dei repository**; chi chiede un'azione dell'IA conta come una delle due persone solo se il suo ruolo può approvare; la politica di uscita giudica anche gli indirizzi privati.
 
 ### Corretto
 
@@ -20,6 +26,14 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - `injection` vede più testo scritto da estranei (nomi di ramo, autori e messaggi dei commit, commenti di revisione) e non segnala più la forma sicura con `env:`; `pr_target` vede più modi di prendere il codice di una pull request.
 - Il file di blocco segnala un tag spostato; di un repository invisibile al token non si dice più che manca l'azione; le letture dei registri non seguono reindirizzamenti verso un altro host e hanno una scadenza.
 - I workflow grandi con le regole di validità e il pannello delle definizioni della roadmap non impiegano più secondi né si bloccano.
+- **Ciò che non è mai stato letto non è verde:** le sentinelle Security, Collab, Delivery e Supply restano `degraded` e `unknown` finché ogni repository non è stato guardato.
+- **Un elenco di esecuzioni pieno resta pieno dopo un evento webhook**, così il pannello dei workflow rossi non diventa verde senza aver visto tutto.
+- **Un'esecuzione in attesa da ore non è nascosta da una coda satura** (`ci.stuck.congestion_max_minutes`, 120; 0 = senza limite).
+- **Un blocco di configurazione del tipo sbagliato non impedisce più l'avvio:** prende il valore predefinito ed è indicato all'avvio, negli errori e da doctor, che ora segnala anche i valori fuori intervallo.
+- **Un solo insieme di valori di base:** senza quelle chiavi vale quanto nell'esempio (120 s, 1200 s, 10 esecuzioni, 8 lavoratori, un minimo di 1500 richieste).
+- **Un'asserzione fallita non è mai classificata come passeggera** perché il testo dice "HTTP 500" o "timed out".
+- Il seguito in diretta rispetta il tetto orario e tiene solo la fine di un registro; l'aggiornatore non scarta copie durante un'operazione; con più account resta la politica degli script e si può approvare con il modo squadra spento.
+- Correzioni minori: limite di dimensione della cache, esecuzioni con più di cento job, cifre di download danneggiate, più di 300 release, due gruppi con lo stesso indirizzo, indirizzi `www` nei rapporti copiati, ora dell'ultima lettura di un avviso di sicurezza.
 
 ## [2.2.3]
 

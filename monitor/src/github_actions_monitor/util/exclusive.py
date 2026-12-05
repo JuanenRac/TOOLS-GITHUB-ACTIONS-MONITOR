@@ -17,6 +17,7 @@ REQUEST_TIMEOUT = 30        # seconds a connection may stay without sending or t
 MAX_CONNECTIONS = 256       # connections open at the same time on one server
 REQUEST_DEADLINE = 60       # seconds for the whole of a request to arrive (a byte now and then must not keep a thread for ever)
 MAX_PER_ADDRESS = 64        # ... and from one address (this computer and the reverse proxy it declared are not counted: they stand for many people)
+LOCAL_RESERVE = 32          # places that the visitors of a proxy never take, so this computer still gets in
 
 
 class ExclusiveBind:
@@ -87,12 +88,36 @@ class BoundedThreads:
                 counts["by_address"].pop(address, None)
 
 
+    def take_visitor_place(self, key):
+        """A request that came through the declared proxy counts for its visitor (`key`, from X-Forwarded-For): False when that visitor already has `listen.visitor_connections` requests open, or
+        when the visitors together would take the places kept for this computer."""
+        from github_actions_monitor.security import localguard
+        limit = localguard.STATE.get("visitor_connections", MAX_PER_ADDRESS)
+        if not limit:
+            return True
+        with self._count_lock:
+            visitors = self.__dict__.setdefault("_visitors", {})
+            if visitors.get(key, 0) >= limit or sum(visitors.values()) >= max(1, self.max_connections - LOCAL_RESERVE):
+                return False
+            visitors[key] = visitors.get(key, 0) + 1
+        return True
+
+    def leave_visitor_place(self, key):
+        with self._count_lock:
+            visitors = self.__dict__.setdefault("_visitors", {})
+            if visitors.get(key, 0) > 1:
+                visitors[key] -= 1
+            else:
+                visitors.pop(key, None)
+
+
 class RequestDeadline:
     """Mixin for a request handler, placed before it: the reading side of the connection is cut when the request has not arrived in `request_deadline` seconds, however slowly it keeps coming.
     The clock stops when the answer begins, so a long answer (a live stream) is never cut."""
 
     request_deadline = REQUEST_DEADLINE
     _deadline_timer = None
+    _visitor = None
 
     def cut_reading(self):
         try:
@@ -117,6 +142,9 @@ class RequestDeadline:
             super().handle_one_request()
         finally:
             self.stop_deadline()
+            if self._visitor is not None:
+                self.server.leave_visitor_place(self._visitor)
+                self._visitor = None
 
     def parse_request(self):
         """A request target is a path of this server: one that does not start with "/" is answered 400, so it is never glued to an address."""
@@ -125,6 +153,14 @@ class RequestDeadline:
         if not self.path.startswith("/"):
             self.send_error(400)
             return False
+        from github_actions_monitor.security import localguard
+        key = localguard.client_key(self.client_address, self.headers) if getattr(self, "client_address", None) else ""
+        if key.startswith("fwd:") and hasattr(getattr(self, "server", None), "take_visitor_place"):
+            if not self.server.take_visitor_place(key):
+                self.close_connection = True
+                self.send_error(503)
+                return False
+            self._visitor = key
         return True
 
     def send_response_only(self, code, message=None):
