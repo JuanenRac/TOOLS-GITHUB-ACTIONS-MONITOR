@@ -400,7 +400,7 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         with self.lock:
             due = {}
             for alert in self.state["alerts"].values():
-                kind, repo, at = SIGNAL_OF[alert["code"]], alert["repo"], self._read_time(alert)
+                kind, repo, at = SIGNAL_OF.get(alert.get("code")), alert["repo"], self._read_time(alert)
                 record = self.state["per_repo"].get(repo) or {}
                 if kind in WEIGHTY and repo not in done and self.cfg["signals"][kind]["enabled"] and at and now - at >= every and record.get("retry", 0) <= now:
                     oldest, kinds = due.get(repo) or (at, set())

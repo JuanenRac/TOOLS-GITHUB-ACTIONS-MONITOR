@@ -22,6 +22,7 @@ from github_actions_monitor.cli import lint_workflows as lw  # noqa: E402
 from github_actions_monitor.delivery import supply  # noqa: E402
 from github_actions_monitor.data_pipeline import quotawatch, signals  # noqa: E402
 from github_actions_monitor.integrations import ai_alerts  # noqa: E402
+from github_actions_monitor.scoring import engine  # noqa: E402
 from github_actions_monitor.security import lint_cap  # noqa: E402
 from github_actions_monitor.sentinels import sentinel_panels, sentinel_security  # noqa: E402
 
@@ -156,6 +157,10 @@ class TheSettings(unittest.TestCase):
         for bad in ({"sentinel": {"notify_command": "rm"}}, {"sentinel": {"signature_pubkeys": {"x": "short"}}}, {"siem": {"sinks": {}}}, {"notify": {"report_schedule": {"max_items": 1}}}):
             self.assertEqual([p["problem"] for p in configcheck.check(bad)], ["type"], bad)
         self.assertEqual(configcheck.check({"sentinel": {"surface": {"checks": {"release_assets": {"required": {"other.yml": ["sha256"]}}}}}}), [])
+
+    def test_one_limit_of_the_score_written_alone_counts(self):
+        self.assertEqual(engine.settings({"score": {"limits": {"speed": {"good": 60}}}})["limits"]["speed"], {"good": 60, "bad": 3600})
+        self.assertEqual(engine.settings({"score": {"limits": {"speed": {"good": 3600}}}})["limits"]["speed"], engine.DEFAULTS["limits"]["speed"])
 
     def test_a_command_and_a_trust_anchor_are_not_on_the_page(self):
         for key in configcheck.FILE_ONLY:

@@ -28,10 +28,11 @@ def score_keys():
 
 
 class Agreement(unittest.TestCase):
-    def test_the_page_has_every_setting_of_the_engine_except_the_limits(self):
+    def test_the_page_has_every_setting_of_the_engine(self):
         expected = {"score.enabled", "score.source", "score.window_days", "score.calibrating_hours", "score.min_runs", "score.min_coverage", "score.trend_flat",
                     "score.alert.enabled", "score.alert.drop_points", "score.alert.notify_external"}
         expected |= {f"score.weights.{p}" for p in engine.PARTS} | {f"score.grades.{g}" for g in "ABCD"}
+        expected |= {f"score.limits.{p}.{end}" for p in engine.PARTS for end in ("good", "bad")}
         self.assertIn("score.weights.security", expected)
         self.assertEqual(set(score_keys()), expected)
 
@@ -60,6 +61,8 @@ class Agreement(unittest.TestCase):
                 cfg = engine.settings(config)
                 if key.startswith(("score.weights.", "score.grades.")):
                     continue     # all-zero weights and cuts that do not descend are refused as a whole
+                if key.startswith("score.limits.") and value == engine.DEFAULTS["limits"][parts[2]]["bad" if parts[3] == "good" else "good"]:
+                    continue     # a part whose two limits are equal is refused
                 self.assertEqual(lookup(cfg, key[len('score.'):]), value, key)
 
     def test_the_notification_outside_the_panel_starts_off_and_is_a_safety_option(self):
