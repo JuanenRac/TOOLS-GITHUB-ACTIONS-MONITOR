@@ -4,7 +4,7 @@ Ciò che è stato pubblicato, ciò che viene dopo e ciò che è solo un'idea, in
 
 ## A che punto è il monitor
 
-Versione 2.2.3. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
+Versione 2.2.4. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
 
 ## Previsto, in quest'ordine
 
@@ -14,7 +14,11 @@ Ciò contro cui le parti opzionali della 2.2.0 non sono state provate (veri serv
 
 I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiederà agli altri: azioni fissate a un commit, permessi minimi e un limite di tempo su ogni job.
 
-## Fatto dalla 1.8.2 alla 2.2.3
+## Fatto dalla 1.8.2 alla 2.2.4
+
+### 2.2.4 - Correzioni del linter, della privacy e delle letture
+
+Correzioni di sicurezza e di onestà dopo la 2.2.3. Se usi il linter dei workflow 2.2.3 su Windows, aggiorna: i controllori esterni potevano essere eseguiti dalla cartella analizzata, con le tue credenziali. Inoltre il linter non segue link fuori dalla cartella, i lettori non scoprono i repository privati, un visitatore dietro un proxy non può occupare tutte le connessioni e ciò che non è mai stato letto non appare più pulito o verde. Cambi di comportamento: verdetti più severi (unknown invece di clear), alcune espressioni regolari ora sono rifiutate, le copie non contengono più i dispositivi associati (associali di nuovo) e nuovi valori predefiniti per ciò che non hai impostato (120 s, repository tranquilli 1200 s, 8 lavoratori, minimo di 1500 richieste).
 
 ### 2.2.3 - Tutto dalla 2.2.1: un linter dei workflow, esecuzioni in diretta e impostazioni più sicure
 

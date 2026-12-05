@@ -4,7 +4,7 @@ Lo ya publicado, lo que viene y lo que solo es una idea, en ese orden de certeza
 
 ## Dónde está el monitor ahora
 
-Versión 2.2.3. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
+Versión 2.2.4. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
 
 ## Previsto, en este orden
 
@@ -14,7 +14,11 @@ Aquello contra lo que las partes opcionales de la 2.2.0 no se han probado (servi
 
 Los workflows del propio monitor cumplen lo que el centinela de higiene pedirá a los demás: acciones fijadas a un commit, los permisos mínimos y un límite de tiempo en cada trabajo.
 
-## Hecho en la 1.8.2 a la 2.2.3
+## Hecho en la 1.8.2 a la 2.2.4
+
+### 2.2.4 - Correcciones del linter, de la privacidad y de las lecturas
+
+Correcciones de seguridad y de honestidad tras la 2.2.3. Si usas el linter de flujos de la 2.2.3 en Windows, actualiza: los comprobadores externos podían ejecutarse desde la carpeta analizada, con tus credenciales. Además: el linter no sigue enlaces fuera de la carpeta, los lectores no averiguan repositorios privados, un visitante tras un proxy no puede quedarse con todas las conexiones y lo que nunca se leyó ya no aparece limpio ni verde. Cambios de conducta: veredictos del linter más estrictos (unknown en vez de clear), algunas expresiones regulares ahora se rechazan, las copias ya no llevan los dispositivos emparejados (vuelve a emparejar) y hay valores por defecto nuevos para lo que no fijaste (refresco 120 s, repositorios tranquilos 1200 s, 8 trabajadores, mínimo de 1500 peticiones).
 
 ### 2.2.3 - Todo desde la 2.2.1: un linter de flujos, ejecuciones en vivo y valores por defecto más seguros
 

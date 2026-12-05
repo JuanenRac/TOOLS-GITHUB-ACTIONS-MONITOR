@@ -9,6 +9,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.4]
+
 ### Sicurezza
 
 - **Chi usa su Windows il linter dei workflow della 2.2.3 deve aggiornare:** con `--init` o `--select actionlint|zizmor|shellcheck`, un programma con uno di quei nomi messo nella cartella analizzata poteva essere eseguito con le tue credenziali. Ora i programmi arrivano solo dal PATH, non ricevono credenziali e ignorano la configurazione del repository.
@@ -19,6 +21,13 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Il registro firmato delle azioni nota una fine tagliata** anche se l'ancora è stata rimossa o sostituita con una più vecchia.
 - **Un'impostazione non può indicare l'accesso di un altro programma** come token; senza TLS un token va solo a un indirizzo scritto come privato; un utente con il punto in un indirizzo viene oscurato.
 - **Le letture del lavoro di squadra attendono l'elenco dei repository**; chi chiede un'azione dell'IA conta come una delle due persone solo se il suo ruolo può approvare; la politica di uscita giudica anche gli indirizzi privati.
+
+### Modificato
+
+- **Verdetti più severi del linter:** una lettura fallita, una regola che non ha potuto essere eseguita o un file con più risultati di quelli conservati dà ora `unknown` (codice di uscita 2), mai `clear`, e `injection` e `pr_target` trovano di più. Una pipeline che passava con la 2.2.3 può fermarsi.
+- **Alcune espressioni regolari prima accettate ora sono rifiutate,** quelle che potevano bloccare il linter: controlla le tue regole dopo l'aggiornamento.
+- **Le copie di sicurezza non contengono più i dispositivi associati:** associali di nuovo dopo un ripristino.
+- **Nuovi valori predefiniti per ciò che la configurazione non imposta:** aggiornamento 120 s (prima 45), repository tranquilli 1200 s (prima 600) con 10 esecuzioni (prima 5), 8 lavoratori (prima 20) e un minimo di 1500 richieste (prima 800). Ciò che hai impostato resta. Le impostazioni `*_env` rifiutano più nomi di variabili con le credenziali di altri programmi.
 
 ### Corretto
 

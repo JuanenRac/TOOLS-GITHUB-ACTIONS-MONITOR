@@ -11,6 +11,8 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+## [2.2.4]
+
 ### Security
 
 - **Windows users of the 2.2.3 workflow linter should update:** with `--init` or `--select actionlint|zizmor|shellcheck`, a program with one of those names placed in the folder being checked could be run with your credentials. Programs now come only from PATH, get no credentials and ignore the configuration of the repository.
@@ -21,6 +23,13 @@ when this file and `tool_version.py` disagree.
 - **The signed log of actions notices a cut end** even when the anchor was removed or replaced with an older one.
 - **A setting cannot name the login of another program** as its token, a token is only sent without TLS to an address written as private, and a user with a dot in an address is redacted.
 - **Teamwork reads wait until the list of repositories is known**; the person who asks for an AI action only counts as one of the two when that role may approve; the egress policy is judged against private addresses too.
+
+### Changed
+
+- **Stricter verdicts of the linter:** a read that failed, a rule that could not run or a file with more findings than are kept now gives `unknown` (exit code 2), never `clear`, and `injection` and `pr_target` find more. A pipeline that passed with 2.2.3 can stop.
+- **Some regular expressions that were accepted are now refused,** those that could hang the linter: check your own rules after updating.
+- **Backups no longer carry paired devices:** pair them again after a restore.
+- **New default values for what the configuration does not set:** refresh 120 s (was 45), quiet repositories 1200 s (was 600) with 10 runs (was 5), 8 workers (was 20) and a floor of 1500 requests (was 800). What you set is kept. More names of variables that hold the credentials of other programs are refused in the `*_env` settings.
 
 ### Fixed
 

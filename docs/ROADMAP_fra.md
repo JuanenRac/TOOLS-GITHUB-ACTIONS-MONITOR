@@ -4,7 +4,7 @@ Ce qui est publié, ce qui vient ensuite et ce qui n'est qu'une idée, dans cet 
 
 ## Où en est le moniteur
 
-Version 2.2.3. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
+Version 2.2.4. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
 
 ## Prévu, dans cet ordre
 
@@ -14,7 +14,11 @@ Ce face à quoi les parties optionnelles de la 2.2.0 n'ont pas été essayées (
 
 Les workflows du moniteur lui-même respectent ce que la sentinelle d'hygiène demandera aux autres : actions fixées à un commit, permissions minimales et une limite de temps sur chaque job.
 
-## Fait dans la 1.8.2 à la 2.2.3
+## Fait dans la 1.8.2 à la 2.2.4
+
+### 2.2.4 - Corrections du linter, de la confidentialité et des lectures
+
+Corrections de sécurité et d'honnêteté après la 2.2.3. Si vous utilisez le linter de workflows 2.2.3 sous Windows, mettez à jour : des vérificateurs externes pouvaient être lancés depuis le dossier analysé, avec vos identifiants. De plus, le linter ne suit aucun lien hors du dossier, les lecteurs n'apprennent pas les dépôts privés, un visiteur derrière un proxy ne peut pas prendre toutes les connexions et ce qui n'a jamais été lu n'apparaît plus propre ni vert. Changements de comportement : verdicts plus stricts (unknown au lieu de clear), certaines expressions régulières sont refusées, les sauvegardes ne contiennent plus les appareils appairés (appairez de nouveau) et de nouvelles valeurs par défaut pour ce que vous n'avez pas fixé (120 s, dépôts calmes 1200 s, 8 travailleurs, plancher de 1500 requêtes).
 
 ### 2.2.3 - Tout depuis la 2.2.1 : un linter de workflows, des exécutions en direct et des valeurs par défaut plus sûres
 

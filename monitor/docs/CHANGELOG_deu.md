@@ -9,6 +9,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.4]
+
 ### Sicherheit
 
 - **Wer unter Windows den Workflow-Linter von 2.2.3 nutzt, sollte aktualisieren:** mit `--init` oder `--select actionlint|zizmor|shellcheck` konnte ein Programm dieses Namens im geprüften Ordner mit Ihren Zugangsdaten ausgeführt werden. Programme kommen jetzt nur aus dem PATH, bekommen keine Zugangsdaten und ignorieren die Konfiguration des Repositorys.
@@ -19,6 +21,13 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Das signierte Aktionsprotokoll bemerkt ein abgeschnittenes Ende**, auch wenn der Anker entfernt oder durch einen älteren ersetzt wurde.
 - **Eine Einstellung kann nicht die Anmeldung eines anderen Programms** als ihr Token benennen; ohne TLS geht ein Token nur an eine als privat geschriebene Adresse; ein Benutzer mit Punkt in einer Adresse wird geschwärzt.
 - **Teamwork-Lesezugriffe warten, bis die Repository-Liste bekannt ist**; wer eine KI-Aktion anfragt, zählt nur als eine der zwei Personen, wenn die Rolle freigeben darf; die Ausgangsrichtlinie prüft auch private Adressen.
+
+### Geändert
+
+- **Strengere Urteile des Linters:** ein fehlgeschlagenes Lesen, eine nicht ausführbare Regel oder eine Datei mit mehr Funden als aufbewahrt werden ergibt jetzt `unknown` (Exit-Code 2), nie `clear`, und `injection` und `pr_target` finden mehr. Eine Pipeline, die mit 2.2.3 durchlief, kann anhalten.
+- **Manche bisher angenommenen regulären Ausdrücke werden jetzt abgelehnt,** nämlich die, die den Linter blockieren konnten: Prüfen Sie nach dem Update Ihre eigenen Regeln.
+- **Sicherungen enthalten keine gekoppelten Geräte mehr:** Koppeln Sie sie nach einer Wiederherstellung neu.
+- **Neue Standardwerte für alles, was die Konfiguration nicht setzt:** Aktualisierung 120 s (vorher 45), ruhige Repositorys 1200 s (vorher 600) mit 10 Läufen (vorher 5), 8 Worker (vorher 20) und eine Untergrenze von 1500 Anfragen (vorher 800). Selbst gesetzte Werte bleiben. Die `*_env`-Einstellungen lehnen mehr Namen von Variablen mit Zugangsdaten anderer Programme ab.
 
 ### Behoben
 

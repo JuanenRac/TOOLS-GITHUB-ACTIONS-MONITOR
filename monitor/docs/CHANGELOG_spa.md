@@ -9,6 +9,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.4]
+
 ### Seguridad
 
 - **Quien use en Windows el linter de flujos de la 2.2.3 debe actualizar:** con `--init` o `--select actionlint|zizmor|shellcheck`, un programa con uno de esos nombres puesto en la carpeta analizada podía ejecutarse con tus credenciales. Los programas salen ya solo del PATH, no reciben credenciales e ignoran la configuración del repositorio.
@@ -19,6 +21,13 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **El registro firmado de acciones detecta un final cortado** aunque se haya borrado el ancla o repuesto una antigua.
 - **Un ajuste no puede nombrar el inicio de sesión de otro programa** como su token; un token solo va sin TLS a una dirección escrita como privada; se oculta el usuario con punto de una dirección.
 - **Las lecturas de trabajo en equipo esperan a conocer la lista de repositorios**; quien pide una acción de la IA solo cuenta como una de las dos personas si su rol puede aprobar; la política de salida juzga también las direcciones privadas.
+
+### Cambiado
+
+- **Veredictos más estrictos del linter:** una lectura fallida, una regla que no pudo ejecutarse o un fichero con más hallazgos de los que se conservan dan ahora `unknown` (código de salida 2), nunca `clear`, e `injection` y `pr_target` encuentran más. Un flujo que pasaba con la 2.2.3 puede detenerse.
+- **Algunas expresiones regulares antes aceptadas ahora se rechazan,** las que podían colgar el linter: revisa tus reglas propias tras actualizar.
+- **Las copias de seguridad ya no llevan los dispositivos emparejados:** vuelve a emparejarlos tras restaurar.
+- **Valores por defecto nuevos para lo que la configuración no fija:** refresco 120 s (antes 45), repositorios tranquilos 1200 s (antes 600) con 10 ejecuciones (antes 5), 8 trabajadores (antes 20) y un mínimo de 1500 peticiones (antes 800). Lo que tú fijaste se conserva. Los ajustes `*_env` rechazan más nombres de variables con credenciales de otros programas.
 
 ### Corregido
 

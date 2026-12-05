@@ -274,5 +274,69 @@
     "new_value": "public"
    }
   ]
+ },
+ "2.2.4": {
+  "notices": [
+   {
+    "id": "linter_stricter",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "Stricter verdicts of the linter: a read that failed, a rule that could not run or a file with more findings than are kept now gives unknown (exit code 2), never clear, and injection and pr_target find more. A pipeline that passed with 2.2.3 can stop.",
+     "es": "Veredictos más estrictos del linter: una lectura fallida, una regla que no pudo ejecutarse o un fichero con más hallazgos de los que se conservan dan ahora unknown (código de salida 2), nunca clear, e injection y pr_target encuentran más. Un flujo que pasaba con la 2.2.3 puede detenerse.",
+     "de": "Strengere Urteile des Linters: ein fehlgeschlagenes Lesen, eine nicht ausführbare Regel oder eine Datei mit mehr Funden als aufbewahrt werden ergibt jetzt unknown (Exit-Code 2), nie clear, und injection und pr_target finden mehr. Eine Pipeline, die mit 2.2.3 durchlief, kann anhalten.",
+     "fr": "Verdicts plus stricts du linter : une lecture échouée, une règle qui n'a pas pu s'exécuter ou un fichier avec plus de résultats que ce qui est conservé donne désormais unknown (code de sortie 2), jamais clear, et injection et pr_target en trouvent davantage. Un pipeline qui passait avec la 2.2.3 peut s'arrêter.",
+     "it": "Verdetti più severi del linter: una lettura fallita, una regola che non ha potuto essere eseguita o un file con più risultati di quelli conservati dà ora unknown (codice di uscita 2), mai clear, e injection e pr_target trovano di più. Una pipeline che passava con la 2.2.3 può fermarsi.",
+     "ja": "リンターの判定が厳しくなりました: 読み取りの失敗、実行できなかったルール、保持数を超える指摘があるファイルは clear ではなく unknown(終了コード 2)になります。injection と pr_target の検出も増えます。2.2.3 で通っていたパイプラインが止まることがあります。",
+     "zh": "检查器的判定更严格: 读取失败、无法运行的规则,或发现数超过保留上限的文件,现在给出 unknown(退出码 2),绝不是 clear;injection 和 pr_target 也能发现更多问题。在 2.2.3 下通过的流水线可能会停止。",
+     "pt": "Veredictos mais rigorosos do linter: uma leitura falhada, uma regra que não pôde ser executada ou um ficheiro com mais ocorrências do que as guardadas dá agora unknown (código de saída 2), nunca clear, e injection e pr_target encontram mais. Um pipeline que passava com a 2.2.3 pode parar."
+    }
+   },
+   {
+    "id": "linter_regex_refused",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "Some regular expressions that were accepted are now refused, those that could hang the linter: check your own rules after updating.",
+     "es": "Algunas expresiones regulares antes aceptadas ahora se rechazan, las que podían colgar el linter: revisa tus reglas propias tras actualizar.",
+     "de": "Manche bisher angenommenen regulären Ausdrücke werden jetzt abgelehnt, nämlich die, die den Linter blockieren konnten: Prüfen Sie nach dem Update Ihre eigenen Regeln.",
+     "fr": "Certaines expressions régulières acceptées auparavant sont maintenant refusées, celles qui pouvaient bloquer le linter : vérifiez vos propres règles après la mise à jour.",
+     "it": "Alcune espressioni regolari prima accettate ora sono rifiutate, quelle che potevano bloccare il linter: controlla le tue regole dopo l'aggiornamento.",
+     "ja": "これまで受け付けていた正規表現の一部は拒否されます(リンターを停止させ得るもの)。更新後に独自ルールを確認してください。",
+     "zh": "部分以前接受的正则表达式现在会被拒绝(可能使检查器卡住的那些):更新后请检查您自己的规则。",
+     "pt": "Algumas expressões regulares antes aceites são agora recusadas, as que podiam bloquear o linter: reveja as suas regras depois de atualizar."
+    }
+   },
+   {
+    "id": "backup_without_devices",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "Backups no longer carry paired devices: pair them again after a restore.",
+     "es": "Las copias de seguridad ya no llevan los dispositivos emparejados: vuelve a emparejarlos tras restaurar.",
+     "de": "Sicherungen enthalten keine gekoppelten Geräte mehr: Koppeln Sie sie nach einer Wiederherstellung neu.",
+     "fr": "Les sauvegardes ne contiennent plus les appareils appairés : appairez-les de nouveau après une restauration.",
+     "it": "Le copie di sicurezza non contengono più i dispositivi associati: associali di nuovo dopo un ripristino.",
+     "ja": "バックアップにペアリング済みの端末は含まれなくなりました: 復元後にもう一度ペアリングしてください。",
+     "zh": "备份不再包含已配对设备: 恢复后请重新配对。",
+     "pt": "As cópias de segurança já não levam os dispositivos emparelhados: volte a emparelhá-los depois de restaurar."
+    }
+   },
+   {
+    "id": "basic_defaults",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "New default values for what the configuration does not set: refresh 120 s (was 45), quiet repositories 1200 s (was 600) with 10 runs (was 5), 8 workers (was 20) and a floor of 1500 requests (was 800). What you set is kept. More names of variables that hold the credentials of other programs are refused in the *_env settings.",
+     "es": "Valores por defecto nuevos para lo que la configuración no fija: refresco 120 s (antes 45), repositorios tranquilos 1200 s (antes 600) con 10 ejecuciones (antes 5), 8 trabajadores (antes 20) y un mínimo de 1500 peticiones (antes 800). Lo que tú fijaste se conserva. Los ajustes *_env rechazan más nombres de variables con credenciales de otros programas.",
+     "de": "Neue Standardwerte für alles, was die Konfiguration nicht setzt: Aktualisierung 120 s (vorher 45), ruhige Repositorys 1200 s (vorher 600) mit 10 Läufen (vorher 5), 8 Worker (vorher 20) und eine Untergrenze von 1500 Anfragen (vorher 800). Selbst gesetzte Werte bleiben. Die *_env-Einstellungen lehnen mehr Namen von Variablen mit Zugangsdaten anderer Programme ab.",
+     "fr": "Nouvelles valeurs par défaut pour ce que la configuration ne fixe pas : actualisation 120 s (avant 45), dépôts calmes 1200 s (avant 600) avec 10 exécutions (avant 5), 8 travailleurs (avant 20) et un plancher de 1500 requêtes (avant 800). Ce que vous avez fixé est conservé. Les réglages *_env refusent davantage de noms de variables portant les identifiants d'autres programmes.",
+     "it": "Nuovi valori predefiniti per ciò che la configurazione non imposta: aggiornamento 120 s (prima 45), repository tranquilli 1200 s (prima 600) con 10 esecuzioni (prima 5), 8 lavoratori (prima 20) e un minimo di 1500 richieste (prima 800). Ciò che hai impostato resta. Le impostazioni *_env rifiutano più nomi di variabili con le credenziali di altri programmi.",
+     "ja": "設定していない項目の既定値が変わりました: 更新間隔 120 秒(以前は 45)、静かなリポジトリ 1200 秒(以前は 600)で実行 10 件(以前は 5)、ワーカー 8(以前は 20)、下限 1500 リクエスト(以前は 800)。ご自身で設定した値はそのままです。*_env 設定は、他のプログラムの認証情報を持つ変数名をより多く拒否します。",
+     "zh": "配置中未设置的项目采用新默认值: 刷新 120 秒(原 45),安静仓库 1200 秒(原 600)、10 次运行(原 5),8 个工作线程(原 20),请求下限 1500(原 800)。您设置过的值保持不变。*_env 设置会拒绝更多保存其他程序凭据的变量名。",
+     "pt": "Novos valores predefinidos para o que a configuração não define: atualização 120 s (antes 45), repositórios calmos 1200 s (antes 600) com 10 execuções (antes 5), 8 trabalhadores (antes 20) e um mínimo de 1500 pedidos (antes 800). O que definiu é mantido. As definições *_env recusam mais nomes de variáveis com credenciais de outros programas."
+    }
+   }
+  ]
  }
 }

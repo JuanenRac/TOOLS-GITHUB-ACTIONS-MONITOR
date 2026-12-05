@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.4]
+
 ### Sécurité
 
 - **Les utilisateurs Windows du linter de workflows 2.2.3 doivent mettre à jour :** avec `--init` ou `--select actionlint|zizmor|shellcheck`, un programme portant l'un de ces noms placé dans le dossier analysé pouvait être exécuté avec vos identifiants. Les programmes viennent désormais uniquement du PATH, ne reçoivent aucun identifiant et ignorent la configuration du dépôt.
@@ -19,6 +21,13 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Le journal signé des actions remarque une fin coupée**, même si l'ancre a été supprimée ou remplacée par une plus ancienne.
 - **Un réglage ne peut pas désigner la connexion d'un autre programme** comme jeton ; sans TLS un jeton ne part que vers une adresse écrite comme privée ; un utilisateur avec un point dans une adresse est masqué.
 - **Les lectures de travail d'équipe attendent la liste des dépôts** ; la personne qui demande une action de l'IA ne compte comme l'une des deux que si son rôle peut approuver ; la politique de sortie juge aussi les adresses privées.
+
+### Modifié
+
+- **Verdicts plus stricts du linter :** une lecture échouée, une règle qui n'a pas pu s'exécuter ou un fichier avec plus de résultats que ce qui est conservé donne désormais `unknown` (code de sortie 2), jamais `clear`, et `injection` et `pr_target` en trouvent davantage. Un pipeline qui passait avec la 2.2.3 peut s'arrêter.
+- **Certaines expressions régulières acceptées auparavant sont maintenant refusées,** celles qui pouvaient bloquer le linter : vérifiez vos propres règles après la mise à jour.
+- **Les sauvegardes ne contiennent plus les appareils appairés :** appairez-les de nouveau après une restauration.
+- **Nouvelles valeurs par défaut pour ce que la configuration ne fixe pas :** actualisation 120 s (avant 45), dépôts calmes 1200 s (avant 600) avec 10 exécutions (avant 5), 8 travailleurs (avant 20) et un plancher de 1500 requêtes (avant 800). Ce que vous avez fixé est conservé. Les réglages `*_env` refusent davantage de noms de variables portant les identifiants d'autres programmes.
 
 ### Corrigé
 

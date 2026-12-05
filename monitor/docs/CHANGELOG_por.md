@@ -9,6 +9,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+## [2.2.4]
+
 ### Segurança
 
 - **Quem usa no Windows o linter de workflows da 2.2.3 deve atualizar:** com `--init` ou `--select actionlint|zizmor|shellcheck`, um programa com um desses nomes colocado na pasta analisada podia ser executado com as suas credenciais. Os programas vêm agora apenas do PATH, não recebem credenciais e ignoram a configuração do repositório.
@@ -19,6 +21,13 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **O registo assinado de ações deteta um fim cortado**, mesmo que a âncora tenha sido removida ou substituída por uma antiga.
 - **Uma definição não pode indicar o início de sessão de outro programa** como o seu token; sem TLS um token só vai para um endereço escrito como privado; um utilizador com ponto num endereço é ocultado.
 - **As leituras de trabalho em equipa esperam pela lista de repositórios**; quem pede uma ação da IA só conta como uma das duas pessoas se a sua função puder aprovar; a política de saída avalia também os endereços privados.
+
+### Alterado
+
+- **Veredictos mais rigorosos do linter:** uma leitura falhada, uma regra que não pôde ser executada ou um ficheiro com mais ocorrências do que as guardadas dá agora `unknown` (código de saída 2), nunca `clear`, e `injection` e `pr_target` encontram mais. Um pipeline que passava com a 2.2.3 pode parar.
+- **Algumas expressões regulares antes aceites são agora recusadas,** as que podiam bloquear o linter: reveja as suas regras depois de atualizar.
+- **As cópias de segurança já não levam os dispositivos emparelhados:** volte a emparelhá-los depois de restaurar.
+- **Novos valores predefinidos para o que a configuração não define:** atualização 120 s (antes 45), repositórios calmos 1200 s (antes 600) com 10 execuções (antes 5), 8 trabalhadores (antes 20) e um mínimo de 1500 pedidos (antes 800). O que definiu é mantido. As definições `*_env` recusam mais nomes de variáveis com credenciais de outros programas.
 
 ### Corrigido
 

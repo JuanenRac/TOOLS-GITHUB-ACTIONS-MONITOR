@@ -9,7 +9,7 @@ What has shipped, what comes next and what is only an idea, in that order of cer
 
 ## Where the monitor is now
 
-Version 2.2.3. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
+Version 2.2.4. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
 
 ## Planned, in this order
 
@@ -19,7 +19,11 @@ What the optional parts of 2.2.0 have not been tried against (real external CI s
 
 The monitor's own workflows keep to what the hygiene sentinel will ask of others: actions pinned to a commit, the least permissions and a time limit on every job.
 
-## Done in 1.8.2 to 2.2.3
+## Done in 1.8.2 to 2.2.4
+
+### 2.2.4 - Fixes to the workflow linter, privacy and honest readings
+
+Security and honesty fixes after 2.2.3. If you use the 2.2.3 workflow linter on Windows, update: external checkers could be run from the folder being analysed, with your credentials. Also: the linter follows no link out of the folder, viewers never learn private repositories, one visitor behind a proxy cannot take every connection, and what was never read is no longer shown as clean or green. Behaviour changes: stricter linter verdicts (unknown instead of clear), some regular expressions are now refused, backups no longer carry paired devices (pair again), and new default values for what you never set (refresh 120 s, quiet repositories 1200 s, 8 workers, floor of 1500 requests).
 
 ### 2.2.3 - Everything since 2.2.1: a workflow linter, live runs and safer defaults
 
