@@ -16,6 +16,7 @@ import tempfile
 import threading
 import time
 
+from github_actions_monitor.security import safe_programs
 from github_actions_monitor import i18n
 from github_actions_monitor.app import toolconfig
 from github_actions_monitor.delivery import mainsource
@@ -59,7 +60,7 @@ def _extract_main_tools(profile_dir, scratch):
     if not ref:
         return ""
     try:
-        done = subprocess.run(["git", "-C", str(profile_dir), "archive", "--format=tar", ref, "tools"], capture_output=True, timeout=60, creationflags=NO_WINDOW)
+        done = safe_programs.git(profile_dir, "archive", "--format=tar", ref, "tools")
         if done.returncode != 0 or not done.stdout:
             return ""
         with tarfile.open(fileobj=io.BytesIO(done.stdout)) as archive:
@@ -73,8 +74,7 @@ def defs_age_days(profile_dir, now):
     """Days since the definitions were last changed in git (None when it cannot be read)."""
     try:
         ref = mainsource.default_ref(profile_dir)[0] or "HEAD"      # the date of the definitions on main, not of the branch the clone is on
-        done = subprocess.run(["git", "-C", str(profile_dir), "log", "-1", "--format=%ct", ref, "--", "tools/roadmap_defs.py", "tools/seed_ecosystem_roadmap.py"],
-                              capture_output=True, text=True, timeout=30, creationflags=NO_WINDOW)
+        done = safe_programs.git(profile_dir, "log", "-1", "--format=%ct", ref, "--", "tools/roadmap_defs.py", "tools/seed_ecosystem_roadmap.py", timeout=30, text=True)
         stamp = int(done.stdout.strip())
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return None

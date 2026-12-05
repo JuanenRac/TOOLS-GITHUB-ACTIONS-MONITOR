@@ -61,7 +61,7 @@ class Adapter(unittest.TestCase):
     def test_the_command_and_the_script_that_it_reads(self):
         got, calls = self.read("      - run: |\n          echo $a\n          ls\n", [])
         self.assertEqual(got, [])
-        self.assertEqual(calls, [(["/usr/bin/shellcheck", "-f", "json", "-s", "bash", "-"], "echo $a\nls\n")])
+        self.assertEqual(calls, [(["/usr/bin/shellcheck", "--norc", "-f", "json", "-s", "bash", "-"], "echo $a\nls\n")])
 
     def test_a_line_of_the_answer_is_placed_in_the_file_and_named_by_its_code(self):
         steps = "      - run: |\n          echo ok\n          echo $a\n"

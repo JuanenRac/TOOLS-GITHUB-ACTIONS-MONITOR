@@ -9,6 +9,18 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+### Sicurezza
+
+- **Chi usa su Windows il linter dei workflow della 2.2.3 deve aggiornare:** con `--init` o `--select actionlint|zizmor|shellcheck`, un programma con uno di quei nomi messo nella cartella analizzata poteva essere eseguito con le tue credenziali. Ora i programmi arrivano solo dal PATH, non ricevono credenziali e ignorano la configurazione del repository.
+- Il linter non avvia più i programmi indicati dalla configurazione git locale di una cartella (`--changed-from`), non segue collegamenti fuori dalla cartella e rifiuta le espressioni regolari che potevano bloccarlo.
+
+### Corretto
+
+- **Ciò che non è stato letto non è mai pulito:** le letture fallite e le regole non eseguite danno ora `unknown` e codice di uscita 2.
+- `injection` vede più testo scritto da estranei (nomi di ramo, autori e messaggi dei commit, commenti di revisione) e non segnala più la forma sicura con `env:`; `pr_target` vede più modi di prendere il codice di una pull request.
+- Il file di blocco segnala un tag spostato; di un repository invisibile al token non si dice più che manca l'azione; le letture dei registri non seguono reindirizzamenti verso un altro host e hanno una scadenza.
+- I workflow grandi con le regole di validità e il pannello delle definizioni della roadmap non impiegano più secondi né si bloccano.
+
 ## [2.2.3]
 
 ### Aggiunto

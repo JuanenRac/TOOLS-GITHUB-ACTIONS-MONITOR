@@ -171,6 +171,8 @@ Regole facoltative su attacchi reali, tutte spente finché non le accendi nella 
 La licenza è quella che GitHub indica per il repository dell'azione; la fonte è la sua pagina. La tabella elenca casi noti, non è un'analisi: un'azione assente non è dichiarata pulita.
 
 
+**Un repository che non hai scritto tu.** `actionlint`, `zizmor` e `shellcheck` vengono cercati solo nelle cartelle assolute del PATH, mai nella cartella corrente né nel repository (su Windows solo `.exe`), non ricevono token né altre credenziali, ignorano i file di configurazione del repository e si attivano solo per nome (`--select`) o nelle impostazioni, non con `--init`. git viene eseguito con i programmi della configurazione locale disattivati. Un collegamento che esce dalla cartella non viene passato a nulla. Un'espressione le cui ripetizioni possono prendere lo stesso testo (`\s*\s*x`, `.*a.*b`) è rifiutata. La regola `pr_target` vede anche `"on":` tra virgolette, `refs/pull/N/merge` e `git fetch`/`gh pr checkout` della pull request. Una lettura fallita, e una regola attiva che non ha potuto essere eseguita (modalità isolata o senza `--check-actions`), danno il verdetto `unknown` e codice di uscita 2. Un riferimento che GitHub non mostra a questo token è `not_visible`; il file di blocco segnala inoltre `sha_moved` (il tag o il ramo oggi indica un altro commit) e `ref_gone`.
+
 ## File di blocco dei workflow (`workflow_lockfile`)
 
 Il file è `.github/workflows.lock.json` (JSON, al massimo 512 KiB). `lint-workflows --make-lock PERCORSO` ne stampa uno; tienilo nel repository e rivedilo come codice. Il formato di questo file è provvisorio e nostro, finché non ne esisterà uno ufficiale.
@@ -181,7 +183,7 @@ Il file è `.github/workflows.lock.json` (JSON, al massimo 512 KiB). `lint-workf
 
 `format` è 1. `locked_at` è il giorno in cui è stato fatto o rinnovato. Ogni chiave di `actions` è il testo di `uses:` come scritto (minuscolo; con il percorso di un'azione in una cartella e di un workflow riutilizzabile). `sha` è il commit che il riferimento indicava. `repo_id` (facoltativo) è il numero del repository: sopravvive a un cambio di nome e cambia quando qualcun altro elimina il repository e lo ricrea.
 
-La regola segnala: `missing` (azioni esterne e nessun file), `unreadable`, `unlocked` (un `uses:` non presente nel file), `sha_mismatch` (un riferimento che è un commit indica un altro commit), `bad_entry`, `stale` (più vecchio di `lint.lock_max_age_days`), `unowned` (CODEOWNERS non copre il file) e, interrogando GitHub entro `lint.online.max_calls`, `repo_changed` o `repo_gone` (il numero del repository non è quello del file).
+La regola segnala: `missing` (azioni esterne e nessun file), `unreadable`, `unlocked` (un `uses:` non presente nel file), `sha_moved`, `ref_gone`, `sha_mismatch` (un riferimento che è un commit indica un altro commit), `bad_entry`, `stale` (più vecchio di `lint.lock_max_age_days`), `unowned` (CODEOWNERS non copre il file) e, interrogando GitHub entro `lint.online.max_calls`, `repo_changed` o `repo_gone` (il numero del repository non è quello del file).
 
 ## Regola `container_input_name`: input con trattino in una action di container
 

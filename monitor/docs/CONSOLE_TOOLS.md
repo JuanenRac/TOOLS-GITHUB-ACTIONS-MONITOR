@@ -171,6 +171,8 @@ Optional rules about real attacks, all off until you switch them on in the Setti
 The licence is the one that GitHub reports for the repository of the action; the source is its page. The table is a list of known cases, not a scan: an action that is not in it is not said to be clean.
 
 
+**A repository you did not write.** `actionlint`, `zizmor` and `shellcheck` are looked for only in the absolute folders of PATH, never in the current folder or inside the repository (on Windows only `.exe`), get no token or other credential, ignore the configuration files of the repository and are switched on only by name (`--select`) or in the settings, not by `--init`. git runs with the programs of the local configuration switched off. A link that leaves the folder is not handed to anything. An expression whose repeats can take the same text (`\s*\s*x`, `.*a.*b`) is refused. The `pr_target` rule also sees `"on":` in quotes, `refs/pull/N/merge` and `git fetch`/`gh pr checkout` of the pull request. A read that fails, and a rule that is on but could not run (isolated mode, or without `--check-actions`), make the verdict `unknown` and the exit code 2. A reference that GitHub does not show to this token is `not_visible`; the lockfile also reports `sha_moved` (the tag or branch means another commit today) and `ref_gone`.
+
 ## Workflow lockfile (`workflow_lockfile`)
 
 The file is `.github/workflows.lock.json` (JSON, at most 512 KiB). `lint-workflows --make-lock PATH` prints one; keep it in the repository and review it like code. The format of this file is provisional and our own, until GitHub publishes an official one.
@@ -181,7 +183,7 @@ The file is `.github/workflows.lock.json` (JSON, at most 512 KiB). `lint-workflo
 
 `format` is 1. `locked_at` is the day it was made or renewed. Each key of `actions` is the text of `uses:` as written (lower case; the path of an action in a folder and a reusable workflow included). `sha` is the commit that the reference meant. `repo_id` (optional) is the number of the repository: it survives a rename and changes when the repository is deleted and created again by someone else.
 
-The rule reports: `missing` (there are external actions and no file), `unreadable`, `unlocked` (a `uses:` that is not in the file), `sha_mismatch` (a reference that is a commit says another commit), `bad_entry`, `stale` (older than `lint.lock_max_age_days`), `unowned` (CODEOWNERS does not cover the file) and, asking GitHub within `lint.online.max_calls`, `repo_changed` or `repo_gone` (the number of the repository is not the one in the file).
+The rule reports: `missing` (there are external actions and no file), `unreadable`, `unlocked` (a `uses:` that is not in the file), `sha_moved`, `ref_gone`, `sha_mismatch` (a reference that is a commit says another commit), `bad_entry`, `stale` (older than `lint.lock_max_age_days`), `unowned` (CODEOWNERS does not cover the file) and, asking GitHub within `lint.online.max_calls`, `repo_changed` or `repo_gone` (the number of the repository is not the one in the file).
 
 ## Rule `container_input_name`: inputs with a hyphen in a container action
 

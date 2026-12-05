@@ -18,7 +18,15 @@ COMMENT_RE = re.compile(r"(?:^|\s)#.*\Z")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")
 USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)")      # no two neighbouring `\s*`: on a line of thousands of spaces they took seconds
 BLOCK_SCALAR_RE = re.compile(r"^[|>][+-]?\d?\Z")
-UNTRUSTED_RE = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|event\.pull_request\.head\.(?:ref|label)|head_ref)\b[^}]{0,80}\}\}")
+# the contexts whose text a person outside the project can write (the list of GitHub's hardening guide and of its security lab), shared by every rule about injection
+_AT = r"(?:\[[^\]\s]{1,20}\]|\.\*)"      # an element of a list: [0] or .*
+_AUTHOR = r"(?:message|(?:author|committer)\.(?:name|email))"
+UNTRUSTED_CONTEXTS = (r"github\.(?:head_ref|event\.(?:"
+                      r"(?:issue|pull_request|comment|review|review_comment|discussion|discussion_comment|milestone)\.(?:title|body)|"
+                      r"pull_request\.head\.(?:ref|label|repo\.(?:default_branch|description|homepage))|"
+                      r"head_commit\." + _AUTHOR + r"|commits(?:" + _AT + r")?(?:\." + _AUTHOR + r")|pages(?:" + _AT + r")?\.page_name|"
+                      r"workflow_run\.(?:head_branch|display_title|head_commit\." + _AUTHOR + r"|head_repository\.description|pull_requests(?:" + _AT + r")?\.head\.ref)))(?![\w-])")
+UNTRUSTED_RE = re.compile(r"\$\{\{\s*" + UNTRUSTED_CONTEXTS + r"[^}]{0,80}\}\}")
 INPUT_RE = re.compile(r"\$\{\{\s*(?:github\.event\.)?inputs\.[A-Za-z0-9_-]{1,100}[^}]{0,80}\}\}")
 INPUT_NAME_RE = re.compile(r"inputs\.([A-Za-z0-9_-]{1,100})")
 TYPED_INPUTS = ("boolean", "number", "choice", "environment")

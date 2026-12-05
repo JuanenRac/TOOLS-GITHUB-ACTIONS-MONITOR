@@ -6,10 +6,12 @@ Understood: assignments at the top of a file of constants, lists, tuples, dictio
 of those (plus `apply_status_updates`, done here). Anything else is not a definition: the name that holds it is left out. Standard library only.
 """
 import ast
+import threading
 
 MAX_FILE = 4 * 1024 * 1024
 MAX_ITEMS = 20000      # the longest sequence or text a `+` may build
 MAX_DEPTH = 40
+MAX_STEPS = 500000      # the work one file may ask for: calls that fan out multiply it
 
 
 class NotData(ValueError):
@@ -17,6 +19,9 @@ class NotData(ValueError):
 
 
 def _value(node, names, functions, depth=0):
+    _work.steps = getattr(_work, "steps", 0) + 1
+    if _work.steps > MAX_STEPS:
+        raise NotData("too much work")
     if depth > MAX_DEPTH:
         raise NotData("too deep")
     walk = lambda child: _value(child, names, functions, depth + 1)      # noqa: E731
@@ -46,6 +51,9 @@ def _value(node, names, functions, depth=0):
     raise NotData(type(node).__name__)
 
 
+_work = threading.local()      # the steps of the file being read, per thread
+
+
 def _call(function, args, named, names, functions, depth):
     body = [s for s in function.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))]
     spec = function.args
@@ -68,6 +76,7 @@ def load(path):
         raise NotData("file too big")
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     names, functions = {}, {}
+    _work.steps = 0
     for statement in tree.body:
         if isinstance(statement, ast.FunctionDef) and not statement.decorator_list:
             functions[statement.name] = statement

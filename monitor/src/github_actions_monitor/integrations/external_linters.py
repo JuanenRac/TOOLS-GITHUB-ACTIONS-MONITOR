@@ -4,11 +4,13 @@
 """Optional adapters of actionlint, zizmor and shellcheck, when they are on the PATH of this computer (nothing is downloaded or installed). Each one is a rule of the linter, off until switched on;
 only `lint_workflows` on local files runs them. zizmor is run offline. The `${{ }}` of a script is replaced before shellcheck reads it, keeping lines and columns."""
 import json
+import os
 import re
-import shutil
 import subprocess
+import tempfile
+from pathlib import Path
 
-from github_actions_monitor.security import lint_attack, lint_model, redactor
+from github_actions_monitor.security import lint_attack, lint_model, redactor, safe_programs
 
 RULES = ("actionlint", "zizmor", "shellcheck")
 TIMEOUT_S, MAX_FILES, MAX_FINDINGS = 60, 40, 200
@@ -40,7 +42,9 @@ def scripts(text):
 def _run(command, text=None):
     """The JSON a tool prints, or None when it could not run or said something else."""
     try:
-        done = subprocess.run(command, input=None if text is None else text.encode("utf-8"), capture_output=True, timeout=TIMEOUT_S, creationflags=NO_WINDOW)
+        with tempfile.TemporaryDirectory(prefix="monitor-lint-", ignore_cleanup_errors=True) as empty:      # an empty folder: no configuration of the repository is found there
+            done = subprocess.run(command, input=None if text is None else text.encode("utf-8"), capture_output=True, timeout=TIMEOUT_S, creationflags=NO_WINDOW, cwd=empty,
+                                  env=safe_programs.child_environment())
         return json.loads(done.stdout.decode("utf-8", errors="replace") or "[]")
     except (OSError, ValueError, subprocess.SubprocessError, RecursionError):
         return None
@@ -49,10 +53,13 @@ def _run(command, text=None):
 def _read(tool, program, path):
     """[(line, message)] or None when the tool failed."""
     if tool == "actionlint":
-        data = _run([program, "-format", "{{json .}}", str(path)])
+        with tempfile.TemporaryDirectory(prefix="monitor-lint-", ignore_cleanup_errors=True) as own:
+            config = os.path.join(own, "actionlint.yaml")
+            Path(config).write_text("{}\n", encoding="utf-8")      # ours, so the `.github/actionlint.yaml` of the repository cannot silence anything
+            data = _run([program, "-config-file", config, "-format", "{{json .}}", os.path.abspath(path)])
         return None if data is None else [(int(i.get("line") or 1), "%s: %s" % (i.get("kind"), i.get("message"))) for i in data]
     if tool == "zizmor":
-        data = _run([program, "--offline", "--no-progress", "--format", "json", str(path)])
+        data = _run([program, "--offline", "--no-config", "--no-progress", "--format", "json", os.path.abspath(path)])
         if data is None:
             return None
         out = []
@@ -65,20 +72,32 @@ def _read(tool, program, path):
         text = handle.read(1048576)
     out = []
     for first, script in scripts(text)[:MAX_FILES]:
-        data = _run([program, "-f", "json", "-s", "bash", "-"], script)
+        data = _run([program, "--norc", "-f", "json", "-s", "bash", "-"], script)
         if data is None:
             return None
         out += [(first + int(i.get("line") or 1) - 1, "SC%s: %s" % (i.get("code"), i.get("message"))) for i in data]
     return out
 
 
-def scan(files, rules, which=shutil.which):
+def _repositories(files):
+    """The folders whose programs are never run: the repository (or the folder) of each file that is checked."""
+    out = set()
+    for file in files:
+        here = Path(os.path.abspath(file)).parent
+        out.add(next((f for f in (here, *here.parents) if (f / ".git").exists() or (f / ".github").is_dir()), here))
+    return out
+
+
+def scan(files, rules, which=None):
     """(findings, [tools that are switched on but could not run]) for the workflow files (paths)."""
     findings, failed = [], []
+    forbidden = _repositories(files)
     for tool in RULES:
         if not (rules.get(tool) or {}).get("enabled", False):
             continue
-        program = which(tool)
+        program = safe_programs.find(tool, forbidden) if which is None else which(tool)
+        if program and not safe_programs.allowed(program, forbidden):      # a program that came with what is being checked is never run
+            program = None
         for path in files[:MAX_FILES]:
             try:
                 got = _read(tool, program, path) if program else None

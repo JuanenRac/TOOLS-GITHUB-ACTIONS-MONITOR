@@ -134,7 +134,7 @@ def _step_ids(lines, first, after):
     return found
 
 
-def _job_steps(lines, add, start, end):
+def _job_steps(lines, add, start, end, merged):
     steps = steps_of(lines, start, end)
     if not steps:
         return
@@ -146,7 +146,7 @@ def _job_steps(lines, add, start, end):
             seen.add(name.lower())
         unsure = unsure or any("{" in lines[i].split("#", 1)[0] and lines[i].lstrip().startswith("- {") for i in range(first, after))
         unsure = unsure or any(re.match(r"\s*(?:- +)?id\s*:.*\$\{\{", lines[i]) for i in range(first, after))
-    if unsure or any(line.lstrip().startswith("<<:") for line in lines):
+    if unsure or merged:
         return
     for index in range(start + 1, end):
         line = code(lines[index])
@@ -281,9 +281,10 @@ def scan(lines, add, on, table=None):
         return
     blocks = jobs(lines)
     known = _known_jobs(lines, blocks)
+    merged = any(line.lstrip().startswith("<<:") for line in lines)      # once for the file, not once per job
     for start, end, name in blocks:
         _job_needs(lines, add, known, start, end, name)
-        _job_steps(lines, add, start, end)
+        _job_steps(lines, add, start, end, merged)
     if "schedule" in triggers(lines):
         _schedules(lines, add)
     _actions(lines, add, table)

@@ -107,7 +107,7 @@ RULES = {      # the order is the one of the settings screen
     "advisory_action": _rule("supply_chain", "bad", "high", HARDENING + "#using-third-party-actions", optional=True),
     "composite_action": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True),
     "fresh_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True),
-    "missing_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True),
+    "missing_action": _rule("reliability", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True, kinds={"not_visible": "low"}),
     "no_actions_updates": _rule("maintenance", "info", "high", HARDENING, optional=True),
     "unknown_key": _rule("reliability", "warn", "medium", HARDENING, optional=True),
     "invalid_matrix": _rule("reliability", "warn", "medium", HARDENING, optional=True),
@@ -134,7 +134,7 @@ RULES = {      # the order is the one of the settings screen
     "oidc_untrusted_action": _rule("supply_chain", "warn", "medium", HARDENING + "#using-third-party-actions", optional=True, kinds={"not_pinned": "high"}),
     "oidc_subject": _rule("permissions", "warn", "medium", HARDENING + "#considering-cross-repository-access", optional=True, kinds={"outsider_event": "high", "workflow_level": "low"}),
     "phone_home_action": _rule("supply_chain", "info", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"listed": "medium", "mirror": "medium"}),
-    "workflow_lockfile": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"stale": "medium", "unowned": "medium", "repo_gone": "medium"}),
+    "workflow_lockfile": _rule("supply_chain", "warn", "high", HARDENING + "#using-third-party-actions", optional=True, kinds={"stale": "medium", "unowned": "medium", "repo_gone": "medium", "ref_gone": "medium"}),
 }
 NAMES = tuple(RULES)
 OPTIONAL = tuple(name for name, rule in RULES.items() if rule["optional"])

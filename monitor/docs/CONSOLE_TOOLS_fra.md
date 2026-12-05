@@ -171,6 +171,8 @@ Règles facultatives sur des attaques réelles, toutes désactivées jusqu'à ce
 La licence est celle que GitHub indique pour le dépôt de l'action ; la source est sa page. La table liste des cas connus, ce n'est pas une analyse : une action absente n'est pas déclarée saine.
 
 
+**Un dépôt que vous n'avez pas écrit.** `actionlint`, `zizmor` et `shellcheck` ne sont cherchés que dans les dossiers absolus du PATH, jamais dans le dossier courant ni dans le dépôt (sous Windows uniquement `.exe`), ne reçoivent aucun jeton ni autre identifiant, ignorent les fichiers de configuration du dépôt et ne s'activent que par leur nom (`--select`) ou dans les réglages, pas avec `--init`. git s'exécute avec les programmes de la configuration locale désactivés. Un lien qui sort du dossier n'est transmis à rien. Une expression dont les répétitions peuvent prendre le même texte (`\s*\s*x`, `.*a.*b`) est refusée. La règle `pr_target` voit aussi `"on":` entre guillemets, `refs/pull/N/merge` et `git fetch`/`gh pr checkout` de la pull request. Une lecture qui échoue, et une règle activée qui n'a pas pu s'exécuter (mode isolé ou sans `--check-actions`), donnent le verdict `unknown` et le code de sortie 2. Une référence que GitHub ne montre pas à ce jeton est `not_visible` ; le fichier de verrouillage signale aussi `sha_moved` (l'étiquette ou la branche désigne aujourd'hui un autre commit) et `ref_gone`.
+
 ## Fichier de verrouillage des workflows (`workflow_lockfile`)
 
 Le fichier est `.github/workflows.lock.json` (JSON, 512 Kio au plus). `lint-workflows --make-lock CHEMIN` en affiche un ; gardez-le dans le dépôt et relisez-le comme du code. Le format de ce fichier est provisoire et nous est propre, en attendant un format officiel.
@@ -181,7 +183,7 @@ Le fichier est `.github/workflows.lock.json` (JSON, 512 Kio au plus). `lint-work
 
 `format` vaut 1. `locked_at` est le jour de création ou de renouvellement. Chaque clé de `actions` est le texte de `uses:` tel qu'écrit (en minuscules ; avec le chemin d'une action dans un dossier et d'un workflow réutilisable). `sha` est le commit que la référence désignait. `repo_id` (facultatif) est le numéro du dépôt : il survit à un renommage et change quand quelqu'un d'autre supprime le dépôt et le recrée.
 
-La règle signale : `missing` (des actions externes et pas de fichier), `unreadable`, `unlocked` (un `uses:` absent du fichier), `sha_mismatch` (une référence qui est un commit indique un autre commit), `bad_entry`, `stale` (plus ancien que `lint.lock_max_age_days`), `unowned` (CODEOWNERS ne couvre pas le fichier) et, en interrogeant GitHub dans la limite de `lint.online.max_calls`, `repo_changed` ou `repo_gone` (le numéro du dépôt n'est pas celui du fichier).
+La règle signale : `missing` (des actions externes et pas de fichier), `unreadable`, `unlocked` (un `uses:` absent du fichier), `sha_moved`, `ref_gone`, `sha_mismatch` (une référence qui est un commit indique un autre commit), `bad_entry`, `stale` (plus ancien que `lint.lock_max_age_days`), `unowned` (CODEOWNERS ne couvre pas le fichier) et, en interrogeant GitHub dans la limite de `lint.online.max_calls`, `repo_changed` ou `repo_gone` (le numéro du dépôt n'est pas celui du fichier).
 
 ## Règle `container_input_name` : entrées avec tiret dans une action de conteneur
 

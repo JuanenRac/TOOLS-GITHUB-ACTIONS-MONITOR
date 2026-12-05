@@ -171,6 +171,8 @@
 ライセンスは GitHub がアクションのリポジトリについて示すもの、出典はそのページです。この表は既知の例の一覧であり、検査ではありません。載っていないアクションが安全だという意味ではありません。
 
 
+**自分で書いていないリポジトリ。** `actionlint`、`zizmor`、`shellcheck` は PATH の絶対パスのフォルダーだけから探し、現在のフォルダーやリポジトリ内からは実行しません（Windows では `.exe` のみ）。トークンなどの認証情報は渡さず、リポジトリの設定ファイルは無視します。有効になるのは名前を指定した場合（`--select`）か設定だけで、`--init` では有効になりません。git はローカル設定のプログラムを無効にして実行します。フォルダーの外へ出るリンクはどこにも渡しません。繰り返しが同じ文字列を取り合う正規表現（`\s*\s*x`、`.*a.*b`）は拒否します。`pr_target` ルールは引用符付きの `"on":`、`refs/pull/N/merge`、プルリクエストの `git fetch`／`gh pr checkout` も検出します。読み取りの失敗や、有効なのに実行できなかったルール（隔離モード、または `--check-actions` なし）があると判定は `unknown`、終了コードは 2 です。このトークンに GitHub が見せない参照は `not_visible` です。ロックファイルは `sha_moved`（タグやブランチが今は別のコミットを指す）と `ref_gone` も報告します。
+
 ## ワークフローのロックファイル(`workflow_lockfile`)
 
 ファイルは `.github/workflows.lock.json`(JSON、最大 512 KiB)です。`lint-workflows --make-lock PATH` で出力できます。リポジトリに置き、コードと同じようにレビューしてください。このファイルの形式は暫定の独自形式で、公式の形式ができるまでの間のものです。
@@ -181,7 +183,7 @@
 
 `format` は 1。`locked_at` は作成または更新した日。`actions` の各キーは `uses:` の書かれたとおりの文字列(小文字。フォルダ内のアクションや再利用可能ワークフローのパスを含む)。`sha` は参照が指していたコミット。`repo_id`(任意)はリポジトリ番号で、名前変更では変わらず、別の人がリポジトリを削除して作り直すと変わります。
 
-ルールは次を報告します。`missing`(外部アクションがあるのにファイルがない)、`unreadable`、`unlocked`(ファイルにない `uses:`)、`sha_mismatch`(コミットの参照が別のコミットを示す)、`bad_entry`、`stale`(`lint.lock_max_age_days` より古い)、`unowned`(CODEOWNERS がファイルを含まない)、そして `lint.online.max_calls` の範囲で GitHub に尋ねた場合の `repo_changed` と `repo_gone`(リポジトリ番号がファイルと異なる)。
+ルールは次を報告します。`missing`(外部アクションがあるのにファイルがない)、`unreadable`、`unlocked`(ファイルにない `uses:`)、`sha_moved`, `ref_gone`, `sha_mismatch`(コミットの参照が別のコミットを示す)、`bad_entry`、`stale`(`lint.lock_max_age_days` より古い)、`unowned`(CODEOWNERS がファイルを含まない)、そして `lint.online.max_calls` の範囲で GitHub に尋ねた場合の `repo_changed` と `repo_gone`(リポジトリ番号がファイルと異なる)。
 
 ## ルール `container_input_name`：コンテナーアクションのハイフン付き入力
 

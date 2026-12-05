@@ -103,16 +103,28 @@ def check(root, add, options=None, online=None, today=None):
         add("workflow_lockfile", NAME, 1, "locked_at", "stale")
     if not _owned(root):
         add("workflow_lockfile", NAME, 1, NAME, "unowned")
-    for spec, item in locked.items():
-        parsed = lint_online.parse(spec)
-        if online is None or not parsed or spec not in specs or not isinstance(item.get("repo_id"), int):
+    asked = [(spec, item, lint_online.parse(spec)) for spec, item in locked.items() if online is not None and spec in specs]
+    asked = [row for row in asked if row[2]]
+    gone = set()
+    for spec, item, parsed in asked:      # first the repositories: a taken-over name is the worst case, so it gets the calls first
+        if not isinstance(item.get("repo_id"), int):
             continue
         state, repo = online.get(f"repos/{parsed[0]}/{parsed[1]}")
         if state == "ok" and isinstance(repo, dict) and repo.get("id") != item["repo_id"]:
             add("workflow_lockfile", NAME, 1, spec, "repo_changed")
         elif state == "missing":
+            gone.add(spec)
             add("workflow_lockfile", NAME, 1, spec, "repo_gone")
-
+    for spec, item, parsed in asked:
+        ref = spec.partition("@")[2]
+        if spec in gone or SHA_RE.match(ref) or not SHA_RE.match(str(item.get("sha", ""))):
+            continue
+        state, commit = online.get(f"repos/{parsed[0]}/{parsed[1]}/commits/{ref}")      # a tag or a branch can be moved: ask what it means today
+        sha = str(commit.get("sha", "")).lower() if state == "ok" and isinstance(commit, dict) else ""
+        if SHA_RE.match(sha) and sha != item["sha"]:
+            add("workflow_lockfile", NAME, 1, spec, "sha_moved")
+        elif state == "missing":
+            add("workflow_lockfile", NAME, 1, spec, "ref_gone")
 
 def make(root, shas=None, online=None, today=None):
     """(the lockfile as a dict, [specs that could not be locked]): a commit reference locks to itself; any other reference takes its commit from `shas` ({spec lower case: sha}, for example what the logs
