@@ -4,8 +4,6 @@ name: Smoke of external sources
 # checks that the monitor still understands their format (tools/smoke_sources.py). Real services, not mocks. It reads public data with no token, writes nothing and publishes nothing; a red run means
 # a source changed its format and a parser of the monitor must follow it.
 on:
-  schedule:
-    - cron: "41 5 * * 1"
   workflow_dispatch:
 
 permissions: {}

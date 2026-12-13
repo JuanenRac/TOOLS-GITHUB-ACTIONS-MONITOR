@@ -12,8 +12,6 @@ on:
       - "tools/cross_cutting.py"
       - "tools/env_large_database.py"
       - ".github/workflows/cross-cutting.yml"
-  schedule:
-    - cron: "17 5 * * 2"
   workflow_dispatch:
 
 permissions:
