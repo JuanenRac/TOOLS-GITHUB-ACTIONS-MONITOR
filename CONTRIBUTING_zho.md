@@ -16,10 +16,6 @@
 8. **每个版本都要复查全部帮助**：发布前（在该版本的发布拉取请求中）阅读所有帮助主题 - 仓库的 README 及其翻译（概览、功能、项目状态、测试、仓库结构、文档、安全）、`monitor/docs/` 中的每份指南、快速入门以及软件包的 README - 并在八种语言中修正任何已经过时的数字、版本、命令、路径、图片或功能列表。帮助的生成器和测试（`tools/make_glance.py`、`tools/make_help_index.py`、`tools/make_screenshots.py`、`monitor/tests/test_190_help_current.py`）只能发现其中一部分。
 9. **测试数量以运行器的计数为准**:八份 README 的徽章和 Tests 行写的是 `pytest --collect-only` 收集到的数量(标注“精确”;源码统计只是备用,会标注“近似”)。增加或删除测试后,先运行 `python tools/count_tests.py record`,再运行 `python tools/make_glance.py`;CI 的 workflow `count-tests.yml` 会在 GitHub 上测量同一个数字,当文档或 `docs/test_counts.json` 的数字不同时失败。
 
-## 每次发布后刷新状态看板
-
-`.github/workflows/dashboard-dispatch.yml` 在 `CI` 工作流于 `main` 上变绿后运行(仅 push 事件)。如果维护者定义了可选的仓库密钥 `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN`,它会请求一个看板仓库刷新其版本表;没有该密钥时静默退出,没有任何权限,也从不更改或拖慢 CI。每次发布时 `electro-hobby-3d.project.json` 中的版本必须等于 `tool_version.py`;有测试检查。
-
 - 帮助检查清单:每个新设置的设置帮助(`cfg.h.<键>`)、所改标签页的帮助、`monitor/docs/` 中的指南、八种语言、帮助索引(`python tools/make_help_index.py`)和更新日志。
 
 ## 守护流程的 CI 检查

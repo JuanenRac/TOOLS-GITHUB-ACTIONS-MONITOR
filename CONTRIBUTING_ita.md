@@ -16,10 +16,6 @@
 8. **Ogni versione rivede tutta la guida**: prima di una release (nella sua pull request di versione) leggi TUTTI gli argomenti della guida - il README del repository e le sue traduzioni (In breve, Cosa fa, Stato del progetto, Test, Struttura del repository, Documentazione, Sicurezza), ogni guida di `monitor/docs/`, le guide rapide e i README del pacchetto - e correggi ogni cifra, versione, comando, percorso, immagine o elenco di funzioni diventato vecchio, negli otto idiomi. I generatori e i test della guida (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) ne colgono solo una parte.
 9. **Il numero di test è quello dell'esecutore**: il badge e la riga Test degli otto README dicono il numero che raccoglie `pytest --collect-only` (con l'etichetta esatto; il conteggio del codice sorgente è solo il ripiego e dice approssimato). Dopo aver aggiunto o tolto test esegui `python tools/count_tests.py record` e poi `python tools/make_glance.py`; il workflow `count-tests.yml` della CI misura lo stesso su GitHub e fallisce quando un documento o `docs/test_counts.json` dice un altro numero.
 
-## Aggiornare un pannello di stato dopo ogni versione
-
-`.github/workflows/dashboard-dispatch.yml` viene eseguito quando il workflow `CI` termina in verde su `main` (solo eventi push). Se il responsabile definisce il secret opzionale del repository `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN`, chiede a un repository di dashboard di aggiornare la sua tabella delle versioni; senza il secret termina in silenzio, non ha permessi e non cambia né ritarda mai la CI. La versione in `electro-hobby-3d.project.json` deve essere uguale a `tool_version.py` a ogni versione; un test lo verifica.
-
 - Lista di controllo dell'aiuto: l'aiuto delle Impostazioni (`cfg.h.<chiave>`) di ogni nuova impostazione, l'aiuto della scheda modificata, le guide in `monitor/docs/`, le otto lingue, l'indice dell'aiuto (`python tools/make_help_index.py`) e il registro delle modifiche.
 
 ## Controlli della CI che proteggono il processo

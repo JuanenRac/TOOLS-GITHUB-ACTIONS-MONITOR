@@ -50,13 +50,9 @@ class History(unittest.TestCase):
             self.skipTest("the manifest lives in the repository")
         self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["version"], tool_version.TOOL_VERSION)
 
-    def test_the_dashboard_notice_waits_for_a_green_ci_and_an_optional_secret(self):
+    def test_no_notice_to_a_dashboard_runs_on_its_own(self):
         flow = REPO / ".github" / "workflows" / "dashboard-dispatch.yml"
-        if not flow.is_file():
-            self.skipTest("the workflows live in the repository")
-        text = flow.read_text(encoding="utf-8")
-        for needle in ("      - CI", "permissions: {}", "conclusion == 'success'", "event == 'push'", "ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN", "exit 0"):
-            self.assertIn(needle, text, needle)
+        self.assertFalse(flow.exists(), "no workflow sends a notice to a dashboard on its own")
 
     def test_recent_versions_are_grouped_and_every_section_has_content(self):
         for match in re.finditer(r"^## \[(\d+\.\d+\.\d+)\]\n(.*?)(?=^## \[|\Z)", TEXT, re.S | re.M):

@@ -16,10 +16,6 @@
 8. **Jede Version prüft die ganze Hilfe**: Lesen Sie vor einem Release (in seinem Release-Pull-Request) JEDES Hilfethema - das README des Repositorys und seine Übersetzungen (Auf einen Blick, Was es tut, Projektstatus, Tests, Repository-Struktur, Dokumentation, Sicherheit), jede Anleitung in `monitor/docs/`, die Schnellstarts und die READMEs des Pakets - und korrigieren Sie jede Zahl, Version, jeden Befehl, Pfad, jedes Bild und jede Funktionsliste, die veraltet ist, in den acht Sprachen. Die Generatoren und Tests der Hilfe (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) erfassen nur einen Teil.
 9. **Die Testzahl ist die des Runners**: Das Badge und die Zeile Tests der acht READMEs nennen die Zahl, die `pytest --collect-only` sammelt (mit der Kennzeichnung genau; die Zählung im Quelltext ist nur der Ersatz und sagt ungefähr). Führen Sie nach dem Hinzufügen oder Entfernen von Tests `python tools/count_tests.py record` und danach `python tools/make_glance.py` aus; der Workflow `count-tests.yml` der CI misst dasselbe auf GitHub und schlägt fehl, wenn ein Dokument oder `docs/test_counts.json` eine andere Zahl nennt.
 
-## Eine Statusseite nach jeder Version aktualisieren
-
-`.github/workflows/dashboard-dispatch.yml` läuft, nachdem der Workflow `CI` auf `main` grün endet (nur Push-Ereignisse). Definiert die Betreuerin oder der Betreuer das optionale Repository-Secret `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN`, bittet er ein Dashboard-Repository, seine Versionstabelle zu aktualisieren; ohne das Secret endet er still, hat keine Berechtigungen und ändert oder verzögert die CI nie. Die Version in `electro-hobby-3d.project.json` muss bei jeder Version gleich `tool_version.py` sein; ein Test prüft das.
-
 - Hilfe-Checkliste: die Einstellungshilfe (`cfg.h.<Schlüssel>`) jeder neuen Einstellung, die Hilfe des geänderten Tabs, die Leitfäden in `monitor/docs/`, die acht Sprachen, der Hilfeindex (`python tools/make_help_index.py`) und das Änderungsprotokoll.
 
 ## Prüfungen der CI, die den Ablauf schützen
