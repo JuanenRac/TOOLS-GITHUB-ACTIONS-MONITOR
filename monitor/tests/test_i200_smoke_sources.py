@@ -91,7 +91,7 @@ class Workflow(unittest.TestCase):
         if not path.is_file():
             self.skipTest("the workflows are not part of the package")
         text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-        self.assertRegex(text, r'cron: "\d+ \d+ \* \* 1"')
+        self.assertNotIn("schedule:", text)   # by hand or on a change, never on a timer
         self.assertIn("workflow_dispatch:", text)
         self.assertRegex(text, r"(?m)^permissions: \{\}$")
         self.assertEqual(re.findall(r"^\s+([a-z-]+): (read|write)", text.split("    permissions:\n")[1], re.M), [("contents", "read")])

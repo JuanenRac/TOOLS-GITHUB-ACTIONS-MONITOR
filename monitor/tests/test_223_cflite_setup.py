@@ -37,8 +37,9 @@ class Workflow(unittest.TestCase):
 
     def test_it_runs_on_a_change_of_the_reader_weekly_and_by_hand(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        for needle in ("pull_request:", "schedule:", "workflow_dispatch:", "monitor/tools/fuzz_lint.py", "monitor/tests/fixtures/lint_*.json", "atheris==2.3.0", "--write-seeds"):
+        for needle in ("pull_request:", "workflow_dispatch:", "monitor/tools/fuzz_lint.py", "monitor/tests/fixtures/lint_*.json", "atheris==2.3.0", "--write-seeds"):
             self.assertIn(needle, text)
+        self.assertNotIn("schedule:", text)   # runs on a change or by hand, never on a timer
         self.assertNotIn("pull_request_target", text)
 
 
