@@ -48,8 +48,9 @@ class TheCiDoesNotPileUp(unittest.TestCase):
 
     def test_main_tags_the_nightly_run_and_a_manual_run_still_test(self):
         head = text(CI).split("permissions:")[0]
-        for needle in ("push:", "branches: [main]", 'tags: ["v*"]', "schedule:", "cron:", "workflow_dispatch:"):
+        for needle in ("push:", "branches: [main]", 'tags: ["v*"]', "workflow_dispatch:"):
             self.assertIn(needle, head)
+        self.assertNotIn("schedule:", head)   # runs only on a change or by hand, never on a timer
 
     def test_no_image_that_moves(self):
         self.assertNotIn("macos-latest", text(CI))

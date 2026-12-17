@@ -16,10 +16,6 @@
 8. **バージョンごとにヘルプ全体を見直す**：リリースの前（そのリリースのプルリクエストの中で）、すべてのヘルプのトピック - リポジトリの README とその翻訳（概要、できること、プロジェクトの状況、テスト、リポジトリ構成、ドキュメント、セキュリティ）、`monitor/docs/` の各ガイド、クイックスタート、パッケージの README - を読み、古くなった数値、バージョン、コマンド、パス、画像、機能の一覧を 8 言語で直します。ヘルプのジェネレーターとテスト（`tools/make_glance.py`、`tools/make_help_index.py`、`tools/make_screenshots.py`、`monitor/tests/test_190_help_current.py`）が検出できるのは一部だけです。
 9. **テスト数はランナーの集計値です**: 8 つの README のバッジと Tests 行には、`pytest --collect-only` が収集する数を記載します(「正確」の表示付き。ソースの集計は代替で、「概算」と表示されます)。テストを追加・削除したら `python tools/count_tests.py record` を実行し、続けて `python tools/make_glance.py` を実行してください。CI の workflow `count-tests.yml` が GitHub 上で同じ数を測定し、文書や `docs/test_counts.json` の数が異なると失敗します。
 
-## リリースごとのステータスダッシュボード更新
-
-`.github/workflows/dashboard-dispatch.yml` は、`CI` ワークフローが `main` で成功した後(push イベントのみ)に実行されます。管理者が任意のリポジトリシークレット `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN` を定義すると、ダッシュボードリポジトリにバージョン表の更新を依頼します。シークレットが無ければ何もせず終了し、権限もなく、CIを変更・遅延させません。`electro-hobby-3d.project.json` のバージョンは各リリースで `tool_version.py` と等しくなければならず、テストが確認します。
-
 - ヘルプのチェックリスト:新しい設定ごとの設定ヘルプ(`cfg.h.<キー>`)、変更したタブのヘルプ、`monitor/docs/` のガイド、8 言語、ヘルプのインデックス(`python tools/make_help_index.py`)、変更履歴。
 
 ## 手順を守る CI のチェック

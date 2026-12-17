@@ -16,10 +16,6 @@
 8. **Every version reviews the whole help**: before a release (in its release pull request) read EVERY help topic - the README of the repository and its translations (At a glance, What it does, Project status, Tests, Repository structure, Documentation, Security), every guide of `monitor/docs/`, the quickstarts and the READMEs of the package - and fix any figure, version, command, path, picture or list of features that went stale, in the eight languages. The generators and the tests of the help (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) catch only part of it.
 9. **The count of the tests is the count of the runner**: the badge and the Tests row of the eight READMEs say the number that `pytest --collect-only` collects (labelled exact; the scan of the source is only the fallback and says approx). After adding or removing tests run `python tools/count_tests.py record` and then `python tools/make_glance.py`; the workflow `count-tests.yml` of the CI measures the same on GitHub and fails when a document or `docs/test_counts.json` says another number.
 
-## Refreshing a status dashboard after each release
-
-`.github/workflows/dashboard-dispatch.yml` runs after the `CI` workflow finishes green on `main` (push events only). If the maintainer defines the optional repository secret `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN`, it asks a dashboard repository to refresh its table of versions; without the secret it exits quietly, has no permissions and never changes or delays the CI. The version in `electro-hobby-3d.project.json` must equal `tool_version.py` at every release; a test checks it.
-
 - Help checklist: the Settings help (`cfg.h.<key>`) of every new setting, the help of the tab that changed, the guides in `monitor/docs/`, the eight languages, the help index (`python tools/make_help_index.py`) and the changelog.
 
 ## Checks of the CI that guard the process

@@ -133,7 +133,6 @@
         "monitor/src/github_actions_monitor/cli/export_status.py",
         "monitor/src/github_actions_monitor/data_pipeline/report_history.py",
         "monitor/src/github_actions_monitor/integrations/notifiers.py",
-        ".github/workflows/dashboard-dispatch.yml",
         "monitor/src/github_actions_monitor/sentinels/sentinel_ai.py",
         "monitor/src/github_actions_monitor/integrations/ai_actions.py",
         "monitor/docs/API_V1.md"

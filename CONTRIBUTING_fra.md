@@ -16,10 +16,6 @@
 8. **Chaque version relit toute l'aide** : avant une publication (dans sa pull request de version), lisez TOUS les sujets de l'aide - le README du dépôt et ses traductions (En un coup d'œil, Ce qu'il fait, État du projet, Tests, Structure du dépôt, Documentation, Sécurité), chaque guide de `monitor/docs/`, les démarrages rapides et les README du paquet - et corrigez tout chiffre, version, commande, chemin, image ou liste de fonctions devenu périmé, dans les huit langues. Les générateurs et les tests de l'aide (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) n'en attrapent qu'une partie.
 9. **Le nombre de tests est celui de l'exécuteur** : le badge et la ligne Tests des huit README donnent le nombre que collecte `pytest --collect-only` (avec l'étiquette exact ; le décompte du code source n'est que le secours et dit approximatif). Après avoir ajouté ou retiré des tests, lancez `python tools/count_tests.py record` puis `python tools/make_glance.py` ; le workflow `count-tests.yml` de la CI mesure la même chose sur GitHub et échoue quand un document ou `docs/test_counts.json` donne un autre nombre.
 
-## Rafraîchir un tableau d'état après chaque version
-
-`.github/workflows/dashboard-dispatch.yml` s'exécute quand le workflow `CI` se termine au vert sur `main` (événements push seulement). Si le mainteneur définit le secret optionnel du dépôt `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN`, il demande à un dépôt de tableau de bord de rafraîchir sa table de versions ; sans le secret il se termine en silence, n'a aucune permission et ne modifie ni ne retarde jamais la CI. La version de `electro-hobby-3d.project.json` doit être égale à `tool_version.py` à chaque version ; un test le vérifie.
-
 - Liste de contrôle de l'aide : l'aide des Réglages (`cfg.h.<clé>`) de chaque nouveau réglage, l'aide de l'onglet modifié, les guides de `monitor/docs/`, les huit langues, l'index d'aide (`python tools/make_help_index.py`) et le journal des modifications.
 
 ## Contrôles de la CI qui protègent le processus

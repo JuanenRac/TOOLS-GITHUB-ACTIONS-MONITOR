@@ -16,10 +16,6 @@
 8. **Cada versión revisa la ayuda entera**: antes de publicar (en su pull request de versión) lee TODOS los temas de la ayuda - el README del repositorio y sus traducciones (De un vistazo, Qué hace, Estado del proyecto, Tests, Estructura del repositorio, Documentación, Seguridad), cada guía de `monitor/docs/`, las guías rápidas y los README del paquete - y corrige toda cifra, versión, orden, ruta, imagen o lista de funciones que haya quedado vieja, en los ocho idiomas. Los generadores y las pruebas de la ayuda (`tools/make_glance.py`, `tools/make_help_index.py`, `tools/make_screenshots.py`, `monitor/tests/test_190_help_current.py`) solo cogen una parte.
 9. **El recuento de tests es el del ejecutor**: la insignia y la fila Tests de los ocho README dicen el número que recoge `pytest --collect-only` (con la etiqueta exacto; el recuento del código fuente es solo el respaldo y dice aproximado). Tras añadir o quitar tests ejecuta `python tools/count_tests.py record` y luego `python tools/make_glance.py`; el workflow `count-tests.yml` de la CI mide lo mismo en GitHub y falla cuando un documento o `docs/test_counts.json` dice otro número.
 
-## Actualizar un panel de estado tras cada versión
-
-`.github/workflows/dashboard-dispatch.yml` se ejecuta cuando el workflow `CI` termina en verde en `main` (solo eventos push). Si el responsable define el secreto opcional del repositorio `ECOSYSTEM_DASHBOARD_DISPATCH_TOKEN`, pide a un repositorio de panel que actualice su tabla de versiones; sin el secreto termina en silencio, no tiene permisos y nunca cambia ni retrasa el CI. La versión de `electro-hobby-3d.project.json` debe ser igual a `tool_version.py` en cada versión; una prueba lo comprueba.
-
 - Lista de comprobación de la ayuda: la ayuda de Ajustes (`cfg.h.<clave>`) de cada ajuste nuevo, la ayuda de la pestaña que cambió, las guías de `monitor/docs/`, los ocho idiomas, el índice de ayuda (`python tools/make_help_index.py`) y el registro de cambios.
 
 ## Comprobaciones del CI que cuidan el proceso
