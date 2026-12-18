@@ -183,7 +183,9 @@
           "recent_days": 30,
           "required": {
             "default": ["sha256", "sig"],
-            "apk-build.yml": ["sha256"]
+            "apk-build.yml": ["sha256"],
+            "site-build.yml": [],
+            "pages.yml": []
           },
           "require_sha256": true,
           "require_signature": true,

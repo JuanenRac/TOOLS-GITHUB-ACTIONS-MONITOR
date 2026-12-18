@@ -129,6 +129,8 @@ DEFAULTS = {
 def perms_flawed(perms):
     """True when the last reading of the permissions of a repository shows something to fix (the pinning to a full commit not required, or workflows disabled)."""
     p = perms or {}
+    if p.get("enabled") is False:      # Actions switched off for the repository: nothing runs, so nothing of it is to fix
+        return False
     return p.get("sha_pinning_required") is False or bool(p.get("wf_disabled") or p.get("wf_manual"))
 
 
@@ -607,7 +609,7 @@ def hygiene_review(info, perms, required_files, hyg=None, org_files=None):
                 problems.append(("file", i18n.t("hyg.file", name="/".join(group))))
             elif state == "unknown":
                 unknown.append(("file", i18n.t("hyg.unknown", name="/".join(group))))
-    if perms:
+    if perms and perms.get("enabled") is not False:      # a repository with Actions switched off has no permissions, allowed actions or workflows to judge
         denied = bool(perms.get("denied"))
         if "sha" not in skip:
             if denied or perms.get("sha_pinning_required") is None:
@@ -1563,7 +1565,7 @@ class Sentinel:
         try:
             try:
                 p = self._gh("api", f"repos/{owner}/{repo}/actions/permissions", retries=1) or {}
-                res.update({"allowed_actions": p.get("allowed_actions"), "sha_pinning_required": p.get("sha_pinning_required")})
+                res.update({"enabled": p.get("enabled"), "allowed_actions": p.get("allowed_actions"), "sha_pinning_required": p.get("sha_pinning_required")})
             except Exception as error:
                 if not is_denied(error):
                     raise

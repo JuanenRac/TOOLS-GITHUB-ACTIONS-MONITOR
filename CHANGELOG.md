@@ -10,6 +10,12 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+### Fixed
+
+- **A release without files is no longer reported for a repository whose site is published by its own workflow:** `required` accepts an empty list for a workflow (a list that was empty used to fall back to the default), `site-build.yml` and `pages.yml` ask for no files by default, and a repository is judged once, from what all its workflows ask for, instead of once per workflow.
+
+- **A repository with Actions switched off is no longer flagged by the hygiene card (A6) or by the list of disabled workflows:** GitHub answers only `enabled: false` for it, which was read as pinning not required; now pinning, allowed actions and workflows are not judged there, and the suggested fix is no longer offered for it.
+
 ## [2.2.4]
 
 ### Security

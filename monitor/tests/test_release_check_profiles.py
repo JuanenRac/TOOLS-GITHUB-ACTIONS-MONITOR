@@ -46,6 +46,46 @@ class Assets(unittest.TestCase):
         self.assertEqual(merged["checks"]["tag_vs_version"]["prefixes"], [])
 
 
+class SitesAndRepositories(_testenv.Spanish, unittest.TestCase):
+    """A release with no files is the normal result of a repository whose site is published by its own workflow, and one repository is judged once, not once per workflow."""
+
+    def test_a_workflow_that_publishes_a_site_asks_for_no_files(self):
+        self.assertEqual(surface.asset_template("site-build.yml", cfg()), [])
+        self.assertEqual(surface.asset_template("pages.yml", cfg()), [])
+        self.assertEqual(surface.missing_assets(None, surface.asset_template("pages.yml", cfg())), [])
+
+    def test_an_empty_list_of_the_configuration_is_an_answer_not_a_missing_value(self):
+        mine = cfg()
+        mine["checks"]["release_assets"]["required"] = {"default": ["sha256"], "docs.yml": []}
+        self.assertEqual(surface.asset_template("docs.yml", mine), [])
+        self.assertEqual(surface.asset_template("other.yml", mine), ["sha256"])
+
+    def build(self, workflows, flags):
+        inp = {"now": "2026-12-10T00:00:00Z", "cfg": surface.settings({}), "repos": ["R"], "eco": {}, "alerts": {}, "perms": {}, "runs": {"R": []}, "branches": {}, "scans": {}, "raw": {},
+               "globals": {}, "red": [], "issues": [], "prs": [], "queue": [],
+               "repo_info": {"R": {"release": {"tagName": "v1.0.0", "publishedAt": "2026-12-09T00:00:00Z", "asset_flags": flags}}},
+               "states": [{"repo": "R", "workflow": w, "published": False, "trusted": False} for w in workflows]}
+        from datetime import datetime, timezone
+        inp["now"] = datetime(2026, 12, 10, tzinfo=timezone.utc)
+        out = surface.build(inp)
+        return {s["key"]: s["rows"] for s in out["sections"]}["release_assets"], out
+
+    def test_a_site_repository_with_a_release_without_files_is_not_reported(self):
+        rows, out = self.build(["site-build.yml"], None)
+        self.assertEqual(rows, [])
+        self.assertNotIn("release_incomplete", {e["kind"] for e in out["events"].values()})
+
+    def test_a_repository_that_also_builds_files_is_still_judged_by_them(self):
+        rows, out = self.build(["site-build.yml", "firmware-build.yml"], None)
+        self.assertEqual(len(rows), 1)      # one row for the repository, not one per workflow
+        self.assertEqual(rows[0][2], "assets")
+        self.assertEqual(len([e for e in out["events"].values() if e["kind"] == "release_incomplete"]), 1)
+
+    def test_two_workflows_of_one_repository_make_one_row(self):
+        rows, _ = self.build(["firmware-build.yml", "apk-build.yml"], {"sha256": True, "sig": False})
+        self.assertEqual(rows, [["R", "v1.0.0", "sig"]])
+
+
 class Tags(unittest.TestCase):
     def test_prefixes(self):
         self.assertEqual(surface.strip_tag_prefix("cli-v1.2.0", ["server-", "cli-"]), "v1.2.0")
