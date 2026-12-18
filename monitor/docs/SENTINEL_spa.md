@@ -92,6 +92,8 @@ Todas son sugerencias de solo lectura para una persona; el monitor nunca cierra 
 | `parity` | Paridad de README de 8 idiomas rota | on |
 | `attestation` | Atestaciones de build | on · max_per_tick=3 |
 
+Qué leen las comprobaciones de superficie: un clon se juzga por la rama por defecto del remoto que conoce (nunca por la rama ni los ficheros de su árbol de trabajo), un check obligatorio no se da por ausente en el último commit cuando el flujo que lo produce se ejecuta en cada pull request pero no en cada push a esa rama, y una lista de artefactos de más de mil se muestra con un `+`.
+
 ## Dónde se configura todo
 
 Cada umbral de arriba es un ajuste de las pestañas **Centinela**, **Comprobaciones de superficie (A10)**, **Preparación (A11)**, **Carpetas y archivos**, **Analítica** y **Linter de workflows** de la página de Ajustes, y una clave de `actions_monitor.json`. La lista completa con sus rangos está en `SETTINGS_spa.md`. El panel de Ayuda y `--help-topics sentinel` muestran esta página sin conexión.
