@@ -13,6 +13,8 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **A queued run that GitHub lost is no longer reported as a stuck build:** a run past its limit that has no job at all, while a later run of the same workflow on the same branch finished well, is set apart with an information notice and leaves the queue figures and the stuck concurrency card (switch `ci.stuck.ghost_enabled`). A run with jobs, with no later green run, or whose jobs cannot be read keeps warning.
+
 - **A release without files is no longer reported for a repository whose site is published by its own workflow:** `required` accepts an empty list for a workflow (a list that was empty used to fall back to the default), `site-build.yml` and `pages.yml` ask for no files by default, and a repository is judged once, from what all its workflows ask for, instead of once per workflow.
 
 - **A repository with Actions switched off is no longer flagged by the hygiene card (A6) or by the list of disabled workflows:** GitHub answers only `enabled: false` for it, which was read as pinning not required; now pinning, allowed actions and workflows are not judged there, and the suggested fix is no longer offered for it.

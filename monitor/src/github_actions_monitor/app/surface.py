@@ -701,7 +701,7 @@ def stuck_groups(runs, minutes, now):
     """[(workflow path, queued count, oldest minutes)] where two or more runs of the same workflow wait in the queue and the oldest has waited too long."""
     groups = {}
     for run in runs:
-        if run.get("status") in ("queued", "waiting", "pending") and run.get("event") != "dynamic":
+        if run.get("status") in ("queued", "waiting", "pending") and run.get("event") != "dynamic" and run.get("stuck_reason") not in ("ghost", "phantom"):
             groups.setdefault(run.get("path") or run.get("name"), []).append(run)
     rows = []
     for path, items in groups.items():
