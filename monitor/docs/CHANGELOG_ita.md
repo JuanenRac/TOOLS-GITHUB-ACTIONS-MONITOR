@@ -15,6 +15,10 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 - **Un repository con le Actions disattivate non viene più segnalato dalla scheda di igiene (A6) né dall'elenco dei workflow disattivati:** GitHub risponde solo `enabled: false`, letto come pinning non richiesto; pinning, azioni consentite e workflow non vengono più valutati lì e la correzione suggerita non viene più offerta.
 
+### Aggiunto
+
+- **Test di regressione per quattro casi che non ne avevano:** una fonte di CI esterna che manda la risposta a gocce viene interrotta in base al tempo dell'intera risposta, una fonte non letta bene da tempo è mostrata come obsoleta, la cronologia della 2.2.0 non annuncia per dopo ciò che quella versione già porta, e i guasti passeggeri della rete sono distinti da quelli reali.
+
 ## [2.2.4]
 
 ### Sicurezza

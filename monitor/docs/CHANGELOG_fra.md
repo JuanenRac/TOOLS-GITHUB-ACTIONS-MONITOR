@@ -15,6 +15,10 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 - **Un dépôt dont les Actions sont désactivées n'est plus signalé par la fiche d'hygiène (A6) ni par la liste des workflows désactivés :** GitHub ne répond que `enabled: false`, lu comme un épinglage non exigé ; l'épinglage, les actions autorisées et les workflows n'y sont plus jugés et le correctif suggéré n'est plus proposé pour lui.
 
+### Ajouté
+
+- **Tests de non-régression pour quatre cas qui n'en avaient aucun :** une source de CI externe qui distille sa réponse est coupée selon la durée de la réponse entière, une source mal lue depuis longtemps est affichée comme périmée, l'historique de la 2.2.0 n'annonce pas pour plus tard ce que cette version apporte déjà, et les échecs passagers du réseau sont distingués des vrais.
+
 ## [2.2.4]
 
 ### Sécurité

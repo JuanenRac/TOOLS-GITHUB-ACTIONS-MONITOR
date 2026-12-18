@@ -15,6 +15,10 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 - **Um repositório com as Actions desativadas deixa de ser assinalado pelo cartão de higiene (A6) e pela lista de workflows desativados:** o GitHub só responde `enabled: false`, lido como fixação não exigida; agora a fixação, as ações permitidas e os workflows não são avaliados aí, e a correção sugerida deixa de ser oferecida.
 
+### Adicionado
+
+- **Testes de regressão para quatro casos que não tinham nenhum:** uma fonte de CI externa que vai pingando a resposta é cortada pelo tempo da resposta inteira, uma fonte que não é bem lida há muito tempo aparece como desatualizada, o histórico da 2.2.0 não anuncia para depois o que essa versão já traz, e as falhas passageiras da rede distinguem-se das reais.
+
 ## [2.2.4]
 
 ### Segurança
