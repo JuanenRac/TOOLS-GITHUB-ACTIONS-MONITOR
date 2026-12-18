@@ -15,6 +15,14 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 - **Un repository con le Actions disattivate non viene più segnalato dalla scheda di igiene (A6) né dall'elenco dei workflow disattivati:** GitHub risponde solo `enabled: false`, letto come pinning non richiesto; pinning, azioni consentite e workflow non vengono più valutati lì e la correzione suggerita non viene più offerta.
 
+- **La scheda delle azioni (A10) non giudica più l'albero di lavoro di un clone locale:** i workflow, `dependabot.yml`, il file di Renovate e i tipi di progetto si leggono dal ramo predefinito del remoto, come fa l'analizzatore dei workflow; un clone rimasto indietro o su un altro ramo non segnala più una pianificazione, un'azione non fissata o un permesso che `main` non ha più.
+
+- **Un controllo obbligatorio non è più dato per mancante quando lo devono avere solo le pull request:** un workflow filtrato per percorsi nel push (o non avviato da push) ma eseguito a ogni pull request lasciava un avviso in ogni repository il cui ultimo commit non toccava quei percorsi.
+
+- **Il costo degli artefatti mostra l'elenco intero:** si leggevano solo i primi cento artefatti di un repository, quindi numero e dimensione risultavano troppo piccoli; ora se ne leggono fino a mille e oltre entrambe le cifre portano un `+`.
+
+- **Una bacheca della roadmap non è più segnalata come mai riconciliata quando il workflow di semina ha esecuzioni:** l'elenco filtrato per stato può rispondere senza alcuna esecuzione, perciò viene chiesto senza quel filtro e le esecuzioni non concluse si scartano qui.
+
 ### Aggiunto
 
 - **Test di regressione per quattro casi che non ne avevano:** una fonte di CI esterna che manda la risposta a gocce viene interrotta in base al tempo dell'intera risposta, una fonte non letta bene da tempo è mostrata come obsoleta, la cronologia della 2.2.0 non annuncia per dopo ciò che quella versione già porta, e i guasti passeggeri della rete sono distinti da quelli reali.

@@ -259,6 +259,61 @@ def callable_only(text):
     return bool(events) and "workflow_call" in events and not any(e not in AUTOMATIC_OFF for e in events)
 
 
+def job_names(text):
+    """The name every job of a workflow gives its check run (the `name:` of the job, else its id), as written; stdlib only, [] when the layout is not the usual block one."""
+    names, inside, job_indent, body_indent = [], False, None, None
+    for raw in text.splitlines():
+        line = _strip_comment(raw)
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent == 0:
+            inside, job_indent, body_indent = bool(re.match(r"jobs\s*:\s*$", line)), None, None
+            continue
+        if not inside:
+            continue
+        job_indent = indent if job_indent is None else job_indent
+        if indent == job_indent:
+            key = re.match(r"""\s*['"]?([A-Za-z0-9_-]+)['"]?\s*:\s*$""", line)
+            if key:
+                names.append(key.group(1))
+            body_indent = None
+            continue
+        body_indent = indent if body_indent is None else body_indent
+        named = re.match(r"\s*name\s*:\s*(\S.*)$", line) if indent == body_indent and names else None
+        if named:
+            names[-1] = named.group(1).strip().strip("'\"")
+    return names
+
+
+def only_pull_requests_serve(text):
+    """True when every pull request runs this workflow but not every push to the default branch does (no push trigger, tags only, or a `paths` filter): its checks are expected on a pull request
+    and may rightly be absent from the newest commit of the default branch."""
+    events = workflow_events(text)
+    if not events or "pull_request" not in events:
+        return False
+    filtered = re.compile(r"\bpaths(?:-ignore)?\s*:")
+    if filtered.search(events["pull_request"]):
+        return False
+    push = events.get("push")
+    return push is None or bool(filtered.search(push)) or bool(re.search(r"\btags\s*:", push) and not re.search(r"\bbranches(?:-ignore)?\s*:", push))
+
+
+def produces_check(job_name, context):
+    """True when a job of this name can be the one behind the required check `context`: the check of a job that calls a reusable workflow is "caller / called", one of a matrix adds " (values)"."""
+    head = context.split(" / ")[0]
+    pattern = ".*".join(re.escape(part) for part in re.split(r"\$\{\{.*?\}\}", job_name))
+    if not re.sub(r"\$\{\{.*?\}\}", "", job_name).strip():
+        return False      # a name made of an expression only says nothing
+    return any(re.fullmatch(pattern, candidate) for candidate in (context, head, re.sub(r" \([^()]*\)$", "", head)))
+
+
+def served_elsewhere(context, scan):
+    """True when the workflows of `scan` that can produce `context` all run on pull requests but not on every push to the default branch: missing on that branch is then expected."""
+    producers = [w for w in (scan or {}).get("workflows") or [] if any(produces_check(n, context) for n in w.get("jobs") or [])]
+    return bool(producers) and all(w.get("pr_only") for w in producers)
+
+
 def scan_workflow(text, name=""):
     """What one workflow file says, from its text (no YAML parser on purpose: the standard library only). Returns plain data."""
     unpinned, reusable = [], []
@@ -272,6 +327,7 @@ def scan_workflow(text, name=""):
     prt = bool(PRT.search(text))
     return {"file": name, "unpinned": sorted(set(unpinned)), "reusable_unpinned": sorted(set(reusable)), "write_all": bool(WRITE_ALL.search(text)),
             "main_triggered": main_triggered(text), "callable_only": callable_only(text), "prt": prt, "prt_danger": bool(prt and PR_REF.search(text)),
+            "jobs": job_names(text), "pr_only": only_pull_requests_serve(text),
             "cron": sorted(set(m.strip() for m in CRON.findall(text))) if SCHEDULE_KEY.search(text) else []}
 
 
@@ -280,33 +336,24 @@ STACKS = (("package.json", "node"), ("pyproject.toml", "python"), ("requirements
 CHANGELOG_TOP = re.compile(r"^## \[(\d[^\]]*)\]", re.M)
 
 
-def read_text(path, limit=262144):
-    try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")[:limit]
-    except OSError:
-        return None
-
-
 def scan_clone(path):
-    """One clone, read only: workflow scan, stacks, dependabot.yml / CodeQL workflow, manifest and CHANGELOG version. None when there is no clone."""
+    """One clone, read only: workflow scan, stacks, dependabot.yml / CodeQL workflow, manifest and CHANGELOG version. None when there is no clone.
+    Everything is read as it is on the default branch of the remote that the clone knows, like the linter: a clone that is behind or on another branch must not raise an alarm for a file that
+    main no longer has. The working tree is read only when that branch is not known."""
     base = Path(path)
     if not (base / ".git").exists():
         return None
     workflows, codeql = [], False
-    folder = base / ".github" / "workflows"
-    try:
-        files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix in (".yml", ".yaml"))[:60] if folder.is_dir() else []
-    except OSError:
-        files = []
-    for file in files:
-        text = read_text(file)
-        if text is None:
-            continue
+    texts, _note = mainsource.workflow_texts(base)
+    for name in sorted(texts):
+        text = texts[name][:262144]
         codeql = codeql or "github/codeql-action" in text
-        workflows.append(scan_workflow(text, file.name))
-    stacks = sorted({name for fname, name in STACKS if (base / fname).is_file()})
+        workflows.append(scan_workflow(text, name))
+    root = set(mainsource.root_names(base))
+    dot_github = set(mainsource.folder_names(base, ".github"))
+    stacks = sorted({name for fname, name in STACKS if fname in root})
     manifest = None
-    found = sorted(n for n in mainsource.root_names(base) if n.endswith(".project.json"))      # the manifest and the CHANGELOG as they are on main, not on the branch the clone is on
+    found = sorted(n for n in root if n.endswith(".project.json"))
     if found:
         text = mainsource.read_file(base, found[0])[0]
         try:
@@ -321,8 +368,8 @@ def scan_clone(path):
     if changelog:
         match = next((m for m in CHANGELOG_TOP.finditer(changelog) if m.group(1).strip().lower() != "unreleased"), None)
         top = match.group(1).strip() if match else None
-    return {"workflows": workflows, "stacks": stacks, "dependabot_yml": any((base / ".github" / n).is_file() for n in ("dependabot.yml", "dependabot.yaml")),
-            "renovate_cfg": any(p.is_file() for p in [base / n for n in RENOVATE_FILES] + [base / ".github" / n for n in RENOVATE_FILES]),
+    return {"workflows": workflows, "stacks": stacks, "dependabot_yml": bool(dot_github & {"dependabot.yml", "dependabot.yaml"}),
+            "renovate_cfg": bool((root | dot_github) & set(RENOVATE_FILES)),
             "codeql_yml": codeql, "manifest": manifest, "changelog_top": top}
 
 
@@ -419,7 +466,10 @@ def summarize_jobs(jobs):
     return {"failed_os": sorted(failed_os), "ok_os": sorted(ok_os - failed_os), "failed": failed_names[:12]}
 
 
-def artifacts_summary(artifacts, now):
+ARTIFACT_PAGES = 10      # pages of 100 of the artifact list read for one repository; beyond them the card says "or more"
+
+
+def artifacts_summary(artifacts, now, partial=False):
     """From the `actions/artifacts` list: live count, bytes, the oldest live one in days and the longest retention given to one."""
     live = [a for a in artifacts or [] if not a.get("expired")]
     longest = 0.0
@@ -431,7 +481,8 @@ def artifacts_summary(artifacts, now):
         when = age_days(item.get("created_at"), now)
         if when is not None:
             oldest = when if oldest is None else max(oldest, when)
-    return {"count": len(live), "bytes": sum(int(a.get("size_in_bytes") or 0) for a in live), "oldest_days": oldest, "retention_days": round(longest)}
+    out = {"count": len(live), "bytes": sum(int(a.get("size_in_bytes") or 0) for a in live), "oldest_days": oldest, "retention_days": round(longest)}
+    return {**out, "partial": True} if partial else out
 
 
 def required_check_problems(required, check_runs):
@@ -744,12 +795,15 @@ def build(inp):
         if art["retention_days"] > retention:
             why.append(t("surf.art_retention", d=art["retention_days"], limit=retention))
         if why:
-            rows.append([repo, art["count"], f"{art['bytes'] / 1048576:.0f} MB", "; ".join(why)])
+            more = "+" if art.get("partial") else ""      # the list was cut: both figures are a floor
+            rows.append([repo, f"{art['count']}+" if more else art["count"], f"{art['bytes'] / 1048576:.0f}{more} MB", "; ".join(why)])
     put("artifacts", rows, note=t("surf.art_total", mb=total / 1048576))
     rows, reds = [], 0
     for repo in sorted(repos):
         r = raw.get(repo) or {}
         for context, state in required_check_problems(r.get("required"), r.get("check_runs")):
+            if state == "missing" and served_elsewhere(context, scans.get(repo)):
+                continue      # the workflow behind it does not run on every push to the default branch: pull requests get it
             rows.append([repo, context, t("surf.state_" + state)])
             reds += state == "red"
             if state == "red":
@@ -979,6 +1033,7 @@ class Collector:
         if self.clock() - self.scan_at < self.cfg["local_seconds"]:
             return False
         fresh = {}
+        mainsource.warm([self.root / repo for repo in repos])      # several git readings at a time for the clones that changed
         for repo in repos:
             try:
                 scan = scan_clone(self.root / repo)
@@ -1020,9 +1075,17 @@ class Collector:
         calls = 0
         if on(self.cfg, "artifacts"):
             try:
-                calls += 1
-                data = self.gh("api", f"repos/{owner()}/{repo}/actions/artifacts?per_page=100", retries=1) or {}
-                out["artifacts"] = artifacts_summary(data.get("artifacts"), now)
+                items = []
+                for page in range(1, ARTIFACT_PAGES + 1):
+                    calls += 1
+                    data = self.gh("api", f"repos/{owner()}/{repo}/actions/artifacts?per_page=100" + (f"&page={page}" if page > 1 else ""), retries=1) or {}
+                    found = data.get("artifacts") or []
+                    items += found
+                    total = data.get("total_count")
+                    more = len(found) >= 100 and (not isinstance(total, int) or len(items) < total)
+                    if not more:
+                        break
+                out["artifacts"] = artifacts_summary(items, now, partial=more)
             except Exception as error:
                 out["artifacts_error"] = str(error)[:80]
         if on(self.cfg, "secret_resolved"):

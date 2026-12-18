@@ -92,6 +92,8 @@ Sono tutti suggerimenti di sola lettura per una persona; il monitor non chiude m
 | `parity` | Parità dei README in 8 lingue interrotta | on |
 | `attestation` | Attestazioni di build | on · max_per_tick=3 |
 
+Che cosa leggono i controlli di superficie: un clone è giudicato dal ramo predefinito del remoto che conosce (mai dal ramo o dai file del suo albero di lavoro), un controllo obbligatorio non è considerato mancante sull'ultimo commit quando il workflow che lo produce viene eseguito a ogni pull request ma non a ogni push su quel ramo, e un elenco di oltre mille artefatti è mostrato con un `+`.
+
 ## Dove si configura tutto
 
 Ogni soglia qui sopra è un'impostazione delle schede **Sentinella**, **Controlli di superficie (A10)**, **Prontezza (A11)**, **Cartelle e file**, **Analitica** e **Linter dei workflow** della pagina Impostazioni, e una chiave di `actions_monitor.json`. L'elenco completo con gli intervalli è in `SETTINGS_ita.md`. Il pannello Guida e `--help-topics sentinel` mostrano questa pagina offline.

@@ -92,6 +92,8 @@ Ce sont toutes des suggestions en lecture seule pour une personne ; le moniteur 
 | `parity` | Parité des README en 8 langues rompue | on |
 | `attestation` | Attestations de build | on · max_per_tick=3 |
 
+Ce que lisent les contrôles de surface : un clone est jugé d'après la branche par défaut du dépôt distant qu'il connaît (jamais d'après la branche ou les fichiers de son arbre de travail), un contrôle obligatoire n'est pas déclaré absent sur le dernier commit quand le workflow qui le produit s'exécute à chaque pull request mais pas à chaque push sur cette branche, et une liste de plus de mille artefacts est affichée avec un `+`.
+
 ## Où tout se configure
 
 Chaque seuil ci-dessus est un réglage des onglets **Sentinelle**, **Contrôles de surface (A10)**, **Préparation (A11)**, **Dossiers et fichiers**, **Analytique** et **Linter de workflows** de la page Réglages, et une clé de `actions_monitor.json`. La liste complète avec ses plages est dans `SETTINGS_fra.md`. Le panneau d'Aide et `--help-topics sentinel` affichent cette page hors ligne.

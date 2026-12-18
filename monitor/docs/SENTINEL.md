@@ -92,6 +92,8 @@ All of them are read-only suggestions for a person; the monitor never closes an 
 | `parity` | Broken 8-language README parity | on |
 | `attestation` | Build attestations | on · max_per_tick=3 |
 
+What the surface checks read: a clone is judged by the default branch of the remote it knows (never by the branch or the files of its working tree), a required check is not called missing on the newest commit when the workflow that produces it runs on every pull request but not on every push to that branch, and an artifact list longer than a thousand is shown with a `+`.
+
 ## Where everything is configured
 
 Every threshold above is a setting of the **Sentinel**, **Surface checks (A10)**, **Readiness (A11)**, **Folders and files**, **Analytics** and **Workflow linter** tabs of the Settings page, and a key of `actions_monitor.json`. The full list with its ranges is in `SETTINGS.md`. The Help panel and `--help-topics sentinel` show this page offline.

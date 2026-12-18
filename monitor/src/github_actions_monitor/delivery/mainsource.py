@@ -192,6 +192,19 @@ def root_names(clone):
         return []
 
 
+def folder_names(clone, folder):
+    """Names of the files of `folder` on the default branch of the remote (of the working tree when that branch is not known)."""
+    ref, _ = default_ref(clone)
+    if ref:
+        ok, out = _git(clone, "ls-tree", "--name-only", ref, folder + "/")
+        if ok:
+            return [p.strip().rsplit("/", 1)[-1] for p in out.split("\n") if p.strip()]
+    try:
+        return [p.name for p in (Path(clone) / folder).iterdir() if p.is_file()]
+    except OSError:
+        return []
+
+
 def behind_note(clone, remote_oid):
     """A note when the remote branch known by the clone is not the commit GitHub has now (the clone was not fetched), "" when it is the same or when it cannot be told."""
     ref, _ = default_ref(clone)

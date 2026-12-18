@@ -15,6 +15,14 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 - **Un dépôt dont les Actions sont désactivées n'est plus signalé par la fiche d'hygiène (A6) ni par la liste des workflows désactivés :** GitHub ne répond que `enabled: false`, lu comme un épinglage non exigé ; l'épinglage, les actions autorisées et les workflows n'y sont plus jugés et le correctif suggéré n'est plus proposé pour lui.
 
+- **La carte des actions (A10) ne juge plus l'arbre de travail d'un clone local :** les workflows, `dependabot.yml`, le fichier Renovate et les types de projet sont lus sur la branche par défaut du dépôt distant, comme le fait l'analyseur de workflows ; un clone en retard ou sur une autre branche ne signale plus une planification, une action non épinglée ou une permission que `main` n'a plus.
+
+- **Un contrôle obligatoire n'est plus déclaré absent quand seules les pull requests doivent le porter :** un workflow filtré par chemins au push (ou non lancé par push) mais exécuté à chaque pull request laissait un avertissement sur chaque dépôt dont le dernier commit ne touchait pas ces chemins.
+
+- **Le coût des artefacts montre la liste entière :** seuls les cent premiers artefacts d'un dépôt étaient lus, le nombre et la taille étaient donc trop petits ; jusqu'à mille sont lus à présent, et au-delà les deux chiffres portent un `+`.
+
+- **Un tableau de feuille de route n'est plus signalé comme jamais réconcilié quand le workflow d'amorçage a des exécutions :** la liste filtrée par état peut répondre sans aucune exécution, elle est donc demandée sans ce filtre et les exécutions inachevées sont écartées ici.
+
 ### Ajouté
 
 - **Tests de non-régression pour quatre cas qui n'en avaient aucun :** une source de CI externe qui distille sa réponse est coupée selon la durée de la réponse entière, une source mal lue depuis longtemps est affichée comme périmée, l'historique de la 2.2.0 n'annonce pas pour plus tard ce que cette version apporte déjà, et les échecs passagers du réseau sont distingués des vrais.

@@ -92,6 +92,8 @@ Todas são sugestões só de leitura para uma pessoa; o monitor nunca fecha um p
 | `parity` | Paridade dos README em 8 idiomas quebrada | on |
 | `attestation` | Atestações de build | on · max_per_tick=3 |
 
+O que as verificações de superfície leem: um clone é avaliado pelo ramo predefinido do remoto que conhece (nunca pelo ramo nem pelos ficheiros da sua árvore de trabalho), uma verificação obrigatória não é dada como em falta no último commit quando o fluxo que a produz é executado em cada pull request mas não em cada push para esse ramo, e uma lista com mais de mil artefactos é mostrada com um `+`.
+
 ## Onde se configura tudo
 
 Cada limiar acima é uma definição dos separadores **Sentinela**, **Verificações de superfície (A10)**, **Prontidão (A11)**, **Pastas e ficheiros**, **Análise** e **Linter de workflows** da página de Definições, e uma chave de `actions_monitor.json`. A lista completa com os intervalos está em `SETTINGS_por.md`. O painel de Ajuda e `--help-topics sentinel` mostram esta página sem ligação.

@@ -15,6 +15,14 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 - **Ein Repository mit abgeschalteten Actions wird von der Hygienekarte (A6) und der Liste deaktivierter Workflows nicht mehr beanstandet:** GitHub antwortet dafür nur `enabled: false`, das als nicht verlangtes Pinning gelesen wurde; Pinning, erlaubte Actions und Workflows werden dort nicht mehr beurteilt, und die vorgeschlagene Abhilfe wird dafür nicht mehr angeboten.
 
+- **Die Aktionskarte (A10) beurteilt nicht mehr den Arbeitsbaum eines lokalen Klons:** Workflow-Dateien, `dependabot.yml`, die Renovate-Datei und die Projektarten werden wie beim Workflow-Linter vom Standardzweig des Remotes gelesen; ein zurückliegender oder auf einem anderen Zweig stehender Klon meldet keinen Zeitplan, keine nicht gepinnte Action und keine Berechtigung mehr, die `main` nicht mehr hat.
+
+- **Ein Pflicht-Check gilt nicht mehr als fehlend, wenn er nur auf Pull Requests erwartet wird:** ein beim Push nach Pfaden gefilterter (oder bei Push nicht laufender) Workflow, der bei jedem Pull Request läuft, erzeugte eine Warnung in jedem Repository, dessen letzter Commit diese Pfade nicht berührte.
+
+- **Die Artefaktkosten zeigen die ganze Liste:** Es wurden nur die ersten hundert Artefakte eines Repositorys gelesen, Anzahl und Größe waren also zu klein; jetzt werden bis zu tausend gelesen, darüber tragen beide Zahlen ein `+`.
+
+- **Ein Roadmap-Board wird nicht mehr als nie abgeglichen gemeldet, wenn der Seeding-Workflow Läufe hat:** Die nach Status gefilterte Liste kann ganz ohne Läufe antworten, daher wird sie ohne diesen Filter abgerufen und die unfertigen Läufe werden hier übersprungen.
+
 ### Hinzugefügt
 
 - **Regressionstests für vier Fälle, die keinen hatten:** eine externe CI-Quelle, die ihre Antwort tröpfeln lässt, wird nach der Zeit der ganzen Antwort abgebrochen, eine lange nicht mehr gut gelesene Quelle gilt als veraltet, die Historie von 2.2.0 kündigt nicht als später an, was diese Version schon enthält, und vorübergehende Netzfehler werden von echten unterschieden.

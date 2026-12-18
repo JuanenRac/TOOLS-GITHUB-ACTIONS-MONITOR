@@ -15,6 +15,14 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 - **Um repositório com as Actions desativadas deixa de ser assinalado pelo cartão de higiene (A6) e pela lista de workflows desativados:** o GitHub só responde `enabled: false`, lido como fixação não exigida; agora a fixação, as ações permitidas e os workflows não são avaliados aí, e a correção sugerida deixa de ser oferecida.
 
+- **O cartão das ações (A10) já não avalia a árvore de trabalho de um clone local:** os fluxos, o `dependabot.yml`, o ficheiro do Renovate e os tipos de projeto são lidos do ramo predefinido do remoto, como faz o analisador de fluxos, pelo que um clone atrasado ou noutro ramo não comunica um agendamento, uma ação por fixar ou uma permissão que o `main` já não tem.
+
+- **Uma verificação obrigatória já não é dada como em falta quando só as pull requests a devem ter:** um fluxo filtrado por caminhos no push (ou não executado por push) mas executado em cada pull request deixava um aviso em todos os repositórios cujo último commit não tocasse nesses caminhos.
+
+- **O custo dos artefactos mostra a lista completa:** só eram lidos os primeiros cem artefactos de um repositório, pelo que o número e o tamanho ficavam aquém; agora são lidos até mil e, acima disso, os dois valores levam um `+`.
+
+- **Um quadro do roteiro já não aparece como nunca reconciliado quando o fluxo de sementeira tem execuções:** a listagem filtrada por estado pode responder sem nenhuma, pelo que é pedida sem esse filtro e as execuções por terminar são descartadas aqui.
+
 ### Adicionado
 
 - **Testes de regressão para quatro casos que não tinham nenhum:** uma fonte de CI externa que vai pingando a resposta é cortada pelo tempo da resposta inteira, uma fonte que não é bem lida há muito tempo aparece como desatualizada, o histórico da 2.2.0 não anuncia para depois o que essa versão já traz, e as falhas passageiras da rede distinguem-se das reais.

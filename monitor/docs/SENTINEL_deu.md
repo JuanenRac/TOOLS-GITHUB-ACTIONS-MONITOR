@@ -92,6 +92,8 @@ Alle sind reine Lese-Vorschläge für einen Menschen; der Monitor schließt nie 
 | `parity` | Gebrochene README-Parität der 8 Sprachen | on |
 | `attestation` | Build-Attestierungen | on · max_per_tick=3 |
 
+Was die Oberflächenprüfungen lesen: Ein Klon wird nach dem Standardzweig des ihm bekannten Remotes beurteilt (nie nach dem Zweig oder den Dateien seines Arbeitsbaums), ein Pflicht-Check gilt beim neuesten Commit nicht als fehlend, wenn der Workflow, der ihn erzeugt, bei jedem Pull Request läuft, aber nicht bei jedem Push auf diesen Zweig, und eine Artefaktliste mit mehr als tausend Einträgen wird mit einem `+` gezeigt.
+
 ## Wo alles eingestellt wird
 
 Jeder Schwellwert oben ist eine Einstellung der Reiter **Wächter**, **Oberflächenprüfungen (A10)**, **Bereitschaft (A11)**, **Ordner und Dateien**, **Analytik** und **Workflow-Linter** der Einstellungsseite und ein Schlüssel von `actions_monitor.json`. Die vollständige Liste mit Bereichen steht in `SETTINGS_deu.md`. Das Hilfe-Panel und `--help-topics sentinel` zeigen diese Seite offline.
