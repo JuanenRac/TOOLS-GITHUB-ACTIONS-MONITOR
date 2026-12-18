@@ -1362,6 +1362,18 @@ def open_issues(repos, workers):
         return [item for part in pool.map(repo_issues, repos) for item in part]
 
 
+PHANTOMS = set()      # (repo, run id) already confirmed as lost by GitHub: not asked again
+
+
+def has_no_jobs(repo, run_id):
+    """True only when GitHub answers that the run has no job at all; a read that fails says nothing (False)."""
+    try:
+        data = gh("api", f"repos/{toolconfig.github_owner()}/{repo}/actions/runs/{run_id}/jobs?per_page=1", retries=1)
+    except Exception:      # noqa: BLE001 - not read is not "no jobs"
+        return False
+    return isinstance(data, dict) and data.get("total_count") == 0
+
+
 def unresolved_failures(runs, default_branches=None):
     """The failures that are still open: the last completed run of a workflow on the DEFAULT branch of its repository failed (the rule of "red on main", redrule.py: cancelled, skipped and dynamic runs
     say nothing). A failure on a work branch is not an open alert: the tile "red on main", the list of alerts, the bar at the foot and the brief all count the same thing."""
@@ -1472,9 +1484,24 @@ def build(config, repos, started, refreshed, loading, progress_text):
             run["jobs"] = run_jobs(run["repo"], run["id"])
         labels = sorted({label for job in run["jobs"] for label in job.get("labels") or []})
         run["stuck"], run["stuck_reason"], run["stuck_limit"] = stuckrule.evaluate(run, config["stuck_minutes"], stuck_cfg, learned, labels, offline, now=time.time(), known_labels=known)
-    ghosts = [run for run in active if run.get("stuck_reason") == "ghost"]      # queued for days: GitHub never starts them; they are neither queued nor stuck, only counted apart
-    if ghosts:
-        active = [run for run in active if run.get("stuck_reason") != "ghost"]
+    ask_phantom = 10      # one call each at most, and only for a run that is already past its limit and overtaken by a later green one
+    for run in active:
+        if not (stuck_cfg["ghost_enabled"] and run.get("status") == "queued" and not run.get("jobs") and stuckrule.overtaken(run, runs)):
+            continue
+        key = (run["repo"], run["id"])
+        if key not in PHANTOMS:
+            if not run.get("stuck") or loading or ask_phantom <= 0:
+                continue
+            ask_phantom -= 1
+            if not has_no_jobs(*key):
+                continue
+            PHANTOMS.add(key)
+        run["stuck"], run["stuck_reason"] = False, "phantom"
+    apart = [run for run in active if run.get("stuck_reason") in stuckrule.APART]      # GitHub never starts them: neither queued nor stuck, only counted apart
+    if apart:
+        active = [run for run in active if run.get("stuck_reason") not in stuckrule.APART]
+    ghosts = [run for run in apart if run["stuck_reason"] == "ghost"]
+    phantoms = [run for run in apart if run["stuck_reason"] == "phantom"]
     if not loading and time.time() - ISSUE_CACHE["at"] > config["issues_refresh_seconds"] and not ISSUE_CACHE["busy"]:
         ISSUE_CACHE["busy"] = True  # the issues load in the background so the first page does not wait for them
 
@@ -1513,7 +1540,8 @@ def build(config, repos, started, refreshed, loading, progress_text):
             degraded.note("loop.extra", error)
     figures = header_figures(runs, active, ISSUE_CACHE["items"], red=red, approx=approx)
     figures["ghost"], figures["ghost_days"] = len(ghosts), stuck_cfg["ghost_days"]
-    ghost_rows = [{"repo": r["repo"], "name": r.get("name"), "id": r.get("id"), "url": r.get("url"), "branch": r.get("branch"), "event": r.get("event"), "since": r.get("started")} for r in ghosts[:200]]
+    figures["phantom"] = len(phantoms)
+    ghost_rows = [{"repo": r["repo"], "name": r.get("name"), "id": r.get("id"), "url": r.get("url"), "branch": r.get("branch"), "event": r.get("event"), "since": r.get("started"), "phantom": r["stuck_reason"] == "phantom"} for r in apart[:200]]
     activity_view = None
     idle_forks = []
     aged_rows, quiet_rows, expected_rows, ignored_rows = [], [], [], []

@@ -11,6 +11,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Un'esecuzione in coda persa da GitHub non è più segnalata come build bloccata:** un'esecuzione oltre il limite senza alcun job, mentre una successiva dello stesso workflow sullo stesso ramo è riuscita, viene messa a parte con un avviso informativo ed esce dai conteggi della coda e della concorrenza bloccata (interruttore `ci.stuck.ghost_enabled`). Un'esecuzione con job, senza un successivo esito verde o con job illeggibili continua ad avvisare.
+
 - **Una release senza file non viene più segnalata per un repository il cui sito è pubblicato dal suo workflow:** `required` accetta un elenco vuoto per un workflow (un elenco vuoto prima ricadeva sul valore predefinito), `site-build.yml` e `pages.yml` non chiedono file per impostazione predefinita, e un repository viene valutato una sola volta, in base a ciò che chiedono tutti i suoi workflow, invece di una volta per workflow.
 
 - **Un repository con le Actions disattivate non viene più segnalato dalla scheda di igiene (A6) né dall'elenco dei workflow disattivati:** GitHub risponde solo `enabled: false`, letto come pinning non richiesto; pinning, azioni consentite e workflow non vengono più valutati lì e la correzione suggerita non viene più offerta.

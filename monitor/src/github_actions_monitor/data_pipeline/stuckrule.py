@@ -12,9 +12,11 @@ By default one limit (`stuck_minutes`) decides, as always. Three settings of the
     a runner that is not in that list (a larger runner, a runner of another organisation) would be reported wrongly, so it is up to you to switch it on.
   * `ghost_enabled` / `ghost_days` (on, 7): a run that has been in the queue for more than `ghost_days` days is not waiting for a runner any more: GitHub never starts it (its pull request was closed, its job
     asked for a runner that does not exist). It is a "ghost": it is not stuck, not queued and not a reason for any alarm; it is counted and shown apart so that somebody can cancel it.
+    With the same switch on, a `phantom` run is set apart the same way without waiting for days: it is past its limit, GitHub says it is `queued` with no job at all, and a later run of the same workflow
+    on the same branch has already finished well, so GitHub lost it (and may refuse to cancel or delete it). A run with a job, or with no later green run, stays stuck.
 
 Every run that waits also says WHY: `queue` (it waits for a runner), `awaiting_approval` (it waits for a person), `runner_down` (it waits and every self-hosted runner with its label is offline),
-`ghost` (it has waited for days), `no_runner` (it waits for a label that no runner of the account carries and no GitHub-hosted runner has: nothing can ever pick it up; only with `no_runner_check` on and the list of runners read) or `build` (it is running). Pure functions: no network; the clock is given by the caller.
+`ghost` (it has waited for days), `phantom` (GitHub lost it: see above), `no_runner` (it waits for a label that no runner of the account carries and no GitHub-hosted runner has: nothing can ever pick it up; only with `no_runner_check` on and the list of runners read) or `build` (it is running). Pure functions: no network; the clock is given by the caller.
 """
 import fnmatch
 import math
@@ -24,7 +26,8 @@ from datetime import datetime
 DEFAULTS = {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0,
             "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False,
             "congestion_repos": 5, "congestion_max_minutes": 120, "side_run_issues": True, "side_run_window_minutes": 120}
-REASONS = ("queue", "awaiting_approval", "runner_down", "no_runner", "ghost", "build")
+REASONS = ("queue", "awaiting_approval", "runner_down", "no_runner", "ghost", "phantom", "build")
+APART = ("ghost", "phantom")      # counted and listed apart: never queued, never stuck
 GENERIC_LABELS = ("self-hosted", "linux", "windows", "macos", "x64", "x86", "arm", "arm64")      # the labels every runner of a system carries: they never say which runner is wanted
 HOSTED_PATTERNS = ("ubuntu-*", "windows-*", "macos-*")      # the labels of the runners GitHub itself hosts (ubuntu-latest, ubuntu-24.04, windows-2022, macos-14-xlarge...)
 QUEUE_STATES = ("queued", "pending", "requested")
@@ -133,6 +136,16 @@ def is_ghost(run, cfg, now=None):
         return False
     age = queue_age_days(run, now)
     return age is not None and age > cfg["ghost_days"]
+
+
+def overtaken(run, runs):
+    """True when a run of the first attempt that GitHub still shows as `queued` has a later run of the same workflow and branch that finished well. `runs` are the runs the monitor holds.
+    A run that waits for its concurrency group is `pending`, not `queued`, and is never taken for one."""
+    if run.get("status") != "queued" or (run.get("attempt") or 1) != 1 or not run.get("started") or not isinstance(run.get("id"), int):
+        return False
+    return any(other.get("status") == "completed" and other.get("conclusion") == "success" and other.get("repo") == run.get("repo") and workflow_key(other) == workflow_key(run)
+               and other.get("branch") == run.get("branch") and isinstance(other.get("id"), int) and other["id"] > run["id"] and str(other.get("started") or "") > str(run["started"])
+               for other in runs)
 
 
 def evaluate(run, base_minutes, cfg, learned=None, labels=(), offline_labels=(), now=None, known_labels=None):

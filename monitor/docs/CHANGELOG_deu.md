@@ -11,6 +11,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Ein von GitHub verlorener wartender Lauf wird nicht mehr als hängender Build gemeldet:** ein Lauf über seinem Limit ganz ohne Jobs, dessen Workflow auf demselben Branch schon später grün durchlief, wird mit einem Hinweis abgesondert und zählt weder bei den Wartenden noch bei der blockierten Nebenläufigkeit (Schalter `ci.stuck.ghost_enabled`). Ein Lauf mit Jobs, ohne späteren grünen Lauf oder mit nicht lesbaren Jobs warnt weiter.
+
 - **Ein Release ohne Dateien wird bei einem Repository, dessen Seite ein eigener Workflow veröffentlicht, nicht mehr gemeldet:** `required` akzeptiert eine leere Liste für einen Workflow (eine leere Liste fiel früher auf den Standardwert zurück), `site-build.yml` und `pages.yml` verlangen standardmäßig keine Dateien, und ein Repository wird einmal beurteilt, nach dem, was alle seine Workflows verlangen, statt einmal je Workflow.
 
 - **Ein Repository mit abgeschalteten Actions wird von der Hygienekarte (A6) und der Liste deaktivierter Workflows nicht mehr beanstandet:** GitHub antwortet dafür nur `enabled: false`, das als nicht verlangtes Pinning gelesen wurde; Pinning, erlaubte Actions und Workflows werden dort nicht mehr beurteilt, und die vorgeschlagene Abhilfe wird dafür nicht mehr angeboten.
