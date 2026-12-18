@@ -16,6 +16,10 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 - **A repository with Actions switched off is no longer flagged by the hygiene card (A6) or by the list of disabled workflows:** GitHub answers only `enabled: false` for it, which was read as pinning not required; now pinning, allowed actions and workflows are not judged there, and the suggested fix is no longer offered for it.
 
+### Added
+
+- **Regression tests for four cases that named none:** a source of external CI that drips its answer is cut by the time of the whole answer, a source not read well for a long time is shown as stale, the history of 2.2.0 does not announce as coming later what that version carries, and the transient failures of the network are told apart from the real ones.
+
 ## [2.2.4]
 
 ### Security

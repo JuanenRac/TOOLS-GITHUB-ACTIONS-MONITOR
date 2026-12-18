@@ -15,6 +15,10 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 - **Ein Repository mit abgeschalteten Actions wird von der Hygienekarte (A6) und der Liste deaktivierter Workflows nicht mehr beanstandet:** GitHub antwortet dafür nur `enabled: false`, das als nicht verlangtes Pinning gelesen wurde; Pinning, erlaubte Actions und Workflows werden dort nicht mehr beurteilt, und die vorgeschlagene Abhilfe wird dafür nicht mehr angeboten.
 
+### Hinzugefügt
+
+- **Regressionstests für vier Fälle, die keinen hatten:** eine externe CI-Quelle, die ihre Antwort tröpfeln lässt, wird nach der Zeit der ganzen Antwort abgebrochen, eine lange nicht mehr gut gelesene Quelle gilt als veraltet, die Historie von 2.2.0 kündigt nicht als später an, was diese Version schon enthält, und vorübergehende Netzfehler werden von echten unterschieden.
+
 ## [2.2.4]
 
 ### Sicherheit
