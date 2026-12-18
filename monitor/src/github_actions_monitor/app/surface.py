@@ -51,7 +51,7 @@ DEFAULTS = {
         "artifacts": {"enabled": True, "max_mb": 500, "retention_days": 30},
         "required_checks": {"enabled": True},
         "commit_state": {"enabled": False, "include_other_apps": True, "include_statuses": False, "include_pr_heads": False, "pr_heads_max": 5},
-        "release_assets": {"enabled": True, "recent_days": 30, "required": {"default": ["sha256", "sig"], "apk-build.yml": ["sha256"]}, "require_sha256": True, "require_signature": True, "allow_empty": False},
+        "release_assets": {"enabled": True, "recent_days": 30, "required": {"default": ["sha256", "sig"], "apk-build.yml": ["sha256"], "site-build.yml": [], "pages.yml": []}, "require_sha256": True, "require_signature": True, "allow_empty": False},
         "tag_vs_version": {"enabled": True, "prefixes": [], "prerelease_ok": False},
         "packages": {"enabled": True},
         "drafts": {"enabled": True, "days": 14},
@@ -535,7 +535,7 @@ def commit_state_rows(raw, repos, cfg):
 def asset_template(workflow, cfg):
     check = cfg["checks"]["release_assets"]
     spec = check["required"]
-    required = list(spec.get(workflow) or spec.get("default") or [])
+    required = list(spec[workflow] if workflow in spec else (spec.get("default") or []))      # an empty list is an answer: a workflow that publishes a site has no files to ask for
     if not check.get("require_sha256", True):
         required = [n for n in required if n != "sha256"]      # a project that does not publish checksums
     if not check.get("require_signature", True):
@@ -693,7 +693,7 @@ def build(inp):
         events[f"{kind}|{key}"] = {"kind": kind, "code": kind, "level": level, "repo": repo, "text": text, "url": url}
 
     # B1 workflows
-    rows = [[repo, name] for repo in sorted(repos) for name in (perms.get(repo) or {}).get("wf_manual") or []]
+    rows = [[repo, name] for repo in sorted(repos) if (perms.get(repo) or {}).get("enabled") is not False for name in (perms.get(repo) or {}).get("wf_manual") or []]      # Actions off = nothing to enable
     put("workflows_disabled", rows, level="warn" if rows else "ok")
     rows, unverifiable = [], 0
     for repo in sorted(repos):
@@ -760,16 +760,15 @@ def build(inp):
     # B2 releases
     rows = []
     recent = cfg["checks"]["release_assets"]["recent_days"]
-    seen = set()
+    wanted = {}      # one verdict per repository: its release is judged by what all its workflows ask for, once (a site published by its own workflow asks for nothing)
     for st in inp.get("states") or []:
-        repo = st["repo"]
-        if (repo, st["workflow"]) in seen:
-            continue
-        seen.add((repo, st["workflow"]))
+        wanted.setdefault(st["repo"], [])
+        wanted[st["repo"]] += [n for n in asset_template(st["workflow"], cfg) if n not in wanted[st["repo"]]]
+    for repo, required in wanted.items():
         rel = (info.get(repo) or {}).get("release")
         if not rel or (age_days(rel.get("publishedAt"), now) or 0) > recent:
             continue
-        missing = missing_assets(rel.get("asset_flags"), asset_template(st["workflow"], cfg), cfg["checks"]["release_assets"].get("allow_empty", False))
+        missing = missing_assets(rel.get("asset_flags"), required, cfg["checks"]["release_assets"].get("allow_empty", False))
         if missing:
             rows.append([repo, rel.get("tagName"), ", ".join(missing)])
             event("release_incomplete", "bad", repo, t("surf.ev_release", repo=repo, tag=rel.get("tagName"), missing=", ".join(missing)), f"{repo}|{rel.get('tagName')}")

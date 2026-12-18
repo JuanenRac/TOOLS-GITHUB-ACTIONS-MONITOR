@@ -9,6 +9,12 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+### Corrigido
+
+- **Uma release sem ficheiros deixa de ser assinalada num repositório cujo site é publicado pelo seu próprio workflow:** `required` aceita uma lista vazia para um workflow (uma lista vazia caía antes no valor por defeito), `site-build.yml` e `pages.yml` não pedem ficheiros por defeito, e um repositório é avaliado uma só vez, conforme o que todos os seus workflows pedem, em vez de uma vez por workflow.
+
+- **Um repositório com as Actions desativadas deixa de ser assinalado pelo cartão de higiene (A6) e pela lista de workflows desativados:** o GitHub só responde `enabled: false`, lido como fixação não exigida; agora a fixação, as ações permitidas e os workflows não são avaliados aí, e a correção sugerida deixa de ser oferecida.
+
 ## [2.2.4]
 
 ### Segurança

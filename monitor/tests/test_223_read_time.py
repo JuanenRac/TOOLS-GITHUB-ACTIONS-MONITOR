@@ -98,6 +98,16 @@ class Reads(unittest.TestCase):
         self.assertEqual(res["read_at"], before)
         self.assertEqual(res["sha_pinning_required"], False)
 
+    def test_the_reading_of_the_permissions_says_whether_actions_are_switched_on(self):
+        def gh(*args, **kw):
+            path = args[1] if args and args[0] == "api" else ""
+            if path.endswith("/actions/permissions"):
+                return {"enabled": False, "sha_pinning_required": False}
+            return {"workflows": []}
+        _, res = self.sentinel(gh)._fetch_perms("demo")
+        self.assertIs(res["enabled"], False)
+        self.assertFalse(sl.perms_flawed(res))
+
     def test_a_failed_read_of_a_flawed_repository_is_not_due_at_once(self):
         def gh(*args, **kw):
             raise RuntimeError("HTTP 502 bad gateway")

@@ -9,6 +9,12 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Une release sans fichiers n'est plus signalée pour un dépôt dont le site est publié par son propre workflow :** `required` accepte une liste vide pour un workflow (une liste vide retombait auparavant sur la valeur par défaut), `site-build.yml` et `pages.yml` n'exigent aucun fichier par défaut, et un dépôt est jugé une seule fois, d'après ce que demandent tous ses workflows, au lieu d'une fois par workflow.
+
+- **Un dépôt dont les Actions sont désactivées n'est plus signalé par la fiche d'hygiène (A6) ni par la liste des workflows désactivés :** GitHub ne répond que `enabled: false`, lu comme un épinglage non exigé ; l'épinglage, les actions autorisées et les workflows n'y sont plus jugés et le correctif suggéré n'est plus proposé pour lui.
+
 ## [2.2.4]
 
 ### Sécurité

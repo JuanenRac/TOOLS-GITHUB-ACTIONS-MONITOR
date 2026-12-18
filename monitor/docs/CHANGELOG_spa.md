@@ -9,6 +9,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Corregido
+
+- **Ya no se avisa de una release sin archivos en un repositorio cuyo sitio publica su propio workflow:** `required` acepta una lista vacía para un workflow (una lista vacía antes caía en el valor por defecto), `site-build.yml` y `pages.yml` no piden archivos por defecto, y un repositorio se juzga una sola vez, según lo que piden todos sus workflows, en vez de una vez por workflow.
+
+- **Un repositorio con las Actions desactivadas ya no lo marca la tarjeta de higiene (A6) ni la lista de workflows desactivados:** GitHub solo responde `enabled: false`, y eso se leía como anclado no exigido; ahora el anclado, las acciones permitidas y los workflows no se juzgan ahí, y ya no se ofrece la corrección sugerida para él.
+
 ## [2.2.4]
 
 ### Seguridad

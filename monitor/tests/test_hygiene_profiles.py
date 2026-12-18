@@ -225,3 +225,25 @@ class SettingsPage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ActionsSwitchedOff(unittest.TestCase):
+    """A repository whose Actions are switched off has no pinning, allowed actions or workflows to judge: GitHub answers only `enabled: false`, which is not a flaw to fix."""
+    OFF = {"enabled": False, "allowed_actions": None, "sha_pinning_required": False, "wf_manual": ["ci.yml"], "wf_disabled": ["old.yml"]}
+
+    def test_nothing_about_actions_is_reported_or_unknown(self):
+        problems, unknown = sl.hygiene_review(info(), self.OFF, REQ)
+        self.assertEqual((problems, unknown), ([], []))
+
+    def test_the_other_checks_still_run(self):
+        problems, _ = sl.hygiene_review(info(label_dependencies=False), self.OFF, REQ)
+        self.assertEqual(codes(problems), ["label"])
+
+    def test_the_same_reading_with_actions_on_is_still_a_finding(self):
+        problems, _ = sl.hygiene_review(info(), {**self.OFF, "enabled": True, "allowed_actions": "all"}, REQ)
+        self.assertEqual(codes(problems), ["allowed", "schedule", "sha"])
+
+    def test_a_switched_off_repository_is_not_read_again_sooner(self):
+        self.assertFalse(sl.perms_flawed(self.OFF))
+        self.assertTrue(sl.perms_flawed({**self.OFF, "enabled": True}))
+        self.assertTrue(sl.perms_flawed({"sha_pinning_required": False}))      # a reading without the field keeps the old rule

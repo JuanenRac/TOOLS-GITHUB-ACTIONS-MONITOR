@@ -9,6 +9,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Behoben
+
+- **Ein Release ohne Dateien wird bei einem Repository, dessen Seite ein eigener Workflow veröffentlicht, nicht mehr gemeldet:** `required` akzeptiert eine leere Liste für einen Workflow (eine leere Liste fiel früher auf den Standardwert zurück), `site-build.yml` und `pages.yml` verlangen standardmäßig keine Dateien, und ein Repository wird einmal beurteilt, nach dem, was alle seine Workflows verlangen, statt einmal je Workflow.
+
+- **Ein Repository mit abgeschalteten Actions wird von der Hygienekarte (A6) und der Liste deaktivierter Workflows nicht mehr beanstandet:** GitHub antwortet dafür nur `enabled: false`, das als nicht verlangtes Pinning gelesen wurde; Pinning, erlaubte Actions und Workflows werden dort nicht mehr beurteilt, und die vorgeschlagene Abhilfe wird dafür nicht mehr angeboten.
+
 ## [2.2.4]
 
 ### Sicherheit
