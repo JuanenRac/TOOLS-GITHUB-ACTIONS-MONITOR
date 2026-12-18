@@ -86,9 +86,12 @@ class SentinelCI(sentinel_base.BaseSentinel):
         for stuck in [x for x in (snap.get("a1") or {}).get("stuck", []) if not x.get("congested")]:
             alert("ci.stuck", "error", stuck.get("repo"), i18n.t("evt.stuck_new", repo=stuck.get("repo"), name=stuck.get("name")),
                   {"name": stuck.get("name"), "seconds": stuck.get("seconds"), "url": stuck.get("url")}, None, f"{stuck.get('repo')}:{stuck.get('name')}")
-        ghosts = {}
+        ghosts, phantoms = {}, {}
         for ghost in (snap.get("a1") or {}).get("ghosts", []):
-            ghosts.setdefault(ghost.get("repo"), []).append(ghost)
+            (phantoms if ghost.get("phantom") else ghosts).setdefault(ghost.get("repo"), []).append(ghost)
+        for repo, items in sorted(phantoms.items(), key=lambda kv: str(kv[0])):      # lost by GitHub and overtaken by a green run: information only
+            alert("ci.ghost_queue", "info", repo, i18n.t("evt.phantom_run", repo=repo, n=len(items)),
+                  {"count": len(items), "oldest": min((g.get("since") or "" for g in items), default=""), "urls": [g.get("url") for g in items[:5]]}, None, f"{repo}:phantom")
         for repo, items in sorted(ghosts.items(), key=lambda kv: str(kv[0])):      # one notice per repository, never an error: GitHub never starts these runs, nobody can fix them with a push
             days = (snap.get("a1") or {}).get("ghost_days")
             alert("ci.ghost_queue", "info", repo, i18n.t("evt.ghost_queue", repo=repo, n=len(items), days=days),
