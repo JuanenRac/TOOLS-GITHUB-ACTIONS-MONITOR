@@ -13,6 +13,8 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **A site repository that also runs ordinary checks is no longer reported for a release without files:** the key `repo:NAME` in `required` of the `release_assets` check states what the releases of that repository carry, whatever its workflows ask for.
+
 - **The check of the boxes of the optional parts opens a box a second time before it says it did not appear,** so a slow runner no longer turns a build red; a box that never appears still fails.
 - **A queued run that GitHub lost is no longer reported as a stuck build:** a run past its limit that has no job at all, while a later run of the same workflow on the same branch finished well, is set apart with an information notice and leaves the queue figures and the stuck concurrency card (switch `ci.stuck.ghost_enabled`). A run with jobs, with no later green run, or whose jobs cannot be read keeps warning.
 

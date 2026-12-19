@@ -11,6 +11,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Un dépôt de site qui exécute aussi des vérifications ordinaires n'est plus signalé pour une release sans fichiers :** la clé `repo:NAME` dans `required` (`release_assets`) indique ce que contiennent les releases de ce dépôt, quoi que demandent ses workflows.
+
 - **Une exécution en attente perdue par GitHub n'est plus signalée comme une construction bloquée :** une exécution au-delà de sa limite sans aucun job, alors qu'une exécution plus récente du même workflow sur la même branche a réussi, est mise à part avec un avis d'information et sort des files d'attente et de la concurrence bloquée (interrupteur `ci.stuck.ghost_enabled`). Une exécution avec des jobs, sans réussite plus récente ou dont les jobs sont illisibles continue d'alerter.
 
 - **Une release sans fichiers n'est plus signalée pour un dépôt dont le site est publié par son propre workflow :** `required` accepte une liste vide pour un workflow (une liste vide retombait auparavant sur la valeur par défaut), `site-build.yml` et `pages.yml` n'exigent aucun fichier par défaut, et un dépôt est jugé une seule fois, d'après ce que demandent tous ses workflows, au lieu d'une fois par workflow.
