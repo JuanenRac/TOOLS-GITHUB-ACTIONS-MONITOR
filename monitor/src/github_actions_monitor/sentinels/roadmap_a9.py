@@ -92,10 +92,11 @@ def last_runs(gh, now):
     """For each board: age in days and conclusion of the last COMPLETED run of the seeding workflow whose job is named after the board.
     Returns (per_board, last_any, error). A run with no job named after a board counts for all (the manual workflow seeds one board per run)."""
     try:
-        data = gh("api", f"repos/{profile_repo()}/{profile_repo()}/actions/workflows/{WORKFLOW}/runs?per_page=12&status=completed")
+        # no `status=` filter: the filtered listing of a workflow can answer 200 with no runs at all (seen with a workflow switched off and an app token), which reads as "never ran"
+        data = gh("api", f"repos/{profile_repo()}/{profile_repo()}/actions/workflows/{WORKFLOW}/runs?per_page=20")
     except Exception as error:   # noqa: BLE001 - a missing workflow or no access must not break the tab
         return {}, None, str(error)[:200]
-    runs = (data or {}).get("workflow_runs", [])
+    runs = [r for r in (data or {}).get("workflow_runs") or [] if r.get("status", "completed") == "completed"][:12]
     per_board, last_any = {}, None
     for run in runs:
         when = parse_time(run.get("created_at"))

@@ -107,7 +107,7 @@ class Github(_testenv.Spanish, unittest.TestCase):
     def test_last_runs_maps_jobs_to_boards(self):
         def gh(*args):
             path = args[1]
-            if path.endswith("status=completed"):
+            if "/workflows/" in path:
                 return {"workflow_runs": [{"id": 7, "created_at": "2026-11-04T12:00:00Z", "conclusion": "success", "event": "schedule", "html_url": "u"}]}
             return {"jobs": [{"name": "Seed urtc", "conclusion": "success"}, {"name": "Seed armor", "conclusion": "failure"}]}
 

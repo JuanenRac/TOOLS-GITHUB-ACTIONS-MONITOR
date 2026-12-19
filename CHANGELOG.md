@@ -19,6 +19,14 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 - **A repository with Actions switched off is no longer flagged by the hygiene card (A6) or by the list of disabled workflows:** GitHub answers only `enabled: false` for it, which was read as pinning not required; now pinning, allowed actions and workflows are not judged there, and the suggested fix is no longer offered for it.
 
+- **The actions card (A10) no longer judges the working tree of a local clone:** workflow files, `dependabot.yml`, the Renovate file and the stacks are read from the default branch of the remote, like the workflow linter, so a clone that is behind or on another branch does not report a schedule, an unpinned action or a permission that `main` no longer has.
+
+- **A required check is no longer called missing when only pull requests are expected to carry it:** a workflow filtered by paths on push (or not run by push) that runs on every pull request left a warning on every repository whose last commit did not touch those paths.
+
+- **The artifact cost shows the whole list:** only the first hundred artifacts of a repository were read, so the count and the size were too small; up to a thousand are read now, and beyond that both figures carry a `+`.
+
+- **A roadmap board is no longer reported as never reconciled when the seeding workflow has runs:** the listing filtered by status can answer with no runs at all, so the runs are listed without that filter and the unfinished ones are skipped here.
+
 ### Added
 
 - **Regression tests for four cases that named none:** a source of external CI that drips its answer is cut by the time of the whole answer, a source not read well for a long time is shown as stale, the history of 2.2.0 does not announce as coming later what that version carries, and the transient failures of the network are told apart from the real ones.
