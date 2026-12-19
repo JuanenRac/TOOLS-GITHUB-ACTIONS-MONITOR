@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7013_passing-brightgreen.svg" alt="7013 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7014_passing-brightgreen.svg" alt="7014 tests (exact)">
 </p>
 
 > Vigia os workflows de todos os seus repositórios e diz-lhe, numa página local, o que está a vermelho, o que está encravado e o que o espera.
@@ -142,7 +142,7 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 | | |
 |---|---|
 | **Maturidade** | functional |
-| **Testes** | 7013 testes, exato, contado pelo executor de testes (`python -m unittest discover -s monitor/tests`) |
+| **Testes** | 7014 testes, exato, contado pelo executor de testes (`python -m unittest discover -s monitor/tests`) |
 | **Definições** | 1339 definições, todas com ajuda |
 | **Idiomas** | 8 (inglês, espanhol, alemão, francês, italiano, japonês, chinês e português) |
 | **Testado no CI em** | ubuntu, windows, Python 3.11, 3.13 |
