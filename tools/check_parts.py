@@ -230,7 +230,7 @@ LIB = r"""
       document.querySelectorAll(".dlg:not([hidden])").forEach(d=>{const no=d.querySelector("#ask-no,#updn-later,.ib");if(no)no.click()});
       await wait(150);
       if(checks[step]){await checks[step](out);return out}
-      const region=await steps[step]();
+      const region=await steps[step]()||await steps[step]();      // a busy runner can miss the first look: the box is opened once more
       if(!region){out.missing=true;return out}
       region.scrollIntoView({block:"start"});await wait(350);
       Object.assign(out,measure(region,phone));
