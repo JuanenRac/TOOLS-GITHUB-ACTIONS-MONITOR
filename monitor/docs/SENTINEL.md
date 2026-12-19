@@ -74,7 +74,7 @@ All of them are read-only suggestions for a person; the monitor never closes an 
 | `artifacts` | Artifact cost | on · max_mb=500, retention_days=30 |
 | `required_checks` | Required checks that are red or missing | on |
 | `commit_state` | State of the last commit: every check and status, from every app | off · include_other_apps, include_statuses, include_pr_heads (`sentinel.surface.checks.commit_state.include_pr_heads`), pr_heads_max |
-| `release_assets` | Incomplete published releases | on · recent_days=30, required, require_sha256, require_signature, allow_empty (a release without files is fine) An empty list in `required` for a workflow (the default for `site-build.yml` and `pages.yml`) asks for no files; a repository gets one verdict, from what all its workflows ask for. |
+| `release_assets` | Incomplete published releases | on · recent_days=30, required, require_sha256, require_signature, allow_empty (a release without files is fine) An empty list in `required` for a workflow (the default for `site-build.yml` and `pages.yml`) asks for no files; a repository gets one verdict, from what all its workflows ask for. A key `repo:NAME` in `required` states what the releases of that one repository carry, whatever its workflows ask (an empty list: no files). |
 | `tag_vs_version` | Tag against the version of the manifest | on · prefixes (`sentinel.surface.checks.tag_vs_version.prefixes`), prerelease_ok |
 | `tag_vs_version` | Release tag vs manifest/CHANGELOG version | on |
 | `packages` | GitHub Packages | on |

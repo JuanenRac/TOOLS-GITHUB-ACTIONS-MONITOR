@@ -74,7 +74,7 @@ Todas são sugestões só de leitura para uma pessoa; o monitor nunca fecha um p
 | `artifacts` | Custo dos artifacts | on · max_mb=500, retention_days=30 |
 | `required_checks` | Checks obrigatórios vermelhos ou em falta | on |
 | `commit_state` | Estado do último commit: todas as verificações e estados, de todas as apps | off · include_other_apps, include_statuses, include_pr_heads (`sentinel.surface.checks.commit_state.include_pr_heads`), pr_heads_max |
-| `release_assets` | Releases publicadas incompletas | on · recent_days=30, required, require_sha256, require_signature, allow_empty (uma release sem ficheiros é aceite) Uma lista vazia em `required` para um workflow (valor por defeito de `site-build.yml` e `pages.yml`) não pede ficheiros; cada repositório recebe um só veredicto, segundo o que todos os seus workflows pedem. |
+| `release_assets` | Releases publicadas incompletas | on · recent_days=30, required, require_sha256, require_signature, allow_empty (uma release sem ficheiros é aceite) Uma lista vazia em `required` para um workflow (valor por defeito de `site-build.yml` e `pages.yml`) não pede ficheiros; cada repositório recebe um só veredicto, segundo o que todos os seus workflows pedem. Uma chave `repo:NAME` em `required` indica o que as releases desse único repositório contêm, independentemente do que pedem os seus workflows (lista vazia: sem ficheiros). |
 | `tag_vs_version` | Etiqueta face à versão do manifesto | on · prefixes (`sentinel.surface.checks.tag_vs_version.prefixes`), prerelease_ok |
 | `tag_vs_version` | Etiqueta de release vs versão do manifesto/CHANGELOG | on |
 | `packages` | GitHub Packages | on |

@@ -11,6 +11,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **Un repositorio de sitio que además ejecuta comprobaciones normales ya no se avisa por una release sin archivos:** la clave `repo:NAME` en `required` (`release_assets`) indica lo que llevan las releases de ese repositorio, pidan lo que pidan sus workflows.
+
 - **Una ejecución en cola que GitHub ha perdido ya no se avisa como compilación atascada:** una ejecución que supera su límite sin ningún trabajo, cuando otra posterior del mismo workflow en la misma rama terminó bien, se aparta con un aviso informativo y sale de las cifras de cola y de la concurrencia atascada (interruptor `ci.stuck.ghost_enabled`). Una ejecución con trabajos, sin otra posterior en verde o cuyos trabajos no se pueden leer sigue avisando.
 
 - **Ya no se avisa de una release sin archivos en un repositorio cuyo sitio publica su propio workflow:** `required` acepta una lista vacía para un workflow (una lista vacía antes caía en el valor por defecto), `site-build.yml` y `pages.yml` no piden archivos por defecto, y un repositorio se juzga una sola vez, según lo que piden todos sus workflows, en vez de una vez por workflow.

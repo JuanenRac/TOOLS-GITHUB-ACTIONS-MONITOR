@@ -85,6 +85,17 @@ class SitesAndRepositories(_testenv.Spanish, unittest.TestCase):
         rows, _ = self.build(["firmware-build.yml", "apk-build.yml"], {"sha256": True, "sig": False})
         self.assertEqual(rows, [["R", "v1.0.0", "sig"]])
 
+    def test_one_repository_may_say_what_its_releases_carry(self):
+        only = surface.settings({"sentinel": {"surface": {"checks": {"release_assets": {"required": {"default": ["sha256", "sig"], "repo:R": []}}}}}})
+        inp = {"cfg": only, "repos": ["R"], "eco": {}, "alerts": {}, "perms": {}, "runs": {"R": []}, "branches": {}, "scans": {}, "raw": {},
+               "globals": {}, "red": [], "issues": [], "prs": [], "queue": [],
+               "repo_info": {"R": {"release": {"tagName": "v1.0.0", "publishedAt": "2026-12-09T00:00:00Z", "asset_flags": None}}},
+               "states": [{"repo": "R", "workflow": w, "published": False, "trusted": False} for w in ("ci.yml", "pages.yml")]}
+        from datetime import datetime, timezone
+        inp["now"] = datetime(2026, 12, 10, tzinfo=timezone.utc)
+        rows = {s["key"]: s["rows"] for s in surface.build(inp)["sections"]}["release_assets"]
+        self.assertEqual(rows, [])
+
 
 class Tags(unittest.TestCase):
     def test_prefixes(self):

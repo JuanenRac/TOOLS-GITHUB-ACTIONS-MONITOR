@@ -74,7 +74,7 @@
 | `artifacts` | アーティファクトのコスト | on · max_mb=500, retention_days=30 |
 | `required_checks` | 赤または欠落している必須チェック | on |
 | `commit_state` | 最新コミットの状態:すべてのアプリのすべてのチェックとステータス | off · include_other_apps, include_statuses, include_pr_heads (`sentinel.surface.checks.commit_state.include_pr_heads`), pr_heads_max |
-| `release_assets` | 不完全な公開済みリリース | on · recent_days=30, required, require_sha256, require_signature, allow_empty（ファイルのないリリースを許可） ワークフローの `required` が空リスト（`site-build.yml` と `pages.yml` の既定）ならファイルを求めません。リポジトリごとの判定は 1 つで、そのすべてのワークフローが求めるものから決まります。 |
+| `release_assets` | 不完全な公開済みリリース | on · recent_days=30, required, require_sha256, require_signature, allow_empty（ファイルのないリリースを許可） ワークフローの `required` が空リスト（`site-build.yml` と `pages.yml` の既定）ならファイルを求めません。リポジトリごとの判定は 1 つで、そのすべてのワークフローが求めるものから決まります。`required` の `repo:NAME` キーは、ワークフローの要求にかかわらず、そのリポジトリのリリースに含まれるファイルを指定します（空のリストはファイルなし）。 |
 | `tag_vs_version` | タグとマニフェストのバージョン | on · prefixes (`sentinel.surface.checks.tag_vs_version.prefixes`), prerelease_ok |
 | `tag_vs_version` | リリースタグとマニフェスト/CHANGELOG のバージョンの比較 | on |
 | `packages` | GitHub Packages | on |

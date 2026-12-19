@@ -818,7 +818,9 @@ def build(inp):
     for st in inp.get("states") or []:
         wanted.setdefault(st["repo"], [])
         wanted[st["repo"]] += [n for n in asset_template(st["workflow"], cfg) if n not in wanted[st["repo"]]]
+    by_repo = cfg["checks"]["release_assets"]["required"]
     for repo, required in wanted.items():
+        required = list(by_repo.get("repo:" + repo.split("/")[-1], required))      # one repository may say what its releases carry, whatever its workflows ask
         rel = (info.get(repo) or {}).get("release")
         if not rel or (age_days(rel.get("publishedAt"), now) or 0) > recent:
             continue

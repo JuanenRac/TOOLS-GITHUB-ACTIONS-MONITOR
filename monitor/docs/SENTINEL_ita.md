@@ -74,7 +74,7 @@ Sono tutti suggerimenti di sola lettura per una persona; il monitor non chiude m
 | `artifacts` | Costo degli artifact | on · max_mb=500, retention_days=30 |
 | `required_checks` | Check obbligatori rossi o assenti | on |
 | `commit_state` | Stato dell'ultimo commit: tutti i controlli e gli stati, di tutte le app | off · include_other_apps, include_statuses, include_pr_heads (`sentinel.surface.checks.commit_state.include_pr_heads`), pr_heads_max |
-| `release_assets` | Release pubblicate incomplete | on · recent_days=30, required, require_sha256, require_signature, allow_empty (una release senza file va bene) Un elenco vuoto in `required` per un workflow (predefinito per `site-build.yml` e `pages.yml`) non chiede file; un repository riceve un solo verdetto, da ciò che chiedono tutti i suoi workflow. |
+| `release_assets` | Release pubblicate incomplete | on · recent_days=30, required, require_sha256, require_signature, allow_empty (una release senza file va bene) Un elenco vuoto in `required` per un workflow (predefinito per `site-build.yml` e `pages.yml`) non chiede file; un repository riceve un solo verdetto, da ciò che chiedono tutti i suoi workflow. Una chiave `repo:NAME` in `required` indica cosa contengono le release di quel solo repository, qualunque cosa chiedano i suoi workflow (elenco vuoto: nessun file). |
 | `tag_vs_version` | Tag rispetto alla versione del manifesto | on · prefixes (`sentinel.surface.checks.tag_vs_version.prefixes`), prerelease_ok |
 | `tag_vs_version` | Tag di release vs versione del manifest/CHANGELOG | on |
 | `packages` | GitHub Packages | on |

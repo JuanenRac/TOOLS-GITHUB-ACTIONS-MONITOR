@@ -11,6 +11,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **Um repositório de site que também corre verificações normais deixa de ser assinalado por uma release sem ficheiros:** a chave `repo:NAME` em `required` (`release_assets`) indica o que as releases desse repositório contêm, independentemente do que pedem os seus workflows.
+
 - **Uma execução em fila perdida pelo GitHub já não é comunicada como compilação presa:** uma execução para além do limite sem qualquer tarefa, quando uma posterior do mesmo workflow no mesmo ramo terminou bem, é posta de parte com um aviso informativo e sai das contagens da fila e da concorrência presa (interruptor `ci.stuck.ghost_enabled`). Uma execução com tarefas, sem uma posterior verde ou cujas tarefas não se conseguem ler continua a avisar.
 
 - **Uma release sem ficheiros deixa de ser assinalada num repositório cujo site é publicado pelo seu próprio workflow:** `required` aceita uma lista vazia para um workflow (uma lista vazia caía antes no valor por defeito), `site-build.yml` e `pages.yml` não pedem ficheiros por defeito, e um repositório é avaliado uma só vez, conforme o que todos os seus workflows pedem, em vez de uma vez por workflow.
