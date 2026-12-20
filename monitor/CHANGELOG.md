@@ -11,6 +11,10 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Changed
+
+- The README now starts with the name and e-mail of the author.
+
 ### Fixed
 
 - **A site repository that also runs ordinary checks is no longer reported for a release without files:** the key `repo:NAME` in `required` of the `release_assets` check states what the releases of that repository carry, whatever its workflows ask for.
