@@ -88,9 +88,9 @@ class TheBrief(unittest.TestCase):
 
 class Hygiene(unittest.TestCase):
     def test_exclusions_by_name_visibility_and_check(self):
-        hyg = sentinel_local.hygiene_settings({"sentinel": {"hygiene": {"exclude": ["*-CORPUS-CI", "private=label+file", "bad entry", "x=nothing"]}}})
-        self.assertEqual(hyg["exclude"], ["*-CORPUS-CI", "private=label+file"])
-        self.assertEqual(sentinel_local.excluded_checks(hyg, "PRIVATE-CORPUS-CI", None), set(sentinel_local.HYGIENE_CODES))
+        hyg = sentinel_local.hygiene_settings({"sentinel": {"hygiene": {"exclude": ["*-ONLY-CI", "private=label+file", "bad entry", "x=nothing"]}}})
+        self.assertEqual(hyg["exclude"], ["*-ONLY-CI", "private=label+file"])
+        self.assertEqual(sentinel_local.excluded_checks(hyg, "DEMO-ONLY-CI", None), set(sentinel_local.HYGIENE_CODES))
         self.assertEqual(sentinel_local.excluded_checks(hyg, "tool", True), {"label", "file"})
         self.assertEqual(sentinel_local.excluded_checks(hyg, "tool", False), set())
         self.assertEqual(sentinel_local.excluded_checks(hyg, "tool", None), set())
