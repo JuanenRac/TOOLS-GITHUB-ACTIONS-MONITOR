@@ -1,0 +1,30 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.2.5",
+ "previous": "2.2.4",
+ "digest": "3af96f9bf31130386ba898f7dffb696472b06c9039d8e1887f8ecf46e6f096f3",
+ "data_schema": 2,
+ "settings": {
+  "added": [
+   {
+    "key": "ai_alerts.brief_only_prefixes",
+    "kind": "names",
+    "bounds": {
+     "re": "^[A-Za-z0-9._-]{1,100}\\Z"
+    }
+   },
+   {
+    "key": "sentinel.hygiene.exclude",
+    "kind": "names",
+    "bounds": {
+     "re": "^[A-Za-z0-9._*?-]{1,100}(?:=(?:ruleset|label|file|sha|allowed|schedule)(?:\\+(?:ruleset|label|file|sha|allowed|schedule))*)?\\Z"
+    }
+   }
+  ],
+  "removed": [],
+  "changed": []
+ },
+ "manual": {}
+}

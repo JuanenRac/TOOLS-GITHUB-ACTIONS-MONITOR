@@ -517,7 +517,9 @@ def hygiene_settings(config):
     if isinstance(skip, list):
         out["skip"] = [c for c in skip if c in HYGIENE_CODES]
     exclude = block.get("exclude")
-    out["exclude"] = [e for e in exclude if isinstance(e, str) and EXCLUDE_RE.match(e)][:200] if isinstance(exclude, list) else []
+    kept = [e for e in exclude if isinstance(e, str) and EXCLUDE_RE.match(e)][:200] if isinstance(exclude, list) else []
+    if kept:
+        out["exclude"] = kept      # absent when nothing is left out
     if isinstance(block.get("community_fallback"), bool):
         out["community_fallback"] = block["community_fallback"]
     return out

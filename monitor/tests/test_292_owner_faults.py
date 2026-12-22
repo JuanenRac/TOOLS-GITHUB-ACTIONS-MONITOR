@@ -96,7 +96,7 @@ class Hygiene(unittest.TestCase):
         self.assertEqual(sentinel_local.excluded_checks(hyg, "tool", None), set())
 
     def test_nothing_is_left_out_by_default(self):
-        self.assertEqual(sentinel_local.hygiene_settings({})["exclude"], [])
+        self.assertNotIn("exclude", sentinel_local.hygiene_settings({}))
 
 
 class CutConnection(unittest.TestCase):
