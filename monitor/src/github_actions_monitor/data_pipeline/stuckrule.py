@@ -16,7 +16,7 @@ By default one limit (`stuck_minutes`) decides, as always. Three settings of the
     on the same branch has already finished well, so GitHub lost it (and may refuse to cancel or delete it). A run with a job, or with no later green run, stays stuck.
 
 Every run that waits also says WHY: `queue` (it waits for a runner), `awaiting_approval` (it waits for a person), `runner_down` (it waits and every self-hosted runner with its label is offline),
-`ghost` (it has waited for days), `phantom` (GitHub lost it: see above), `no_runner` (it waits for a label that no runner of the account carries and no GitHub-hosted runner has: nothing can ever pick it up; only with `no_runner_check` on and the list of runners read) or `build` (it is running). Pure functions: no network; the clock is given by the caller.
+`ghost` (it has waited for days), `phantom` (GitHub lost it: see above), `set_aside` (a person set this queued run aside because GitHub can neither cancel nor delete it), `no_runner` (it waits for a label that no runner of the account carries and no GitHub-hosted runner has: nothing can ever pick it up; only with `no_runner_check` on and the list of runners read) or `build` (it is running). Pure functions: no network; the clock is given by the caller.
 """
 import fnmatch
 import math
@@ -26,8 +26,8 @@ from datetime import datetime
 DEFAULTS = {"learned": False, "percentile": 95, "margin": 2.0, "min_samples": 3, "min_minutes": 30, "max_minutes": 720, "queue_minutes": 0,
             "workflow_minutes": [], "runner_minutes": [], "awaiting_stuck": True, "ghost_enabled": True, "ghost_days": 7, "no_runner_check": False,
             "congestion_repos": 5, "congestion_max_minutes": 120, "side_run_issues": True, "side_run_window_minutes": 120}
-REASONS = ("queue", "awaiting_approval", "runner_down", "no_runner", "ghost", "phantom", "build")
-APART = ("ghost", "phantom")      # counted and listed apart: never queued, never stuck
+REASONS = ("queue", "awaiting_approval", "runner_down", "no_runner", "ghost", "phantom", "set_aside", "build")
+APART = ("ghost", "phantom", "set_aside")      # counted and listed apart: never queued, never stuck
 GENERIC_LABELS = ("self-hosted", "linux", "windows", "macos", "x64", "x86", "arm", "arm64")      # the labels every runner of a system carries: they never say which runner is wanted
 HOSTED_PATTERNS = ("ubuntu-*", "windows-*", "macos-*")      # the labels of the runners GitHub itself hosts (ubuntu-latest, ubuntu-24.04, windows-2022, macos-14-xlarge...)
 QUEUE_STATES = ("queued", "pending", "requested")

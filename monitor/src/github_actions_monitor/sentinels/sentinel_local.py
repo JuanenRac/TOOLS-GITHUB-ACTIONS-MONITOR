@@ -51,8 +51,6 @@ from github_actions_monitor.data_pipeline import workflow_scope
 from github_actions_monitor.sentinels import roadmap_a9
 from github_actions_monitor.sentinels import sentinel_ai
 from github_actions_monitor.sentinels import sentinel_base
-import sys as _sys
-from pathlib import Path as _Path
 from github_actions_monitor.app import workspace
 from github_actions_monitor.data_pipeline import ci_red
 from github_actions_monitor.sentinels import signstate
@@ -60,7 +58,6 @@ from github_actions_monitor.security import sigverify
 from github_actions_monitor.app import surface
 from github_actions_monitor.app import toolconfig
 from github_actions_monitor.tool_version import TOOL_VERSION
-from github_actions_monitor.security import private_io
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths
@@ -92,7 +89,7 @@ DEFAULTS = {
     # branch is protected when GitHub reports an effective rule or a branch protection for it (public endpoints, no admin needed), whatever the ruleset is called; "off" = not checked.
     # skip = checks to leave out (ruleset, label, file, sha, allowed, schedule). community_fallback: a file missing in the repository still counts when the community profile
     # of GitHub or the organisation's `.github` repository provides it. What the token cannot know is shown as "not evaluable", never as green and never as a warning.
-    "hygiene": {"ruleset_mode": "effective", "ruleset_names": ["protect-main"], "skip": [], "community_fallback": False},
+    "hygiene": {"ruleset_mode": "effective", "ruleset_names": ["protect-main"], "skip": [], "exclude": [], "community_fallback": False},
     "skip_candidate_prefixes": [], "min_rate_remaining": 800,
     # dependency_bots: the accounts whose pull requests are the dependency updates of A4 (a login with `app/` before it or `[bot]` after it counts too).
     "dependency_bots": list(DEPENDENCY_BOTS),
@@ -498,6 +495,8 @@ def pending_sign(green, now, hours):
 
 
 HYGIENE_CODES = ("ruleset", "label", "file", "sha", "allowed", "schedule")
+_CHECK = "(?:" + "|".join(HYGIENE_CODES) + ")"
+EXCLUDE_RE = re.compile(r"^[A-Za-z0-9._*?-]{1,100}(?:=" + _CHECK + r"(?:\+" + _CHECK + r")*)?\Z")      # one entry of sentinel.hygiene.exclude
 HYGIENE_DEFAULTS = {"ruleset_mode": "effective", "ruleset_names": ["protect-main"], "skip": [], "community_fallback": False}
 # the kinds of rule that make a branch "protected": a rule that only names who may push (or nothing) does not
 PROTECTIVE_RULES = ("pull_request", "required_status_checks", "non_fast_forward", "deletion", "required_linear_history", "required_signatures", "update", "merge_queue", "required_deployments")
@@ -517,8 +516,24 @@ def hygiene_settings(config):
     skip = block.get("skip")
     if isinstance(skip, list):
         out["skip"] = [c for c in skip if c in HYGIENE_CODES]
+    exclude = block.get("exclude")
+    kept = [e for e in exclude if isinstance(e, str) and EXCLUDE_RE.match(e)][:200] if isinstance(exclude, list) else []
+    if kept:
+        out["exclude"] = kept      # absent when nothing is left out
     if isinstance(block.get("community_fallback"), bool):
         out["community_fallback"] = block["community_fallback"]
+    return out
+
+
+def excluded_checks(hyg, repo, private):
+    """The checks that `sentinel.hygiene.exclude` leaves out for one repository. An entry is `WHO` (every check) or `WHO=check+check`; WHO is a name pattern (`*-CI`), or the word `private` or `public`
+    (the visibility; a repository whose visibility is not known matches neither)."""
+    out = set()
+    for entry in (hyg or {}).get("exclude") or []:
+        who, _, checks = entry.partition("=")
+        word = who.lower()
+        if (private is True if word == "private" else private is False if word == "public" else fnmatch.fnmatchcase(str(repo or "").lower(), word)):
+            out.update(checks.split("+") if checks else HYGIENE_CODES)
     return out
 
 
@@ -1063,10 +1078,13 @@ def compute_snapshot(inp):
             continue
         if not p:
             pending += 1
-        probs, unk = hygiene_review(info[repo], p, cfg["required_files"], cfg.get("hygiene"), inp.get("org_files"))
+        hyg = dict(cfg.get("hygiene") or HYGIENE_DEFAULTS)
+        left = excluded_checks(hyg, repo, ((data.get("repo_meta") or {}).get(repo) or {}).get("private"))
+        hyg["skip"] = sorted(set(hyg.get("skip") or []) | left)
+        probs, unk = hygiene_review(info[repo], p, cfg["required_files"], hyg, inp.get("org_files"))
         countdown = schedule_countdown(info[repo], ((data.get("repo_meta") or {}).get(repo) or {}).get("private"), (inp.get("scans") or {}).get(repo), runs_by_repo.get(repo),
                                        cfg.get("schedule_countdown_after_days", DEFAULTS["schedule_countdown_after_days"]), now)
-        if countdown and "schedule" in set((cfg.get("hygiene") or {}).get("skip") or []):
+        if countdown and "schedule" in set(hyg["skip"]):
             countdown = None      # the check of the scheduled workflows is left out: its countdown too
         if countdown and any(code == "schedule" for code, _text in probs) and countdown["days_left"] == 0:
             countdown = None      # already switched off and already said

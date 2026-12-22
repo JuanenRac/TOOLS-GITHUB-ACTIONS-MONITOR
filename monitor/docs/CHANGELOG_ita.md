@@ -11,6 +11,12 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Un'esecuzione in coda che GitHub non può annullare né eliminare si può accantonare:** un'esecuzione bloccata in coda e senza job offre **Accantona** sul suo avviso, senza scrivere nulla su GitHub, con **Ripristina** sotto le cifre.
+
+- **Il riepilogo degli avvisi non mescola più altre segnalazioni con i rossi reali:** le voci passeggere, da osservare e riconosciute seguono una riga propria, e l'hook per gli strumenti di IA passa solo quelle reali.
+
+- **Un'interruzione della connessione non è più contata come guasto del monitor:** `degraded` in `/api/health` esclude errori di risoluzione dei nomi, connessioni chiuse e tempi scaduti (sono in `degraded_passing`), e `degraded_origins` dice da dove vengono gli altri.
+
 - **Un repository di sito che esegue anche controlli ordinari non viene più segnalato per una release senza file:** la chiave `repo:NAME` in `required` (`release_assets`) indica cosa contengono le release di quel repository, qualunque cosa chiedano i suoi workflow.
 
 - **Un'esecuzione in coda persa da GitHub non è più segnalata come build bloccata:** un'esecuzione oltre il limite senza alcun job, mentre una successiva dello stesso workflow sullo stesso ramo è riuscita, viene messa a parte con un avviso informativo ed esce dai conteggi della coda e della concorrenza bloccata (interruttore `ci.stuck.ghost_enabled`). Un'esecuzione con job, senza un successivo esito verde o con job illeggibili continua ad avvisare.
@@ -28,6 +34,10 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Una bacheca della roadmap non è più segnalata come mai riconciliata quando il workflow di semina ha esecuzioni:** l'elenco filtrato per stato può rispondere senza alcuna esecuzione, perciò viene chiesto senza quel filtro e le esecuzioni non concluse si scartano qui.
 
 ### Aggiunto
+
+- `sentinel.hygiene.exclude` esclude dalla scheda di igiene dei repository, o alcuni controlli di alcuni repository.
+
+- `ai_alerts.brief_only_prefixes` e il parametro `repos` di `/api/ai/brief` e `/api/ai/alerts` filtrano per prefissi dei nomi dei repository.
 
 - **Test di regressione per quattro casi che non ne avevano:** una fonte di CI esterna che manda la risposta a gocce viene interrotta in base al tempo dell'intera risposta, una fonte non letta bene da tempo è mostrata come obsoleta, la cronologia della 2.2.0 non annuncia per dopo ciò che quella versione già porta, e i guasti passeggeri della rete sono distinti da quelli reali.
 

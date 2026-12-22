@@ -88,6 +88,8 @@ class SentinelCI(sentinel_base.BaseSentinel):
                   {"name": stuck.get("name"), "seconds": stuck.get("seconds"), "url": stuck.get("url")}, None, f"{stuck.get('repo')}:{stuck.get('name')}")
         ghosts, phantoms = {}, {}
         for ghost in (snap.get("a1") or {}).get("ghosts", []):
+            if ghost.get("set_aside"):      # a person already looked at it
+                continue
             (phantoms if ghost.get("phantom") else ghosts).setdefault(ghost.get("repo"), []).append(ghost)
         for repo, items in sorted(phantoms.items(), key=lambda kv: str(kv[0])):      # lost by GitHub and overtaken by a green run: information only
             alert("ci.ghost_queue", "info", repo, i18n.t("evt.phantom_run", repo=repo, n=len(items)),

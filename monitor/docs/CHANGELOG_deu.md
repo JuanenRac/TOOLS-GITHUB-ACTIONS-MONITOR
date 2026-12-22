@@ -11,6 +11,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Ein wartender Lauf, den GitHub weder abbrechen noch löschen kann, lässt sich beiseitelegen:** Ein hängender wartender Lauf ohne Job bietet an seiner Meldung **Beiseitelegen**, ohne etwas auf GitHub zu schreiben, mit **Zurückholen** unter den Zahlen.
+
+- **Die Zusammenfassung mischt andere Hinweise nicht mehr unter die echten roten:** vorübergehende, beobachtete und bestätigte Einträge stehen hinter einer eigenen Zeile, und der Hook für KI-Werkzeuge gibt nur die echten weiter.
+
+- **Eine unterbrochene Verbindung zählt nicht mehr als Fehler des Monitors:** `degraded` in `/api/health` lässt Namensauflösungsfehler, geschlossene Verbindungen und Zeitüberschreitungen aus (sie stehen in `degraded_passing`), und `degraded_origins` sagt, woher der Rest kommt.
+
 - **Ein Website-Repository, das auch gewöhnliche Prüfungen ausführt, wird nicht mehr wegen eines Releases ohne Dateien gemeldet:** der Schlüssel `repo:NAME` in `required` (`release_assets`) legt fest, was die Releases dieses Repositorys enthalten, unabhängig von seinen Workflows.
 
 - **Ein von GitHub verlorener wartender Lauf wird nicht mehr als hängender Build gemeldet:** ein Lauf über seinem Limit ganz ohne Jobs, dessen Workflow auf demselben Branch schon später grün durchlief, wird mit einem Hinweis abgesondert und zählt weder bei den Wartenden noch bei der blockierten Nebenläufigkeit (Schalter `ci.stuck.ghost_enabled`). Ein Lauf mit Jobs, ohne späteren grünen Lauf oder mit nicht lesbaren Jobs warnt weiter.
@@ -28,6 +34,10 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Ein Roadmap-Board wird nicht mehr als nie abgeglichen gemeldet, wenn der Seeding-Workflow Läufe hat:** Die nach Status gefilterte Liste kann ganz ohne Läufe antworten, daher wird sie ohne diesen Filter abgerufen und die unfertigen Läufe werden hier übersprungen.
 
 ### Hinzugefügt
+
+- `sentinel.hygiene.exclude` nimmt Repositories oder einzelne Prüfungen einiger Repositories von der Hygiene-Karte aus.
+
+- `ai_alerts.brief_only_prefixes` und der Parameter `repos` von `/api/ai/brief` und `/api/ai/alerts` filtern nach Präfixen der Repository-Namen.
 
 - **Regressionstests für vier Fälle, die keinen hatten:** eine externe CI-Quelle, die ihre Antwort tröpfeln lässt, wird nach der Zeit der ganzen Antwort abgebrochen, eine lange nicht mehr gut gelesene Quelle gilt als veraltet, die Historie von 2.2.0 kündigt nicht als später an, was diese Version schon enthält, und vorübergehende Netzfehler werden von echten unterschieden.
 

@@ -95,6 +95,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.timeout_seconds` | `-` | ai | Time limit |
 | `ai.untrusted_text_max` | `-` | ai | Size of outside text |
 | `ai_alerts.brief_max_bytes` | `2048` | ai | Size of the brief |
+| `ai_alerts.brief_only_prefixes` | `-` | ai | Repositories of the brief |
 | `ai_alerts.brief_skip_prefixes` | `-` | ai | Repositories left out of the brief |
 | `ai_alerts.briefs.access_log` | `false` | ai | Record of the briefs read |
 | `ai_alerts.cascade.enabled` | `true` | ai | Group alerts that fall together |
@@ -1053,6 +1054,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sentinel.enabled` | `true` | sentinel | Sentinel on |
 | `sentinel.hot_hours` | `-` | sentinel | Hot period |
 | `sentinel.hygiene.community_fallback` | `-` | sentinel | Count the community profile and the .github repository |
+| `sentinel.hygiene.exclude` | `-` | sentinel | Repositories or checks left out |
 | `sentinel.hygiene.ruleset_mode` | `-` | sentinel | Branch protection check |
 | `sentinel.hygiene.ruleset_names` | `-` | sentinel | Ruleset names |
 | `sentinel.hygiene.skip` | `-` | sentinel | Hygiene checks to leave out |

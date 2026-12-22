@@ -127,17 +127,20 @@ LINK_RE = re.compile(r"(https://(?:api\.)?github\.com/[A-Za-z0-9._/-]{1,200})\s*
 def closed_lines(lines):
     """What of the brief the hook may hand to an AI: the repository, the workflow, the conclusion and the link of each alert, and nothing a log said. The cause of an alert and the last line of a
     failing step can be text that a third party wrote (a dependency, a service, a test): they stay in the brief for the person and are read with the tools of the monitor, never copied here."""
-    out = []
+    out, counted = [], False
     for line in lines:
         item = ITEM_RE.match(line)
         if item:
+            counted = item.group("kind").endswith("/real") and "(acknowledged)" not in item.group("result")      # the head of the hook counts real reds: only those follow it
+            if not counted:
+                continue
             link = LINK_RE.search(line)
             repo, _sep, workflow = item.group("name").partition(" / ")
             if not REPO_RE.fullmatch(repo):
                 continue      # a name that is not a repository name is not copied
             workflow = WORKFLOW_KEEP.sub("", workflow)[:WORKFLOW_MAX].strip()      # the name of a workflow is text that anybody with write access wrote: short, plain, no links, no quotes
             out.append(f"- [{item.group('kind')}] {repo} / {workflow}: {item.group('result')}" + (" " + link.group(1) if link else ""))
-        elif line.startswith(ALSO_PREFIX):      # the followers of a cascade: rebuilt field by field like an alert of its own (their names are third-party text too)
+        elif line.startswith(ALSO_PREFIX) and counted:      # the followers of a cascade: rebuilt field by field like an alert of its own (their names are third-party text too)
             kept = []
             for part in line[len(ALSO_PREFIX):].split(", ")[:ALSO_MAX]:
                 repo, sep, workflow = part.strip().partition(" / ")

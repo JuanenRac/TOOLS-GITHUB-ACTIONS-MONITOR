@@ -40,7 +40,6 @@ from github_actions_monitor.ui import ordering
 from github_actions_monitor.util import ports
 
 from github_actions_monitor.util import paths
-from github_actions_monitor.util.paths import ROOT as HERE   # the product folder: the data of the person who runs the monitor stays there
 CONFIG_FILE = paths.config_file()
 BACKUP_DIR = CONFIG_FILE.parent / "config_backups"
 BACKUPS = 10
@@ -437,6 +436,7 @@ _f(_T_SENT, "hygiene_files", "sentinel.required_files", "filegroups")
 _f(_T_SENT, "hygiene_rules", "sentinel.hygiene.ruleset_mode", "enum", ("name", "effective", "off"))
 _f(_T_SENT, "hygiene_rules", "sentinel.hygiene.ruleset_names", "names")
 _f(_T_SENT, "hygiene_rules", "sentinel.hygiene.skip", "names")
+_f(_T_SENT, "hygiene_rules", "sentinel.hygiene.exclude", "names", re.compile(r"^[A-Za-z0-9._*?-]{1,100}(?:=(?:ruleset|label|file|sha|allowed|schedule)(?:\+(?:ruleset|label|file|sha|allowed|schedule))*)?\Z"))
 _f(_T_SENT, "hygiene_rules", "sentinel.hygiene.community_fallback", "bool")
 _f(_T_SENT, "hygiene_rules", "sentinel.schedule_countdown_after_days", "int", (1, 59), unit="d")
 _f(_T_SENT, "minutes", "sentinel.minutes_budget_period", "enum", ("7d", "24h"))
@@ -1055,6 +1055,7 @@ _f(_T_AI, "alerts", "ai_alerts.client_hook.max_lines", "int", (1, 40), restart=F
 _f(_T_AI, "alerts", "ai_alerts.client_hook.max_chars", "int", (400, 8000), restart=False, unit="")
 _f(_T_AI, "alerts", "ai_alerts.client_hook.repeat_minutes", "int", (0, 1440), restart=False)
 _f(_T_AI, "alerts", "ai_alerts.brief_skip_prefixes", "names", re.compile(r"^[A-Za-z0-9._-]{1,100}\Z"), restart=False)
+_f(_T_AI, "alerts", "ai_alerts.brief_only_prefixes", "names", re.compile(r"^[A-Za-z0-9._-]{1,100}\Z"), restart=False)
 _f(_T_AI, "lessons", "lessons.enabled", "bool", restart=False)
 _f(_T_AI, "lessons", "lessons.allow_write", "bool", restart=False, secure=True)
 _f(_T_AI, "lessons", "lessons.retention_days", "int", (1, 3650), restart=False)
