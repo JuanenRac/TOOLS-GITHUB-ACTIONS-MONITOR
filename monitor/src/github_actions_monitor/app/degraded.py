@@ -17,6 +17,9 @@ LOG = logging.getLogger("monitor.degraded")
 LOG.addHandler(logging.NullHandler())
 LOCK = threading.Lock()
 COUNTS = {}
+PASSING = {}                # failures that were only the connection (no name resolution, a cut or unreachable network, a time out): counted apart, never in the total
+_NO_CONNECTION = re.compile(r"(?i)(getaddrinfo|no such host|name resolution|name or service not known|could not resolve|network is unreachable|error connecting to|dial tcp|connection (?:refused|reset|timed out|aborted)|"
+                            r"closed connection without response|winerror (?:1005[0-4]|10060|10065|11001)|timed out|^timeout$)")
 RECENT = []
 MAX_ORIGINS = 200
 MAX_RECENT = 30
@@ -45,6 +48,11 @@ def where(error):
         return ""
 
 
+def is_passing(error):
+    """True when the text of a failure says that the connection was not there for a moment: nothing of the monitor to fix."""
+    return bool(error) and bool(_NO_CONNECTION.search(str(error).strip()))
+
+
 def set_writer(function):
     WRITER["fn"] = function
 
@@ -55,9 +63,11 @@ def note(origin, error=None):
         name = re.sub(r"[^A-Za-z0-9_.-]", "", str(origin))[:60] or "unknown"
         kind = type(error).__name__ if isinstance(error, BaseException) else (str(error)[:40] if error else "")
         with LOCK:
-            if name not in COUNTS and len(COUNTS) >= MAX_ORIGINS:
+            table = PASSING if is_passing(error) else COUNTS
+            if name not in table and len(table) >= MAX_ORIGINS:
                 name = "other"
-            COUNTS[name] = COUNTS.get(name, 0) + 1
+            table[name] = table.get(name, 0) + 1
+            total = table[name]
             place = where(error)
             RECENT.append({"origin": name, "kind": kind, "text": clean(error) if error else "", "where": place, "at": int(time.time())})
             del RECENT[:-MAX_RECENT]
@@ -69,23 +79,24 @@ def note(origin, error=None):
             _SEEN[key] = _SEEN.get(key, 0) + 1
             _TIMES[key] = (first, moment)
             write = _SEEN[key] <= LINE_FULL or _SEEN[key] % LINE_EVERY == 0
-        LOG.warning("degraded origin=%s kind=%s count=%d", name, kind, COUNTS[name])
+        LOG.warning("degraded origin=%s kind=%s count=%d", name, kind, total)
         if write and WRITER["fn"] is not None:      # always in the log file too: what failed, where and with which (cleaned) message, never a token
-            WRITER["fn"](f"degraded origin={name} kind={kind} where={place or '-'} text={clean(error) if error else '-'} count={COUNTS[name]}")
+            WRITER["fn"](f"degraded origin={name} kind={kind} where={place or '-'} text={clean(error) if error else '-'} count={total}")
         save()
     except Exception:   # noqa: BLE001 - the counter itself must never be a new reason to fail
         pass
 
 
 def snapshot():
-    """{"total", "origins": {origin: n}, "recent": [...]}; copies, safe to serialise."""
+    """{"total", "origins": {origin: n}, "passing": n, "recent": [...]}; copies, safe to serialise. `passing` counts the failures that were only the connection: they are not in `total`."""
     with LOCK:
-        return {"total": sum(COUNTS.values()), "origins": dict(COUNTS), "recent": [dict(r) for r in RECENT]}
+        return {"total": sum(COUNTS.values()), "origins": dict(COUNTS), "passing": sum(PASSING.values()), "recent": [dict(r) for r in RECENT]}
 
 
 def reset():
     with LOCK:
         COUNTS.clear()
+        PASSING.clear()
         _SEEN.clear()
         _TIMES.clear()
         del RECENT[:]

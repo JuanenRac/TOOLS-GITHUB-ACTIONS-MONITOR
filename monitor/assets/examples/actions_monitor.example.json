@@ -116,6 +116,7 @@
       "ruleset_mode": "effective",
       "ruleset_names": ["protect-main"],
       "skip": [],
+      "exclude": [],
       "community_fallback": false
     },
     "pending_sign_hours": 24,
@@ -1587,6 +1588,7 @@
   },
   "ai_alerts": {
     "brief_skip_prefixes": [],
+    "brief_only_prefixes": [],
     "enabled": false,
     "folder": "",
     "brief_max_bytes": 2048,

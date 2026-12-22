@@ -93,7 +93,8 @@ def settings(config):
                             "stale_hours": _num(client, "stale_hours", 1, 168, 3), "max_lines": _num(client, "max_lines", 1, 40, 12), "max_chars": _num(client, "max_chars", 400, 8000, 2400),
                             "repeat_minutes": _num(client, "repeat_minutes", 0, 1440, 30)},
             # repositories whose name starts with one of these (an ecosystem, an owner's other project) are left out of the brief; the feed keeps them all. Empty by default
-            "brief_skip_prefixes": [p for p in (cfg.get("brief_skip_prefixes") if isinstance(cfg.get("brief_skip_prefixes"), list) else []) if isinstance(p, str) and 0 < len(p) <= 100][:40]}
+            "brief_skip_prefixes": [p for p in (cfg.get("brief_skip_prefixes") if isinstance(cfg.get("brief_skip_prefixes"), list) else []) if isinstance(p, str) and 0 < len(p) <= 100][:40],
+            "brief_only_prefixes": [p for p in (cfg.get("brief_only_prefixes") if isinstance(cfg.get("brief_only_prefixes"), list) else []) if isinstance(p, str) and 0 < len(p) <= 100][:40]}
 
 
 def in_use(folder_text):
@@ -323,13 +324,28 @@ def skipped(repo, prefixes):
     return bool(prefixes) and any(name.startswith(p.lower()) for p in prefixes)
 
 
-def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=()):
+def wanted(repo, skip=(), only=()):
+    """Whether a repository passes the two filters by name prefix (case does not matter). What belongs to no repository (the monitor itself, a panel as a whole) always passes."""
+    name = str(repo or "")
+    if not name or re.fullmatch(r"A\d{1,2}|GitHub Actions", name):
+        return True
+    return not skipped(name, skip) and (not only or skipped(name, only))
+
+
+def prefixes_of(text):
+    """The `repos` parameter of the API: a list of name prefixes separated by commas (at most 40; anything that cannot be a repository name is left out)."""
+    return [p for p in (part.strip() for part in str(text or "").split(",")) if re.fullmatch(r"[A-Za-z0-9._-]{1,100}", p)][:40]
+
+
+def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(), only=()):
     """The Markdown an AI reads when it starts: open alerts, the real ones first, within `limit` bytes. An alert that is red because of another one is listed under that one."""
     live = [a for a in alerts if a["state"] != "resolved"]
-    left_out = [a for a in live if skipped(a.get("repo"), skip)]
+    left_out = [a for a in live if not wanted(a.get("repo"), skip, only)]
     if left_out:      # the brief of an AI that works on some repositories only: the others stay in the feed, and the brief says how many it left out
-        live = [a for a in live if not skipped(a.get("repo"), skip)]
-        panels = [dict(p, rows=[r for r in p.get("rows") or [] if not skipped(r.get("repo"), skip)]) for p in panels or []] or panels
+        live = [a for a in live if wanted(a.get("repo"), skip, only)]
+    if skip or only:
+        panels = [dict(p, rows=[r for r in p.get("rows") or [] if wanted(r.get("repo"), skip, only)]) for p in panels or []] or panels
+        sections = "".join(line for line in sections.splitlines(True) if not ((row := re.match(r"  - ([A-Za-z0-9._ -]{1,100}?): ", line)) and not wanted(row.group(1), skip, only)))
     live.sort(key=lambda a: (a["state"] == "acknowledged", a["class"] != "real", a["repo"], a["workflow"]))
     real = sum(1 for a in live if a["class"] == "real" and a["state"] == "open")
     followers = {}
@@ -340,9 +356,13 @@ def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=())
     stamp = time.time() if now is None else now
     suppressed = sum(1 for a in live if a["state"] == "acknowledged")
     head = f"{real} real alert(s) open, {len(live)} in total" + (f", {suppressed} suppressed (acknowledged, still counted)" if suppressed else "") + (f", in {sum(1 for a in roots if a['class'] == 'real' and a['state'] == 'open')} independent group(s)" if followers else "")
-    head += f" ({len(left_out)} of other repositories left out by ai_alerts.brief_skip_prefixes)" if left_out else ""
+    head += f" ({len(left_out)} of other repositories left out by the repository filter)" if left_out else ""
     lines = ["# CI alerts", "", head + ". Transient ones usually clear by themselves; re-run once before you dig.", f"Updated: {tzdisplay.stamp(stamp)}", f"updated_epoch: {int(stamp)}"] + ([f"Monitor: {status}"] if status else []) + [""]
+    apart = False
     for a in roots:
+        if not apart and not (a["class"] == "real" and a["state"] == "open"):      # what follows is not in the count of the first line: said so, never mixed with the real reds
+            apart = True
+            lines += ["", "Not counted as real reds (transient, watch or acknowledged):"]
         mark = {"open": "", "acknowledged": " (acknowledged)"}[a["state"]]
         item = f"- [{a['severity']}/{a['class']}] {a['repo']} / {a['workflow']}: {a['conclusion']} x{a['streak']}{mark} - {a['cause']}. Next: {a['action']}. {a.get('url') or ''}".rstrip()
         diagnosis = a.get("diagnosis") or {}
@@ -491,7 +511,7 @@ def _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, se
     state = redact_data(state)      # nothing is kept in the state file that the cleaner would not let out
     _write(folder / STATE, json.dumps(state, ensure_ascii=False, indent=1) + "\n")
     alerts = sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
-    _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, panels, sections, status, cfg["brief_skip_prefixes"]))
+    _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, panels, sections, status, cfg["brief_skip_prefixes"], cfg["brief_only_prefixes"]))
     return {"opened": opened, "resolved": resolved, "alerts": alerts}
 
 
@@ -508,7 +528,7 @@ def monitor_status(config, status, now=None):
         with locks.os_lock(folder / STATE, LOCK_WAIT):
             state = _read(folder / STATE, {})
             alerts = sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
-            _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, None, "", status, cfg["brief_skip_prefixes"]))
+            _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, None, "", status, cfg["brief_skip_prefixes"], cfg["brief_only_prefixes"]))
     except (OSError, TimeoutError):
         return False
     return True
@@ -542,6 +562,14 @@ def alerts(config, since=0, states=None):
     return redact_data([{**{k: a.get(k) for k in FIELDS + EXTRA}, "first_seen": a.get("first_seen"), "first_failed": a.get("first_failed", a.get("first_seen")), "last_failed": a.get("last_failed"),
                                                                               "last_checked": a.get("last_checked"), "status": STATUS_OF.get(a.get("state"), "failed")} for a in sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
                         if (states is None or a.get("state") in states) and max(a.get("first_seen", 0), a.get("resolved_at", 0)) >= since])      # a state file written by an older version is cleaned on the way out
+
+
+def brief_for(config, prefixes):
+    """The brief of some repositories only, made on request from the state of the feed: the alerts whose repository starts with one of `prefixes`, without the sections of the whole installation."""
+    cfg = settings(config)
+    state = _read(folder_of(cfg) / STATE, {})
+    alerts_now = sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
+    return brief(alerts_now, cfg["brief_max_bytes"], brief_info(config)["updated"], skip=cfg["brief_skip_prefixes"], only=prefixes)
 
 
 def read_brief(config):

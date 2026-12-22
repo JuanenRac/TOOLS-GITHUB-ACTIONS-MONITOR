@@ -11,6 +11,12 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Une exécution en file que GitHub ne peut ni annuler ni supprimer peut être mise de côté :** une exécution bloquée en file et sans job propose **Mettre de côté** sur son alerte, sans rien écrire sur GitHub, avec **Rétablir** sous les chiffres.
+
+- **Le résumé des alertes ne mélange plus d'autres avis avec les rouges réels :** les entrées passagères, à surveiller et acquittées viennent après leur propre ligne, et le hook pour les outils d'IA ne transmet que les réelles.
+
+- **Une coupure de connexion n'est plus comptée comme une panne du moniteur :** `degraded` dans `/api/health` ne compte pas les erreurs de résolution de noms, les connexions fermées ni les délais dépassés (ils sont dans `degraded_passing`), et `degraded_origins` dit d'où vient le reste.
+
 - **Un dépôt de site qui exécute aussi des vérifications ordinaires n'est plus signalé pour une release sans fichiers :** la clé `repo:NAME` dans `required` (`release_assets`) indique ce que contiennent les releases de ce dépôt, quoi que demandent ses workflows.
 
 - **Une exécution en attente perdue par GitHub n'est plus signalée comme une construction bloquée :** une exécution au-delà de sa limite sans aucun job, alors qu'une exécution plus récente du même workflow sur la même branche a réussi, est mise à part avec un avis d'information et sort des files d'attente et de la concurrence bloquée (interrupteur `ci.stuck.ghost_enabled`). Une exécution avec des jobs, sans réussite plus récente ou dont les jobs sont illisibles continue d'alerter.
@@ -28,6 +34,10 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Un tableau de feuille de route n'est plus signalé comme jamais réconcilié quand le workflow d'amorçage a des exécutions :** la liste filtrée par état peut répondre sans aucune exécution, elle est donc demandée sans ce filtre et les exécutions inachevées sont écartées ici.
 
 ### Ajouté
+
+- `sentinel.hygiene.exclude` exclut de la carte d'hygiène des dépôts, ou certains contrôles de certains dépôts.
+
+- `ai_alerts.brief_only_prefixes` et le paramètre `repos` de `/api/ai/brief` et `/api/ai/alerts` filtrent par préfixes de noms de dépôts.
 
 - **Tests de non-régression pour quatre cas qui n'en avaient aucun :** une source de CI externe qui distille sa réponse est coupée selon la durée de la réponse entière, une source mal lue depuis longtemps est affichée comme périmée, l'historique de la 2.2.0 n'annonce pas pour plus tard ce que cette version apporte déjà, et les échecs passagers du réseau sont distingués des vrais.
 

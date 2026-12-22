@@ -77,6 +77,7 @@ from github_actions_monitor.data_pipeline import causes
 from github_actions_monitor.data_pipeline import alertflow
 from github_actions_monitor.data_pipeline import paging
 from github_actions_monitor.data_pipeline import redrule
+from github_actions_monitor.data_pipeline import run_dismiss
 from github_actions_monitor.data_pipeline import stuckrule
 from github_actions_monitor.integrations import remote_workflows, runner_model
 from github_actions_monitor.data_pipeline import workflow_scope
@@ -1374,6 +1375,35 @@ def has_no_jobs(repo, run_id):
     return isinstance(data, dict) and data.get("total_count") == 0
 
 
+LOST = {}            # (repo, run id) -> (moment of the answer, True when GitHub shows no job)
+LOST_TTL = 1800      # an answer is asked again after this long
+LOST_ASKS = 10       # requests of one cycle at most
+
+
+def mark_lost(active, skip_reads, now=None):
+    """Queued runs that GitHub may have lost. One that a person set aside (run_dismiss) is no longer stuck. A stuck queued run with no job at all is marked `no_jobs`, so that the page offers to set it
+    aside: GitHub can refuse both to cancel and to delete such a run, and nothing else would ever close its alert. Nothing is set aside by itself and nothing is written on GitHub."""
+    now = time.time() if now is None else now
+    asks = LOST_ASKS
+    for run in active:
+        if run.get("status") not in stuckrule.QUEUE_STATES:
+            continue
+        if run_dismiss.lookup(run, now):
+            run["stuck"], run["stuck_reason"] = False, "set_aside"
+            continue
+        if not (run.get("stuck") and run.get("status") == "queued" and not run.get("jobs")):
+            continue
+        key = (run["repo"], run["id"])
+        found = LOST.get(key)
+        if (found is None or now - found[0] > LOST_TTL) and asks and not skip_reads:
+            asks -= 1
+            found = LOST[key] = (now, has_no_jobs(*key))
+        if found and found[1]:
+            run["no_jobs"] = True
+    for key in [k for k, v in LOST.items() if now - v[0] > 4 * LOST_TTL]:
+        LOST.pop(key, None)
+
+
 def unresolved_failures(runs, default_branches=None):
     """The failures that are still open: the last completed run of a workflow on the DEFAULT branch of its repository failed (the rule of "red on main", redrule.py: cancelled, skipped and dynamic runs
     say nothing). A failure on a work branch is not an open alert: the tile "red on main", the list of alerts, the bar at the foot and the brief all count the same thing."""
@@ -1497,6 +1527,7 @@ def build(config, repos, started, refreshed, loading, progress_text):
                 continue
             PHANTOMS.add(key)
         run["stuck"], run["stuck_reason"] = False, "phantom"
+    mark_lost(active, loading or not stuck_cfg["ghost_enabled"])
     apart = [run for run in active if run.get("stuck_reason") in stuckrule.APART]      # GitHub never starts them: neither queued nor stuck, only counted apart
     if apart:
         active = [run for run in active if run.get("stuck_reason") not in stuckrule.APART]
@@ -1541,7 +1572,7 @@ def build(config, repos, started, refreshed, loading, progress_text):
     figures = header_figures(runs, active, ISSUE_CACHE["items"], red=red, approx=approx)
     figures["ghost"], figures["ghost_days"] = len(ghosts), stuck_cfg["ghost_days"]
     figures["phantom"] = len(phantoms)
-    ghost_rows = [{"repo": r["repo"], "name": r.get("name"), "id": r.get("id"), "url": r.get("url"), "branch": r.get("branch"), "event": r.get("event"), "since": r.get("started"), "phantom": r["stuck_reason"] == "phantom"} for r in apart[:200]]
+    ghost_rows = [{"repo": r["repo"], "name": r.get("name"), "id": r.get("id"), "url": r.get("url"), "branch": r.get("branch"), "event": r.get("event"), "since": r.get("started"), "phantom": r["stuck_reason"] == "phantom", "set_aside": r["stuck_reason"] == "set_aside"} for r in apart[:200]]
     activity_view = None
     idle_forks = []
     aged_rows, quiet_rows, expected_rows, ignored_rows = [], [], [], []
@@ -5115,7 +5146,8 @@ def health_payload(deep=False):
     answer also says whether the monitor is fit to serve: `ok` is false when the refresh loop is stuck or gone (see `health_reply`)."""
     with LOCK:
         loaded = bool(STATE.get("data"))
-    out = {"ok": True, "lite": LITE["on"], "version": TOOL_VERSION, "uptime_seconds": int(time.time() - STARTED), "loaded": loaded, "offline": LINK.state()["offline"], "degraded": degraded.snapshot()["total"], "code_stale": codestale.stale(TOOL_VERSION), "selfwatch": selfwatch.WATCH.snapshot()}      # code_stale: the files on the disk are of another version than this process (it must be restarted)
+    swallowed = degraded.snapshot()
+    out = {"ok": True, "lite": LITE["on"], "version": TOOL_VERSION, "uptime_seconds": int(time.time() - STARTED), "loaded": loaded, "offline": LINK.state()["offline"], "degraded": swallowed["total"], "degraded_origins": swallowed["origins"], "degraded_passing": swallowed["passing"], "code_stale": codestale.stale(TOOL_VERSION), "selfwatch": selfwatch.WATCH.snapshot()}      # code_stale: the files on the disk are of another version than this process (it must be restarted)
     if CHILD["account"]:
         out["account"] = CHILD["account"]
     out["viewers"] = viewers.public(LIVE_CONFIG or DEFAULTS)      # whether the polling is aware of who is looking (modes.idle_minutes), for how long nobody has, and whether it is cold
@@ -5605,14 +5637,17 @@ def advanced_get(path, query):
     if path == "/api/ai/brief":
         from github_actions_monitor.integrations import ai_alerts
         from urllib.parse import parse_qs
+        repos = ai_alerts.prefixes_of((parse_qs(query).get("repos") or [""])[0])
         if "json" in (parse_qs(query).get("fmt") or [""]):
-            return {**ai_alerts.brief_info(config), "alerts": ai_alerts.alerts(config, states=("open", "acknowledged"))}
-        return {"brief": ai_alerts.read_brief(config)}
+            open_now = [a for a in ai_alerts.alerts(config, states=("open", "acknowledged")) if ai_alerts.wanted(a.get("repo"), only=repos)]
+            return {**ai_alerts.brief_info(config), **({"brief": ai_alerts.brief_for(config, repos)} if repos else {}), "alerts": open_now}
+        return {"brief": ai_alerts.brief_for(config, repos) if repos else ai_alerts.read_brief(config)}
     if path == "/api/ai/alerts":
         from github_actions_monitor.integrations import ai_alerts
         from urllib.parse import parse_qs
         since = (parse_qs(query).get("since") or ["0"])[0]
-        return {"alerts": ai_alerts.alerts(config, whole(since, 0))}
+        repos = ai_alerts.prefixes_of((parse_qs(query).get("repos") or [""])[0])
+        return {"alerts": [a for a in ai_alerts.alerts(config, whole(since, 0)) if ai_alerts.wanted(a.get("repo"), only=repos)]}
     if path == "/api/welcome":
         try:
             done = bool(json.loads(welcome_file().read_text(encoding="utf-8")).get("done"))

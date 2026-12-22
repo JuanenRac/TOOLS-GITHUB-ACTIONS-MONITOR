@@ -11,6 +11,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **Una ejecución en cola que GitHub no puede cancelar ni borrar se puede apartar:** una ejecución atascada en cola y sin jobs ofrece **Apartar** en su alerta, que la cierra sin escribir en GitHub, con **Recuperar** bajo las cifras.
+
+- **El resumen de alertas ya no mezcla otros avisos con los rojos reales:** las entradas pasajeras, de vigilancia y reconocidas van tras su propia línea, y el hook para las IA entrega solo las reales.
+
+- **Un corte de conexión ya no cuenta como fallo del monitor:** `degraded` en `/api/health` no incluye errores de resolución de nombres, conexiones cerradas ni tiempos agotados (van en `degraded_passing`), y `degraded_origins` dice de dónde vienen los demás.
+
 - **Un repositorio de sitio que además ejecuta comprobaciones normales ya no se avisa por una release sin archivos:** la clave `repo:NAME` en `required` (`release_assets`) indica lo que llevan las releases de ese repositorio, pidan lo que pidan sus workflows.
 
 - **Una ejecución en cola que GitHub ha perdido ya no se avisa como compilación atascada:** una ejecución que supera su límite sin ningún trabajo, cuando otra posterior del mismo workflow en la misma rama terminó bien, se aparta con un aviso informativo y sale de las cifras de cola y de la concurrencia atascada (interruptor `ci.stuck.ghost_enabled`). Una ejecución con trabajos, sin otra posterior en verde o cuyos trabajos no se pueden leer sigue avisando.
@@ -28,6 +34,10 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Un tablero de hoja de ruta ya no figura como nunca reconciliado cuando el flujo de siembra tiene ejecuciones:** el listado filtrado por estado puede responder sin ninguna, así que ahora se piden sin ese filtro y aquí se descartan las no terminadas.
 
 ### Añadido
+
+- `sentinel.hygiene.exclude` deja repositorios, o algunas comprobaciones de algunos, fuera de la tarjeta de higiene.
+
+- `ai_alerts.brief_only_prefixes` y el parámetro `repos` de `/api/ai/brief` y `/api/ai/alerts` filtran por prefijos de nombre de repositorio.
 
 - **Pruebas de regresión para cuatro casos que no tenían ninguna:** una fuente de CI externa que gotea su respuesta se corta por el tiempo de la respuesta entera, una fuente que no se lee bien desde hace tiempo se muestra como caducada, el historial de la 2.2.0 no anuncia para después lo que esa versión ya trae, y los fallos pasajeros de la red se distinguen de los reales.
 

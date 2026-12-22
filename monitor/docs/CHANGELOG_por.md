@@ -11,6 +11,12 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **Uma execução em fila que o GitHub não consegue cancelar nem eliminar pode ser posta de lado:** uma execução presa na fila e sem job oferece **Pôr de lado** no alerta, sem escrever nada no GitHub, com **Repor** por baixo dos números.
+
+- **O resumo de alertas já não mistura outros avisos com os vermelhos reais:** as entradas passageiras, a vigiar e reconhecidas vêm depois de uma linha própria, e o hook para ferramentas de IA só entrega as reais.
+
+- **Um corte de ligação já não conta como avaria do monitor:** `degraded` em `/api/health` deixa de fora erros de resolução de nomes, ligações fechadas e tempos esgotados (estão em `degraded_passing`), e `degraded_origins` diz de onde vêm os restantes.
+
 - **Um repositório de site que também corre verificações normais deixa de ser assinalado por uma release sem ficheiros:** a chave `repo:NAME` em `required` (`release_assets`) indica o que as releases desse repositório contêm, independentemente do que pedem os seus workflows.
 
 - **Uma execução em fila perdida pelo GitHub já não é comunicada como compilação presa:** uma execução para além do limite sem qualquer tarefa, quando uma posterior do mesmo workflow no mesmo ramo terminou bem, é posta de parte com um aviso informativo e sai das contagens da fila e da concorrência presa (interruptor `ci.stuck.ghost_enabled`). Uma execução com tarefas, sem uma posterior verde ou cujas tarefas não se conseguem ler continua a avisar.
@@ -28,6 +34,10 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Um quadro do roteiro já não aparece como nunca reconciliado quando o fluxo de sementeira tem execuções:** a listagem filtrada por estado pode responder sem nenhuma, pelo que é pedida sem esse filtro e as execuções por terminar são descartadas aqui.
 
 ### Adicionado
+
+- `sentinel.hygiene.exclude` deixa repositórios, ou algumas verificações de alguns repositórios, fora do cartão de higiene.
+
+- `ai_alerts.brief_only_prefixes` e o parâmetro `repos` de `/api/ai/brief` e `/api/ai/alerts` filtram por prefixos de nomes de repositório.
 
 - **Testes de regressão para quatro casos que não tinham nenhum:** uma fonte de CI externa que vai pingando a resposta é cortada pelo tempo da resposta inteira, uma fonte que não é bem lida há muito tempo aparece como desatualizada, o histórico da 2.2.0 não anuncia para depois o que essa versão já traz, e as falhas passageiras da rede distinguem-se das reais.
 

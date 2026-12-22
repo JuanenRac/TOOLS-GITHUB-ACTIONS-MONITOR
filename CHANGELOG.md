@@ -16,6 +16,12 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **A queued run that GitHub can neither cancel nor delete can be set aside:** a stuck queued run with no job offers **Set aside** on its alert, which closes it without writing to GitHub, with **Restore** under the figures.
+
+- **The alerts brief no longer mixes other notices with the real reds:** transient, watch and acknowledged entries come after their own line, and the hook for AI tools hands over only the real ones.
+
+- **A cut connection is no longer counted as a failure of the monitor:** `degraded` in `/api/health` leaves out name resolution errors, closed connections and time outs (they are in `degraded_passing`), and `degraded_origins` says where the rest come from.
+
 - **A site repository that also runs ordinary checks is no longer reported for a release without files:** the key `repo:NAME` in `required` of the `release_assets` check states what the releases of that repository carry, whatever its workflows ask for.
 
 - **The check of the boxes of the optional parts opens a box a second time before it says it did not appear,** so a slow runner no longer turns a build red; a box that never appears still fails.
@@ -34,6 +40,10 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **A roadmap board is no longer reported as never reconciled when the seeding workflow has runs:** the listing filtered by status can answer with no runs at all, so the runs are listed without that filter and the unfinished ones are skipped here.
 
 ### Added
+
+- `sentinel.hygiene.exclude` leaves repositories, or some checks of some repositories, out of the hygiene card.
+
+- `ai_alerts.brief_only_prefixes` and the `repos` parameter of `/api/ai/brief` and `/api/ai/alerts` filter by repository name prefixes.
 
 - **Regression tests for four cases that named none:** a source of external CI that drips its answer is cut by the time of the whole answer, a source not read well for a long time is shown as stale, the history of 2.2.0 does not announce as coming later what that version carries, and the transient failures of the network are told apart from the real ones.
 
