@@ -51,8 +51,6 @@ from github_actions_monitor.data_pipeline import workflow_scope
 from github_actions_monitor.sentinels import roadmap_a9
 from github_actions_monitor.sentinels import sentinel_ai
 from github_actions_monitor.sentinels import sentinel_base
-import sys as _sys
-from pathlib import Path as _Path
 from github_actions_monitor.app import workspace
 from github_actions_monitor.data_pipeline import ci_red
 from github_actions_monitor.sentinels import signstate
@@ -60,7 +58,6 @@ from github_actions_monitor.security import sigverify
 from github_actions_monitor.app import surface
 from github_actions_monitor.app import toolconfig
 from github_actions_monitor.tool_version import TOOL_VERSION
-from github_actions_monitor.security import private_io
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths

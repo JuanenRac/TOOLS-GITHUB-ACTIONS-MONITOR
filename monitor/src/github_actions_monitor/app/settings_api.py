@@ -40,7 +40,6 @@ from github_actions_monitor.ui import ordering
 from github_actions_monitor.util import ports
 
 from github_actions_monitor.util import paths
-from github_actions_monitor.util.paths import ROOT as HERE   # the product folder: the data of the person who runs the monitor stays there
 CONFIG_FILE = paths.config_file()
 BACKUP_DIR = CONFIG_FILE.parent / "config_backups"
 BACKUPS = 10
