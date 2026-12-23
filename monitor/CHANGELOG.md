@@ -11,6 +11,10 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Changed
+
+- The pictures of the documentation are taken again from the current pages and console tools, with invented data.
+
 ## [2.2.5]
 
 ### Changed
