@@ -10,6 +10,10 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+### Changed
+
+- The pictures of the documentation are taken again from the current pages and console tools, with invented data.
+
 ## [2.2.5]
 
 ### Changed
