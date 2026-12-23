@@ -9,6 +9,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.5]
+
 ### Behoben
 
 - **Ein wartender Lauf, den GitHub weder abbrechen noch löschen kann, lässt sich beiseitelegen:** Ein hängender wartender Lauf ohne Job bietet an seiner Meldung **Beiseitelegen**, ohne etwas auf GitHub zu schreiben, mit **Zurückholen** unter den Zahlen.

@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.5]
+
 ### Corrigé
 
 - **Une exécution en file que GitHub ne peut ni annuler ni supprimer peut être mise de côté :** une exécution bloquée en file et sans job propose **Mettre de côté** sur son alerte, sans rien écrire sur GitHub, avec **Rétablir** sous les chiffres.

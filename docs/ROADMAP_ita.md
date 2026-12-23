@@ -4,7 +4,7 @@ Ciò che è stato pubblicato, ciò che viene dopo e ciò che è solo un'idea, in
 
 ## A che punto è il monitor
 
-Versione 2.2.4. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
+Versione 2.2.5. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
 
 ## Previsto, in quest'ordine
 
@@ -14,7 +14,11 @@ Ciò contro cui le parti opzionali della 2.2.0 non sono state provate (veri serv
 
 I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiederà agli altri: azioni fissate a un commit, permessi minimi e un limite di tempo su ogni job.
 
-## Fatto dalla 1.8.2 alla 2.2.4
+## Fatto dalla 1.8.2 alla 2.2.5
+
+### 2.2.5 - Meno falsi allarmi e letture fedeli
+
+Correzioni trovate usando la 2.2.4 ogni giorno. Un'esecuzione in coda persa da GitHub non è più segnalata come bloccata e quella che non si può annullare si può mettere da parte; le release dei repository di sito e i repository con le Actions disattivate non sono più segnalati; la scheda delle azioni legge il ramo predefinito del remoto e non un clone locale; il riepilogo per le IA separa i rossi veri dal resto e una connessione interrotta non conta come guasto del monitor. Novità, se le vuoi: lasciare repository fuori dalla scheda di igiene e filtrare gli avvisi per nome del repository.
 
 ### 2.2.4 - Correzioni del linter, della privacy e delle letture
 

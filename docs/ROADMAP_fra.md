@@ -4,7 +4,7 @@ Ce qui est publié, ce qui vient ensuite et ce qui n'est qu'une idée, dans cet 
 
 ## Où en est le moniteur
 
-Version 2.2.4. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
+Version 2.2.5. L'édition lite montre ce qui tourne et ce qui a échoué. L'édition complète ajoute trois sentinelles (CI, Collab et Security), une liste d'alertes, plusieurs comptes et une équipe avec des rôles, la note de chaque compte, la santé de chaque dépôt et de l'équipe, des rapports programmés, un journal des actions, des notifications (ntfy, Teams, e-mail et Apprise), un assistant d'IA facultatif avec des préréglages de services compatibles, le mode service avec Docker et une page pour toutes les tailles d'écran, du téléphone à la 4K. À partir de cette version les releases sont signées, et les extensions, les sources de CI externes, les contrôles de posture, les vues de collaboration et de flotte, un mode lecture seule strict et un rapport de conformité sont là, tous désactivés tant que vous ne les activez pas.
 
 ## Prévu, dans cet ordre
 
@@ -14,7 +14,11 @@ Ce face à quoi les parties optionnelles de la 2.2.0 n'ont pas été essayées (
 
 Les workflows du moniteur lui-même respectent ce que la sentinelle d'hygiène demandera aux autres : actions fixées à un commit, permissions minimales et une limite de temps sur chaque job.
 
-## Fait dans la 1.8.2 à la 2.2.4
+## Fait dans la 1.8.2 à la 2.2.5
+
+### 2.2.5 - Moins de fausses alertes et des lectures fidèles
+
+Corrections trouvées en utilisant la 2.2.4 au quotidien. Une exécution en file perdue par GitHub n'est plus signalée comme bloquée et celle qu'on ne peut pas annuler peut être mise de côté ; les releases des dépôts de site et les dépôts dont les Actions sont désactivées ne sont plus signalés ; la carte des actions lit la branche par défaut du dépôt distant et non un clone local ; le résumé pour les IA sépare les vrais échecs du reste et une connexion coupée n'est pas comptée comme une panne du moniteur. Nouveau, au choix : exclure des dépôts de la carte d'hygiène et filtrer les alertes par nom de dépôt.
 
 ### 2.2.4 - Corrections du linter, de la confidentialité et des lectures
 

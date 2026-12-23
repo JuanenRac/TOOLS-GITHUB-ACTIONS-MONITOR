@@ -102,6 +102,8 @@ systemctl list-timers github-actions-monitor-backup.timer
 
 `selfwatch.interval_seconds`（60）ごとにモニターは自身の常駐メモリ、スレッド、プロセッサ使用量を読み取り、`/api/health` の `selfwatch`（`state`：`ok` または `high`）に表示します。メモリが `selfwatch.rss_warn_mb`（1024）を、スレッドが `selfwatch.threads_warn`（400）を超えると、握りつぶした失敗のカウンターに数値付きで一度だけ記録し（`high`）、解放できるものを解放し、通常に戻ったことも記録します。`selfwatch.enabled` でオフにできます。`selfwatch.rss_warn_mb` はコンテナーの上限より少し小さくしてください。CI は 1 プロセッサ・512 MB のコンテナーで 120 ワークフローのアカウントを使ってモニターを動かします（`tools/limits_check.py`）。
 
+`/api/health` は、モニターが意図的に握りつぶした失敗も数えます。`degraded` はその件数、`degraded_origins` は発生元です。名前解決のエラー、切断された接続、タイムアウトはモニターの故障ではないため、`degraded_passing` に分けて数えます。
+
 ## 繰り返す失敗と遅い処理
 
 モニターが内部で吸収した同じ失敗が `selfwatch.repeated_failure_after` 回（100、0 はなし）に達し、まだ続いている場合、警告アラート（`system.repeated_failure`）が場所を示します。30 秒を超える保守の処理、または 10 秒を超える `GET /api/ai/state` の部分は、時間とともにログに記録されます（`slow step=...`）。1 サイクルのジョブのサンプルは `analytics.jobs_budget_s` 秒（90）で打ち切ります。

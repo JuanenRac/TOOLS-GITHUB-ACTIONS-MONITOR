@@ -10,6 +10,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+## [2.2.5]
+
 ### Changed
 
 - The README now starts with the name and e-mail of the author.

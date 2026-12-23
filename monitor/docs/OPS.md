@@ -102,6 +102,8 @@ See also [STORAGE.md](STORAGE.md) (the backends and the retention), [DEPLOYMENT.
 
 Every `selfwatch.interval_seconds` (60) the monitor reads its own resident memory, its threads and its processor use and shows them in `/api/health` as `selfwatch` (`state`: `ok` or `high`). When the memory goes over `selfwatch.rss_warn_mb` (1024) or the threads over `selfwatch.threads_warn` (400) it notes it once in the counter of swallowed failures (`high`, with the numbers), releases what it can and notes the return to normal. Switch it off with `selfwatch.enabled`. Set `selfwatch.rss_warn_mb` a little under the limit of your container. The CI runs the monitor in a container of one processor and 512 MB with an account of 120 workflows (`tools/limits_check.py`).
 
+`/api/health` also counts the failures the monitor swallowed on purpose: `degraded` is their number and `degraded_origins` says where they come from. Name resolution errors, closed connections and time outs are not failures of the monitor, so they are counted apart in `degraded_passing`.
+
 ## Failures that repeat, and slow steps
 
 When the same swallowed failure of the monitor comes back `selfwatch.repeated_failure_after` times (100; 0 never) and is still happening, a warning alert (`system.repeated_failure`) says where it is. A step of the upkeep that takes more than 30 seconds, or a part of `GET /api/ai/state` that takes more than 10, is named in the log with its time (`slow step=...`). The sample of jobs of one cycle stops after `analytics.jobs_budget_s` seconds (90).
