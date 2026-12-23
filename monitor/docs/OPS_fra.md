@@ -102,6 +102,8 @@ Voir aussi [STORAGE_fra.md](STORAGE_fra.md) (les backends et la rétention), [DE
 
 Toutes les `selfwatch.interval_seconds` (60) le moniteur lit sa mémoire résidente, ses threads et son usage du processeur et les montre dans `/api/health` sous `selfwatch` (`state` : `ok` ou `high`). Quand la mémoire dépasse `selfwatch.rss_warn_mb` (1024) ou les threads `selfwatch.threads_warn` (400), il le note une fois dans le compteur des échecs avalés (`high`, avec les chiffres), libère ce qu'il peut et note le retour à la normale. Désactivable avec `selfwatch.enabled`. Réglez `selfwatch.rss_warn_mb` un peu sous la limite de votre conteneur. La CI exécute le moniteur dans un conteneur d'un processeur et 512 Mo avec un compte de 120 workflows (`tools/limits_check.py`).
 
+`/api/health` compte aussi les échecs que le moniteur avale volontairement : `degraded` en donne le nombre et `degraded_origins` dit d'où ils viennent. Les erreurs de résolution de noms, les connexions fermées et les délais dépassés ne sont pas des pannes du moniteur : ils sont comptés à part dans `degraded_passing`.
+
 ## Pannes répétées et étapes lentes
 
 Quand la même erreur absorbée par le moniteur revient `selfwatch.repeated_failure_after` fois (100 ; 0 jamais) et se produit encore, une alerte d'avertissement (`system.repeated_failure`) indique où. Une étape d'entretien de plus de 30 secondes, ou une partie de `GET /api/ai/state` de plus de 10, est nommée dans le journal avec sa durée (`slow step=...`). L'échantillon de tâches d'un cycle s'arrête après `analytics.jobs_budget_s` secondes (90).

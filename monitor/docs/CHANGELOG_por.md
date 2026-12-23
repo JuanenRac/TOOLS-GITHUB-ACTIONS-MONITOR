@@ -9,6 +9,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+## [2.2.5]
+
 ### Corrigido
 
 - **Uma execução em fila que o GitHub não consegue cancelar nem eliminar pode ser posta de lado:** uma execução presa na fila e sem job oferece **Pôr de lado** no alerta, sem escrever nada no GitHub, com **Repor** por baixo dos números.

@@ -9,6 +9,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.5]
+
 ### Corregido
 
 - **Una ejecución en cola que GitHub no puede cancelar ni borrar se puede apartar:** una ejecución atascada en cola y sin jobs ofrece **Apartar** en su alerta, que la cierra sin escribir en GitHub, con **Recuperar** bajo las cifras.

@@ -5,7 +5,6 @@ batch profiles with canary and quota gate, build-only targets, release notes. Of
 Run:  py -3 -I -m unittest discover -s tests"""
 import base64
 import contextlib
-import hashlib
 import io
 import json
 import os
@@ -13,7 +12,7 @@ import sys
 import tempfile
 import unittest
 import _testenv  # noqa: F401
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -661,8 +660,8 @@ class ReleaseNotes(unittest.TestCase):
 class GateAndVersion(unittest.TestCase):
     def test_version_is_1_5_0_and_the_changelog_agrees(self):
         from github_actions_monitor import tool_version
-        self.assertEqual(tool_version.TOOL_VERSION, "2.2.4")
-        self.assertEqual(mr.gate_static(), "2.2.4")
+        self.assertEqual(tool_version.TOOL_VERSION, "2.2.5")
+        self.assertEqual(mr.gate_static(), "2.2.5")
 
     def test_new_files_travel_and_state_files_do_not(self):
         names = {p.relative_to(mr.HERE).as_posix() for p in mr.members()}

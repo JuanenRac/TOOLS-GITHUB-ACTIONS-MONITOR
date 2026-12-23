@@ -9,7 +9,7 @@ What has shipped, what comes next and what is only an idea, in that order of cer
 
 ## Where the monitor is now
 
-Version 2.2.4. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
+Version 2.2.5. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
 
 ## Planned, in this order
 
@@ -19,7 +19,11 @@ What the optional parts of 2.2.0 have not been tried against (real external CI s
 
 The monitor's own workflows keep to what the hygiene sentinel will ask of others: actions pinned to a commit, the least permissions and a time limit on every job.
 
-## Done in 1.8.2 to 2.2.4
+## Done in 1.8.2 to 2.2.5
+
+### 2.2.5 - Fewer false alarms and honest readings
+
+Corrections found while using 2.2.4 every day. A queued run that GitHub lost is no longer reported as stuck and one that cannot be cancelled can be set aside, releases of site repositories and repositories with Actions switched off are no longer flagged, the actions card reads the default branch of the remote instead of a local clone, the brief for AI tools keeps real reds apart from the rest and a cut connection is not counted as a failure of the monitor. New, to use if you want them: repositories left out of the hygiene card and a filter of the alerts by repository name.
 
 ### 2.2.4 - Fixes to the workflow linter, privacy and honest readings
 

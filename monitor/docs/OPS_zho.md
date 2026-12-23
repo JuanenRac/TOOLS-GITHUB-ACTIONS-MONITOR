@@ -102,6 +102,8 @@ systemctl list-timers github-actions-monitor-backup.timer
 
 每隔 `selfwatch.interval_seconds`（60）秒，监视器读取自身的常驻内存、线程和处理器使用情况，并在 `/api/health` 中以 `selfwatch`（`state`：`ok` 或 `high`）显示。当内存超过 `selfwatch.rss_warn_mb`（1024）或线程超过 `selfwatch.threads_warn`（400）时，它会在被吞掉失败的计数器中记录一次（`high`，附带数值），尽可能释放，并在恢复正常时记录。可用 `selfwatch.enabled` 关闭。请把 `selfwatch.rss_warn_mb` 设为略低于容器的限制。CI 会在一个处理器、512 MB 的容器中用 120 个工作流的账户运行监视器（`tools/limits_check.py`）。
 
+`/api/health` 还会统计监视器有意吞掉的失败:`degraded` 是其数量,`degraded_origins` 说明来源。名称解析错误、连接被关闭和超时并不是监视器的故障,因此单独计入 `degraded_passing`。
+
 ## 重复故障和缓慢步骤
 
 监视器内部忽略的同一故障重复达到 `selfwatch.repeated_failure_after` 次（100；0 为从不）且仍在发生时，会发出警告（`system.repeated_failure`）指明位置。超过 30 秒的维护步骤，或超过 10 秒的 `GET /api/ai/state` 组成部分，会连同耗时写入日志（`slow step=...`）。每个周期的作业抽样在 `analytics.jobs_budget_s` 秒（90）后停止。

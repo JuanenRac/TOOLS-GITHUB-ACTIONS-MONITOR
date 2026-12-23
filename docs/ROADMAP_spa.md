@@ -4,7 +4,7 @@ Lo ya publicado, lo que viene y lo que solo es una idea, en ese orden de certeza
 
 ## Dónde está el monitor ahora
 
-Versión 2.2.4. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
+Versión 2.2.5. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
 
 ## Previsto, en este orden
 
@@ -14,7 +14,11 @@ Aquello contra lo que las partes opcionales de la 2.2.0 no se han probado (servi
 
 Los workflows del propio monitor cumplen lo que el centinela de higiene pedirá a los demás: acciones fijadas a un commit, los permisos mínimos y un límite de tiempo en cada trabajo.
 
-## Hecho en la 1.8.2 a la 2.2.4
+## Hecho en la 1.8.2 a la 2.2.5
+
+### 2.2.5 - Menos falsas alarmas y lecturas fieles
+
+Correcciones halladas usando la 2.2.4 a diario. Una ejecución en cola que GitHub perdió ya no se da por atascada y la que no se puede cancelar se puede apartar; ya no se señalan las releases de los repositorios de sitio ni los repositorios con Actions apagadas; la tarjeta de acciones lee la rama por defecto del remoto y no un clon local; el resumen para las IA separa los rojos reales del resto y una conexión cortada no cuenta como fallo del monitor. Nuevo, si lo quieres: dejar repositorios fuera de la tarjeta de higiene y filtrar las alertas por nombre de repositorio.
 
 ### 2.2.4 - Correcciones del linter, de la privacidad y de las lecturas
 

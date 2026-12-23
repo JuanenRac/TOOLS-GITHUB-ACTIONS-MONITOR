@@ -102,6 +102,8 @@ Siehe auch [STORAGE_deu.md](STORAGE_deu.md) (die Backends und die Aufbewahrung),
 
 Alle `selfwatch.interval_seconds` (60) liest der Monitor seinen resident belegten Speicher, seine Threads und seine Prozessorlast und zeigt sie in `/api/health` als `selfwatch` (`state`: `ok` oder `high`). Geht der Speicher über `selfwatch.rss_warn_mb` (1024) oder die Threads über `selfwatch.threads_warn` (400), vermerkt er das einmal im Zähler verschluckter Fehler (`high`, mit den Zahlen), gibt frei, was er kann, und vermerkt die Rückkehr zur Normalität. Mit `selfwatch.enabled` abschaltbar. `selfwatch.rss_warn_mb` etwas unter das Limit des Containers setzen. Die CI betreibt den Monitor in einem Container mit einem Prozessor und 512 MB mit einem Konto von 120 Workflows (`tools/limits_check.py`).
 
+`/api/health` zählt außerdem die Fehler, die der Monitor absichtlich verschluckt: `degraded` ist ihre Anzahl und `degraded_origins` sagt, woher sie kommen. Fehler der Namensauflösung, geschlossene Verbindungen und Zeitüberschreitungen sind keine Fehler des Monitors und werden getrennt in `degraded_passing` gezählt.
+
 ## Wiederholte Fehler und langsame Schritte
 
 Kommt derselbe stillschweigend abgefangene Fehler des Monitors `selfwatch.repeated_failure_after` Mal wieder (100; 0 nie) und tritt noch auf, nennt ein Warnalarm (`system.repeated_failure`) die Stelle. Ein Wartungsschritt über 30 Sekunden oder ein Teil von `GET /api/ai/state` über 10 Sekunden steht mit seiner Zeit im Protokoll (`slow step=...`). Die Job-Stichprobe eines Zyklus endet nach `analytics.jobs_budget_s` Sekunden (90).

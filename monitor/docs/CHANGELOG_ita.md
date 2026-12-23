@@ -9,6 +9,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.5]
+
 ### Corretto
 
 - **Un'esecuzione in coda che GitHub non può annullare né eliminare si può accantonare:** un'esecuzione bloccata in coda e senza job offre **Accantona** sul suo avviso, senza scrivere nulla su GitHub, con **Ripristina** sotto le cifre.
