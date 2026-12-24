@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7033_passing-brightgreen.svg" alt="7033 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7048_passing-brightgreen.svg" alt="7048 tests (exact)">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -148,7 +148,7 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テスト 7033 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
+| **テスト** | テスト 7048 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
 | **設定** | 設定 1341 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
