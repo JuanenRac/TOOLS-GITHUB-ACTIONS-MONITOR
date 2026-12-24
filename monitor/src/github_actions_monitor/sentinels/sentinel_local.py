@@ -49,6 +49,7 @@ from github_actions_monitor.data_pipeline import trend_day
 from github_actions_monitor.data_pipeline import upstream
 from github_actions_monitor.data_pipeline import workflow_scope
 from github_actions_monitor.sentinels import roadmap_a9
+from github_actions_monitor.sentinels import ai_chain
 from github_actions_monitor.sentinels import sentinel_ai
 from github_actions_monitor.sentinels import sentinel_base
 from github_actions_monitor.app import workspace
@@ -70,6 +71,7 @@ HISTORY_DAYS = 60
 # One criterion of "red" (redrule.py): failure, timed_out, startup_failure. A run that waits for an approval (action_required) is its own state, not a red. Cancelled, skipped, neutral and stale say nothing.
 BAD = redrule.BAD
 IGNORED = ("cancelled", "skipped", "neutral", "stale")
+EXCERPT_ROOM = 900      # of the input limit of a question about a build, the room kept for the lessons that go with it
 BOT_ACTORS = ("dependabot[bot]", "github-actions[bot]")   # plus the owner of the repositories (toolconfig.github_owner())
 RELEASE_WF = re.compile(r"(release|build|publish|package|apk|firmware|exe|dist|site|sign|deploy)", re.I)
 BUMP_RE = re.compile(r"[Bb]ump\s+(?P<pkg>\S+)\s+from\s+(?P<a>\S+)\s+to\s+(?P<b>\S+)")
@@ -2251,15 +2253,16 @@ class Sentinel:
             if self.ai_cfg["provider"] == "none":
                 return sentinel_ai.explain(kind, "", self.ai_cfg, self.ai_store)
             parts = [f"repo: {repo}", f"workflow: {run.get('name')}", f"branch: {run.get('branch')}", f"event: {run.get('event')}"]
+            budget = ai_chain.task_cfg(self.ai_cfg, "build")[0]["max_input_chars"] - EXCERPT_ROOM
             try:
                 jobs = self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/actions/runs/{run_id}/jobs?per_page=100", retries=1).get("jobs", [])
                 for job in jobs:
                     if job.get("conclusion") in BAD:
                         steps = [s.get("name") for s in job.get("steps") or [] if s.get("conclusion") in BAD]
                         parts.append(f"failed job: {job.get('name')}; failed steps: {', '.join(steps)}")
-                parts.append("--- end of the log of the failed steps ---")
-                from github_actions_monitor.integrations import ai_alerts
-                parts.append(ai_alerts.clean_log(self.gh_text("run", "view", str(run_id), "-R", f"{toolconfig.github_owner()}/{repo}", "--log-failed")))
+                from github_actions_monitor.integrations import ai_excerpt
+                log = self.gh_text("run", "view", str(run_id), "-R", f"{toolconfig.github_owner()}/{repo}", "--log-failed")
+                parts.append(ai_excerpt.excerpt(log, max(1000, budget - len("\n".join(parts)))))
             except Exception as error:
                 parts.append("(the log could not be read: " + str(error)[:120] + ")")
             return sentinel_ai.explain("build", "\n".join(parts), self.ai_cfg, self.ai_store)

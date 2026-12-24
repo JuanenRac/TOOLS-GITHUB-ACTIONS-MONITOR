@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 from datetime import datetime
+from pathlib import Path
 from urllib.parse import urlparse
 
 from github_actions_monitor import i18n
@@ -370,6 +371,21 @@ def retired_in_file(model):
     return file_data()["retired"].get(str(model or "").lower())
 
 
+PRICES_PATH = Path(__file__).with_name("ai_prices.json")
+_PRICES = {}
+
+
+def published(provider, model):
+    """{field: value} of the few prices shipped with the monitor (ai_prices.json), for the model exactly as written; {} when it is not one of them."""
+    if not _PRICES:
+        try:
+            _PRICES.update(json.loads(PRICES_PATH.read_text(encoding="utf-8")).get("prices") or {})
+        except (OSError, ValueError, AttributeError):
+            _PRICES[""] = {}
+    row = _PRICES.get(f"{provider}/{model}")
+    return {k: v for k, v in row.items() if k in ("in_per_mtok", "out_per_mtok")} if isinstance(row, dict) else {}
+
+
 def data_of(store, provider, model):      # `provider` is the label of provider_label()
     """The row of the table for a model: each field with its value (or None = unknown) and where it came from: `manual`, `provider` or `unknown`."""
     row = _table(store).get(f"{provider}/{_normal(model, provider)}") or _table(store).get(f"{provider}/{model}") or {}
@@ -381,8 +397,10 @@ def data_of(store, provider, model):      # `provider` is the label of provider_
             out[field], out[field + "_source"] = row["manual"][field], "manual"
         elif field in written:
             out[field], out[field + "_source"] = written[field], "file"      # the table the person keeps by hand in config/ai_models.json: above the provider, below what was typed on the page
-        elif field in (row.get("provider") or {}) and field in FIELDS:
+        elif field in (row.get("provider") or {}) and field in FIELDS and row["provider"][field] is not None:
             out[field], out[field + "_source"] = row["provider"][field], "provider"
+        elif field in published(provider, model):
+            out[field], out[field + "_source"] = published(provider, model)[field], "published"      # a price the maker of the model publishes (ai_prices.json), below anything the person or the provider says
         else:
             out[field], out[field + "_source"] = None, "unknown"
     out["tested"] = row.get("tested")

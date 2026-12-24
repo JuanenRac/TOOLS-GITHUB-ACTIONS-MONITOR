@@ -338,5 +338,28 @@
     }
    }
   ]
+ },
+ "2.2.6": {
+  "notices": [
+   {
+    "id": "ai_input_15000",
+    "level": "behavior",
+    "keys": [
+     "ai.max_input_chars"
+    ],
+    "text": {
+     "en": "The log sent to the AI may now be 15000 characters (ai.max_input_chars), with the lines that say what went wrong first; a value you wrote is kept.",
+     "es": "El registro que se envía a la IA puede tener ahora 15000 caracteres (ai.max_input_chars), con las líneas que dicen qué falló primero; un valor que escribiste se conserva.",
+     "de": "Das an die KI gesendete Log darf jetzt 15000 Zeichen haben (ai.max_input_chars), zuerst die Zeilen, die sagen, was schiefging; ein selbst gesetzter Wert bleibt.",
+     "fr": "Le journal envoyé à l'IA peut désormais compter 15000 caractères (ai.max_input_chars), avec d'abord les lignes qui disent ce qui a échoué ; une valeur que vous avez écrite est conservée.",
+     "it": "Il log inviato all'IA può ora avere 15000 caratteri (ai.max_input_chars), con prima le righe che dicono cosa è andato storto; un valore scritto da te resta.",
+     "ja": "AI に送るログは 15000 文字まで（ai.max_input_chars）になり、何が失敗したかを示す行が先に入ります。自分で指定した値は維持されます。",
+     "zh": "发送给 AI 的日志现在最多 15000 个字符（ai.max_input_chars），说明出错内容的行排在前面；您写入的值保持不变。",
+     "pt": "O registo enviado à IA pode agora ter 15000 caracteres (ai.max_input_chars), com as linhas que dizem o que falhou em primeiro lugar; um valor que escreveu mantém-se."
+    },
+    "old_value": 5000,
+    "new_value": 15000
+   }
+  ]
  }
 }

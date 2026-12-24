@@ -73,3 +73,15 @@ Hosted services and local servers whose protocol the monitor already speaks (`op
 ## Answer before the reasoning
 
 `ai.answer_first` (off). Models that write a `<think>` block no longer put it in front: the answer comes first and the reasoning follows, cut to 600 characters. The verdict of a CodeQL alert is read from the first line only. The `finding_id` of an answer (`ai1:...`) is made from the question and the cleaned data, so two answers about the same data share it and a model cannot invent one.
+
+## Automatic analysis of new red runs
+
+Off by default (`ai.auto.enabled`, Settings, tab *External AI*). It needs a provider, `build` in `ai.events` and the alert feed (`ai_alerts.enabled`). After a cycle, each open alert that is real, about a run and opened since you turned it on is analysed once; what was already red is left alone. At most `ai.auto.max_per_cycle` (3) per cycle, `ai.auto.daily_limit` (100) a day, `ai.auto.repo_daily_limit` (10) per repository and `ai.auto.daily_cost_limit` (0.5) of estimated cost; these calls are not taken from `ai.daily_limit`, which at 0 still stops everything, and `ai.cost_limit_daily` applies too.
+
+The answer has five parts: cause, file or step, what to do, confidence (high, medium, unknown) and one line copied from the log. The monitor looks for that line in what it sent; without it the answer is marked *no proof*. It is a proposal: nothing is run, merged, closed or written by it. Each answer keeps beside it what the monitor says without any model, to compare.
+
+The same failure (step and error lines, without times, commits, numbers or folders) is asked once, and the alerts that share it are listed together. You vote *useful* or *not useful*; from 10 votes, under `ai.auto.min_useful_percent` (60) it stops until you forget the votes. With `ai.auto.propose_lessons` a lesson is proposed when a later commit turns the workflow green, and is written only if you approve it (`lessons.allow_write`).
+
+One run on request: `monitor_cli.py ai explain --repo NAME --run ID`, or the MCP tool `ai_explain`. The page reads `GET /api/triage`. The other routes are `POST /api/triage/vote`, `POST /api/triage/lesson` and `POST /api/triage/explain`.
+
+What is sent: the repository, workflow, branch and step, up to `ai.auto.history` (5) earlier failures of that repository and an excerpt of the failed log (the lines that say what went wrong, then its end), inside `ai.max_input_chars`. It goes through the same cleaner and delimiters as every question and is data, never instructions.

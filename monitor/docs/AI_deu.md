@@ -73,3 +73,15 @@ Gehostete Dienste und lokale Server, deren Protokoll der Monitor bereits spricht
 ## Antwort vor der Begründung
 
 `ai.answer_first` (aus). Modelle, die einen `<think>`-Block schreiben, setzen ihn nicht mehr voran: zuerst die Antwort, danach die auf 600 Zeichen gekürzte Begründung. Das Urteil einer CodeQL-Meldung wird nur aus der ersten Zeile gelesen. Die `finding_id` einer Antwort (`ai1:...`) entsteht aus Frage und bereinigten Daten; ein Modell kann sie nicht erfinden.
+
+## Automatische Analyse neuer roter Läufe
+
+Standardmäßig aus (`ai.auto.enabled`, Einstellungen, Tab *Externe KI*). Es braucht einen Anbieter, `build` in `ai.events` und den Alarm-Feed (`ai_alerts.enabled`). Nach einem Zyklus wird jeder offene, echte Alarm zu einem Lauf, der seit dem Einschalten entstand, einmal analysiert; was schon rot war, bleibt unberührt. Höchstens `ai.auto.max_per_cycle` (3) je Zyklus, `ai.auto.daily_limit` (100) am Tag, `ai.auto.repo_daily_limit` (10) je Repository und `ai.auto.daily_cost_limit` (0,5) geschätzte Kosten; diese Aufrufe zählen nicht zu `ai.daily_limit`, das bei 0 weiter alles stoppt, und `ai.cost_limit_daily` gilt auch.
+
+Die Antwort hat fünf Teile: Ursache, Datei oder Schritt, was zu tun ist, Vertrauen (hoch, mittel, unbekannt) und eine aus dem Log kopierte Zeile. Der Monitor sucht diese Zeile im Gesendeten; fehlt sie, heißt die Antwort *ohne Beleg*. Sie ist ein Vorschlag: nichts wird ausgeführt, zusammengeführt, geschlossen oder geschrieben. Neben jeder Antwort steht zum Vergleich, was der Monitor ohne Modell sagt.
+
+Derselbe Fehler (Schritt und Fehlerzeilen ohne Zeiten, Commits, Zahlen und Ordner) wird einmal gefragt, und die betroffenen Alarme stehen zusammen. Sie stimmen *nützlich* oder *nicht nützlich*; ab 10 Stimmen hält die Analyse unter `ai.auto.min_useful_percent` (60) an, bis Sie die Stimmen löschen. Mit `ai.auto.propose_lessons` wird eine Lektion vorgeschlagen, wenn ein späterer Commit den Workflow grün macht, und nur mit Ihrer Freigabe geschrieben (`lessons.allow_write`).
+
+Ein Lauf auf Anfrage: `monitor_cli.py ai explain --repo NAME --run ID` oder das MCP-Werkzeug `ai_explain`. Die Seite liest `GET /api/triage`. Die weiteren Routen sind `POST /api/triage/vote`, `POST /api/triage/lesson` und `POST /api/triage/explain`.
+
+Gesendet werden: Repository, Workflow, Branch und Schritt, bis zu `ai.auto.history` (5) frühere Fehler dieses Repositorys und ein Auszug des Fehlerlogs (die Zeilen, die sagen, was schiefging, dann das Ende) innerhalb von `ai.max_input_chars`. Er durchläuft denselben Filter und dieselben Begrenzer wie jede Frage und ist Daten, nie Anweisung.

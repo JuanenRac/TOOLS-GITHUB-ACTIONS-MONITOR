@@ -73,3 +73,15 @@
 ## 答案先于推理
 
 `ai.answer_first`（关闭）。写出 `<think>` 块的模型不再把它放在前面：先给答案，再给截短到 600 字符的推理。CodeQL 警报的结论只读取第一行。答案的 `finding_id`（`ai1:...`）由问题和清理后的数据生成，模型无法编造。
+
+## 自动分析新的失败运行
+
+默认关闭（`ai.auto.enabled`，设置的 *外部 AI* 标签页）。需要提供方、`ai.events` 中的 `build` 和告警信息流（`ai_alerts.enabled`）。周期结束后，开启之后出现的每个真实的运行告警只分析一次；原本已经失败的不处理。上限：每周期 `ai.auto.max_per_cycle`（3）、每天 `ai.auto.daily_limit`（100）、每仓库 `ai.auto.repo_daily_limit`（10）、估算费用 `ai.auto.daily_cost_limit`（0.5）；这些调用不占用 `ai.daily_limit`（为 0 时仍全部停止），`ai.cost_limit_daily` 同样适用。
+
+回答分五部分：原因、文件或步骤、应做什么、可信度（高、中、不确定）和一行从日志复制的内容。监视器在发送内容中查找该行；找不到则标记为 *无依据*。回答只是建议：不会运行、合并、关闭或写入任何东西。每个回答旁保留监视器不用模型时的判断，便于比较。
+
+相同的失败（去掉时间、提交、数字和目录后的步骤与错误行）只询问一次，共享它的告警一起列出。您投票 *有用* 或 *无用*；达到 10 票后，低于 `ai.auto.min_useful_percent`（60）即停止，直到清除投票。开启 `ai.auto.propose_lessons` 时，之后的提交让工作流通过会提出一条经验，经您批准才写入（`lessons.allow_write`）。
+
+按需分析一次运行：`monitor_cli.py ai explain --repo 名称 --run ID` 或 MCP 工具 `ai_explain`。页面读取 `GET /api/triage`。其他路由为 `POST /api/triage/vote`、`POST /api/triage/lesson` 和 `POST /api/triage/explain`。
+
+发送内容：仓库、工作流、分支和步骤，该仓库最多 `ai.auto.history`（5）条历史失败，以及失败日志摘录（先是说明出错内容的行，再是末尾），不超过 `ai.max_input_chars`。它经过与所有提问相同的清理和分隔，仅作数据，绝不是指令。

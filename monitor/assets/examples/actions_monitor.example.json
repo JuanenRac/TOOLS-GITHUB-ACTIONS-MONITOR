@@ -443,12 +443,23 @@
     "provider": "none",
     "model": "",
     "daily_limit": 30,
-    "max_input_chars": 5000,
+    "max_input_chars": 15000,
     "max_output_chars": 1500,
     "timeout_seconds": 90,
     "events": ["build", "codeql", "report"],
     "allowed_repos": [],
     "answer_language": "",
+    "auto": {
+      "enabled": false,
+      "daily_limit": 100,
+      "repo_daily_limit": 10,
+      "daily_cost_limit": 0.5,
+      "max_per_cycle": 3,
+      "history": 5,
+      "min_useful_percent": 60,
+      "propose_lessons": true,
+      "notify": true
+    },
     "report_summary": {
       "enabled": false
     },

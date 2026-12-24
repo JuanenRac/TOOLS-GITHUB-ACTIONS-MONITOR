@@ -1,0 +1,107 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.2.6",
+ "previous": "2.2.5",
+ "digest": "dcfd41eeff0d1945ebb80c2981a17f79340b67818d952d4d7ad8bb2fbfd27836",
+ "data_schema": 2,
+ "settings": {
+  "added": [
+   {
+    "key": "ai.auto.daily_cost_limit",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100000.0
+    ],
+    "default": 0.5
+   },
+   {
+    "key": "ai.auto.daily_limit",
+    "kind": "int",
+    "bounds": [
+     0,
+     500
+    ],
+    "default": 100
+   },
+   {
+    "key": "ai.auto.enabled",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai.auto.history",
+    "kind": "int",
+    "bounds": [
+     0,
+     10
+    ],
+    "default": 5
+   },
+   {
+    "key": "ai.auto.max_per_cycle",
+    "kind": "int",
+    "bounds": [
+     1,
+     10
+    ],
+    "default": 3
+   },
+   {
+    "key": "ai.auto.min_useful_percent",
+    "kind": "int",
+    "bounds": [
+     0,
+     100
+    ],
+    "default": 60
+   },
+   {
+    "key": "ai.auto.notify",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "ai.auto.propose_lessons",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "ai.auto.repo_daily_limit",
+    "kind": "int",
+    "bounds": [
+     1,
+     100
+    ],
+    "default": 10
+   }
+  ],
+  "removed": [],
+  "changed": []
+ },
+ "manual": {
+  "notices": [
+   {
+    "id": "ai_input_15000",
+    "level": "behavior",
+    "keys": [
+     "ai.max_input_chars"
+    ],
+    "text": {
+     "en": "The log sent to the AI may now be 15000 characters (ai.max_input_chars), with the lines that say what went wrong first; a value you wrote is kept.",
+     "es": "El registro que se envía a la IA puede tener ahora 15000 caracteres (ai.max_input_chars), con las líneas que dicen qué falló primero; un valor que escribiste se conserva.",
+     "de": "Das an die KI gesendete Log darf jetzt 15000 Zeichen haben (ai.max_input_chars), zuerst die Zeilen, die sagen, was schiefging; ein selbst gesetzter Wert bleibt.",
+     "fr": "Le journal envoyé à l'IA peut désormais compter 15000 caractères (ai.max_input_chars), avec d'abord les lignes qui disent ce qui a échoué ; une valeur que vous avez écrite est conservée.",
+     "it": "Il log inviato all'IA può ora avere 15000 caratteri (ai.max_input_chars), con prima le righe che dicono cosa è andato storto; un valore scritto da te resta.",
+     "ja": "AI に送るログは 15000 文字まで（ai.max_input_chars）になり、何が失敗したかを示す行が先に入ります。自分で指定した値は維持されます。",
+     "zh": "发送给 AI 的日志现在最多 15000 个字符（ai.max_input_chars），说明出错内容的行排在前面；您写入的值保持不变。",
+     "pt": "O registo enviado à IA pode agora ter 15000 caracteres (ai.max_input_chars), com as linhas que dizem o que falhou em primeiro lugar; um valor que escreveu mantém-se."
+    },
+    "old_value": 5000,
+    "new_value": 15000
+   }
+  ]
+ }
+}

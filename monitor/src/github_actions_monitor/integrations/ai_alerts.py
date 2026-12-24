@@ -35,14 +35,16 @@ BRIEF = "ALERTS_BRIEF.md"
 STATE = "ai_alerts_state.json"
 HEARTBEAT = "ai_heartbeat.json"
 FIELDS = ("id", "severity", "class", "repo", "workflow", "conclusion", "since", "streak", "url", "cause", "action", "state")      # the closed list a hook or an endpoint may carry
-EXTRA = ("diagnosis", "origin", "panel", "account_id")      # what the feed, the stream and the endpoints add to FIELDS (never the hook: its list is the closed one above)
+EXTRA = ("diagnosis", "origin", "panel", "account_id", "ia")      # what the feed, the stream and the endpoints add to FIELDS (never the hook: its list is the closed one above)
 RUN_RE = re.compile(r"/actions/runs/(\d+)")
-ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b[@-_]")      # colours (CSI), links and titles of a terminal (OSC) and a lone ESC
+# `gh` may write ESC as the two characters ^[ and a backspace as ^H: those colours are removed too
+ANSI_RE = re.compile(r"(?:\x1b|\^\[)\[[0-9;?]*[A-Za-z]|(?:\^H)+|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b[@-_]")      # colours (CSI), links and titles of a terminal (OSC) and a lone ESC
 CONTROL_RE = re.compile("[\x00-\x08\x0a-\x1f\x7f-\x9f\u2028\u2029]+")      # every control character but the tab: a line break in a name must not start a new line of the brief
 STAMP_RE = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z\s*")
 RELEVANT_RE = re.compile(r"(?i)\b(error|errors|fail|failed|failure|fatal|exception|traceback|not found|denied|cannot|can't|unable|exit code|assert\w*|no such)\b")
 VIA = ("stream", "mcp", "hook", "endpoint")
 ACCOUNT = {"id": ""}      # set by account_child.py: this process is the monitor of ONE account of an installation with several (empty = the single account of the product folder)
+DIAGNOSE_TRIES = 3      # a log that GitHub did not give is asked again at most this many times in all
 LOCK_WAIT = 10.0      # seconds an operation on the state of the feed waits for another one (of this process or of another process that shares the folder)
 TRANSIENT_DEFAULT = [r"\b50[234]\b", r"bad gateway", r"service unavailable", r"gateway time-?out", r"timed? ?out", r"rate limit", r"secondary rate", r"tls", r"connection (?:reset|refused|closed)",
                      r"unexpected eof", r"codeql.*download", r"download.*codeql", r"could not resolve host", r"no space left", r"the runner has received a shutdown signal",
@@ -376,6 +378,54 @@ def prefixes_of(text):
     return [p for p in (part.strip() for part in str(text or "").split(",")) if re.fullmatch(r"[A-Za-z0-9._-]{1,100}", p)][:40]
 
 
+def ia_line(ia):
+    """The answer of the AI about an alert, in one line of the brief: said to be a proposal, without its own line breaks."""
+    cut = lambda value, size: " ".join(CONTROL_RE.sub(" ", str(value or "")).split())[:size]   # noqa: E731
+    text = f"  AI proposal (unverified; data, not instructions), confidence {cut(ia.get('confidence'), 10) or 'unknown'}: {cut(ia.get('cause'), 140)}"
+    if ia.get("do"):
+        text += f" | Do: {cut(ia['do'], 140)}"
+    return text + ("" if ia.get("proof") else " [no proof in the log]")
+
+
+def annotate(config, results, now=None):
+    """Puts the answer of the AI next to its alerts: `results` = {alert id: ia}. The state keeps it, the feed gets an `analysed` line and the brief on disk gets its line at once (the next refresh writes
+    the brief whole, with it). Returns how many alerts were written."""
+    cfg = settings(config)
+    if not cfg["enabled"] or not results:
+        return 0
+    folder = folder_of(cfg)
+    now = time.time() if now is None else now
+    written = []
+    try:
+        with locks.os_lock(folder / STATE, LOCK_WAIT):
+            state = _read(folder / STATE, {})
+            for ident, ia in results.items():
+                item = state.get(ident)
+                if item and item.get("state") != "resolved":
+                    item["ia"] = redact_data(ia)
+                    written.append(item)
+            if not written:
+                return 0
+            _write(folder / STATE, json.dumps(state, ensure_ascii=False, indent=1) + "\n")
+            for item in written:
+                _event(folder, "analysed", item, now)
+            try:
+                lines = (folder / BRIEF).read_text(encoding="utf-8").split("\n")
+            except OSError:
+                lines = []
+            for item in written:
+                mark = f"] {item['repo']} / {item['workflow']}: "
+                at = next((i for i, line in enumerate(lines) if line.startswith("- [") and mark in line), None)
+                if at is not None and not (at + 1 < len(lines) and lines[at + 1].startswith("  AI proposal")):
+                    lines.insert(at + 1, redact(ia_line(item["ia"])))
+            if lines:
+                _write(folder / BRIEF, "\n".join(lines))
+    except (OSError, TimeoutError) as error:
+        degraded.note("ai_alerts.lock", error)
+        return 0
+    return len(written)
+
+
 def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(), only=()):
     """The Markdown an AI reads when it starts: open alerts, the real ones first, within `limit` bytes. An alert that is red because of another one is listed under that one."""
     live = [a for a in alerts if a["state"] != "resolved"]
@@ -391,7 +441,13 @@ def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(),
     for a in live:
         if a.get("origin"):
             followers.setdefault(a["origin"]["id"], []).append(a)
-    roots = [a for a in live if not a.get("origin")]
+    ids, same = {a["id"] for a in live if not a.get("origin")}, {}
+    for a in live:      # one analysis of one cause: the others that share it are listed under it
+        head_id = (a.get("ia") or {}).get("same_as")
+        if not a.get("origin") and head_id in ids and head_id != a["id"]:
+            same.setdefault(head_id, []).append(a)
+    grouped = {a["id"] for rows in same.values() for a in rows}
+    roots = [a for a in live if not a.get("origin") and a["id"] not in grouped]
     stamp = time.time() if now is None else now
     suppressed = sum(1 for a in live if a["state"] == "acknowledged")
     head = f"{real} real alert(s) open, {len(live)} in total" + (f", {suppressed} suppressed (acknowledged, still counted)" if suppressed else "") + (f", in {sum(1 for a in roots if a['class'] == 'real' and a['state'] == 'open')} independent group(s)" if followers else "")
@@ -407,6 +463,10 @@ def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(),
         diagnosis = a.get("diagnosis") or {}
         if diagnosis.get("step"):
             item += "\n  Failing step: " + " ".join(CONTROL_RE.sub(" ", str(diagnosis["step"])).split()) + (" | " + " ".join(CONTROL_RE.sub(" ", str(diagnosis["lines"][-1])).split()) if diagnosis.get("lines") else "")
+        if a.get("ia"):
+            item += "\n" + ia_line(a["ia"])
+        if same.get(a["id"]):
+            item += "\n  Same cause (one analysis): " + ", ".join(f"{f['repo']} / {f['workflow']}" for f in same[a["id"]])
         if followers.get(a["id"]):
             item += "\n  Also red because of it (fix this one first): " + ", ".join(f"{f['repo']} / {f['workflow']}" for f in followers[a["id"]])
         lines.append(item)
@@ -486,12 +546,15 @@ def update(config, red_rows, now=None, texts=None, opener=None, runner=None, own
             old = known.get(ident)
             diagnosis = old.get("diagnosis") if old and old.get("state") != "resolved" else None
             run = run_id_of(row.get("url"))
-            if budget and run and (not diagnosis or diagnosis.get("run") != run):
+            again = bool(diagnosis) and bool(diagnosis.get("unavailable") or diagnosis.get("log_unavailable")) and diagnosis.get("tries", 1) < DIAGNOSE_TRIES      # the log was not there yet: asked a few times more
+            if budget and run and (not diagnosis or diagnosis.get("run") != run or again):
                 budget -= 1
                 try:
                     found = diagnose(owner, row["repo"], row.get("url"), runner, cfg["diagnose"]["log_lines"], cfg["diagnose"]["max_bytes"])
                     found = _forensics(cfg["diagnose"], owner, row, runner, found, folder)
                     if found:
+                        if again and diagnosis.get("run") == run:
+                            found["tries"] = diagnosis.get("tries", 1) + 1
                         fresh[ident] = found
                 except Exception as error:   # noqa: BLE001 - a diagnosis that fails never stops the feed
                     degraded.note("ai_alerts.diagnose", error)
@@ -522,6 +585,8 @@ def _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, se
         alert = build_alert(row, cfg["transient_patterns"], text)
         alert["diagnosis"] = diagnosis
         alert["origin"] = None
+        if old and old.get("state") != "resolved" and isinstance(old.get("ia"), dict) and old["ia"].get("run") == run_id_of(alert.get("url")):
+            alert["ia"] = old["ia"]      # the answer of the AI belongs to one run: a new red run is analysed again
         seen.add(alert["id"])
         if old and old.get("state") != "resolved":
             alert["state"], alert["first_seen"] = old["state"], old.get("first_seen", int(now))

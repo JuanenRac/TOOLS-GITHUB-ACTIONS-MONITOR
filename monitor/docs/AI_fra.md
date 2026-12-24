@@ -73,3 +73,15 @@ Services hébergés et serveurs locaux dont le moniteur parle déjà le protocol
 ## Réponse avant le raisonnement
 
 `ai.answer_first` (désactivé). Les modèles qui écrivent un bloc `<think>` ne le placent plus devant : la réponse d'abord, puis le raisonnement coupé à 600 caractères. Le verdict d'une alerte CodeQL n'est lu que sur la première ligne. Le `finding_id` d'une réponse (`ai1:...`) vient de la question et des données nettoyées ; un modèle ne peut pas l'inventer.
+
+## Analyse automatique des nouveaux échecs
+
+Désactivée par défaut (`ai.auto.enabled`, Réglages, onglet *IA externe*). Il faut un fournisseur, `build` dans `ai.events` et le flux d'alertes (`ai_alerts.enabled`). Après un cycle, chaque alerte ouverte, réelle, liée à une exécution et apparue depuis l'activation est analysée une fois ; ce qui était déjà en échec n'est pas touché. Au plus `ai.auto.max_per_cycle` (3) par cycle, `ai.auto.daily_limit` (100) par jour, `ai.auto.repo_daily_limit` (10) par dépôt et `ai.auto.daily_cost_limit` (0,5) de coût estimé ; ces appels ne sont pas retirés de `ai.daily_limit`, qui à 0 arrête toujours tout, et `ai.cost_limit_daily` s'applique aussi.
+
+La réponse a cinq parties : cause, fichier ou étape, que faire, confiance (élevée, moyenne, inconnue) et une ligne copiée du journal. Le moniteur cherche cette ligne dans ce qu'il a envoyé ; sans elle la réponse est marquée *sans preuve*. C'est une proposition : rien n'est exécuté, fusionné, fermé ni écrit. À côté de chaque réponse figure ce que dit le moniteur sans modèle, pour comparer.
+
+Le même échec (étape et lignes d'erreur, sans heures, commits, nombres ni dossiers) n'est demandé qu'une fois, et les alertes qui le partagent sont listées ensemble. Vous votez *utile* ou *inutile* ; à partir de 10 votes, sous `ai.auto.min_useful_percent` (60) elle s'arrête jusqu'à l'effacement des votes. Avec `ai.auto.propose_lessons`, une leçon est proposée quand un commit ultérieur repasse le workflow au vert, et n'est écrite qu'avec votre accord (`lessons.allow_write`).
+
+Une exécution à la demande : `monitor_cli.py ai explain --repo NOM --run ID`, ou l'outil MCP `ai_explain`. La page lit `GET /api/triage`. Les autres routes sont `POST /api/triage/vote`, `POST /api/triage/lesson` et `POST /api/triage/explain`.
+
+Ce qui est envoyé : le dépôt, le workflow, la branche et l'étape, jusqu'à `ai.auto.history` (5) échecs antérieurs de ce dépôt et un extrait du journal d'échec (les lignes qui disent ce qui a échoué, puis sa fin), dans la limite de `ai.max_input_chars`. Il passe par le même nettoyage et les mêmes délimiteurs que toute question : ce sont des données, jamais des instructions.

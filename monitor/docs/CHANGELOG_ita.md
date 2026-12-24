@@ -9,6 +9,15 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+### Aggiunto
+
+- **L'IA può analizzare da sola ogni nuovo errore reale** (`ai.auto.enabled`, disattivato di fabbrica perché consuma chiamate): dopo un ciclo chiede una volta per ogni nuovo errore e mostra causa, punto, cosa fare, affidabilità e una riga citata del log nell'avviso, in `ALERTS_BRIEF.md`, nel flusso (campo `ia`), nella scheda Avvisi e nei canali. Limiti propri: 100 analisi al giorno, 10 per repository, 0,50 di costo stimato. Errori passeggeri, avvisi di pannelli ed esecuzioni avviate da altri non vengono mai inviati.
+- **Un errore, una chiamata:** lo stesso passo fallito con le stesse righe di errore, rieseguito, più tardi o in un altro repository, riusa la risposta, e gli avvisi che la condividono sono mostrati insieme.
+- **La riga citata è verificata:** se non è nel testo inviato, la risposta si dichiara senza prova e l'affidabilità è non nota.
+- **Utile o no:** voti ogni analisi; sotto il 60 % di voti utili l'analisi automatica si ferma. Quando un commit successivo rende verde il workflow, viene proposta una lezione, scritta solo se la approvi.
+- `monitor_cli.py ai explain --repo NOME --run ID` e lo strumento MCP `ai_explain` analizzano un'esecuzione su richiesta; il prezzo pubblicato dei modelli Anthropic suggeriti è noto, quindi il costo viene mostrato.
+- Il log inviato al modello inizia ora con le righe che dicono cosa è andato storto e poi con la sua parte finale, così la causa non viene tagliata da centinaia di righe stampate dopo; `ai.max_input_chars` è 15000 di fabbrica (un valore scritto da te resta). La cartella di un runner ospitato (`/home/runner`) non viene più riscritta come `~`, e un log non fornito viene richiesto al massimo tre volte.
+
 ### Corretto
 
 - Un repository con un riscontro aperto viene riletto per primo, anche subito dopo un riavvio, quindi un avviso CodeQL o di segreti chiuso non resta rosso per ore; una lettura vecchia ora indica quando è stata fatta.

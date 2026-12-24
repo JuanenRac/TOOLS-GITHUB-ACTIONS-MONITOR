@@ -1,0 +1,7 @@
+/* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+   GPL-3.0-or-later - see LICENSE */
+.tri-item{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.tri-item:first-of-type{border-top:0}
+.tri-item p{margin:3px 0}
+.tri-item code{white-space:pre-wrap;overflow-wrap:anywhere}
+.tri-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}

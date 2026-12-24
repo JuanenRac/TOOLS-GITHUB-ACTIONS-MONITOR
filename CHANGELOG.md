@@ -10,6 +10,15 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+### Added
+
+- **The AI can analyse each new real red run by itself** (`ai.auto.enabled`, off by default because it spends calls): after a cycle it asks once about each new failure and shows cause, place, what to do, confidence and a quoted log line in the alert, `ALERTS_BRIEF.md`, the feed (field `ia`), the Alerts tab and the channels. Caps of its own: 100 analyses a day, 10 per repository, 0.50 of estimated cost. Transient failures, panel notices and runs started by other people are never sent.
+- **One failure, one call:** the same failing step and error lines, in a re-run, a later run or another repository, reuse the answer, and the alerts that share it are shown together.
+- **The quoted line is checked:** when it is not in the text that was sent, the answer says it has no proof and its confidence is not known.
+- **Useful or not:** you vote each analysis; under 60 % of useful votes the automatic analysis stops. When a later commit turns the workflow green, a lesson is proposed and written only if you approve it.
+- `monitor_cli.py ai explain --repo NAME --run ID` and the MCP tool `ai_explain` analyse one run on request; the published price of the suggested Anthropic models is known, so the cost is shown.
+- The log sent to the model now starts with the lines that say what went wrong and then its end, so the cause is not cut off by hundreds of lines printed after it; `ai.max_input_chars` is 15000 by default (a value you wrote is kept). The folder of a hosted runner (`/home/runner`) is no longer rewritten as `~`, and a log GitHub did not give is asked again at most three times.
+
 ### Changed
 
 - The pictures of the documentation are taken again from the current pages and console tools, with invented data.
