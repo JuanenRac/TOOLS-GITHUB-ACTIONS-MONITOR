@@ -9,6 +9,14 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Corregido
+
+- Un repositorio con un hallazgo abierto se vuelve a leer primero, también nada más reiniciar, así que una alerta de CodeQL o de secretos ya cerrada no sigue en rojo durante horas; una lectura antigua dice ahora cuándo se hizo.
+- `monitor_cli.py ai doctor` y `ai test` funcionan desde este equipo con la guardia de sesión activa, y `MONITOR_ACCESS_TOKEN_FILE` se lee.
+- El registro que se envía a la IA ya no repite el trabajo, el paso y la hora en cada línea, así que cabe varias veces más del fallo en el mismo límite.
+- Una ejecución relanzada se diagnostica con el intento que falló, en vez de dejar vacíos el paso y las líneas.
+- La orden de arreglo del panel de higiene conserva la ruta del repositorio, la lista de rutas experimentales no tiene ninguna ruta rota y las skills ya no citan una dirección que no es una ruta del monitor.
+
 ## [2.2.5]
 
 ### Corregido

@@ -29,7 +29,7 @@ A monitor on another computer works the same way: --url (or MONITOR_URL) names i
 --user NAME with --password-file FILE (or MONITOR_USER, MONITOR_PASSWORD_FILE) signs in and the session travels as a Bearer token (`auth.allow_bearer` must be on).
 
 Every command takes --format text|table|plain|json|ndjson (--json is --format json; `cli.default_format` sets the one used when none is given) and --json (the answer as one JSON document), --account ID, --url URL, --timeout SECONDS and --lang CODE. In the network mode the access token is read from MONITOR_ACCESS_TOKEN,
-then from its alias MONITOR_TOKEN, then from --token-file (a file only you can read) and last from --token (it shows in the list of processes, so it prints a warning on stderr); plain http to another computer prints a warning on stderr. Nothing here writes to GitHub or changes a setting.
+then from its alias MONITOR_TOKEN, then from --token-file (a file only you can read), then from --token (it shows in the list of processes, so it prints a warning on stderr) and last from the file named by MONITOR_ACCESS_TOKEN_FILE; plain http to another computer prints a warning on stderr. Nothing here writes to GitHub or changes a setting.
 The lite edition answers `status`, `doctor` and `health` (use --lite for its port, 8766 unless `ports.lite` says another); the rest need the complete edition.
 
 Exit codes (stable): 0 all right; 1 wrong use of the command; 2 the monitor cannot be reached; 3 the monitor or GitHub refuses the credential (access token of the network mode, or the login
@@ -52,7 +52,7 @@ from github_actions_monitor.util import platform_compat
 from github_actions_monitor.util import ports
 from github_actions_monitor.util import tzdisplay
 from github_actions_monitor.tool_version import TOOL_VERSION
-from github_actions_monitor.security import netguard
+from github_actions_monitor.security import netguard      # noqa: F401
 
 EXIT_OK, EXIT_USAGE, EXIT_DOWN, EXIT_AUTH, EXIT_DEGRADED, EXIT_ALERTS = 0, 1, 2, 3, 4, 5
 COMMANDS = ("status", "accounts", "alerts", "live", "doctor", "health", "check", "score", "team", "ai-hook", "credential", "lessons", "briefs", "api", "install-skill", "gh-token", "ai", "backup", "update", "compare", "screens", "docs")
@@ -75,7 +75,7 @@ from github_actions_monitor import families      # noqa: E402
 from github_actions_monitor.cli import completions, formats, monitor_admin, terminal      # noqa: E402
 from github_actions_monitor.cli import watch as watch_loop      # noqa: E402
 from github_actions_monitor.cli import branchwatch      # noqa: E402
-from github_actions_monitor.app import codestale      # noqa: E402
+from github_actions_monitor.app import codestale      # noqa: E402, F401
 from github_actions_monitor.surfaces import kiosk      # noqa: E402
 COMMANDS = COMMANDS + ("toolbox", "watch", "monitor", "completions", "kiosk", "metrics", "proposals")      # the operator commands (docs/CLI_OPERATOR.md)
 STATUS_CODES = ("classic", "operator")      # `cli.status_codes` / --status-codes: classic = the codes 0 to 5 of every command; operator = status alone says 0 healthy, 1 nothing serving, 2 up but needs attention
@@ -114,8 +114,8 @@ def read_token_file(path):
 
 
 def resolve_token(env=None, flag="", token_file=""):
-    """The access token of the network mode: MONITOR_ACCESS_TOKEN, else its alias MONITOR_TOKEN, else the first line of `--token-file`, else the `--token` flag (the last resort: a flag shows
-    in the list of processes, so it warns on stderr)."""
+    """The access token of the network mode: MONITOR_ACCESS_TOKEN, else its alias MONITOR_TOKEN, else the first line of `--token-file`, else the `--token` flag (a flag shows in the list of
+    processes, so it warns on stderr), else the first line of the file named by MONITOR_ACCESS_TOKEN_FILE ('' when that file cannot be read)."""
     env = os.environ if env is None else env
     for name in TOKEN_VARIABLES:
         value = (env.get(name) or "").strip()
@@ -125,7 +125,14 @@ def resolve_token(env=None, flag="", token_file=""):
         return read_token_file(token_file)
     if (flag or "").strip():
         print(i18n.t("cli.token_flag_warn"), file=sys.stderr)
-    return (flag or "").strip()
+        return flag.strip()
+    named = (env.get("MONITOR_ACCESS_TOKEN_FILE") or "").strip()
+    if named:
+        try:
+            return read_token_file(named)
+        except CliError:      # the variable of a service whose file is not there (yet) stops no command: the monitor says if a token was needed
+            pass
+    return ""
 
 
 def plain_http_to_network(url):
@@ -767,7 +774,7 @@ def cmd_api(ctx):
 
 def _post_ai(ctx, path, payload):
     """One local-only POST of the AI models family; 403 = the monitor refuses (not this computer or no token), 404 = this monitor has no such route."""
-    status, answer = post_json(ctx["base"], path, payload, max(ctx["timeout"], 30.0), ctx["token"])
+    status, answer = post_json(ctx["base"], path, payload, max(ctx["timeout"], 30.0), ctx["token"], guarded=True)      # with the one-use token of `session_guard`, like every write
     if status in (401, 403):
         raise CliError(EXIT_AUTH, i18n.t("cli.refused", code=answer.get("code") or status))
     if status == 404:

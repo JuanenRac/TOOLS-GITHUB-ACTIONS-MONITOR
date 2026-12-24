@@ -9,6 +9,14 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Behoben
+
+- Ein Repository mit einem offenen Fund wird zuerst wieder gelesen, auch direkt nach einem Neustart, sodass ein geschlossener CodeQL- oder Secret-Alarm nicht mehr stundenlang rot bleibt; eine alte Lesung zeigt jetzt, wann sie erfolgte.
+- `monitor_cli.py ai doctor` und `ai test` funktionieren auf diesem Rechner bei aktivem Sitzungsschutz, und `MONITOR_ACCESS_TOKEN_FILE` wird gelesen.
+- Das an die KI gesendete Protokoll wiederholt Job, Schritt und Uhrzeit nicht mehr in jeder Zeile, sodass ein Vielfaches des Fehlers in dieselbe Grenze passt.
+- Ein erneut gestarteter Lauf wird anhand des fehlgeschlagenen Versuchs diagnostiziert, statt Schritt und Zeilen leer zu lassen.
+- Der Korrekturbefehl der Repository-Hygiene behält den Pfad des Repositorys, die Liste der experimentellen Routen enthält keinen kaputten Pfad, und die Skills nennen keine Adresse mehr, die keine Route des Monitors ist.
+
 ## [2.2.5]
 
 ### Behoben

@@ -17,6 +17,11 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- A repository with an open finding is read again first, also right after a restart, so a closed CodeQL or secret alert no longer stays red for hours; an old reading now says when it was made.
+- `monitor_cli.py ai doctor` and `ai test` work from this computer while the session guard is on, and `MONITOR_ACCESS_TOKEN_FILE` is read.
+- The log sent to the AI no longer repeats the job, the step and the time on every line, so several times more of the failure fits in the same limit.
+- A run that was run again is diagnosed from the attempt that failed, instead of leaving the step and the lines empty.
+- The fix command of the repository hygiene panel keeps the path of the repository, the experimental route list has no broken path, and the skills no longer list an address that is not a route of the monitor.
 - **The free chat of the assistant reads with its tools again:** the list of tools was sent inside the untrusted data, so most models ignored it and answered that they had no data. It is now part of the instruction.
 - **The word "data:" in an answer is no longer replaced by "link removed":** only what has the shape of an address is.
 - A SendGrid key and the value of a `<password>` element are hidden before any text leaves the monitor.

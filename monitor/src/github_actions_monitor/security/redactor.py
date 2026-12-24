@@ -113,6 +113,8 @@ _SEG = r"[A-Za-z0-9._-]*[A-Za-z0-9_-]"
 _GITHUB_SHAPE = re.compile(
     rf"(?:/repos)?/{_SEG}(?:/{_SEG}(?:/actions/runs/\d+(?:/job/\d+|/attempts/\d+)?|/commit/[0-9A-Fa-f]{{40}}|/(?:issues|pull)/\d+|/(?:blob|tree)(?=/)(?:/{_SEG})*)?)?(?![A-Za-z0-9_-])")
 _OPAQUE_SEGMENT = re.compile(r"[0-9A-Fa-f]{32,}|[A-Za-z0-9_-]{40,}")      # what the rules of the text turn into [hex] and [blob]
+# the one API path the monitor itself writes in a command for the person (the card of `sha_pinning_required`): with a long repository name the rule of the long strings turned it into [blob]
+_API_PATH = re.compile(rf"(?<![A-Za-z0-9._/-])repos/({_SEG})/({_SEG})/actions/permissions(?![A-Za-z0-9_/-])")
 
 
 def _github_safe(match):
@@ -170,6 +172,14 @@ def _clean(text, limit=None):
         kept.append(url)
         return f"\ue000{len(kept) - 1}\ue001" + match.group(0)[len(url):]
     out = _GITHUB_URL.sub(keep, out)
+
+    def keep_path(match):
+        path = match.group(0)
+        if any(_OPAQUE_SEGMENT.search(part) for part in match.groups()) or any(pattern.search(path) for pattern, replacement in _SECRETS if replacement not in ("[hex]", "[blob]")):
+            return path
+        kept.append(path)
+        return f"\ue000{len(kept) - 1}\ue001"
+    out = _API_PATH.sub(keep_path, out)
     for index, (pattern, replacement) in enumerate(_SECRETS):
         out = pattern.sub(replacement, out)
         if not index:      # right after the whole blocks: what is left of a key that lost its header

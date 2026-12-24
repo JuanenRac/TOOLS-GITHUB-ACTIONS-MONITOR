@@ -9,6 +9,14 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Corrigé
+
+- Un dépôt avec un constat ouvert est relu en premier, aussi juste après un redémarrage : une alerte CodeQL ou de secret fermée ne reste plus rouge pendant des heures ; une lecture ancienne indique maintenant quand elle a été faite.
+- `monitor_cli.py ai doctor` et `ai test` fonctionnent depuis cet ordinateur avec la protection de session active, et `MONITOR_ACCESS_TOKEN_FILE` est lu.
+- Le journal envoyé à l'IA ne répète plus le travail, l'étape et l'heure à chaque ligne : la même limite contient plusieurs fois plus de l'échec.
+- Une exécution relancée est diagnostiquée à partir de la tentative qui a échoué, au lieu de laisser l'étape et les lignes vides.
+- La commande de correction de l'hygiène du dépôt conserve le chemin du dépôt, la liste des routes expérimentales n'a plus de chemin cassé et les skills ne citent plus une adresse qui n'est pas une route du moniteur.
+
 ## [2.2.5]
 
 ### Corrigé

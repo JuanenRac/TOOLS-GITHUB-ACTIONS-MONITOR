@@ -23,6 +23,8 @@ sys.path.insert(0, str(MON / "src"))
 SKILLS = MON / "skills"
 KINDS = ("internal", "external")
 ENDPOINT_RE = re.compile(r'"(/api/[a-z0-9/_-]*[a-z0-9_-])"')
+#: written in the code with the shape of a route but served by someone else: an AI that read them in the table asked the monitor and got 404
+NOT_ROUTES = {"/api/tags"}      # the list of models of Ollama
 
 #: endpoint -> (methods, what it is, for the AIs). Every endpoint named in the code must be here.
 NOTES = {
@@ -151,7 +153,7 @@ NOTES = {
     "/api/mirror": ("GET", "state of the local mirror of artifacts"),
     "/api/mode": ("GET,POST", "the working mode (normal, fast, turbo, low) and its time left"),
     "/api/auth": ("GET", "who you are in the team mode (`/api/auth/me`: whether the sign-in is on, the mode and whether you are signed in); the complete edition only"),
-    "/api/notify": ("GET", "state of the notification channels"),
+    "/api/notify": ("GET", "the prefix of /api/notify/test; it has no answer of its own (404): the state of the channels is in the settings (/api/settings)"),
     "/api/notify/test": ("POST", "send a test notification (this computer only)"),
     "/api/otlp": ("GET", "state of the OpenTelemetry export"),
     "/api/outputs": ("GET", "Prometheus, Grafana JSON and dashboard outputs"),
@@ -176,7 +178,6 @@ NOTES = {
     "/api/settings": ("GET,POST", "read and change the settings (a fixed list of keys, validated, with a backup)"),
     "/api/skills": ("GET", "the two skills of the monitor (`?name=internal|external[&file=NAME]`) as text"),
     "/api/statusbar": ("GET", "the data of the status bar of the page"),
-    "/api/tags": ("GET", "tags and releases of the repositories"),
     "/api/webhook": ("POST", "the incoming webhook of GitHub (signed with HMAC)"),
     "/api/chatops": ("POST", "read only commands from a chat; the paths below are its routes"),
     "/api/chatops/slack": ("POST", "a slash command of Slack, read only (signed with the v0 HMAC of Slack, off by default)"),
@@ -232,7 +233,7 @@ def endpoints():
     found = set()
     for path in (MON / "src").rglob("*.py"):
         found.update(ENDPOINT_RE.findall(path.read_text(encoding="utf-8", errors="replace")))
-    return sorted(found)
+    return sorted(found - NOT_ROUTES)
 
 
 def role_of(method, path):

@@ -88,7 +88,7 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 ## コマンドラインでのアクセストークン
 
-ネットワークモードでは、トークンは `MONITOR_ACCESS_TOKEN`、次に `MONITOR_TOKEN`、次に `--token-file FILE` の 1 行目から読み取り (このファイルは自分だけが読めるようにしてください。ファイルモードのあるシステムでは、他のユーザーが読めると警告します)、最後に `--token` から読み取ります。`--token` はプロセス一覧に表示されるため、stderr に警告を出します。
+ネットワークモードでは、トークンは `MONITOR_ACCESS_TOKEN`、次に `MONITOR_TOKEN`、次に `--token-file FILE` の 1 行目から読み取り (このファイルは自分だけが読めるようにしてください。ファイルモードのあるシステムでは、他のユーザーが読めると警告します)、最後に `--token` から読み取ります。`--token` はプロセス一覧に表示されるため、stderr に警告を出します。いずれも指定がない場合は、`MONITOR_ACCESS_TOKEN_FILE` で指定されたファイルの 1 行目を使います (サービスやコンテナーがすでに設定する変数です)。
 
 ## 保存用のツール
 

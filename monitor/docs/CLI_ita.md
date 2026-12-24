@@ -88,7 +88,7 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 ## Il token di accesso nella riga di comando
 
-In modalità di rete il token si legge da `MONITOR_ACCESS_TOKEN`, poi `MONITOR_TOKEN`, poi dalla prima riga di `--token-file FILE` (tieni quel file leggibile solo da te: su un sistema con modi di file il comando avvisa se altri possono leggerlo) e infine da `--token`, che compare nell'elenco dei processi e per questo stampa un avviso su stderr.
+In modalità di rete il token si legge da `MONITOR_ACCESS_TOKEN`, poi `MONITOR_TOKEN`, poi dalla prima riga di `--token-file FILE` (tieni quel file leggibile solo da te: su un sistema con modi di file il comando avvisa se altri possono leggerlo) e infine da `--token`, che compare nell'elenco dei processi e per questo stampa un avviso su stderr. Se non viene dato nulla di questo, si usa la prima riga del file indicato da `MONITOR_ACCESS_TOKEN_FILE` (la variabile che un servizio o un contenitore imposta già).
 
 ## Gli strumenti di archiviazione
 

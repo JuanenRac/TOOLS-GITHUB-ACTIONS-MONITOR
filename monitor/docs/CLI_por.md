@@ -88,7 +88,7 @@ O `health` distingue três coisas: o monitor não responde (2), o acesso ao GitH
 
 ## O token de acesso na linha de comandos
 
-No modo de rede o token é lido de `MONITOR_ACCESS_TOKEN`, depois de `MONITOR_TOKEN`, depois da primeira linha de `--token-file FICHEIRO` (mantenha esse ficheiro legível só por si: num sistema com modos de ficheiro o comando avisa se outros o puderem ler) e por fim de `--token`, que aparece na lista de processos e por isso imprime um aviso no stderr.
+No modo de rede o token é lido de `MONITOR_ACCESS_TOKEN`, depois de `MONITOR_TOKEN`, depois da primeira linha de `--token-file FICHEIRO` (mantenha esse ficheiro legível só por si: num sistema com modos de ficheiro o comando avisa se outros o puderem ler) e por fim de `--token`, que aparece na lista de processos e por isso imprime um aviso no stderr. Se nada disso for dado, usa-se a primeira linha do ficheiro indicado em `MONITOR_ACCESS_TOKEN_FILE` (a variável que um serviço ou um contentor já define).
 
 ## As ferramentas de armazenamento
 

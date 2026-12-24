@@ -224,6 +224,44 @@ def relevant_lines(log, count=10):
     return [line[:200] for line in (hits[-count:] if hits else cleaned[-count:])]
 
 
+def clean_log(log):
+    """A failed log as `gh run view --log-failed` writes it, without what every line repeats (the job, the step and the time stamp) and without colours: the job and the step are written
+    once, when they change. The prefix is most of the characters of such a log, and what an AI may be sent is limited."""
+    out, last = [], None
+    for raw in str(log or "").splitlines():
+        parts = raw.split("\t", 2)
+        if len(parts) == 3 and (parts[0], parts[1]) != last:
+            last = (parts[0], parts[1])
+            out.append(f"## {parts[0]} / {parts[1]}")
+        text = STAMP_RE.sub("", ANSI_RE.sub("", parts[2] if len(parts) == 3 else raw).lstrip("\ufeff")).rstrip()
+        if text and not text.startswith(("##[group]", "##[endgroup]")):
+            out.append(text)
+    return "\n".join(out)
+
+
+def _failed_step(jobs_json):
+    """"job: step" of the first failing step in the answer of the jobs endpoint, else ""."""
+    for job in json.loads(jobs_json).get("jobs") or []:
+        failed = [x for x in job.get("steps") or [] if x.get("conclusion") == "failure"]
+        if failed:
+            return f"{job.get('name')}: {failed[0].get('name')}"
+    return ""
+
+
+def _earlier_attempt(owner, repo, run, runner):
+    """(step, log, attempt) of the attempt before the latest one when the run was run again: the latest attempt then has no failed step and no failed log. ("", "", 0) otherwise."""
+    code, out, _err = runner(["api", f"repos/{owner}/{repo}/actions/runs/{run}"], 60)
+    attempt = json.loads(out).get("run_attempt") if code == 0 else None
+    if not isinstance(attempt, int) or attempt < 2:
+        return "", "", 0
+    code, out, _err = runner(["api", f"repos/{owner}/{repo}/actions/runs/{run}/attempts/{attempt - 1}/jobs?per_page=100"], 60)
+    step = _failed_step(out) if code == 0 else ""
+    if not step:
+        return "", "", 0
+    code, log, _err = runner(["run", "view", str(run), "--repo", f"{owner}/{repo}", "--attempt", str(attempt - 1), "--log-failed"], 90)
+    return step, log if code == 0 else "", attempt - 1
+
+
 def diagnose(owner, repo, url, runner, count=10, max_bytes=1500):
     """The probable cause of a red run, read from its log: {"run", "step" (the first failing step), "lines" (about ten relevant ones)}. Everything goes through redact() and the answer never
     exceeds `max_bytes` once written. None when the address carries no run; {"run", "unavailable": True} when GitHub did not answer (so it is not asked again for the same run)."""
@@ -234,19 +272,20 @@ def diagnose(owner, repo, url, runner, count=10, max_bytes=1500):
         code, out, _err = runner(["api", f"repos/{owner}/{repo}/actions/runs/{run}/jobs?per_page=100"], 60)
         if code != 0:
             return {"run": run, "unavailable": True}
-        step = ""
-        for job in json.loads(out).get("jobs") or []:
-            failed = [x for x in job.get("steps") or [] if x.get("conclusion") == "failure"]
-            if failed:
-                step = f"{job.get('name')}: {failed[0].get('name')}"
-                break
+        step, attempt = _failed_step(out), 0
         code, log, _err = runner(["run", "view", str(run), "--repo", f"{owner}/{repo}", "--log-failed"], 90)
+        if not step and code == 0 and not log.strip():
+            earlier = _earlier_attempt(owner, repo, run, runner)
+            if earlier[2]:
+                step, log, attempt = earlier
     except (ValueError, OSError, subprocess.SubprocessError, AttributeError):
         return {"run": run, "unavailable": True}
     found = relevant_lines(log if code == 0 else "", count)
     lines = redact("\n".join(found)).split("\n") if found else []      # cleaned as ONE text: a key cut into several lines is only seen as a key when its lines are together
     step = " ".join(CONTROL_RE.sub(" ", ANSI_RE.sub("", step)).split())      # the name of a job or a step is text of whoever writes the workflow: one line, no control characters
     result = {"run": run, "step": redact(step, 160), "lines": lines}
+    if attempt:
+        result["attempt"] = attempt
     if code != 0:      # the jobs were read but the log was not (not there yet, expired, a 5xx): an answer without lines that must not be kept as if it were the log
         result["log_unavailable"] = True
     while lines and len(json.dumps(result, ensure_ascii=False).encode("utf-8")) > max_bytes:
