@@ -28,6 +28,9 @@
     d.appendChild(bar);return d;
   }
   function draw(j){
+    /* nothing on a wall or kiosk screen (nobody can press there), and no box at all while the switch is off and there is nothing to show */
+    if(document.body.classList.contains("kiosk")||document.body.classList.contains("allmode"))return;
+    if(!j.enabled&&!(j.items||[]).length&&!(j.proposals||[]).length)return;
     const box=window.FAM.panel("al","triage-box","ui.triage.title");if(!box)return;
     box.textContent="";
     box.appendChild(el("p",T("ui.triage.state_"+j.state),j.state==="on"?"":"mut"));
