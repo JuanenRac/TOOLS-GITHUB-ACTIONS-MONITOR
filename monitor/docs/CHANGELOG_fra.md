@@ -11,6 +11,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Le conseiller IA** (`ai.advisor.enabled`, désactivé par défaut) : les constats de tous les panneaux de la Sentinelle, regroupés, classés par urgence et avec ce qu'il faut faire selon des règles ; sur demande (ou seul, dans ses plafonds et sa part) le modèle dit quand, pourquoi et quoi faire, et écrit un résumé du jour. Rien n'est jamais écarté ni modifié.
+- **Ce qui l'a cassé :** avec `ai.auto.changes`, l'analyse d'un échec reçoit aussi les titres de commits et les noms de fichiers depuis la dernière exécution réussie.
 - **L'IA peut analyser seule chaque nouvel échec réel** (`ai.auto.enabled`, désactivé par défaut car il consomme des appels) : après un cycle elle interroge une fois le modèle pour chaque nouvel échec et affiche cause, endroit, que faire, confiance et une ligne citée du journal dans l'alerte, `ALERTS_BRIEF.md`, le flux (champ `ia`), l'onglet Alertes et les canaux. Plafonds propres : 100 analyses par jour, 10 par dépôt, 0,50 de coût estimé. Les échecs passagers, les avis de panneaux et les exécutions lancées par d'autres ne sont jamais envoyés.
 - **Un échec, un appel :** la même étape en échec avec les mêmes lignes d'erreur, relancée, plus tard ou dans un autre dépôt, réutilise la réponse, et les alertes qui la partagent sont montrées ensemble.
 - **La ligne citée est vérifiée :** si elle n'est pas dans le texte envoyé, la réponse se déclare sans preuve et sa confiance est inconnue.
@@ -20,11 +22,18 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- Un job qu'aucun runner n'a pris est signalé comme passager (plateforme), pas comme un échec réel.
+- L'analyse automatique examine l'exécution suivante d'une alerte déjà ouverte à l'activation ; un fournisseur en panne compte dans les plafonds ; un test qui cite un message réseau est quand même analysé ; aucune leçon n'est proposée pour la relance du même commit, et elle n'est pas perdue si la réussite apparaît tard.
+- Le moniteur de chaque compte s'arrête quand son superviseur est tué.
 - Un dépôt avec un constat ouvert est relu en premier, aussi juste après un redémarrage : une alerte CodeQL ou de secret fermée ne reste plus rouge pendant des heures ; une lecture ancienne indique maintenant quand elle a été faite.
 - `monitor_cli.py ai doctor` et `ai test` fonctionnent depuis cet ordinateur avec la protection de session active, et `MONITOR_ACCESS_TOKEN_FILE` est lu.
 - Le journal envoyé à l'IA ne répète plus le travail, l'étape et l'heure à chaque ligne : la même limite contient plusieurs fois plus de l'échec.
 - Une exécution relancée est diagnostiquée à partir de la tentative qui a échoué, au lieu de laisser l'étape et les lignes vides.
 - La commande de correction de l'hygiène du dépôt conserve le chemin du dépôt, la liste des routes expérimentales n'a plus de chemin cassé et les skills ne citent plus une adresse qui n'est pas une route du moniteur.
+
+### Modifié
+
+- L'outil MCP `ai_explain` consomme un appel à l'IA et demande désormais `mcp_server.py --allow-ai`.
 
 ## [2.2.5]
 

@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "待機中: 本日の上限に達しました（ai.auto.repo_daily_limit）。",
  "ui.triage.skip_daily_cost_limit": "待機中: 本日の上限に達しました（ai.auto.daily_cost_limit）。",
  "cli.triage.need_run": "ai explain には --repo 名前 と --run ID が必要です",
- "cli.triage.help_run": "実行の番号（ai explain）"
+ "cli.triage.help_run": "実行の番号（ai explain）",
+ "cfg.f.ai.auto.changes": "直近の成功実行以降の変更点を送る",
+ "cfg.h.ai.auto.changes": "既定はオンです。失敗した実行のログと一緒に、同じワークフローとブランチの直近の成功実行以降のコミット件名とファイル名の一覧を送ります（解析ごとに GitHub の読み取りが 2 回増えます）。これで回答が原因の変更を示せます。"
 }

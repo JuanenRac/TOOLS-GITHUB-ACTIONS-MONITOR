@@ -4,10 +4,83 @@
  "format": 1,
  "version": "2.2.6",
  "previous": "2.2.5",
- "digest": "dcfd41eeff0d1945ebb80c2981a17f79340b67818d952d4d7ad8bb2fbfd27836",
+ "digest": "63836b40ed8be4bb3458ec099b337342a6083bc99b07889b6d96944bac439360",
  "data_schema": 2,
  "settings": {
   "added": [
+   {
+    "key": "ai.advisor.auto",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai.advisor.daily_cost_limit",
+    "kind": "float",
+    "bounds": [
+     0.0,
+     100000.0
+    ],
+    "default": 0.2
+   },
+   {
+    "key": "ai.advisor.daily_limit",
+    "kind": "int",
+    "bounds": [
+     0,
+     500
+    ],
+    "default": 20
+   },
+   {
+    "key": "ai.advisor.digest",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai.advisor.enabled",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "ai.advisor.min_useful_percent",
+    "kind": "int",
+    "bounds": [
+     0,
+     100
+    ],
+    "default": 60
+   },
+   {
+    "key": "ai.advisor.panel_daily_limit",
+    "kind": "int",
+    "bounds": [
+     1,
+     100
+    ],
+    "default": 5
+   },
+   {
+    "key": "ai.advisor.panels_off",
+    "kind": "names",
+    "bounds": {
+     "re": "^(?:a1|a3|a4|a5|a6|a7|a9|a10|a11|a12|a13|collab|security|delivery|supply|monitor)\\Z"
+    },
+    "default": []
+   },
+   {
+    "key": "ai.advisor.share_percent",
+    "kind": "int",
+    "bounds": [
+     1,
+     100
+    ],
+    "default": 50
+   },
+   {
+    "key": "ai.auto.changes",
+    "kind": "bool",
+    "default": true
+   },
    {
     "key": "ai.auto.daily_cost_limit",
     "kind": "float",
@@ -83,6 +156,23 @@
  },
  "manual": {
   "notices": [
+   {
+    "id": "mcp_ai_explain_flag",
+    "level": "behavior",
+    "keys": [
+     "ai.auto.enabled"
+    ],
+    "text": {
+     "en": "Over MCP, ai_explain spends a call of the AI and now needs mcp_server.py --allow-ai.",
+     "es": "Por MCP, ai_explain gasta una llamada de IA y ahora necesita mcp_server.py --allow-ai.",
+     "de": "Über MCP verbraucht ai_explain einen KI-Aufruf und braucht jetzt mcp_server.py --allow-ai.",
+     "fr": "Par MCP, ai_explain consomme un appel à l'IA et demande désormais mcp_server.py --allow-ai.",
+     "it": "Via MCP, ai_explain consuma una chiamata dell'IA e ora richiede mcp_server.py --allow-ai.",
+     "ja": "MCP の ai_explain は AI の呼び出しを消費するため、mcp_server.py --allow-ai が必要になりました。",
+     "zh": "通过 MCP 时，ai_explain 会消耗一次 AI 调用，现在需要 mcp_server.py --allow-ai。",
+     "pt": "Por MCP, ai_explain gasta uma chamada de IA e passa a precisar de mcp_server.py --allow-ai."
+    }
+   },
    {
     "id": "ai_input_15000",
     "level": "behavior",

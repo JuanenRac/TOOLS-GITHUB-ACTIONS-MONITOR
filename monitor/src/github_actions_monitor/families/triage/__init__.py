@@ -42,10 +42,10 @@ def _s(key, kind, bounds=None, secure=False, unit=None):
 FAMILY = Family(
     "triage",
     defaults={"ai": {"auto": {"enabled": False, "daily_limit": 100, "repo_daily_limit": 10, "daily_cost_limit": 0.5, "max_per_cycle": 3, "history": 5, "min_useful_percent": 60,
-                              "propose_lessons": True, "notify": True}}},
+                              "propose_lessons": True, "notify": True, "changes": True}}},
     settings=(_s("enabled", "bool", secure=True), _s("daily_limit", "int", (0, 500), unit="calls"), _s("repo_daily_limit", "int", (1, 100), unit="calls"),
               _s("daily_cost_limit", "float", (0.0, 100000.0)), _s("max_per_cycle", "int", (1, 10)), _s("history", "int", (0, 10)), _s("min_useful_percent", "int", (0, 100), unit="%"),
-              _s("propose_lessons", "bool"), _s("notify", "bool")),
+              _s("propose_lessons", "bool"), _s("notify", "bool"), _s("changes", "bool")),
     routes=(
         Route("GET", "/api/triage", _view, "the automatic analyses of the red runs (ai.auto.enabled): cause, where, what to do, confidence, the quoted line and whether it is in the log, the advice of the rules next to it, the calls and cost of today against their caps, the votes and the proposed lessons; read only"),
         Route("POST", "/api/triage/vote", _vote, "say whether an analysis was useful; body {id, useful} or {reset: true} to forget the votes; under ai.auto.min_useful_percent the automatic analysis stops",

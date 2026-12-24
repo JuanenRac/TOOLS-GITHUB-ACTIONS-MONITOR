@@ -49,7 +49,7 @@ LOCK_WAIT = 10.0      # seconds an operation on the state of the feed waits for 
 TRANSIENT_DEFAULT = [r"\b50[234]\b", r"bad gateway", r"service unavailable", r"gateway time-?out", r"timed? ?out", r"rate limit", r"secondary rate", r"tls", r"connection (?:reset|refused|closed)",
                      r"unexpected eof", r"codeql.*download", r"download.*codeql", r"could not resolve host", r"no space left", r"the runner has received a shutdown signal",
                      r"\bhttp(?: error)? ?5\d\d\b", r"\b5\d\d server error", r"internal server error", r"winerror 1005[34]", r"econnreset", r"etimedout", r"connection aborted", r"remote end closed",
-                     r"server returned 5\d\d"]      # the answer of the server of GitHub (HTTP 5xx) and a cut connection are the platform, not the code
+                     r"server returned 5\d\d", r"not acquired by a runner"]      # the answer of the server of GitHub (HTTP 5xx) and a cut connection are the platform, not the code
 LOOP_RE = re.compile(r"^http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]{2,5}(/[A-Za-z0-9._~/%-]{0,100})?\Z")
 
 from github_actions_monitor.security.redactor import _SECRETS, fit_json, redact, redact_data, redact_json  # noqa: F401 - the one cleaner lives in security/redactor.py; these names stay here for the callers
@@ -250,6 +250,15 @@ def _failed_step(jobs_json):
     return ""
 
 
+NOT_TAKEN = "The job was not acquired by a runner (no runner, no steps): a failure of the platform, run it again"
+
+
+def _never_taken(jobs_json):
+    """True when the only jobs that did not succeed never got a runner: cancelled or failed with no runner and no step."""
+    jobs = [j for j in json.loads(jobs_json).get("jobs") or [] if j.get("conclusion") in ("failure", "cancelled")]
+    return bool(jobs) and all(not j.get("runner_name") and not j.get("steps") for j in jobs)
+
+
 def _earlier_attempt(owner, repo, run, runner):
     """(step, log, attempt) of the attempt before the latest one when the run was run again: the latest attempt then has no failed step and no failed log. ("", "", 0) otherwise."""
     code, out, _err = runner(["api", f"repos/{owner}/{repo}/actions/runs/{run}"], 60)
@@ -275,6 +284,8 @@ def diagnose(owner, repo, url, runner, count=10, max_bytes=1500):
         if code != 0:
             return {"run": run, "unavailable": True}
         step, attempt = _failed_step(out), 0
+        if not step and _never_taken(out):
+            return {"run": run, "step": "", "lines": [NOT_TAKEN]}
         code, log, _err = runner(["run", "view", str(run), "--repo", f"{owner}/{repo}", "--log-failed"], 90)
         if not step and code == 0 and not log.strip():
             earlier = _earlier_attempt(owner, repo, run, runner)
@@ -498,6 +509,8 @@ def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(),
     try:      # when the main model of an AI task failed in the last 24 hours the brief says it (nothing is added otherwise)
         from github_actions_monitor.sentinels import ai_chain
         text += ai_chain.brief_lines(stamp)
+        from github_actions_monitor.families.advisor import engine as advisor
+        text += advisor.brief_lines(stamp)
     except Exception:   # noqa: BLE001 - a line that cannot be worked out never spoils the brief
         pass
     return redact(text)

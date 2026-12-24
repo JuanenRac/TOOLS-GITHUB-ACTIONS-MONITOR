@@ -35,6 +35,8 @@ MAX_PROPOSALS = 20
 MIN_VOTES = 10      # fewer votes than this never stop anything
 VOTES_KEPT = 50
 TRIES = 3
+LOOK_EVERY = 1800      # seconds between two looks for the green run that would propose a lesson
+LOOKS = 6
 ROOM = 1500      # of the input limit, the room kept for the header, the history of the repository and the lessons
 BUSY = threading.Lock()
 
@@ -49,7 +51,8 @@ def settings(config):
 
     return {"enabled": block.get("enabled") is True, "daily_limit": number("daily_limit", 0, 500), "repo_daily_limit": number("repo_daily_limit", 1, 100),
             "daily_cost_limit": number("daily_cost_limit", 0, 100000, float), "max_per_cycle": number("max_per_cycle", 1, 10), "history": number("history", 0, 10),
-            "min_useful_percent": number("min_useful_percent", 0, 100), "propose_lessons": block.get("propose_lessons", True) is True, "notify": block.get("notify", True) is True}
+            "min_useful_percent": number("min_useful_percent", 0, 100), "propose_lessons": block.get("propose_lessons", True) is True, "notify": block.get("notify", True) is True,
+            "changes": block.get("changes", True) is True}
 
 
 # -- the state ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -63,7 +66,7 @@ def _today(now):
 
 
 def _empty():
-    return {"since": 0, "day": "", "calls": 0, "cost": 0.0, "repos": {}, "items": {}, "cache": {}, "votes": [], "proposals": []}
+    return {"since": 0, "based": 0, "baseline": {}, "day": "", "calls": 0, "cost": 0.0, "repos": {}, "items": {}, "cache": {}, "votes": [], "proposals": []}
 
 
 def load(path=None):
@@ -172,13 +175,43 @@ def ours(owner, actor):
     return actor.lower() in {owner.lower(), *(a.lower() for a in sentinel_local.BOT_ACTORS)}
 
 
-def question(config, repo, found, cfg):
+def changes(owner, repo, found, run, runner):
+    """What changed between the last green run of the same workflow and branch and this red one (`ai.auto.changes`): commit titles and file names, as lines of data; [] when it cannot be read."""
+    branch = str(found.get("branch") or "")
+    if not found.get("sha") or not found.get("workflow_id") or not re.fullmatch(r"[A-Za-z0-9._/-]{1,100}", branch):
+        return []
+    try:
+        code, out, _err = runner(["api", f"repos/{owner}/{repo}/actions/workflows/{int(found['workflow_id'])}/runs?branch={branch}&status=success&per_page=10"], 60)
+        if code != 0:
+            return []
+        green = next((str(r.get("head_sha") or "") for r in json.loads(out).get("workflow_runs") or [] if int(r.get("id") or 0) < run), "")
+        if not re.fullmatch(r"[0-9a-fA-F]{7,64}", green) or not re.fullmatch(r"[0-9a-fA-F]{7,64}", found["sha"]):
+            return []
+        if green == found["sha"]:
+            return ["the same commit passed before: nothing in the code changed (think of the platform, a dependency or a test that depends on time or network)"]
+        code, out, _err = runner(["api", f"repos/{owner}/{repo}/compare/{green}...{found['sha']}"], 60)
+        if code != 0:
+            return []
+        info = json.loads(out)
+        commits = [" ".join(str((c.get("commit") or {}).get("message") or "").split("\n")[0].split())[:120] for c in info.get("commits") or []][-8:]
+        files = [str(f.get("filename") or "")[:120] for f in info.get("files") or []]
+        if not commits and not files:
+            return []
+        head = ["changed since the last green run of this workflow:"] + [f"- commit: {c}" for c in commits]
+        return head + ([f"- files ({len(files)}): " + ", ".join(files[:15])] if files else [])
+    except Exception as error:      # noqa: BLE001
+        degraded.note("triage.read", error)
+        return []
+
+
+def question(config, repo, found, cfg, changed=()):
     """The data sent for one failed run: what it is, what failed before in that repository (`ai.auto.history`) and the excerpt of the log, inside the input limit."""
     head = [f"repo: {repo}", f"workflow: {found['workflow']}", f"branch: {found['branch']}", f"event: {found['event']}", f"failed job and step: {found['step'] or 'not listed'}"]
     past = lessons.failures(config, repo=repo, limit=cfg["history"]) if cfg["history"] and lessons.settings(config)["enabled"] else []
     if past:
         head.append("earlier failures of this repository (context only, they may be unrelated):")
         head += [f"- {e['workflow']}, {e['category']}: {e['root_cause'][:150]}" for e in past]
+    head += [c for c in changed][:12]
     limit = ai_chain.task_cfg(sentinel_ai.ai_config(config), "build")[0]["max_input_chars"]
     top = "\n".join(head)
     return top + "\n" + ai_excerpt.excerpt(found["log"], max(1000, limit - len(top) - ROOM))
@@ -204,16 +237,22 @@ def ask(config, data, own_cap):
 def shaped(answer, found, rules, run, now):
     """The analysis as it is kept and shown, from the answer of the model."""
     form = answer.get("form") or {"cause": " ".join(answer.get("text", "").split())[:400], "where": "", "do": "", "confidence": "unknown", "quote": "", "proof": False}
-    return {**form, "run": run, "at": int(now), "model": answer.get("model", ""), "step": found["step"], "rules": rules, "sha": found["sha"], "branch": found["branch"], "workflow_id": found["workflow_id"]}
+    return {**form, "run": run, "at": int(now), "model": answer.get("model", ""), "step": found["step"], "rules": rules, "sha": found["sha"][:12], "branch": found["branch"], "workflow_id": found["workflow_id"]}
 
 
 # -- one pass ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-def candidates(config, since):
-    """The alerts to analyse, oldest first: open, real, about a run and opened since the switch was turned on."""
+def backlog(config, since):
+    """{alert id: run} of what was already open before the switch was turned on: those runs are left alone, the next run of the same alert is not."""
+    return {a["id"]: ai_alerts.run_id_of(a.get("url")) for a in ai_alerts.alerts(config, states=("open", "acknowledged")) if (a.get("first_seen") or 0) < since}
+
+
+def candidates(config, since, left=None):
+    """The alerts to analyse, oldest first: open, real, about a run, and either opened since the switch was turned on or red with a later run than the one it had then (`left`, see `backlog`)."""
     allowed = sentinel_ai.ai_config(config).get("allowed_repos") or []
     rows = [a for a in ai_alerts.alerts(config, states=("open",))
-            if a["class"] == "real" and a.get("conclusion") != "panel" and ai_alerts.run_id_of(a.get("url")) and (a.get("first_seen") or 0) >= since
+            if a["class"] == "real" and a.get("conclusion") != "panel" and ai_alerts.run_id_of(a.get("url"))
+            and ((a.get("first_seen") or 0) >= since or (left is not None and a["id"] in left and ai_alerts.run_id_of(a.get("url")) != left[a["id"]]))
             and REPO_RE.match(str(a.get("repo") or "")) and (not allowed or a["repo"] in allowed)]
     return sorted(rows, key=lambda a: (a.get("first_seen") or 0, a["repo"], a["workflow"]))
 
@@ -242,7 +281,7 @@ def analyse_alert(config, cfg, alert, owner, runner, now):
         skip("external_actor")
         return None
     lines = ai_excerpt.error_lines(found["log"])
-    patterns = ai_alerts.settings(config)["transient_patterns"]
+    patterns = [] if any(ai_alerts.ASSERTION_RE.search(x) for x in lines) else ai_alerts.settings(config)["transient_patterns"]
     if ai_alerts.classify(found["conclusion"], "\n".join(lines), patterns)[0] == "transient":
         skip("transient")
         return None
@@ -251,7 +290,7 @@ def analyse_alert(config, cfg, alert, owner, runner, now):
     known = load()["cache"].get(mark) if mark else None
     if known:
         head = next((k for k, v in load()["items"].items() if v.get("fingerprint") == mark and k != ident and not v.get("same_as")), "")
-        analysis = {**known, "run": run, "at": int(now), "cached": True, "sha": found["sha"], "branch": found["branch"], "workflow_id": found["workflow_id"], "rules": rules}
+        analysis = {**known, "run": run, "at": int(now), "cached": True, "sha": found["sha"][:12], "branch": found["branch"], "workflow_id": found["workflow_id"], "rules": rules}
         analysis.pop("same_as", None)
         if head:
             analysis["same_as"] = head
@@ -260,10 +299,16 @@ def analyse_alert(config, cfg, alert, owner, runner, now):
         if why:
             skip(why)
             return None
-        answer, cost = ask(config, question(config, repo, found, cfg), own_cap=True)
+        changed = changes(owner, repo, found, run, runner) if cfg["changes"] else []
+        answer, cost = ask(config, question(config, repo, found, cfg, changed), own_cap=True)
         if not answer["ok"]:
+            def spent(s):      # a request that fails counts against the caps: a provider that is down is never asked without end
+                s["calls"] += 1
+                s["repos"][repo] = s["repos"].get(repo, 0) + 1
+                s["cost"] = round(s["cost"] + cost, 6)
+            change(spent, now)
             skip("failed", 1)
-            return None
+            return {}
         analysis = shaped(answer, found, rules, run, now)
 
         def count(s):
@@ -309,17 +354,22 @@ def run_once(config, runner=None, now=None):
     if not since:
         since = int(now)
         change(lambda s: s.__setitem__("since", since), now)
+    if load()["based"] != since:
+        left = backlog(config, since)
+        change(lambda s: s.update({"based": since, "baseline": left}), now)
     if cfg["propose_lessons"]:
         propose(config, owner, runner, now)
     if paused(cfg, load()):
         return []
     done, told, asked = {}, [], 0
-    for alert in candidates(config, since):
+    for alert in candidates(config, since, load()["baseline"]):
         if asked >= cfg["max_per_cycle"]:
             break
         analysis = analyse_alert(config, cfg, alert, owner, runner, now)
         if analysis is None:
             continue
+        if not analysis:      # the provider failed: the rest waits for the next cycle
+            break
         asked += 0 if analysis.get("cached") else 1
         done[alert["id"]] = public(analysis)
         if not analysis.get("cached"):      # one cause, one notice: what reuses an answer is shown with it, not told again
@@ -356,6 +406,8 @@ def propose(config, owner, runner, now):
     for ident, item in load()["items"].items():
         if ident not in resolved or item.get("closed") or not item.get("cause") or not item.get("workflow_id") or not item.get("proof"):
             continue
+        if ("looked" in item and now - item["looked"] < LOOK_EVERY) or item.get("looks", 0) >= LOOKS:
+            continue
         branch = str(item.get("branch") or "")
         if not re.fullmatch(r"[A-Za-z0-9._/-]{1,100}", branch):
             continue
@@ -367,11 +419,12 @@ def propose(config, owner, runner, now):
             continue
         if rows is None:
             continue
-        sha = str(rows[0].get("head_sha") or "") if rows else ""
+        sha = str(rows[0].get("head_sha") or "")[:12] if rows and int(rows[0].get("id") or 0) > int(item.get("run") or 0) else ""
 
         def close(s, ident=ident, item=item, sha=sha):
-            s["items"].get(ident, {})["closed"] = True
-            if sha and sha != item.get("sha") and not any(p["id"] == ident for p in s["proposals"]):
+            kept = s["items"].get(ident, {})
+            kept.update({"closed": bool(sha) or kept.get("looks", 0) + 1 >= LOOKS, "looked": int(now), "looks": kept.get("looks", 0) + 1})
+            if sha and re.fullmatch(r"[0-9a-fA-F]{7,12}", str(item.get("sha") or "")) and sha != item.get("sha") and not any(p["id"] == ident for p in s["proposals"]):
                 s["proposals"].append({"id": ident, "repo": item["repo"], "workflow": item["workflow"], "at": int(now), "category": (item.get("rules") or {}).get("category", "other"),
                                        "what": item["cause"][:300], "why": f"{item['repo']} / {item['workflow']}: {item.get('quote', '')}"[:300],
                                        "do": f"{item.get('do') or item['cause']} (turned green with commit {sha[:7]})"[:300], "guard": ""})
@@ -435,7 +488,9 @@ def explain_now(config, repo, run, runner=None, now=None):
     if known:
         analysis = {**known, "run": run, "cached": True, "rules": rules}
     else:
-        answer, _cost = ask(config, question(config, repo, found, settings(config)), own_cap=False)
+        cfg = settings(config)
+        changed = changes(owner, repo, found, run, runner or ai_alerts.gh_runner) if cfg["changes"] else []
+        answer, _cost = ask(config, question(config, repo, found, cfg, changed), own_cap=False)
         if not answer["ok"]:
             return 409, {"ok": False, "error": answer["error"]}
         analysis = {**shaped(answer, found, rules, run, now), "cached": answer["cached"]}

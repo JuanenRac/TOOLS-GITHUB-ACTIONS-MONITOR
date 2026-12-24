@@ -43,7 +43,7 @@
 |---|---|---|---|
 | 读取文件 | 文件 | 先读 `ai/INDEX.json`，再读 `ai/ALERTS_BRIEF.md`、`ai/ai_alerts.jsonl` 和 `ai/LESSONS.md` | `ai_alerts.enabled` |
 | 发出 HTTP 请求 | HTTP | `GET /api/ai/brief`、`/api/ai/state`、`/api/ai/lessons` | 网络模式下的访问令牌 |
-| 使用 MCP | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`]（只读；为它能写入的少量内容提供 `--allow-ack`、`--allow-lessons`） | 指向该命令的工具 MCP 配置 |
+| 使用 MCP | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`]（只读；为它能写入的少量内容提供 `--allow-ack`、`--allow-lessons`、`--allow-ai`） | 指向该命令的工具 MCP 配置 |
 | 保持连接打开 | 流 | `GET /api/ai/stream?only=real` | `ai_alerts.stream.enabled` |
 | 运行命令 | 命令行 | `python bin/monitor_cli.py alerts`、`lessons brief --repo 名称`、 `briefs show TAB`、`ai doctor`、`ai-hook install` | 同一台电脑上的 Python |
 

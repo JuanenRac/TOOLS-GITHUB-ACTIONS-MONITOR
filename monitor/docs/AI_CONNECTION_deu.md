@@ -43,7 +43,7 @@ Der Monitor hängt nicht von einem Assistenten oder einem Modell ab: Ein KI-Werk
 |---|---|---|---|
 | Dateien lesen | Dateien | `ai/INDEX.json` lesen, dann `ai/ALERTS_BRIEF.md`, `ai/ai_alerts.jsonl` und `ai/LESSONS.md` | `ai_alerts.enabled` |
 | HTTP-Anfragen stellen | HTTP | `GET /api/ai/brief`, `/api/ai/state`, `/api/ai/lessons` | das Zugriffstoken im Netzwerkmodus |
-| MCP sprechen | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`] (nur lesend; `--allow-ack`, `--allow-lessons` für das Wenige, das geschrieben werden darf) | die MCP-Konfiguration des Werkzeugs, die auf diesen Befehl zeigt |
+| MCP sprechen | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`] (nur lesend; `--allow-ack`, `--allow-lessons`, `--allow-ai` für das Wenige, das geschrieben werden darf) | die MCP-Konfiguration des Werkzeugs, die auf diesen Befehl zeigt |
 | eine Verbindung offen halten | Stream | `GET /api/ai/stream?only=real` | `ai_alerts.stream.enabled` |
 | Befehle ausführen | Kommandozeile | `python bin/monitor_cli.py alerts`, `lessons brief --repo NAME`, `briefs show TAB`, `ai doctor`, `ai-hook install` | Python auf demselben Rechner |
 

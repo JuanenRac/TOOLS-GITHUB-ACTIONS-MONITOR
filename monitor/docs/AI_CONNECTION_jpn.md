@@ -43,7 +43,7 @@
 |---|---|---|---|
 | ファイルを読む | ファイル | `ai/INDEX.json` を読み、続けて `ai/ALERTS_BRIEF.md`、`ai/ai_alerts.jsonl`、`ai/LESSONS.md` を読みます | `ai_alerts.enabled` |
 | HTTP リクエストを送る | HTTP | `GET /api/ai/brief`、`/api/ai/state`、`/api/ai/lessons` | ネットワークモードではアクセストークン |
-| MCP を話す | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`] (読み取り専用。書き込める少量のために `--allow-ack`、`--allow-lessons`) | そのコマンドを指すツールの MCP 設定 |
+| MCP を話す | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`] (読み取り専用。書き込める少量のために `--allow-ack`、`--allow-lessons`、`--allow-ai`) | そのコマンドを指すツールの MCP 設定 |
 | 接続を開いたままにする | ストリーム | `GET /api/ai/stream?only=real` | `ai_alerts.stream.enabled` |
 | コマンドを実行する | コマンドライン | `python bin/monitor_cli.py alerts`、`lessons brief --repo 名前`、 `briefs show TAB`、`ai doctor`、`ai-hook install` | 同じコンピューター上の Python |
 

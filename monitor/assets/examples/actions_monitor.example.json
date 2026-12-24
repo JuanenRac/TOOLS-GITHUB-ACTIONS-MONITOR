@@ -458,7 +458,19 @@
       "history": 5,
       "min_useful_percent": 60,
       "propose_lessons": true,
-      "notify": true
+      "notify": true,
+      "changes": true
+    },
+    "advisor": {
+      "enabled": false,
+      "panels_off": [],
+      "auto": false,
+      "digest": false,
+      "daily_limit": 20,
+      "panel_daily_limit": 5,
+      "share_percent": 50,
+      "daily_cost_limit": 0.2,
+      "min_useful_percent": 60
     },
     "report_summary": {
       "enabled": false

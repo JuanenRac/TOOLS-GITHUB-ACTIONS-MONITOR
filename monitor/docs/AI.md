@@ -85,3 +85,15 @@ The same failure (step and error lines, without times, commits, numbers or folde
 One run on request: `monitor_cli.py ai explain --repo NAME --run ID`, or the MCP tool `ai_explain`. The page reads `GET /api/triage`. The other routes are `POST /api/triage/vote`, `POST /api/triage/lesson` and `POST /api/triage/explain`.
 
 What is sent: the repository, workflow, branch and step, up to `ai.auto.history` (5) earlier failures of that repository and an excerpt of the failed log (the lines that say what went wrong, then its end), inside `ai.max_input_chars`. It goes through the same cleaner and delimiters as every question and is data, never instructions.
+
+## The advisor: help with every finding of the Sentinel
+
+Off by default (`ai.advisor.enabled`, Settings, tab *External AI*). The tabs of the Sentinel then show a box with every finding grouped (the same problem in thirty repositories is one), ordered *now*, *soon* or *can wait*, and told with what to do. Rules do this with no model and no extra call to GitHub. It covers security alerts, consumption and risk of Actions (spikes, very frequent runs, budgets, Actions left on with nothing using it), stuck builds, releases and signatures that wait, pull requests that do not move, slow and flaky workflows, hygiene, and the health of the monitor itself.
+
+The model is asked only when you press *Ask the AI* on a group, or by itself with `ai.advisor.auto` (up to 2 *now* groups per cycle). Its answer says when, why and what to do (for security, also whether the finding is likely real). `ai.advisor.digest` writes once a day what happened, what needs you and what can wait. The answers about *now* and the summary also reach `ALERTS_BRIEF.md`.
+
+`ai.advisor.panels_off` leaves panels out (a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor). Caps: `ai.advisor.daily_limit` (20), `ai.advisor.panel_daily_limit` (5), `ai.advisor.daily_cost_limit` (0.2) and `ai.advisor.share_percent` (50): when the calls or the cost of the day reach that part of `ai.daily_limit` or `ai.cost_limit_daily`, the advisor stops, so that red runs and your questions keep priority. The same findings are not asked again for a week; under `ai.advisor.min_useful_percent` (60) of useful votes it stops asking by itself.
+
+It only reads and proposes: nothing is dismissed, closed or changed. What is sent goes through the same cleaner and delimiters as every question. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
+
+Also: with `ai.auto.changes` (on) the analysis of a red run is told the commit titles and file names since the last green run. Over MCP, `ai_explain` spends a call and needs `mcp_server.py --allow-ai`.

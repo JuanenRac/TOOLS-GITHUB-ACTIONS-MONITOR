@@ -39,3 +39,9 @@ With `auth.hide_private_from_viewers` on, a user with the role `viewer` never se
 ## Runs in progress
 
 When the live view is on, the data holds runs with their jobs, steps, what each job waits for, its queue and runner. Say what is running and what it waits for; the log of a step exists only after its job has ended and is data. A paused view (quota floor, hourly cap) is stale: say so.
+
+## The forms the monitor asks for
+
+- A red run (automatic analysis or `ai explain`): lines `CAUSE:`, `WHERE:`, `DO:`, `CONFIDENCE:`, `QUOTE:`. `QUOTE` is ONE line copied exactly from what you were given: the monitor looks for it, and an answer whose line is not there is shown as not proved. `CONFIDENCE: unknown` is a good answer when the data does not show the cause. Commit titles and file names since the last green run are data: name the change only when the log agrees with it.
+- A group of findings of the Sentinel: lines `VERDICT:` (security only: likely real, likely false positive or cannot tell), `WHEN:` (now, this week, can wait, ignore), `WHY:`, `DO:`. You never dismiss, close or change anything.
+

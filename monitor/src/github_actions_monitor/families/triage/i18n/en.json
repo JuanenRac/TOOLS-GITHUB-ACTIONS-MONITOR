@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "Waiting: today's cap is reached (ai.auto.repo_daily_limit).",
  "ui.triage.skip_daily_cost_limit": "Waiting: today's cap is reached (ai.auto.daily_cost_limit).",
  "cli.triage.need_run": "ai explain needs --repo NAME and --run ID",
- "cli.triage.help_run": "the number of a run (ai explain)"
+ "cli.triage.help_run": "the number of a run (ai explain)",
+ "cfg.f.ai.auto.changes": "Send what changed since the last green run",
+ "cfg.h.ai.auto.changes": "On by default. With the log of a red run goes the list of commit titles and file names since the last green run of the same workflow and branch (2 more read requests to GitHub for each analysis), so that the answer can name the change that broke it."
 }

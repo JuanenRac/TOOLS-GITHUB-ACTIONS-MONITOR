@@ -11,6 +11,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Der KI-Berater** (`ai.advisor.enabled`, standardmäßig aus): die Befunde aller Bereiche des Wächters, gruppiert, nach Dringlichkeit geordnet und per Regeln mit dem, was zu tun ist; auf Wunsch (oder selbsttätig innerhalb eigener Grenzen und seines Anteils) sagt das Modell wann, warum und was zu tun ist und schreibt eine Tageszusammenfassung. Es wird nie etwas verworfen oder geändert.
+- **Was es kaputt gemacht hat:** Mit `ai.auto.changes` erhält die Analyse eines roten Laufs auch die Commit-Titel und Dateinamen seit dem letzten grünen Lauf.
 - **Die KI kann jeden neuen echten roten Lauf selbst analysieren** (`ai.auto.enabled`, standardmäßig aus, weil es Aufrufe verbraucht): nach einem Zyklus fragt sie je neuem Fehler einmal und zeigt Ursache, Ort, was zu tun ist, Vertrauen und eine zitierte Logzeile im Alarm, in `ALERTS_BRIEF.md`, im Feed (Feld `ia`), im Tab Alarme und in den Kanälen. Eigene Grenzen: 100 Analysen am Tag, 10 je Repository, 0,50 geschätzte Kosten. Vorübergehende Fehler, Panel-Hinweise und Läufe anderer Personen werden nie gesendet.
 - **Ein Fehler, ein Aufruf:** derselbe fehlgeschlagene Schritt mit denselben Fehlerzeilen, erneut ausgeführt, später oder in einem anderen Repository, nutzt die Antwort erneut; Alarme mit derselben Antwort stehen zusammen.
 - **Die zitierte Zeile wird geprüft:** steht sie nicht im gesendeten Text, gilt die Antwort als unbelegt und das Vertrauen als unbekannt.
@@ -20,11 +22,18 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- Ein Job, den nie ein Runner übernahm, wird als vorübergehend (Plattform) gemeldet, nicht als echter roter Lauf.
+- Die automatische Analyse prüft den späteren Lauf eines beim Einschalten schon offenen Alarms; ein ausfallender Anbieter zählt zu den Grenzen; ein Test, der eine Netzmeldung zitiert, wird trotzdem analysiert; für einen erneuten Lauf desselben Commits wird keine Lektion vorgeschlagen, und sie geht nicht verloren, wenn der grüne Lauf spät erscheint.
+- Der Monitor jedes Kontos endet, wenn sein Supervisor beendet wird.
 - Ein Repository mit einem offenen Fund wird zuerst wieder gelesen, auch direkt nach einem Neustart, sodass ein geschlossener CodeQL- oder Secret-Alarm nicht mehr stundenlang rot bleibt; eine alte Lesung zeigt jetzt, wann sie erfolgte.
 - `monitor_cli.py ai doctor` und `ai test` funktionieren auf diesem Rechner bei aktivem Sitzungsschutz, und `MONITOR_ACCESS_TOKEN_FILE` wird gelesen.
 - Das an die KI gesendete Protokoll wiederholt Job, Schritt und Uhrzeit nicht mehr in jeder Zeile, sodass ein Vielfaches des Fehlers in dieselbe Grenze passt.
 - Ein erneut gestarteter Lauf wird anhand des fehlgeschlagenen Versuchs diagnostiziert, statt Schritt und Zeilen leer zu lassen.
 - Der Korrekturbefehl der Repository-Hygiene behält den Pfad des Repositorys, die Liste der experimentellen Routen enthält keinen kaputten Pfad, und die Skills nennen keine Adresse mehr, die keine Route des Monitors ist.
+
+### Geändert
+
+- Das MCP-Werkzeug `ai_explain` verbraucht einen KI-Aufruf und braucht jetzt `mcp_server.py --allow-ai`.
 
 ## [2.2.5]
 

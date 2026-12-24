@@ -11,6 +11,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Il consigliere IA** (`ai.advisor.enabled`, disattivato per impostazione predefinita): i risultati di tutti i pannelli della Sentinella, raggruppati, ordinati per urgenza e con cosa fare secondo regole; su richiesta (o da solo, entro i suoi limiti e la sua quota) il modello dice quando, perché e cosa fare e scrive un riepilogo del giorno. Non scarta né modifica mai nulla.
+- **Cosa l'ha rotto:** con `ai.auto.changes` l'analisi di un'esecuzione rossa riceve anche i titoli dei commit e i nomi dei file dall'ultima esecuzione verde.
 - **L'IA può analizzare da sola ogni nuovo errore reale** (`ai.auto.enabled`, disattivato di fabbrica perché consuma chiamate): dopo un ciclo chiede una volta per ogni nuovo errore e mostra causa, punto, cosa fare, affidabilità e una riga citata del log nell'avviso, in `ALERTS_BRIEF.md`, nel flusso (campo `ia`), nella scheda Avvisi e nei canali. Limiti propri: 100 analisi al giorno, 10 per repository, 0,50 di costo stimato. Errori passeggeri, avvisi di pannelli ed esecuzioni avviate da altri non vengono mai inviati.
 - **Un errore, una chiamata:** lo stesso passo fallito con le stesse righe di errore, rieseguito, più tardi o in un altro repository, riusa la risposta, e gli avvisi che la condividono sono mostrati insieme.
 - **La riga citata è verificata:** se non è nel testo inviato, la risposta si dichiara senza prova e l'affidabilità è non nota.
@@ -20,11 +22,18 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- Un job che nessun runner ha mai preso è segnalato come transitorio (piattaforma), non come rosso reale.
+- L'analisi automatica esamina l'esecuzione successiva di un avviso già aperto all'attivazione; un fornitore che fallisce conta nei limiti; un test che cita un messaggio di rete viene analizzato lo stesso; non si propone una lezione per la ripetizione dello stesso commit, e non va persa se il verde compare tardi.
+- Il monitor di ogni account termina quando il suo supervisore viene ucciso.
 - Un repository con un riscontro aperto viene riletto per primo, anche subito dopo un riavvio, quindi un avviso CodeQL o di segreti chiuso non resta rosso per ore; una lettura vecchia ora indica quando è stata fatta.
 - `monitor_cli.py ai doctor` e `ai test` funzionano da questo computer con la protezione di sessione attiva, e `MONITOR_ACCESS_TOKEN_FILE` viene letto.
 - Il log inviato all'IA non ripete più lavoro, passo e ora su ogni riga, quindi nello stesso limite entra molto di più dell'errore.
 - Un'esecuzione rilanciata viene diagnosticata dal tentativo fallito, invece di lasciare vuoti il passo e le righe.
 - Il comando di correzione dell'igiene del repository conserva il percorso del repository, l'elenco delle rotte sperimentali non ha percorsi errati e le skill non citano più un indirizzo che non è una rotta del monitor.
+
+### Modificato
+
+- Lo strumento MCP `ai_explain` consuma una chiamata dell'IA e ora richiede `mcp_server.py --allow-ai`.
 
 ## [2.2.5]
 
