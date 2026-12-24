@@ -16,8 +16,6 @@ import json
 import re
 import subprocess
 import sys
-import urllib.request
-from pathlib import Path
 
 from github_actions_monitor.integrations import ai_alerts  # noqa: E402
 from github_actions_monitor.integrations import lessons  # noqa: E402
