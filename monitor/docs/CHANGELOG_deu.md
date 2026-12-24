@@ -9,6 +9,15 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Die KI kann jeden neuen echten roten Lauf selbst analysieren** (`ai.auto.enabled`, standardmäßig aus, weil es Aufrufe verbraucht): nach einem Zyklus fragt sie je neuem Fehler einmal und zeigt Ursache, Ort, was zu tun ist, Vertrauen und eine zitierte Logzeile im Alarm, in `ALERTS_BRIEF.md`, im Feed (Feld `ia`), im Tab Alarme und in den Kanälen. Eigene Grenzen: 100 Analysen am Tag, 10 je Repository, 0,50 geschätzte Kosten. Vorübergehende Fehler, Panel-Hinweise und Läufe anderer Personen werden nie gesendet.
+- **Ein Fehler, ein Aufruf:** derselbe fehlgeschlagene Schritt mit denselben Fehlerzeilen, erneut ausgeführt, später oder in einem anderen Repository, nutzt die Antwort erneut; Alarme mit derselben Antwort stehen zusammen.
+- **Die zitierte Zeile wird geprüft:** steht sie nicht im gesendeten Text, gilt die Antwort als unbelegt und das Vertrauen als unbekannt.
+- **Nützlich oder nicht:** du bewertest jede Analyse; unter 60 % nützlichen Stimmen hält die automatische Analyse an. Macht ein späterer Commit den Workflow grün, wird eine Lektion vorgeschlagen und nur mit deiner Freigabe geschrieben.
+- `monitor_cli.py ai explain --repo NAME --run ID` und das MCP-Werkzeug `ai_explain` analysieren einen Lauf auf Anfrage; der veröffentlichte Preis der vorgeschlagenen Anthropic-Modelle ist bekannt, die Kosten werden also gezeigt.
+- Das an das Modell gesendete Log beginnt jetzt mit den Zeilen, die sagen, was schiefging, und folgt dann mit seinem Ende, damit die Ursache nicht hinter Hunderten späterer Zeilen verloren geht; `ai.max_input_chars` ist standardmäßig 15000 (ein selbst gesetzter Wert bleibt). Der Ordner eines gehosteten Runners (`/home/runner`) wird nicht mehr als `~` geschrieben, und ein nicht geliefertes Log wird höchstens dreimal erneut angefragt.
+
 ### Behoben
 
 - Ein Repository mit einem offenen Fund wird zuerst wieder gelesen, auch direkt nach einem Neustart, sodass ein geschlossener CodeQL- oder Secret-Alarm nicht mehr stundenlang rot bleibt; eine alte Lesung zeigt jetzt, wann sie erfolgte.

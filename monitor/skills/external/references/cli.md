@@ -53,6 +53,7 @@ Commands: `status`, `accounts`, `alerts`, `live`, `doctor`, `health`, `check`, `
 | `--provider` | ai models/test/doctor: provider or preset to use instead of the configured one |
 | `--model` | ai models/test/doctor: model to use instead of the configured one |
 | `--refresh` | ai models: read the list from the provider first (one request) |
+| `--run` | the number of a run (ai explain) |
 | `--format` | The way the answer is written: text (the default), table, plain (separated by tabs), json or ndjson (one object per line); csv (compare only) |
 | `--interval` | watch: seconds between two reads (never below cli.watch.min_interval_seconds) |
 | `--once` | watch: read once and finish |

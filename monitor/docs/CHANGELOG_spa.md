@@ -9,6 +9,15 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Añadido
+
+- **La IA puede analizar sola cada roja real nueva** (`ai.auto.enabled`, desactivado de fábrica porque gasta llamadas): tras un ciclo pregunta una vez por cada fallo nuevo y muestra causa, sitio, qué hacer, confianza y una línea citada del registro en la alerta, `ALERTS_BRIEF.md`, el canal (campo `ia`), la pestaña Alertas y los canales de aviso. Topes propios: 100 análisis al día, 10 por repositorio, 0,50 de coste estimado. Los fallos pasajeros, los avisos de paneles y las ejecuciones lanzadas por otras personas no se envían nunca.
+- **Un fallo, una llamada:** el mismo paso fallido y las mismas líneas de error, en una relanzada, una ejecución posterior u otro repositorio, reutilizan la respuesta, y las alertas que la comparten se muestran juntas.
+- **La línea citada se comprueba:** si no está en el texto enviado, la respuesta dice que no tiene prueba y su confianza es desconocida.
+- **Útil o no:** votas cada análisis; con menos del 60 % de votos útiles el análisis automático se para. Cuando un commit posterior deja el flujo en verde, se propone una lección que solo se escribe si la apruebas.
+- `monitor_cli.py ai explain --repo NOMBRE --run ID` y la herramienta MCP `ai_explain` analizan una ejecución a petición; se conoce el precio publicado de los modelos de Anthropic sugeridos, así que se ve el coste.
+- El registro enviado al modelo empieza ahora por las líneas que dicen qué falló y sigue con su final, así la causa no se pierde tras cientos de líneas impresas después; `ai.max_input_chars` vale 15000 de fábrica (un valor que escribiste se conserva). La carpeta de un ejecutor alojado (`/home/runner`) ya no se reescribe como `~`, y un registro que GitHub no dio se vuelve a pedir como máximo tres veces.
+
 ### Corregido
 
 - Un repositorio con un hallazgo abierto se vuelve a leer primero, también nada más reiniciar, así que una alerta de CodeQL o de secretos ya cerrada no sigue en rojo durante horas; una lectura antigua dice ahora cuándo se hizo.

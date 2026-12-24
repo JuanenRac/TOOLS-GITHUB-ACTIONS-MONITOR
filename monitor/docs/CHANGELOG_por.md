@@ -9,6 +9,15 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+### Adicionado
+
+- **A IA pode analisar sozinha cada nova falha real** (`ai.auto.enabled`, desligado de origem porque gasta chamadas): depois de um ciclo pergunta uma vez por cada falha nova e mostra causa, local, o que fazer, confiança e uma linha citada do registo no alerta, em `ALERTS_BRIEF.md`, no canal (campo `ia`), no separador Alertas e nos canais de aviso. Limites próprios: 100 análises por dia, 10 por repositório, 0,50 de custo estimado. Falhas passageiras, avisos de painéis e execuções iniciadas por outras pessoas nunca são enviados.
+- **Uma falha, uma chamada:** o mesmo passo falhado com as mesmas linhas de erro, numa repetição, numa execução posterior ou noutro repositório, reutiliza a resposta, e os alertas que a partilham aparecem juntos.
+- **A linha citada é verificada:** se não estiver no texto enviado, a resposta declara-se sem prova e a confiança é desconhecida.
+- **Útil ou não:** vota em cada análise; abaixo de 60 % de votos úteis a análise automática para. Quando um commit posterior deixa o fluxo verde, é proposta uma lição, escrita apenas se a aprovar.
+- `monitor_cli.py ai explain --repo NOME --run ID` e a ferramenta MCP `ai_explain` analisam uma execução a pedido; o preço publicado dos modelos Anthropic sugeridos é conhecido, por isso o custo é mostrado.
+- O registo enviado ao modelo começa agora pelas linhas que dizem o que falhou e segue com o fim, para que a causa não seja cortada por centenas de linhas impressas depois; `ai.max_input_chars` é 15000 de origem (um valor que escreveu mantém-se). A pasta de um executor alojado (`/home/runner`) já não é reescrita como `~`, e um registo não fornecido é pedido no máximo mais três vezes.
+
 ### Corrigido
 
 - Um repositório com uma deteção em aberto é lido de novo em primeiro lugar, também logo após um reinício, pelo que um alerta de CodeQL ou de segredos já fechado deixa de ficar vermelho durante horas; uma leitura antiga indica agora quando foi feita.

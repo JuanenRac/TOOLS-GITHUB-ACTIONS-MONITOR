@@ -73,3 +73,15 @@ Serviços alojados e servidores locais cujo protocolo o monitor já fala (`opena
 ## Resposta antes do raciocínio
 
 `ai.answer_first` (desligado). Os modelos que escrevem um bloco `<think>` já não o põem à frente: primeiro a resposta, depois o raciocínio abreviado a 600 caracteres. O veredicto de um alerta CodeQL lê-se só da primeira linha. O `finding_id` de uma resposta (`ai1:...`) nasce da pergunta e dos dados limpos; um modelo não o pode inventar.
+
+## Análise automática das novas falhas
+
+Desligada de origem (`ai.auto.enabled`, Definições, separador *IA externa*). Precisa de um fornecedor, `build` em `ai.events` e do canal de alertas (`ai_alerts.enabled`). Depois de um ciclo, cada alerta aberto, real, de uma execução e surgido desde que a ligou é analisado uma vez; o que já estava em falha não é tocado. No máximo `ai.auto.max_per_cycle` (3) por ciclo, `ai.auto.daily_limit` (100) por dia, `ai.auto.repo_daily_limit` (10) por repositório e `ai.auto.daily_cost_limit` (0,5) de custo estimado; estas chamadas não são retiradas de `ai.daily_limit`, que a 0 continua a parar tudo, e `ai.cost_limit_daily` também se aplica.
+
+A resposta tem cinco partes: causa, ficheiro ou passo, o que fazer, confiança (alta, média, desconhecida) e uma linha copiada do registo. O monitor procura essa linha no que enviou; sem ela a resposta é marcada *sem prova*. É uma proposta: nada é executado, fundido, fechado ou escrito. Ao lado de cada resposta fica o que o monitor diz sem qualquer modelo, para comparar.
+
+A mesma falha (passo e linhas de erro, sem horas, commits, números ou pastas) é perguntada uma vez, e os alertas que a partilham são listados juntos. Vota *útil* ou *não útil*; a partir de 10 votos, abaixo de `ai.auto.min_useful_percent` (60) para até apagar os votos. Com `ai.auto.propose_lessons` é proposta uma lição quando um commit posterior deixa o fluxo verde, escrita apenas se a aprovar (`lessons.allow_write`).
+
+Uma execução a pedido: `monitor_cli.py ai explain --repo NOME --run ID`, ou a ferramenta MCP `ai_explain`. A página lê `GET /api/triage`. As outras rotas são `POST /api/triage/vote`, `POST /api/triage/lesson` e `POST /api/triage/explain`.
+
+O que é enviado: o repositório, o fluxo, o ramo e o passo, até `ai.auto.history` (5) falhas anteriores desse repositório e um excerto do registo falhado (as linhas que dizem o que falhou e depois o fim), dentro de `ai.max_input_chars`. Passa pelo mesmo filtro e delimitadores de qualquer pergunta e é um dado, nunca uma instrução.

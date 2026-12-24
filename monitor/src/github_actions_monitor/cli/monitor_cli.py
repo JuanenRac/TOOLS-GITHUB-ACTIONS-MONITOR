@@ -58,7 +58,7 @@ EXIT_OK, EXIT_USAGE, EXIT_DOWN, EXIT_AUTH, EXIT_DEGRADED, EXIT_ALERTS = 0, 1, 2,
 COMMANDS = ("status", "accounts", "alerts", "live", "doctor", "health", "check", "score", "team", "ai-hook", "credential", "lessons", "briefs", "api", "install-skill", "gh-token", "ai", "backup", "update", "compare", "screens", "docs")
 BACKUP_ACTIONS = ("create", "verify", "restore", "status", "list")
 SKILL_ACTIONS = ("internal", "external")
-AI_ACTIONS = ("models", "doctor", "test")
+AI_ACTIONS = ("models", "doctor", "test", "explain")
 LESSONS_ACTIONS = ("list", "brief", "failures", "close")
 PROPOSALS_ACTIONS = ("list", "show", "approve", "reject", "execute")
 BRIEFS_ACTIONS = ("index", "show", "all")
@@ -72,6 +72,7 @@ CREDENTIAL_ACTIONS = ("replace", "reload")
 LITE_COMMANDS = ("status", "doctor", "health", "check", "briefs")
 LEVELS = ("info", "warning", "error", "critical")
 from github_actions_monitor import families      # noqa: E402
+from github_actions_monitor.families import triage      # noqa: E402
 from github_actions_monitor.cli import completions, formats, monitor_admin, terminal      # noqa: E402
 from github_actions_monitor.cli import watch as watch_loop      # noqa: E402
 from github_actions_monitor.cli import branchwatch      # noqa: E402
@@ -783,11 +784,22 @@ def _post_ai(ctx, path, payload):
 
 
 def cmd_ai(ctx):
-    """ai models [--refresh] | ai test --provider X --model Y | ai doctor: the models of the AI provider, the test of one model with a synthetic text, and why an AI does not answer (never prints a key)."""
+    """ai models [--refresh] | ai test --provider X --model Y | ai doctor | ai explain --repo X --run N: the models of the AI provider, the test of one model with a synthetic text, why an AI does
+    not answer (never prints a key) and the analysis of one failed run."""
     action = ctx["action"]
     if action not in AI_ACTIONS:
         raise CliError(EXIT_USAGE, i18n.t("cli.ai_action"))
     body = {k: ctx[k] for k in ("provider", "model") if ctx.get(k)}
+    if action == "explain":
+        if not ctx.get("repo") or not ctx.get("run"):
+            raise CliError(EXIT_USAGE, i18n.t("cli.triage.need_run"))
+        answer = _post_ai(ctx, triage.EXPLAIN_PATH, {"repo": ctx["repo"].rpartition("/")[2], "run": ctx["run"]})
+        if not answer.get("ok"):
+            return answer, [i18n.t("cli.ai_test_fail", error=answer.get("error") or "?")], EXIT_DEGRADED
+        lines = [answer.get("label", ""), f"{i18n.t('ui.triage.cause')}: {answer.get('cause', '')}", f"{i18n.t('ui.triage.where')}: {answer.get('where', '')}", f"{i18n.t('ui.triage.do')}: {answer.get('do', '')}",
+                 f"{i18n.t('ui.triage.confidence')}: {i18n.t('ui.triage.conf_' + str(answer.get('confidence') or 'unknown'))}",
+                 f"{i18n.t('ui.triage.quote')}: {answer.get('quote', '')}" + ("" if answer.get("proof") else f" ({i18n.t('ui.triage.no_proof')})")]
+        return answer, lines, EXIT_OK
     if action == "models":
         note = ""
         if ctx.get("refresh"):
@@ -1321,6 +1333,7 @@ def build_parser():
     ap.add_argument("--provider", metavar="NAME", default="", help=i18n.t("cli.help_provider"))
     ap.add_argument("--model", metavar="NAME", default="", help=i18n.t("cli.help_model"))
     ap.add_argument("--refresh", action="store_true", help=i18n.t("cli.help_refresh"))
+    ap.add_argument("--run", metavar="ID", type=int, default=0, help=i18n.t("cli.triage.help_run"))
     ap.add_argument("--format", choices=formats.FORMATS + ("csv",), default="", help=i18n.t("cli.help_format"))
     ap.add_argument("--interval", type=float, default=None, metavar="SECONDS", help=i18n.t("cli.help_interval"))
     ap.add_argument("--once", action="store_true", help=i18n.t("cli.help_once"))
@@ -1397,7 +1410,7 @@ def main(argv=None):
         ctx = {"base": base_url(args.url, args.lite), "account": args.account, "timeout": max(1.0, min(60.0, args.timeout)), "token": resolve_token(flag=args.token, token_file=args.token_file),
                "sentinel": args.sentinel, "level": args.level, "since": args.since.strip() if re.fullmatch(r"\s*[0-9]{1,6}\s*[smhdwSMHDW]?\s*", args.since) else ("bad" if args.since.strip() else ""), "muted": args.muted, "fail_on": args.fail_on, "lite": args.lite, "compare": args.compare, "severity": args.severity, "window": args.window if re.fullmatch(r"[0-9]{1,3}d?", args.window) else "", "days": args.days, "baseline": args.baseline, "format": args.format,
                "action": args.action or "", "target": args.target, "scope": args.scope, "project_dir": args.project_dir, "dry_run": args.dry_run, "deep": args.deep, "file": args.file, "strict": args.strict, "force": args.force, "encrypt": args.encrypt, "key_env": args.key_env if re.fullmatch(r"[A-Z_][A-Z0-9_]{0,63}", args.key_env) else "", "to_dir": args.to_dir, "new_token_file": args.new_token_file, "dest": args.dest, "read_only": args.read_only, "repo": args.repo if re.fullmatch(r"[A-Za-z0-9._/-]{0,201}", args.repo) else "",
-               "provider": args.provider if re.fullmatch(r"[A-Za-z0-9-]{0,40}", args.provider) else "", "model": args.model if re.fullmatch(r"[A-Za-z0-9._:/@+-]{0,100}", args.model) else "", "refresh": args.refresh}
+               "provider": args.provider if re.fullmatch(r"[A-Za-z0-9-]{0,40}", args.provider) else "", "model": args.model if re.fullmatch(r"[A-Za-z0-9._:/@+-]{0,100}", args.model) else "", "refresh": args.refresh, "run": args.run if 0 < args.run < 10 ** 18 else 0}
         if args.format == "csv" and args.command != "compare":      # only `compare` writes csv: any other command would give text with a 0, which a script that asked for csv takes for csv
             raise CliError(EXIT_USAGE, i18n.t("cli.csv_only_compare", command=args.command))
         raw = _config() if args.command in ("watch", "kiosk", "status") or not (args.format or args.json) else {}

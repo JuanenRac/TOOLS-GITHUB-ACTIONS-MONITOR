@@ -98,7 +98,7 @@ _SECRETS = [
     (re.compile(r"(?i)\\\\[^\\\s]+\\(?:Users|home)\\[^\\\s]+"), "~"),      # \\server\Users\name
     (re.compile(r"(?<![A-Za-z0-9._-])/root(?=/|\s|$)"), "~"),
     (re.compile(r"(?:/var/lib/jenkins/secrets|/run/secrets|/etc/secrets)(?:/\S*)?"), "[path]"),
-    (re.compile(r"/(?:home|Users)/[^/\s]+|(?<![\w./-])/users/[^/\s]+"), "~"),
+    (re.compile(r"/(?:home|Users)/(?!runner(?![\w.-]))[^/\s]+|(?<![\w./-])/users/[^/\s]+"), "~"),      # /home/runner is the machine of GitHub, not a person: hiding it only confused the model
     (re.compile(r"(?<![\w/~])~[A-Za-z_][\w.-]{1,31}(?=/)"), "~"),      # ~victima/project
     (re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{30,}(?![0-9A-Fa-f])"), "[hex]"),
     (re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{12,}={1,2}(?![A-Za-z0-9=])"), "[blob]"),      # base64 with its padding (user:password is 16 characters)

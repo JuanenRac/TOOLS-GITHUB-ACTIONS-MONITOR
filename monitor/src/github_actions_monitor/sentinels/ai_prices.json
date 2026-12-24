@@ -1,0 +1,20 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "_note": "Published prices in US dollars per million tokens, so that the cost and the cost caps work without typing them. Prices change: a figure typed on the page, written in config/ai_models.json or given by the provider wins over this one. A model that is not here stays unknown.",
+ "read": "2026-12",
+ "prices": {
+  "anthropic/claude-haiku-5-5": {
+   "in_per_mtok": 0.1,
+   "out_per_mtok": 0.5
+  },
+  "anthropic/claude-sonnet-5-6": {
+   "in_per_mtok": 2.0,
+   "out_per_mtok": 10.0
+  },
+  "anthropic/claude-opus-5-6": {
+   "in_per_mtok": 4.0,
+   "out_per_mtok": 20.0
+  }
+ }
+}

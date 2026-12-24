@@ -200,7 +200,7 @@ class Table(Base):
         self.assertEqual(ai_models.fit_chars(self.compat(max_input_chars=5000, catalog={"fit_context": True}), self.store), 3000)
         ai_models.set_manual(self.store, "127.0.0.1", "gpt-small", {"context": 100000})
         self.assertEqual(ai_models.fit_chars(self.compat(max_input_chars=5000, catalog={"fit_context": True}), self.store), 5000)      # never above your limit
-        self.assertEqual(ai_models.fit_chars(self.compat(model="other", catalog={"fit_context": True}), self.store), 5000)      # unknown window: your limit
+        self.assertEqual(ai_models.fit_chars(self.compat(model="other", max_input_chars=5000, catalog={"fit_context": True}), self.store), 5000)      # unknown window: your limit
 
 
 class Probe(Base):

@@ -9,6 +9,15 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Ajouté
+
+- **L'IA peut analyser seule chaque nouvel échec réel** (`ai.auto.enabled`, désactivé par défaut car il consomme des appels) : après un cycle elle interroge une fois le modèle pour chaque nouvel échec et affiche cause, endroit, que faire, confiance et une ligne citée du journal dans l'alerte, `ALERTS_BRIEF.md`, le flux (champ `ia`), l'onglet Alertes et les canaux. Plafonds propres : 100 analyses par jour, 10 par dépôt, 0,50 de coût estimé. Les échecs passagers, les avis de panneaux et les exécutions lancées par d'autres ne sont jamais envoyés.
+- **Un échec, un appel :** la même étape en échec avec les mêmes lignes d'erreur, relancée, plus tard ou dans un autre dépôt, réutilise la réponse, et les alertes qui la partagent sont montrées ensemble.
+- **La ligne citée est vérifiée :** si elle n'est pas dans le texte envoyé, la réponse se déclare sans preuve et sa confiance est inconnue.
+- **Utile ou non :** vous votez chaque analyse ; sous 60 % de votes utiles l'analyse automatique s'arrête. Quand un commit ultérieur repasse le workflow au vert, une leçon est proposée et n'est écrite qu'avec votre accord.
+- `monitor_cli.py ai explain --repo NOM --run ID` et l'outil MCP `ai_explain` analysent une exécution à la demande ; le prix publié des modèles Anthropic proposés est connu, le coût est donc affiché.
+- Le journal envoyé au modèle commence désormais par les lignes qui disent ce qui a échoué, puis donne sa fin, pour que la cause ne soit pas coupée par des centaines de lignes imprimées ensuite ; `ai.max_input_chars` vaut 15000 par défaut (une valeur que vous avez écrite est conservée). Le dossier d'un exécuteur hébergé (`/home/runner`) n'est plus réécrit en `~`, et un journal non fourni est redemandé au plus trois fois.
+
 ### Corrigé
 
 - Un dépôt avec un constat ouvert est relu en premier, aussi juste après un redémarrage : une alerte CodeQL ou de secret fermée ne reste plus rouge pendant des heures ; une lecture ancienne indique maintenant quand elle a été faite.

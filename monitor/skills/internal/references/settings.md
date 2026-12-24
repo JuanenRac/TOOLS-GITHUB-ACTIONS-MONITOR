@@ -34,6 +34,15 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.assistant.max_context` | `-` | ai | Context sent per question |
 | `ai.assistant.max_tool_calls` | `-` | ai | Tool calls per question |
 | `ai.assistant.tools` (secure) | `-` | ai | Tools it may use |
+| `ai.auto.daily_cost_limit` | `0.5` | ai | Estimated cost a day, at most |
+| `ai.auto.daily_limit` | `100` | ai | Automatic analyses a day, at most |
+| `ai.auto.enabled` (secure) | `false` | ai | Analyse each new real red run by itself |
+| `ai.auto.history` | `5` | ai | Earlier failures of the repository sent with the question |
+| `ai.auto.max_per_cycle` | `3` | ai | Analyses in one cycle |
+| `ai.auto.min_useful_percent` | `60` | ai | Stop when fewer of the answers are useful than |
+| `ai.auto.notify` | `true` | ai | Send the analysis to the notification channels |
+| `ai.auto.propose_lessons` | `true` | ai | Propose a lesson when a later commit fixes a red run |
+| `ai.auto.repo_daily_limit` | `10` | ai | Analyses a day for one repository |
 | `ai.base_url` (secure) | `-` | ai | Endpoint of an OpenAI-compatible service |
 | `ai.catalog.enabled` (secure) | `-` | ai | Check the model against the provider's list |
 | `ai.catalog.fit_context` | `-` | ai | Fit the input to the context window |

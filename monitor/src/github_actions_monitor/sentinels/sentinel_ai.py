@@ -38,7 +38,7 @@ from urllib.parse import urlparse
 
 from github_actions_monitor import i18n
 from github_actions_monitor.security import envguard, glob_patterns, netguard
-from github_actions_monitor.sentinels import ai_airgap
+from github_actions_monitor.sentinels import ai_airgap, ai_form
 from github_actions_monitor.security.redactor import redact as _redact
 from github_actions_monitor.storage import locks, state_io
 
@@ -54,7 +54,7 @@ ANTHROPIC_VERSION = "2023-06-01"
 # The current models think before they answer and those tokens count against max_tokens; only what is used is billed. No sampling parameter is sent: they refuse it.
 ANTHROPIC_MAX_TOKENS = 4096
 AI_DEFAULTS = {
-    "provider": "none", "model": "", "daily_limit": 30, "max_input_chars": 5000, "max_output_chars": 1500,
+    "provider": "none", "model": "", "daily_limit": 30, "max_input_chars": 15000, "max_output_chars": 1500,
     "timeout_seconds": 90, "ollama_url": "http://127.0.0.1:11434",
     "base_url": "", "api_key_env": "", "allow_private_targets": False,      # an https provider on a private address (a server of the local network) is refused unless this is on
     # what the model may look at and say (the settings page): the kinds of event it may analyse, the repositories it may see (empty = only the ones the monitor watches), the language of its answers
@@ -82,6 +82,7 @@ SECRET_PATTERNS = [
     re.compile(r"""(?i)(password|passwd|secret|api[_-]?key|private[_-]?key)["']?\s*[:=]\s*(?:"[^"\n]*"|'[^'\n]*'|\S+)"""),
     re.compile(r"\b[A-Fa-f0-9]{40,}\b"), re.compile(r"\b[A-Za-z0-9+/]{48,}={0,2}"),
 ]
+MAX_QUOTED = 1000      # a line of the data is cleaned like an answer before the quote of the model is looked for in it
 MAX_REPORTED_TOKENS = 10_000_000      # what a provider says it spent is believed up to here: a figure above is a mistake of the provider and would shut the AI for the day
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-_]")
 # `data:` and `blob:` are ordinary words of a sentence ("the data:** which"): only what has the shape of an address (a type, parameters or a path) is removed
@@ -201,8 +202,7 @@ def build_prompt(kind, data, nonce, language=None, lesson="", skill=""):
     """System and user messages. The data goes between random delimiters and is declared untrusted. The answer is asked for in `language` (default: the current one)."""
     language = language or i18n.ENGLISH_NAMES.get(i18n.language(), "English")
     if kind == "build":
-        task = (f"Summarise in at most 5 lines, in {language}, why this CI run failed: probable cause, file or step involved and what to look at first. "
-                "Do not invent anything that is not in the data.")
+        task = ai_form.task(language)
     elif kind == "report":
         task = f"Summarise this daily report of a CI monitor in at most 6 short lines in {language}: what is red, what is waiting, what to do first. Do not invent anything."
     elif kind == "release_notes":
@@ -542,7 +542,7 @@ def status(cfg, store):
     return out
 
 
-def explain(kind, data, cfg, store, transport=None, task=None, guide=""):
+def explain(kind, data, cfg, store, transport=None, task=None, guide="", own_cap=False):
     """Returns {ok, text, verdict, cached, provider, model, label, error[, fallback]}. Never raises. The model is the one of the task (`ai.tasks`) or the general one; when it fails, is retired or has
     spent its budget the next of `ai.fallback` answers (at most `ai.fallback_max_attempts` calls, no loop). `guide` is an instruction written by the monitor itself (never text from outside): it goes
     with the task, not between the delimiters of the untrusted data."""
@@ -580,8 +580,9 @@ def explain(kind, data, cfg, store, transport=None, task=None, guide=""):
     with store.lock:
         hit = store.get(key)
         if hit:
-            return {**base, "ok": True, "cached": True, "text": hit["text"], "verdict": hit.get("verdict", ""), "model": hit.get("model", base["model"]), "finding_id": finding_id(kind, clean)}
-        if store.used_today() >= cfg["daily_limit"]:
+            return {**base, "ok": True, "cached": True, "text": hit["text"], "verdict": hit.get("verdict", ""), "model": hit.get("model", base["model"]), "finding_id": finding_id(kind, clean),
+                    **({"form": hit["form"]} if hit.get("form") else {})}
+        if store.used_today() >= cfg["daily_limit"] and not (own_cap and cfg["daily_limit"] > 0):
             return {**base, "error": i18n.t("ai.daily_cap", n=cfg['daily_limit'])}
     if ai_models.catalog_config(first)["enabled"]:
         have = ai_models.cached(first, store)
@@ -603,14 +604,15 @@ def explain(kind, data, cfg, store, transport=None, task=None, guide=""):
         if not last and cfg.get("fallback_after_seconds"):
             ccfg["timeout_seconds"] = min(ccfg["timeout_seconds"], int(cfg["fallback_after_seconds"]))
         with store.exclusive():      # for the threads and for the other processes that share the file
-            if store.used_today() >= cfg["daily_limit"]:
+            if store.used_today() >= cfg["daily_limit"] and not (own_cap and cfg["daily_limit"] > 0):
                 failed.append({"model": cand["label"], "reason": "daily_cap"})
                 break
             again = ai_chain.budget_block(ccfg, store)      # the check and the count are one step: two requests at once cannot both spend the last call of a model
             if again:
                 failed.append({"model": cand["label"], "reason": again})
                 continue
-            store.add_call()  # counted before the call: a failing provider also spends the cap
+            if not own_cap:
+                store.add_call()  # counted before the call: a failing provider also spends the cap
             ai_chain.add_model_call(store, ccfg)
         piece = clean if len(clean) <= ccfg["max_input_chars"] else sanitize_text(clean, ccfg["max_input_chars"], keep="tail" if kind == "build" else "head", terms=cfg["redact"]["extra_terms"], patterns=cfg["redact"]["extra_patterns"])
         system, user = build_prompt(kind, piece, _secrets.token_hex(6), cfg.get("answer_language") or None, lesson, skill)
@@ -629,7 +631,7 @@ def explain(kind, data, cfg, store, transport=None, task=None, guide=""):
         reported = getattr(_USAGE, "value", None)
         tokens_in, tokens_out = reported if reported and reported[0] is not None and reported[1] is not None else (len(system + user) // 4, len(text) // 4)
         ai_chain.add_model_usage(store, ccfg, tokens_in, tokens_out, ai_models.cost_of(store, ai_models.provider_label(ccfg), model_of(ccfg), tokens_in, tokens_out))
-        answered = (cand, ccfg, text)
+        answered = (cand, ccfg, text, piece)
         break
     if failed:
         ai_chain.note_failover(store, ai_chain.task_of(kind, task), failed[0]["model"], failed[0]["reason"], answered[0]["label"] if answered else "")
@@ -646,11 +648,14 @@ def explain(kind, data, cfg, store, transport=None, task=None, guide=""):
         else:
             why = last_failure.get("error") or (ai_chain.reason_text(reason) if reason else "")
         return {**base, "error": why or i18n.t("ai.no_text"), **note}
-    cand, ccfg, text = answered
+    cand, ccfg, text, piece = answered
+    form = ai_form.parse(text, piece, lambda line: clean_output(line, MAX_QUOTED)) if kind == "build" else None
+    if kind == "build" and not (form and form["proof"]):
+        text += "\n" + i18n.t("ai.no_proof")      # what the model says without a line of the log that shows it is never read as proved
     verdict = parse_verdict(text, ccfg.get("answer_first") is True) if kind == "codeql" else ""
     with store.exclusive():      # read again, add the answer and write as one step: a save with the count this process read before the call would erase what the other processes counted meanwhile
-        store.put(key, {"text": text, "verdict": verdict, "model": model_of(ccfg), "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
-    return {**base, "ok": True, "text": text, "verdict": verdict, "provider": ccfg["provider"], "model": model_of(ccfg), "finding_id": finding_id(kind, clean), **note}
+        store.put(key, {"text": text, "verdict": verdict, "model": model_of(ccfg), "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **({"form": form} if form else {})})
+    return {**base, "ok": True, "text": text, "verdict": verdict, "provider": ccfg["provider"], "model": model_of(ccfg), "finding_id": finding_id(kind, clean), **({"form": form} if form else {}), **note}
 
 
 def _note_prompt(cfg, kind, used, system, user, reply, reason=""):
