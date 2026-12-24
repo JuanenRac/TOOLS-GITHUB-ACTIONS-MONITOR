@@ -4,7 +4,7 @@
 
 Everything this part adds to the monitor is declared in FAMILY (families/declare.py says what each field is). Its texts go in i18n/<language>.json and its page in page.js and page.css,
 all inside this folder."""
-from github_actions_monitor.families.declare import Command, Family, Option, Route, Setting
+from github_actions_monitor.families.declare import Family, Route, Setting
 
 
 EXPLAIN_PATH = "/api/triage/explain"      # the command `ai explain` asks here
