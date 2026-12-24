@@ -1027,7 +1027,10 @@ def compute_snapshot(inp):
     rows = []
     for repo, t in sorted(totals.items()):
         if any(t[k] for k in ("codeql", "dependabot", "secret")):
-            rows.append({"repo": repo, **t, "read_at": read_iso(alerts.get(repo))})
+            entry = alerts.get(repo) or {}
+            at = entry.get("read_at") or entry.get("at")
+            old = isinstance(at, (int, float)) and now.timestamp() - at > 2 * cfg.get("alerts_hot_seconds", DEFAULTS["alerts_hot_seconds"])
+            rows.append({"repo": repo, **t, "read_at": read_iso(entry), **({"stale": True} if old else {})})
     sev_high = lambda sev: sev.get("critical", 0) + sev.get("high", 0)  # noqa: E731
     codeql_list = []
     for repo, a in alerts.items():
@@ -1236,6 +1239,7 @@ class Sentinel:
         self.org_files = {"at": 0.0, "names": None}      # root files of the `.github` repository of the owner (the defaults of the organisation); None = not read
         self.local_versions = {}
         self.unreleased_notes = {}
+        self.changelog_cache = {}      # repo -> (references of origin and head on GitHub, what was read of the clone)
         self.pins_cache = {"at": 0.0, "value": None}
         self.lint_cache = {"at": 0.0, "value": None, "version": -1}
         self.lint_busy = threading.Lock()      # one scan at a time: the cycle and every request of the AI state ask for it
@@ -1279,6 +1283,10 @@ class Sentinel:
             def mapping(key):      # a cache written by hand or cut in half must not take the sentinel down: only dictionaries are taken
                 return cached.get(key) if isinstance(cached.get(key), dict) else {}
             self.repo_info, self.alerts, self.perms = mapping("repo_info"), mapping("alerts"), mapping("perms")
+            for entry in self.alerts.values():      # a finding kept from the last run is asked again in the first turn: it may have been closed while the monitor was off
+                if isinstance(entry, dict) and (entry.get("codeql") or entry.get("secret")):
+                    entry.setdefault("read_at", entry.get("at"))
+                    entry["at"] = 0
             self.unreleased, self.saved_at = mapping("unreleased"), cached.get("saved")
             self.local_versions = mapping("local_versions")
             self.unreleased_notes = mapping("unreleased_notes")
@@ -1499,20 +1507,37 @@ class Sentinel:
             spec = importlib.util.spec_from_file_location("release_candidates", paths.PACKAGE / "cli" / "release_candidates.py")
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
-            counts, versions, notes = {}, {}, {}
-            for repo in self.repo_info:
+
+            def one(repo):
                 clone = GITHUB_DIR / repo
-                if toolconfig.is_ours(repo) and (clone / ".git").exists():
-                    text, note = mainsource.read_changelog(clone)   # the default branch of the remote, not the branch the clone happens to be on
-                    if text is None:
+                if not (toolconfig.is_ours(repo) and (clone / ".git").exists()):
+                    return repo, None
+                key = (mainsource._remote_signature(clone), (self.repo_info.get(repo) or {}).get("head_oid"))
+                kept = self.changelog_cache.get(repo)
+                if key[0] is not None and kept and kept[0] == key:
+                    return repo, kept[1]
+                text, note = mainsource.read_changelog(clone)   # the default branch of the remote, not the branch the clone happens to be on
+                if text is None:
+                    return repo, None
+                from_main = not note      # read from main: say so when the last fetch of the clone is behind what GitHub has (the monitor never fetches in a clone)
+                if from_main:
+                    note = mainsource.behind_note(clone, key[1])
+                count = mod.unreleased_count(text)
+                got = (count, note, readiness.local_version(clone) if count else None)      # A11: is the version already above the last release?
+                if key[0] is not None and from_main:      # a reading of the working tree can change without a reference moving
+                    self.changelog_cache[repo] = (key, got)
+                return repo, got
+
+            counts, versions, notes = {}, {}, {}
+            with ThreadPoolExecutor(max_workers=self.cfg["workers"]) as pool:      # one git process after another took minutes with a couple of hundred clones
+                for repo, got in pool.map(one, list(self.repo_info)):
+                    if got is None:
                         continue
-                    counts[repo] = mod.unreleased_count(text)
-                    if not note:      # read from main: say so when the last fetch of the clone is behind what GitHub has (the monitor never fetches in a clone)
-                        note = mainsource.behind_note(clone, (self.repo_info.get(repo) or {}).get("head_oid"))
+                    counts[repo], note, version = got
                     if note:
                         notes[repo] = note
-                    if counts[repo]:
-                        versions[repo] = readiness.local_version(clone)   # A11: is the version already above the last release?
+                    if version is not None:
+                        versions[repo] = version
             with self.lock:
                 self.unreleased = counts
                 self.local_versions = versions
@@ -1542,7 +1567,13 @@ class Sentinel:
                 due.append((at, repo))
             elif self.cfg["recheck_on_change"] and self._has_finding(repo) and changed_since_read(self.repo_info.get(repo), self.alerts.get(repo), now, self.cfg["recheck_min_seconds"]):
                 due.append((at, repo))      # a push after the last reading of a repository with an alert: it may be the fix
-        return [r for _, r in sorted(due)]
+        # the repositories with an open finding go first: behind a queue of hundreds of repositories a fixed alert stayed on the page for hours
+        return [r for _, r in sorted(due, key=lambda d: (not self._has_finding(d[1]), d[0], d[1]))]
+
+    def _findings_stage(self):
+        """Before the slow stages of a tick: the open findings that are due are read again, so a closed alert leaves without waiting for the listing and the CHANGELOG scan."""
+        batch = [r for r in self._alerts_due() if self._has_finding(r)][: max(0, self._stage_budget(0.25) // 2)]
+        return bool(batch) and self._read_batch("alerts", self._fetch_alerts, batch, self.alerts)
 
     def _fetch_alerts(self, repo):
         res, old = {"at": time.time(), "codeql": [], "secret": 0, "note": ""}, (self.alerts.get(repo) or {})
@@ -1722,7 +1753,7 @@ class Sentinel:
             self.tick_began = None
 
     def _tick_stages(self):
-        did = False
+        did = self._stage("findings", self._findings_stage)
         if time.time() - self.gql_at > self.cfg["refresh_seconds"]:
             try:
                 self.refresh_graphql()
@@ -2227,7 +2258,8 @@ class Sentinel:
                         steps = [s.get("name") for s in job.get("steps") or [] if s.get("conclusion") in BAD]
                         parts.append(f"failed job: {job.get('name')}; failed steps: {', '.join(steps)}")
                 parts.append("--- end of the log of the failed steps ---")
-                parts.append(self.gh_text("run", "view", str(run_id), "-R", f"{toolconfig.github_owner()}/{repo}", "--log-failed"))
+                from github_actions_monitor.integrations import ai_alerts
+                parts.append(ai_alerts.clean_log(self.gh_text("run", "view", str(run_id), "-R", f"{toolconfig.github_owner()}/{repo}", "--log-failed")))
             except Exception as error:
                 parts.append("(the log could not be read: " + str(error)[:120] + ")")
             return sentinel_ai.explain("build", "\n".join(parts), self.ai_cfg, self.ai_store)

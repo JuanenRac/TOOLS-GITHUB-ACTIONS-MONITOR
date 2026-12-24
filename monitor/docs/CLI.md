@@ -88,7 +88,7 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 ## The access token in the command line
 
-In the network mode the token is read from `MONITOR_ACCESS_TOKEN`, then `MONITOR_TOKEN`, then the first line of `--token-file FILE` (keep that file readable by you only: on a system with file modes the command warns when others can read it), and last from `--token`, which shows in the list of processes and therefore prints a warning on stderr.
+In the network mode the token is read from `MONITOR_ACCESS_TOKEN`, then `MONITOR_TOKEN`, then the first line of `--token-file FILE` (keep that file readable by you only: on a system with file modes the command warns when others can read it), and last from `--token`, which shows in the list of processes and therefore prints a warning on stderr. When none of those is given, the first line of the file named by `MONITOR_ACCESS_TOKEN_FILE` is used (the variable a service or a container already sets).
 
 ## The storage tools
 

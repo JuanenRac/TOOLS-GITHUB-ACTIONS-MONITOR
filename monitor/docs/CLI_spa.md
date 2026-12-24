@@ -88,7 +88,7 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 ## El token de acceso en la línea de comandos
 
-En modo red el token se lee de `MONITOR_ACCESS_TOKEN`, luego de `MONITOR_TOKEN`, luego de la primera línea de `--token-file FICHERO` (deja ese fichero legible solo para ti: en un sistema con modos de fichero el comando avisa si otros pueden leerlo) y por último de `--token`, que se ve en la lista de procesos y por eso imprime un aviso por stderr.
+En modo red el token se lee de `MONITOR_ACCESS_TOKEN`, luego de `MONITOR_TOKEN`, luego de la primera línea de `--token-file FICHERO` (deja ese fichero legible solo para ti: en un sistema con modos de fichero el comando avisa si otros pueden leerlo) y por último de `--token`, que se ve en la lista de procesos y por eso imprime un aviso por stderr. Si no se da nada de eso, se usa la primera línea del fichero indicado en `MONITOR_ACCESS_TOKEN_FILE` (la variable que ya define un servicio o un contenedor).
 
 ## Las herramientas de almacenamiento
 

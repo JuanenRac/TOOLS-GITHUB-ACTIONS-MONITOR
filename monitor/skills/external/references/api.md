@@ -113,7 +113,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/meta-columns` | GET | viewer | the metadata columns of the Repositories table (`fleet.meta_columns`) and the value of each repository found so far; a thread reads a few files per call |
 | `/api/mirror` | GET | viewer | state of the local mirror of artifacts |
 | `/api/mode` | GET,POST | viewer / maintainer | the working mode (normal, fast, turbo, low) and its time left |
-| `/api/notify` | GET | viewer | state of the notification channels |
+| `/api/notify` | GET | viewer | the prefix of /api/notify/test; it has no answer of its own (404): the state of the channels is in the settings (/api/settings) |
 | `/api/notify/test` | POST | admin | send a test notification (this computer only) |
 | `/api/ops` | GET | viewer | the prefix of the routes of the operation of the installation (see /api/ops/status, /api/ops/backup and /api/ops/purge); Complete only |
 | `/api/ops/backup` | POST | admin | makes a complete backup package now (administrator, from this computer only); answers whether it worked (`status` is `ok` or the code: `busy`, `library_missing`, `key_missing`, `key_weak`, `failed`), the file name and the counts (Complete only) |
@@ -171,7 +171,6 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/statusbar` | GET | viewer | the data of the status bar of the page |
 | `/api/supply/update-dismiss` | POST | admin | do not announce one version again; body {version} |
 | `/api/supply/update-notice` | GET | viewer | what the window that announces a newer version shows: the version, the summary of its changes in the language asked and whether to show it (setting updates.notify_window) |
-| `/api/tags` | GET | viewer | tags and releases of the repositories |
 | `/api/team` | GET | viewer | the prefix of the health views of the repositories and of the team (see /api/team/health); Complete only |
 | `/api/team/fleet` | GET | viewer | the same health grouped and ordered for hundreds of repositories: `groups` with their totals and `rows` (one per repository, at most 5,000; the page draws them a page at a time); `?group=ecosystem|label|state|none`, `?sort=risk|name|last_run|state`, `?saved=<name>` and the filters of the team view (read only; Complete only) |
 | `/api/team/health` | GET | viewer | the health of the team: every repository ranked by risk with the ones that need a person first, the totals by state, the numbers by ecosystem and by sentinel; filters `?ecosystem=`, `?severity=warn|bad`, `?q=`, `?label=` (read only, from what the monitor holds; Complete only) |

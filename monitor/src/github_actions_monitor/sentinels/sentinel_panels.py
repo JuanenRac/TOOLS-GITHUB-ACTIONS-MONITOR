@@ -64,6 +64,8 @@ def _a3(s, owner, t):
         detail = f"CodeQL {r.get('codeql') if r.get('codeql') is not None else '-'} · Dependabot {r.get('dependabot') or 0} · " + t("ui.th_secrets") + f" {secrets}"
         if high:
             detail += " · " + ", ".join(f"{k} {sev[k]}" for k in _HIGH if sev.get(k))
+        if r.get("stale") and r.get("read_at"):      # the time of that reading, not an age: the text of the alert does not change until the repository is read again
+            detail += " · " + t("ui.a3_stale", time=str(r["read_at"])[:16].replace("T", " ") + " UTC")
         rows.append(_row(r.get("repo"), detail, _gh(owner, r.get("repo"), "/security"), "bad" if (high or secrets) else "warn", "security", read_at=r.get("read_at")))
     for a in (s.get("codeql") or [])[:MAX_ROWS]:
         if str(a.get("severity") or "").lower() in _HIGH:
@@ -239,7 +241,9 @@ def brief_section(panel_list):
     """Markdown for the brief: one line per panel (id, title, level, summary) and, under each panel that needs something, its rows."""
     lines = ["## Sentinel panels", ""]
     for panel in panel_list:
-        lines.append(f"- {panel['id'].upper()} {panel['title']}: {panel['level']}" + (f" - {panel['summary']}" if panel["summary"] else ""))
+        ident, title = panel['id'].upper(), panel['title']
+        name = title if str(title).startswith(ident + " ") else f"{ident} {title}"      # the title of a panel already carries its number ("A2 · Red CI"): it was written twice
+        lines.append(f"- {name}: {panel['level']}" + (f" - {panel['summary']}" if panel["summary"] else ""))
         if panel["level"] in ("bad", "warn"):
             for row in panel["rows"][:12]:
                 lines.append(f"  - [{row['level']}] {row['repo']}: {row['text']}" + (f" {row['url']}" if row["url"] else ""))

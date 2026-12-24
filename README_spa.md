@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7033_passing-brightgreen.svg" alt="7033 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7048_passing-brightgreen.svg" alt="7048 tests (exact)">
 </p>
 
 > Vigila los workflows de todos tus repositorios y te dice, en una página local, qué está en rojo, qué está atascado y qué te espera.
@@ -148,7 +148,7 @@ Método, supuestos y cómo medirlo en tu propio uso: [`monitor/docs/PRODUCTIVITY
 | | |
 |---|---|
 | **Madurez** | functional |
-| **Tests** | 7033 tests, exacto, contado por el ejecutor de tests (`python -m unittest discover -s monitor/tests`) |
+| **Tests** | 7048 tests, exacto, contado por el ejecutor de tests (`python -m unittest discover -s monitor/tests`) |
 | **Ajustes** | 1341 ajustes, todos con ayuda |
 | **Idiomas** | 8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués) |
 | **Probado en el CI en** | ubuntu, windows, Python 3.11, 3.13 |

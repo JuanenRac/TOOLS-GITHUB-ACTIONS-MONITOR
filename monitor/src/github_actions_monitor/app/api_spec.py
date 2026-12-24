@@ -152,7 +152,7 @@ def document(version, contract=None, experimental_routes=False):
     if experimental_routes:
         for row in contract.get("unfrozen", []):
             mark = row["path"]
-            if mark.endswith("/") or prefixed(mark) in paths:
+            if mark.endswith("/") or not mark.startswith("/api/") or prefixed(mark) in paths:      # /metrics is not under the API prefix: cutting the prefix off it made a path that does not exist
                 continue
             operation = _operation(prefixed(mark), {}, None, {"x-experimental": True, "x-reason": row["reason"]}, "Read " + prefixed(mark)[len(api_v1.PREFIX):])
             paths[prefixed(mark)] = {"get": operation}

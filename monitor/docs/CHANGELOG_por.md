@@ -9,6 +9,14 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+### Corrigido
+
+- Um repositório com uma deteção em aberto é lido de novo em primeiro lugar, também logo após um reinício, pelo que um alerta de CodeQL ou de segredos já fechado deixa de ficar vermelho durante horas; uma leitura antiga indica agora quando foi feita.
+- `monitor_cli.py ai doctor` e `ai test` funcionam neste computador com a proteção de sessão ativa, e `MONITOR_ACCESS_TOKEN_FILE` é lido.
+- O registo enviado à IA já não repete o trabalho, o passo e a hora em cada linha, pelo que cabe várias vezes mais da falha no mesmo limite.
+- Uma execução relançada é diagnosticada a partir da tentativa que falhou, em vez de deixar o passo e as linhas vazios.
+- O comando de correção da higiene do repositório mantém o caminho do repositório, a lista de rotas experimentais não tem caminhos partidos e as skills já não citam um endereço que não é uma rota do monitor.
+
 ## [2.2.5]
 
 ### Corrigido

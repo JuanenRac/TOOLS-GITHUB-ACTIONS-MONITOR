@@ -9,6 +9,14 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+### Corretto
+
+- Un repository con un riscontro aperto viene riletto per primo, anche subito dopo un riavvio, quindi un avviso CodeQL o di segreti chiuso non resta rosso per ore; una lettura vecchia ora indica quando è stata fatta.
+- `monitor_cli.py ai doctor` e `ai test` funzionano da questo computer con la protezione di sessione attiva, e `MONITOR_ACCESS_TOKEN_FILE` viene letto.
+- Il log inviato all'IA non ripete più lavoro, passo e ora su ogni riga, quindi nello stesso limite entra molto di più dell'errore.
+- Un'esecuzione rilanciata viene diagnosticata dal tentativo fallito, invece di lasciare vuoti il passo e le righe.
+- Il comando di correzione dell'igiene del repository conserva il percorso del repository, l'elenco delle rotte sperimentali non ha percorsi errati e le skill non citano più un indirizzo che non è una rotta del monitor.
+
 ## [2.2.5]
 
 ### Corretto
