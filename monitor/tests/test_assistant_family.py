@@ -18,6 +18,7 @@ import _testenv  # noqa: F401,E402
 from github_actions_monitor.app import actions_monitor  # noqa: E402
 from github_actions_monitor.integrations import ai_actions, ai_chat, ai_rag, ai_report, assistant, mcp_server  # noqa: E402
 from github_actions_monitor.security import redactor  # noqa: E402
+from github_actions_monitor.sentinels import sentinel_ai  # noqa: E402
 
 CONFIG = {"ai": {"actions": {"enabled": True, "execute": True, "require_approval": False, "allowed": ["rerun_failed"]}}}
 
@@ -97,10 +98,11 @@ class Chat(unittest.TestCase):
     CFG = {"provider": "ollama", "assistant": {"max_tool_calls": 2}}
 
     def explain(self, answers):
-        seen = []
+        seen, self.guides = [], []
 
-        def call(prompt):
+        def call(prompt, guide=""):
             seen.append(prompt)
+            self.guides.append(guide)
             return {"ok": True, "text": answers[min(len(seen), len(answers)) - 1]}
         return call, seen
 
@@ -110,6 +112,19 @@ class Chat(unittest.TestCase):
         self.assertEqual((out["ok"], out["text"], out["tool_calls"]), (True, "It fails in ci.yml.", 1))
         self.assertEqual(out["sources"][0]["tool"], "runs")
         self.assertIn("[[DATA-n1]]", seen[1])
+
+    def test_the_tool_protocol_is_an_instruction_and_not_part_of_the_untrusted_data(self):
+        call, seen = self.explain(["ok"])
+        ai_chat.ask("why is app red?", [], self.CFG, reader(), call, nonce="n1")
+        self.assertIn("CALL status", self.guides[0])
+        self.assertNotIn("CALL status", seen[0])
+        self.assertIn("why is app red?", seen[0])
+        sent = []
+        cfg = sentinel_ai.ai_config({"ai": {"provider": "ollama", "skill": False}})
+        store = sentinel_ai.Store(Path(tempfile.mkdtemp()) / "c.json")
+        sentinel_ai.explain("assistant", "USER: x", cfg, store, transport=lambda c, system, user: sent.append((system, user)) or "a", guide=self.guides[0])
+        self.assertIn("CALL status", sent[0][0])
+        self.assertNotIn("CALL status", sent[0][1])
 
     def test_a_model_that_keeps_asking_or_asks_to_write_is_bounded(self):
         call, seen = self.explain(["CALL alerts\nCALL delete app\nCALL status\nCALL status"])

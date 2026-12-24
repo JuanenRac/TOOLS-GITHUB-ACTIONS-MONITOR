@@ -67,7 +67,7 @@ def chat(request):
     cfg = sentinel_ai.ai_config(config)
     store = actions_monitor.ai_store()
     message = request.body.get("message")
-    out = ai_chat.ask(message, request.body.get("history"), cfg, actions_monitor.assistant_reader(), lambda text: sentinel_ai.explain("assistant", text, cfg, store))
+    out = ai_chat.ask(message, request.body.get("history"), cfg, actions_monitor.assistant_reader(), lambda text, guide: sentinel_ai.explain("assistant", text, cfg, store, guide=guide))
     audit_log.note("chat", {"tool_calls": out["tool_calls"], "ok": out["ok"]})      # never the question nor the answer
     out["proposals"] = []
     if out["ok"] and _on(config, "ai.assistant", "can_propose"):
