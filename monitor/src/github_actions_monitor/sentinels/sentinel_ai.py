@@ -37,7 +37,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from github_actions_monitor import i18n
-from github_actions_monitor.security import envguard, glob_patterns, netguard, private_io
+from github_actions_monitor.security import envguard, glob_patterns, netguard
 from github_actions_monitor.sentinels import ai_airgap
 from github_actions_monitor.security.redactor import redact as _redact
 from github_actions_monitor.storage import locks, state_io
@@ -51,6 +51,8 @@ DEFAULT_MODELS = {"ollama": "llama3.2", "openai-compatible": "", "anthropic": ""
 PROVIDERS = ("none", "ollama", "openai-compatible", "anthropic", "copilot")
 ANTHROPIC_URL = "https://api.anthropic.com"
 ANTHROPIC_VERSION = "2023-06-01"
+# The current models think before they answer and those tokens count against max_tokens; only what is used is billed. No sampling parameter is sent: they refuse it.
+ANTHROPIC_MAX_TOKENS = 4096
 AI_DEFAULTS = {
     "provider": "none", "model": "", "daily_limit": 30, "max_input_chars": 5000, "max_output_chars": 1500,
     "timeout_seconds": 90, "ollama_url": "http://127.0.0.1:11434",
@@ -458,11 +460,13 @@ def anthropic_chat(cfg, system, user):
     key = os.environ[cfg["api_key_env"]]   # in memory for the call only; never logged
     url = (cfg.get("base_url") or ANTHROPIC_URL).rstrip("/") + "/v1/messages"
     try:
-        body = _post_json(url, {"model": cfg["model"], "max_tokens": 600, "temperature": 0.1, "system": system, "messages": [{"role": "user", "content": user}]},
+        body = _post_json(url, {"model": cfg["model"], "max_tokens": ANTHROPIC_MAX_TOKENS, "system": system, "messages": [{"role": "user", "content": user}]},
                           {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION}, cfg["timeout_seconds"], cfg.get("use_proxy") is True, allow_private=cfg.get("allow_private_targets") is True, ai=cfg)
     except urllib.error.HTTPError as error:
         raise ProviderError(i18n.t("ai.provider_answered", code=error.code), error.code) from None
     note_usage(body, "input_tokens", "output_tokens")
+    if body.get("stop_reason") == "refusal":      # the model declined: what it wrote before stopping is not an answer
+        return ""
     return "".join(part.get("text", "") for part in (body.get("content") or []) if isinstance(part, dict) and part.get("type") == "text")
 
 

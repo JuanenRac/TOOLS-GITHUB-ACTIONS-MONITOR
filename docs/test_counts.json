@@ -1,10 +1,10 @@
 {
-  "measured_in": "local",
+  "measured_in": "actions",
   "repos": {
     "TOOLS-GITHUB-ACTIONS-MONITOR": {
-      "count": 7025,
+      "count": 7027,
       "kinds": {
-        "python": 7025
+        "python": 7027
       },
       "method": "exact"
     }

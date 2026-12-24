@@ -14,6 +14,11 @@ when this file and `tool_version.py` disagree.
 ### Changed
 
 - The pictures of the documentation are taken again from the current pages and console tools, with invented data.
+- The Anthropic preset of the assistant suggests `claude-sonnet-5-6` and `claude-haiku-5-5`.
+
+### Fixed
+
+- **The `anthropic` provider of the assistant works with the current Claude models again:** every request carried `temperature`, which those models refuse (`the provider answered 400`), so no explanation and no connection test succeeded. It is no longer sent, an answer has room for the reasoning of the model as well as the text, and a refusal of the model is reported as no answer.
 
 ## [2.2.5]
 
