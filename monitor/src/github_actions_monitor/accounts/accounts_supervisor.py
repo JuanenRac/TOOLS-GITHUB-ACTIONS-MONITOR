@@ -23,7 +23,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
+from pathlib import Path  # noqa: F401
 
 from github_actions_monitor.util import exclusive, paths
 from github_actions_monitor.util.paths import ROOT as HERE   # the product folder
@@ -39,6 +39,7 @@ HEALTH_EVERY = 5.0
 STALE_AFTER = max(60.0, 12 * HEALTH_EVERY)    # a supervision loop that has not turned for this long is stuck: the deep health check fails
 START_GRACE = 120.0                            # an account that is still starting is not a failure for this long
 SUPERVISOR_KEY_ENV = "MONITOR_SUPERVISOR_KEY"      # the same names as actions_monitor.py (it cannot be imported from here: it imports this module on demand)
+SUPERVISOR_PID_ENV = "MONITOR_SUPERVISOR_PID"      # the account process ends by itself when this one is gone (account_child.follow_supervisor)
 SUPERVISOR_KEY_HEADER = "X-Monitor-Supervisor"
 REMOTE_HEADER = "X-Monitor-Remote"
 BACKOFF = (2, 5, 15, 30, 60, 120)  # seconds to wait before starting a dead account again, growing; the last value repeats
@@ -117,7 +118,7 @@ class Child:
     def start(self):
         try:
             own_group = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": 0x08000000}       # a group of its own, so that stopping it reaches everything it started
-            self.proc = subprocess.Popen(self.command, cwd=str(HERE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, env=envguard.for_account_process({auth_http.CHILD_ENV: "1", SUPERVISOR_KEY_ENV: self.key}, other_secrets=webhook_names(self.id, others=True)), **own_group)
+            self.proc = subprocess.Popen(self.command, cwd=str(HERE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, env=envguard.for_account_process({auth_http.CHILD_ENV: "1", SUPERVISOR_KEY_ENV: self.key, SUPERVISOR_PID_ENV: str(os.getpid())}, other_secrets=webhook_names(self.id, others=True)), **own_group)
             self.started, self.error = time.time(), ""
         except OSError as error:
             self.proc, self.error = None, str(error)[:120]

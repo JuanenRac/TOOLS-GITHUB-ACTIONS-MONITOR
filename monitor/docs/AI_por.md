@@ -85,3 +85,15 @@ A mesma falha (passo e linhas de erro, sem horas, commits, números ou pastas) �
 Uma execução a pedido: `monitor_cli.py ai explain --repo NOME --run ID`, ou a ferramenta MCP `ai_explain`. A página lê `GET /api/triage`. As outras rotas são `POST /api/triage/vote`, `POST /api/triage/lesson` e `POST /api/triage/explain`.
 
 O que é enviado: o repositório, o fluxo, o ramo e o passo, até `ai.auto.history` (5) falhas anteriores desse repositório e um excerto do registo falhado (as linhas que dizem o que falhou e depois o fim), dentro de `ai.max_input_chars`. Passa pelo mesmo filtro e delimitadores de qualquer pergunta e é um dado, nunca uma instrução.
+
+## O consultor: ajuda em cada resultado da Sentinela
+
+Desativado por predefinição (`ai.advisor.enabled`, Definições, separador *IA externa*). Os separadores da Sentinela passam a mostrar uma caixa com todos os resultados agrupados (o mesmo problema em trinta repositórios é um só), ordenados em *já*, *em breve* ou *pode esperar*, com o que fazer. São regras a fazê-lo, sem modelo e sem chamadas a mais ao GitHub. Abrange alertas de segurança, consumo e risco do Actions (picos, execuções muito frequentes, orçamentos, Actions ativo sem uso), builds presos, releases e assinaturas à espera, pull requests parados, fluxos lentos ou intermitentes, higiene e a saúde do próprio monitor.
+
+O modelo só é consultado quando prime *Perguntar à IA* num grupo, ou sozinho com `ai.advisor.auto` (no máximo 2 grupos *já* por ciclo). A resposta diz quando, porquê e o que fazer (na segurança, também se o resultado é provavelmente real). `ai.advisor.digest` escreve uma vez por dia o que aconteceu, o que precisa de si e o que pode esperar. As respostas urgentes e o resumo chegam também ao `ALERTS_BRIEF.md`.
+
+`ai.advisor.panels_off` exclui painéis (a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor). Limites: `ai.advisor.daily_limit` (20), `ai.advisor.panel_daily_limit` (5), `ai.advisor.daily_cost_limit` (0,2) e `ai.advisor.share_percent` (50): quando as chamadas ou o custo do dia atingem essa parte de `ai.daily_limit` ou `ai.cost_limit_daily`, o consultor para, dando prioridade às execuções a vermelho e às suas perguntas. Os mesmos resultados não voltam a ser perguntados durante uma semana; abaixo de `ai.advisor.min_useful_percent` (60) de votos úteis deixa de perguntar sozinho.
+
+Só lê e propõe: nada é descartado, fechado ou alterado. O que é enviado passa pelo mesmo filtro e delimitadores de qualquer pergunta. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
+
+Além disso: com `ai.auto.changes` (ativo) a análise de uma execução a vermelho recebe os títulos de commits e nomes de ficheiros desde a última execução verde. Por MCP, `ai_explain` gasta uma chamada e precisa de `mcp_server.py --allow-ai`.

@@ -33,7 +33,7 @@ Reading is the default. Writing a lesson needs `lessons.allow_write` on, an admi
 1. Is the alert `real` or `transient`? A transient one (502, timeout, rate limit, runner shut down) first gets a re-run, not a diagnosis.
 2. Find the FIRST failing step and its last relevant lines (the `diagnosis` of the alert, or the log of the failed step when it is switched on).
 3. Match it with the lesson of its category (`references/learning.md`): quote the lesson's "do" and its guard.
-4. Say: probable cause, what to look at first, and whether this kind of failure has happened before (the book counts it).
+4. Say: probable cause, what to look at first, and whether this kind of failure has happened before (the book counts it). When the task gives a form (`CAUSE`, `WHERE`, `DO`, `CONFIDENCE`, `QUOTE`, or `WHEN` and `WHY` for findings), answer in that form (`references/judging.md`).
 
 ## What changes how you judge
 
@@ -56,7 +56,7 @@ The optional assistant (`ai.assistant.enabled`, off by default) puts a fixed QUE
 
 ## Alert classes
 
-`real`: a workflow is red on the default branch and needs a person. `transient`: infrastructure, probably gone after a re-run. `watch`: a panel of the Sentinel asks to keep an eye on something. Signals have levels `act`, `watch`, `info`; alerts in the lists have levels `info`, `warning`, `error`, `critical`. Low quota means read less and never suggest polling.
+`real`: red on the default branch. `transient`: infrastructure. `watch`: a panel of the Sentinel. Signals: `act`, `watch`, `info`. Alerts: `info`, `warning`, `error`, `critical`. Low quota: never suggest polling.
 
 ## More, only when you need it
 

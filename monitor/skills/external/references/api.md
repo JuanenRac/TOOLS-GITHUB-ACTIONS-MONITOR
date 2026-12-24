@@ -26,6 +26,10 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/actions/plan` | POST | admin | the plan of an action on GitHub (nothing is sent); confirmed with /api/gh-action/confirm |
 | `/api/actions/state` | GET | viewer | collaboration views: what waits for a person or a runner, last run of each lane, set aside runs, dependency pull requests, vulnerable repositories (and the ones not read), proposals |
 | `/api/advanced` | GET | admin | state of the opt-in features (token store, mirror, OpenTelemetry, runners) |
+| `/api/advisor` | GET | viewer | what the sentinels found, grouped and ordered (ai.advisor.enabled): panel, repositories, how urgent, what to do by rules, the answer of the AI when it was asked, the digest of the day and the calls and cost against their caps; read only, no model is called |
+| `/api/advisor/ask` | POST | maintainer | ask the AI about one group of findings; body {id}; counts against ai.daily_limit and the caps of ai.advisor; nothing is done on GitHub |
+| `/api/advisor/digest` | POST | maintainer | ask the AI now for the summary of the day (what happened, what needs a person, what can wait); counts against the caps |
+| `/api/advisor/vote` | POST | maintainer | say whether an answer of the advisor was useful; body {id, useful} or {reset: true}; under ai.advisor.min_useful_percent it stops asking by itself |
 | `/api/ai` | GET | viewer | prefix of the routes for AIs (see the routes below) |
 | `/api/ai/ack` | POST | maintainer | acknowledge an alert of the feed: changes only the local state, never GitHub (this computer only) |
 | `/api/ai/actions` | GET | viewer | the log of the actions that the AI proposed and a person confirmed |

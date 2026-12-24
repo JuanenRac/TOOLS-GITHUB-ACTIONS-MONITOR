@@ -85,3 +85,15 @@ Lo stesso errore (passo e righe di errore, senza orari, commit, numeri o cartell
 Un'esecuzione su richiesta: `monitor_cli.py ai explain --repo NOME --run ID`, o lo strumento MCP `ai_explain`. La pagina legge `GET /api/triage`. Le altre rotte sono `POST /api/triage/vote`, `POST /api/triage/lesson` e `POST /api/triage/explain`.
 
 Cosa viene inviato: repository, workflow, branch e passo, fino a `ai.auto.history` (5) errori precedenti di quel repository e un estratto del log fallito (le righe che dicono cosa è andato storto, poi la sua fine), entro `ai.max_input_chars`. Passa per lo stesso filtro e gli stessi delimitatori di ogni domanda ed è un dato, mai un'istruzione.
+
+## Il consigliere: aiuto su ogni risultato della Sentinella
+
+Disattivato per impostazione predefinita (`ai.advisor.enabled`, Impostazioni, scheda *IA esterna*). Le schede della Sentinella mostrano allora un riquadro con tutti i risultati raggruppati (lo stesso problema in trenta repository è uno), ordinati in *ora*, *presto* o *può aspettare*, con cosa fare. Lo fanno le regole, senza modello e senza chiamate in più a GitHub. Copre avvisi di sicurezza, consumo e rischio di Actions (picchi, esecuzioni molto frequenti, budget, Actions attivo senza uso), build bloccate, release e firme in attesa, pull request ferme, workflow lenti o instabili, igiene e la salute del monitor stesso.
+
+Il modello è interrogato solo quando premi *Chiedi all'IA* su un gruppo, o da solo con `ai.advisor.auto` (al massimo 2 gruppi *ora* per ciclo). La risposta dice quando, perché e cosa fare (per la sicurezza, anche se il risultato è probabilmente reale). `ai.advisor.digest` scrive una volta al giorno cosa è successo, cosa richiede il tuo intervento e cosa può aspettare. Le risposte urgenti e il riepilogo arrivano anche in `ALERTS_BRIEF.md`.
+
+`ai.advisor.panels_off` esclude pannelli (a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor). Limiti: `ai.advisor.daily_limit` (20), `ai.advisor.panel_daily_limit` (5), `ai.advisor.daily_cost_limit` (0,2) e `ai.advisor.share_percent` (50): quando le chiamate o il costo del giorno raggiungono quella parte di `ai.daily_limit` o `ai.cost_limit_daily`, il consigliere si ferma, lasciando la priorità alle esecuzioni rosse e alle tue domande. Gli stessi risultati non vengono richiesti per una settimana; sotto `ai.advisor.min_useful_percent` (60) di voti utili smette di chiedere da solo.
+
+Legge e propone soltanto: nulla viene scartato, chiuso o modificato. Ciò che viene inviato passa per lo stesso filtro e gli stessi delimitatori di ogni domanda. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
+
+Inoltre: con `ai.auto.changes` (attivo) l'analisi di un'esecuzione rossa riceve i titoli dei commit e i nomi dei file dall'ultima esecuzione verde. Via MCP, `ai_explain` consuma una chiamata e richiede `mcp_server.py --allow-ai`.

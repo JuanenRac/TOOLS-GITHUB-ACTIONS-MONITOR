@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "À espera: o limite de hoje foi atingido (ai.auto.repo_daily_limit).",
  "ui.triage.skip_daily_cost_limit": "À espera: o limite de hoje foi atingido (ai.auto.daily_cost_limit).",
  "cli.triage.need_run": "ai explain precisa de --repo NOME e --run ID",
- "cli.triage.help_run": "o número de uma execução (ai explain)"
+ "cli.triage.help_run": "o número de uma execução (ai explain)",
+ "cfg.f.ai.auto.changes": "Enviar o que mudou desde a última execução verde",
+ "cfg.h.ai.auto.changes": "Ativado por predefinição. Com o registo de uma execução a vermelho segue a lista de títulos de commits e nomes de ficheiros desde a última execução verde do mesmo fluxo e ramo (mais 2 leituras ao GitHub por análise), para que a resposta possa indicar a alteração que a partiu."
 }

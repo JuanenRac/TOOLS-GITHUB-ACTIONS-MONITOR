@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "In attesa: raggiunto il limite di oggi (ai.auto.repo_daily_limit).",
  "ui.triage.skip_daily_cost_limit": "In attesa: raggiunto il limite di oggi (ai.auto.daily_cost_limit).",
  "cli.triage.need_run": "ai explain richiede --repo NOME e --run ID",
- "cli.triage.help_run": "il numero di un'esecuzione (ai explain)"
+ "cli.triage.help_run": "il numero di un'esecuzione (ai explain)",
+ "cfg.f.ai.auto.changes": "Invia cosa è cambiato dall'ultima esecuzione verde",
+ "cfg.h.ai.auto.changes": "Attivato per impostazione predefinita. Con il log di un'esecuzione rossa va l'elenco dei titoli dei commit e dei nomi dei file dall'ultima esecuzione verde dello stesso workflow e ramo (2 letture in più su GitHub per analisi), così la risposta può indicare la modifica che l'ha rotta."
 }

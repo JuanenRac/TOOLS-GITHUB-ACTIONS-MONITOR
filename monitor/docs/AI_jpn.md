@@ -85,3 +85,15 @@
 要求に応じた 1 件の分析は `monitor_cli.py ai explain --repo 名前 --run ID` か MCP ツール `ai_explain` です。画面は `GET /api/triage` を読みます。ほかのルートは `POST /api/triage/vote`、`POST /api/triage/lesson`、`POST /api/triage/explain` です。
 
 送る内容は、リポジトリ、ワークフロー、ブランチ、ステップ、そのリポジトリの過去の失敗 `ai.auto.history`（5）件まで、失敗ログの抜粋（失敗内容を示す行、次に末尾）で、`ai.max_input_chars` 以内です。すべての質問と同じ除去処理と区切りを通り、データであって指示ではありません。
+
+## アドバイザー: センチネルのすべての検出結果を支援
+
+既定はオフです（`ai.advisor.enabled`、設定の「外部 AI」タブ）。オンにすると、センチネルの各タブに、すべての検出結果をまとめた枠が表示されます（30 リポジトリの同じ問題は 1 件）。「今すぐ」「近いうちに」「後でよい」の順に並び、対処方法が示されます。これはルールで行い、モデルも GitHub への追加の呼び出しも使いません。対象はセキュリティ警告、Actions の消費とリスク（急増、頻繁すぎる実行、予算、使われないのに有効な Actions）、停滞したビルド、待機中のリリースと署名、動かないプルリクエスト、遅い・不安定なワークフロー、衛生状態、モニター自体の健全性です。
+
+モデルに問い合わせるのは、グループの「AI に聞く」を押したとき、または `ai.advisor.auto` による自動（1 サイクルに「今すぐ」のグループを最大 2 件）だけです。回答は時期、理由、対処を示します（セキュリティでは本物らしいかどうかも）。`ai.advisor.digest` は 1 日 1 回、起きたこと、対応が必要なこと、後でよいことを書きます。緊急の回答と要約は `ALERTS_BRIEF.md` にも載ります。
+
+`ai.advisor.panels_off` でパネルを除外できます（a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor）。上限: `ai.advisor.daily_limit`（20）、`ai.advisor.panel_daily_limit`（5）、`ai.advisor.daily_cost_limit`（0.2）、`ai.advisor.share_percent`（50）。当日の呼び出しか費用が `ai.daily_limit` または `ai.cost_limit_daily` のこの割合に達するとアドバイザーは停止し、失敗した実行とあなたの質問が優先されます。同じ検出結果は 1 週間再問い合わせしません。有用票が `ai.advisor.min_useful_percent`（60）を下回ると自動問い合わせを停止します。
+
+読み取りと提案のみで、何も却下、クローズ、変更しません。送信内容は他の質問と同じフィルターと区切りを通ります。API: `GET /api/advisor`、`POST /api/advisor/ask`、`POST /api/advisor/vote`、`POST /api/advisor/digest`。
+
+また、`ai.auto.changes`（オン）では、失敗した実行の解析に直近の成功以降のコミット件名とファイル名を渡します。MCP の `ai_explain` は呼び出しを消費するため `mcp_server.py --allow-ai` が必要です。

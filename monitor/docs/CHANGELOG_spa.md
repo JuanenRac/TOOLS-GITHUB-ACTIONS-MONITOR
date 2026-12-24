@@ -11,6 +11,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **El asesor de IA** (`ai.advisor.enabled`, desactivado de fábrica): los hallazgos de todos los paneles del Centinela, agrupados, ordenados por urgencia y con lo que hay que hacer según reglas; a petición (o solo, dentro de sus topes y su parte) el modelo dice cuándo, por qué y qué hacer, y escribe un resumen del día. Nunca descarta ni cambia nada.
+- **Qué lo rompió:** con `ai.auto.changes` el análisis de una roja recibe además los títulos de commits y nombres de ficheros desde la última ejecución en verde.
 - **La IA puede analizar sola cada roja real nueva** (`ai.auto.enabled`, desactivado de fábrica porque gasta llamadas): tras un ciclo pregunta una vez por cada fallo nuevo y muestra causa, sitio, qué hacer, confianza y una línea citada del registro en la alerta, `ALERTS_BRIEF.md`, el canal (campo `ia`), la pestaña Alertas y los canales de aviso. Topes propios: 100 análisis al día, 10 por repositorio, 0,50 de coste estimado. Los fallos pasajeros, los avisos de paneles y las ejecuciones lanzadas por otras personas no se envían nunca.
 - **Un fallo, una llamada:** el mismo paso fallido y las mismas líneas de error, en una relanzada, una ejecución posterior u otro repositorio, reutilizan la respuesta, y las alertas que la comparten se muestran juntas.
 - **La línea citada se comprueba:** si no está en el texto enviado, la respuesta dice que no tiene prueba y su confianza es desconocida.
@@ -25,6 +27,16 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - El registro que se envía a la IA ya no repite el trabajo, el paso y la hora en cada línea, así que cabe varias veces más del fallo en el mismo límite.
 - Una ejecución relanzada se diagnostica con el intento que falló, en vez de dejar vacíos el paso y las líneas.
 - La orden de arreglo del panel de higiene conserva la ruta del repositorio, la lista de rutas experimentales no tiene ninguna ruta rota y las skills ya no citan una dirección que no es una ruta del monitor.
+
+### Cambiado
+
+- La herramienta MCP `ai_explain` gasta una llamada de IA, así que ahora necesita `mcp_server.py --allow-ai`.
+
+### Arreglado
+
+- Un trabajo que ningún ejecutor llegó a tomar se da como pasajero (plataforma), no como roja real.
+- El análisis automático mira la ejecución posterior de una alerta ya abierta al activarlo; un proveedor que falla cuenta en los topes; una prueba que falla citando un mensaje de red se analiza igual; no se propone lección por relanzar el mismo commit, y no se pierde si el verde tarda en aparecer.
+- El monitor de cada cuenta termina cuando se mata a su supervisor.
 
 ## [2.2.5]
 

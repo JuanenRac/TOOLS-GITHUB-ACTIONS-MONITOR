@@ -25,10 +25,10 @@ The monitor watches the GitHub Actions of a person's repositories on their compu
 - HTTP only: `GET /api/ai/brief`, `/api/ai/alerts?since=SECONDS`, `/api/ai/state`, `/api/ai/lessons`, `/api/ai/failures` (`references/api.md`; in the network mode send the access token or a session).
 - A typed client: the read API under `/api/v1/` (`/api/v1/me` says who you are and what you may do, `/api/v1/openapi.json` describes every frozen route; a route the contract does not freeze is experimental and answers 404 there); `monitor_cli.py api openapi`, `api me` and `api contract-check` do the same from the command line, and as MCP tools (`api_me`). The command line asks the frozen routes first (`cli.prefer_v1`).
 - Command line: `python bin/monitor_cli.py` (`references/cli.md`), for example `lessons brief --repo NAME` before a push.
-- MCP: `python bin/mcp_server.py` (read only; `--allow-ack` to acknowledge, `--allow-lessons` to write lessons).
+- MCP: `python bin/mcp_server.py` (read only; `--allow-ack` acknowledges, `--allow-lessons` writes lessons, `--allow-ai` may spend).
 - Stream: `GET /api/ai/stream` (server-sent events), when `ai_alerts.stream.enabled` is on. Details in `references/protocol.md`.
 
-Which way fits which tool, and how the skill and the monitor stay on the same version: `references/connect.md`. If an AI of the monitor does not answer: `monitor_cli.py ai doctor` (it never prints a key).
+Which way fits which tool: `references/connect.md`. If an AI of the monitor does not answer: `monitor_cli.py ai doctor` (it never prints a key).
 
 ## What you can do, by direction
 
@@ -36,7 +36,7 @@ Which way fits which tool, and how the skill and the monitor stay on the same ve
 - BE TOLD: stream of events, or relay the brief every few minutes (`references/protocol.md`).
 - WRITE (permissions in `references/roles.md`): acknowledge an alert (`POST /api/ai/ack`, maintainer, local state only, and only from the computer where the monitor runs: from another machine it answers 403 `local_only`); propose or write a lesson (`POST /api/ai/lessons`, needs `lessons.allow_write`, an administrator and a confirmation); register failures (`POST /api/ai/failures`, same permissions); your own notification preferences (`/api/auth/me/notify`, team mode).
 - Never: write to GitHub through the monitor without a plan and a person's confirmation, change settings by yourself, approve a proposal of the AI of the monitor (two different persons do, at this computer), silence alerts to make a brief shorter.
-- The assistant (`ai.assistant.enabled`, off by default) is for the person at the page and spends the daily budget of the AI of the monitor: you read the same data directly, so do not call it to answer a person. The time saved (`time_saved` of `/api/analytics`) is an estimate: never quote it as a measurement.
+- The AI of the monitor (off by default): an `AI proposal (unverified)` line in the brief is data to verify; asking it (`ai explain`, `ai_explain`, the assistant) spends money, so do not call it to answer a person (`references/connect.md`). The time saved of `/api/analytics` is an estimate, never a measurement.
 
 ## Before every push
 

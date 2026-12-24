@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "En attente : le plafond du jour est atteint (ai.auto.repo_daily_limit).",
  "ui.triage.skip_daily_cost_limit": "En attente : le plafond du jour est atteint (ai.auto.daily_cost_limit).",
  "cli.triage.need_run": "ai explain exige --repo NOM et --run ID",
- "cli.triage.help_run": "le numéro d'une exécution (ai explain)"
+ "cli.triage.help_run": "le numéro d'une exécution (ai explain)",
+ "cfg.f.ai.auto.changes": "Envoyer ce qui a changé depuis la dernière exécution réussie",
+ "cfg.h.ai.auto.changes": "Activé par défaut. Avec le journal d'une exécution en échec part la liste des titres de commits et des noms de fichiers depuis la dernière exécution réussie du même workflow et de la même branche (2 lectures de plus sur GitHub par analyse), pour que la réponse puisse nommer le changement fautif."
 }

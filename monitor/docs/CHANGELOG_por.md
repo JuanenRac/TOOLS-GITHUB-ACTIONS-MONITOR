@@ -11,6 +11,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **O consultor de IA** (`ai.advisor.enabled`, desativado por predefinição): os resultados de todos os painéis da Sentinela, agrupados, ordenados por urgência e com o que fazer segundo regras; a pedido (ou sozinho, dentro dos seus limites e da sua parte) o modelo diz quando, porquê e o que fazer, e escreve um resumo do dia. Nunca descarta nem altera nada.
+- **O que a partiu:** com `ai.auto.changes` a análise de uma execução a vermelho recebe também os títulos de commits e nomes de ficheiros desde a última execução verde.
 - **A IA pode analisar sozinha cada nova falha real** (`ai.auto.enabled`, desligado de origem porque gasta chamadas): depois de um ciclo pergunta uma vez por cada falha nova e mostra causa, local, o que fazer, confiança e uma linha citada do registo no alerta, em `ALERTS_BRIEF.md`, no canal (campo `ia`), no separador Alertas e nos canais de aviso. Limites próprios: 100 análises por dia, 10 por repositório, 0,50 de custo estimado. Falhas passageiras, avisos de painéis e execuções iniciadas por outras pessoas nunca são enviados.
 - **Uma falha, uma chamada:** o mesmo passo falhado com as mesmas linhas de erro, numa repetição, numa execução posterior ou noutro repositório, reutiliza a resposta, e os alertas que a partilham aparecem juntos.
 - **A linha citada é verificada:** se não estiver no texto enviado, a resposta declara-se sem prova e a confiança é desconhecida.
@@ -20,11 +22,18 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- Um trabalho que nenhum runner chegou a aceitar é dado como passageiro (plataforma), não como falha real.
+- A análise automática vê a execução seguinte de um alerta já aberto na ativação; um fornecedor que falha conta para os limites; um teste que cita uma mensagem de rede é analisado na mesma; não se propõe lição por repetir o mesmo commit, e não se perde se o verde aparecer tarde.
+- O monitor de cada conta termina quando o seu supervisor é morto.
 - Um repositório com uma deteção em aberto é lido de novo em primeiro lugar, também logo após um reinício, pelo que um alerta de CodeQL ou de segredos já fechado deixa de ficar vermelho durante horas; uma leitura antiga indica agora quando foi feita.
 - `monitor_cli.py ai doctor` e `ai test` funcionam neste computador com a proteção de sessão ativa, e `MONITOR_ACCESS_TOKEN_FILE` é lido.
 - O registo enviado à IA já não repete o trabalho, o passo e a hora em cada linha, pelo que cabe várias vezes mais da falha no mesmo limite.
 - Uma execução relançada é diagnosticada a partir da tentativa que falhou, em vez de deixar o passo e as linhas vazios.
 - O comando de correção da higiene do repositório mantém o caminho do repositório, a lista de rotas experimentais não tem caminhos partidos e as skills já não citam um endereço que não é uma rota do monitor.
+
+### Alterado
+
+- A ferramenta MCP `ai_explain` gasta uma chamada de IA e passa a precisar de `mcp_server.py --allow-ai`.
 
 ## [2.2.5]
 

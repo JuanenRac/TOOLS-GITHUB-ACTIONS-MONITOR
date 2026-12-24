@@ -9,12 +9,16 @@ changes, so every rule of the monitor (read only, the one-use token, the network
 The child listens on 127.0.0.1 only and never opens a browser: the supervisor is the one the person talks to. The lite edition never runs this.
 """
 import json
+import os
 import sys
+import threading
+import time
 from pathlib import Path
 
-from github_actions_monitor.util.paths import ROOT as HERE   # the product folder: the data of the person who runs the monitor stays there
+from github_actions_monitor.util.paths import ROOT as HERE   # the product folder: the data of the person who runs the monitor stays there  # noqa: F401
 
 from github_actions_monitor.accounts import accounts  # noqa: E402
+from github_actions_monitor.accounts.accounts_supervisor import SUPERVISOR_PID_ENV  # noqa: E402
 from github_actions_monitor.storage import runtime  # noqa: E402
 
 
@@ -40,12 +44,12 @@ def redirect(account_id, base=None):
     dispatcher.ACCOUNT["id"] = account_id
     from github_actions_monitor.security import auth_http      # the gate of this process refuses a user the supervisor resolved for another account
     auth_http.OWN_ACCOUNT["id"] = account_id
-    from github_actions_monitor.sentinels import sentinel_local  # the sentinel is part of the complete edition: its files are per account too
-    from github_actions_monitor.sentinels import sentinel_collab  # and so are the files of the second one
-    from github_actions_monitor.sentinels import sentinel_security  # and the files of the third one
-    from github_actions_monitor.sentinels import sentinel_supply  # and of the fourth
-    from github_actions_monitor.sentinels import sentinel_delivery  # and of the fifth
-    from github_actions_monitor.sentinels import alert_center  # and the silences of the alerts
+    from github_actions_monitor.sentinels import sentinel_local  # the sentinel is part of the complete edition: its files are per account too  # noqa: F401
+    from github_actions_monitor.sentinels import sentinel_collab  # and so are the files of the second one  # noqa: F401
+    from github_actions_monitor.sentinels import sentinel_security  # and the files of the third one  # noqa: F401
+    from github_actions_monitor.sentinels import sentinel_supply  # and of the fourth  # noqa: F401
+    from github_actions_monitor.sentinels import sentinel_delivery  # and of the fifth  # noqa: F401
+    from github_actions_monitor.sentinels import alert_center  # and the silences of the alerts  # noqa: F401
     for module, attribute, relative in accounts.STATE_FILES:
         loaded = sys.modules.get(module)
         if loaded is not None and hasattr(loaded, attribute):
@@ -80,6 +84,37 @@ def redirect(account_id, base=None):
     return folder
 
 
+def _wait_for(pid):
+    """Returns when the process `pid` has ended; None at once (without returning True) when it cannot be watched."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        handle = kernel.OpenProcess(0x00100000, False, pid)      # SYNCHRONIZE
+        return bool(handle) and kernel.WaitForSingleObject(handle, 0xFFFFFFFF) == 0
+    if os.getppid() != pid:
+        return False
+    while os.getppid() == pid:
+        time.sleep(2)
+    return True
+
+
+def follow_supervisor():
+    """A supervisor killed by force cannot stop its accounts: each one watches it and ends by itself (no port is left busy by a monitor nobody talks to)."""
+    pid = os.environ.get(SUPERVISOR_PID_ENV, "")
+    if not pid.isdigit():
+        return
+
+    def watch():
+        if _wait_for(int(pid)):
+            os._exit(0)
+
+    threading.Thread(target=watch, name="supervisor-watch", daemon=True).start()
+
+
 def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
@@ -94,6 +129,7 @@ def main(argv=None):
     sys.argv = ["actions_monitor.py", "--port", str(args.port), "--no-browser"]
     am.CHILD["account"] = args.account
     am.CHILD["folder"] = str(folder)
+    follow_supervisor()
     return am.main()
 
 

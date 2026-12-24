@@ -62,7 +62,7 @@ class Gh:
             return 0, self.logs.get(int(args[2]), ""), ""
         path = args[1]
         if "/workflows/" in path:
-            return 0, json.dumps({"workflow_runs": [{"head_sha": self.green}] if self.green else []}), ""
+            return 0, json.dumps({"workflow_runs": [{"id": 10 ** 9, "head_sha": self.green}] if self.green else []}), ""
         if path.endswith("per_page=100"):
             return 0, json.dumps({"jobs": [{"name": "build", "steps": [{"name": "Check", "conclusion": "failure"}]}]}), ""
         return 0, json.dumps({"actor": {"login": self.actor}, "head_branch": "main", "head_sha": "a" * 40, "workflow_id": 5, "name": "CI", "event": "push", "conclusion": "failure"}), ""

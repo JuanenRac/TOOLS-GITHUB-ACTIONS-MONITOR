@@ -43,7 +43,7 @@ Il monitor non dipende da un assistente né da un modello: uno strumento di IA u
 |---|---|---|---|
 | leggere file | File | leggere `ai/INDEX.json`, poi `ai/ALERTS_BRIEF.md`, `ai/ai_alerts.jsonl` e `ai/LESSONS.md` | `ai_alerts.enabled` |
 | fare richieste HTTP | HTTP | `GET /api/ai/brief`, `/api/ai/state`, `/api/ai/lessons` | il token di accesso in modalità di rete |
-| parlare MCP | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`] (sola lettura; `--allow-ack`, `--allow-lessons` per il poco che può scrivere) | la configurazione MCP dello strumento che punta a quel comando |
+| parlare MCP | MCP | `python bin/mcp_server.py` [`briefs_index`, `brief_tab`] (sola lettura; `--allow-ack`, `--allow-lessons`, `--allow-ai` per il poco che può scrivere) | la configurazione MCP dello strumento che punta a quel comando |
 | tenere aperta una connessione | Flusso | `GET /api/ai/stream?only=real` | `ai_alerts.stream.enabled` |
 | eseguire comandi | Riga di comando | `python bin/monitor_cli.py alerts`, `lessons brief --repo NOME`, `briefs show TAB`, `ai doctor`, `ai-hook install` | Python sullo stesso computer |
 

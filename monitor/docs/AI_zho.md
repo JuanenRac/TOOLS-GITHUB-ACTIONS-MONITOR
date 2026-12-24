@@ -85,3 +85,15 @@
 按需分析一次运行：`monitor_cli.py ai explain --repo 名称 --run ID` 或 MCP 工具 `ai_explain`。页面读取 `GET /api/triage`。其他路由为 `POST /api/triage/vote`、`POST /api/triage/lesson` 和 `POST /api/triage/explain`。
 
 发送内容：仓库、工作流、分支和步骤，该仓库最多 `ai.auto.history`（5）条历史失败，以及失败日志摘录（先是说明出错内容的行，再是末尾），不超过 `ai.max_input_chars`。它经过与所有提问相同的清理和分隔，仅作数据，绝不是指令。
+
+## 顾问：协助处理哨兵的每一项发现
+
+默认关闭（`ai.advisor.enabled`，设置中的“外部 AI”标签页）。开启后，哨兵各标签页会显示一个方框，列出归组后的全部发现（三十个仓库的同一问题只算一项），按“现在”“尽快”“可以等”排序，并给出处理办法。这些由规则完成，不使用模型，也不增加对 GitHub 的调用。涵盖安全告警、Actions 消耗与风险（激增、过于频繁的运行、预算、开启但无人使用的 Actions）、卡住的构建、等待中的发布与签名、停滞的拉取请求、缓慢或不稳定的工作流、仓库规范，以及监视器自身的健康状况。
+
+只有当您在某一组上按“询问 AI”，或启用 `ai.advisor.auto`（每个周期最多 2 个“现在”组）时才询问模型。回答说明时间、原因和处理办法（安全类还说明是否很可能属实）。`ai.advisor.digest` 每天写一次发生了什么、哪些需要您处理、哪些可以等。紧急回答和摘要也会写入 `ALERTS_BRIEF.md`。
+
+`ai.advisor.panels_off` 可排除面板（a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor）。上限：`ai.advisor.daily_limit`（20）、`ai.advisor.panel_daily_limit`（5）、`ai.advisor.daily_cost_limit`（0.2）和 `ai.advisor.share_percent`（50）：当日调用数或费用达到 `ai.daily_limit` 或 `ai.cost_limit_daily` 的该比例时顾问停止，让失败的运行和您的提问优先。相同发现一周内不再询问；有用票低于 `ai.advisor.min_useful_percent`（60）时停止自动询问。
+
+它只读取和建议：不会忽略、关闭或修改任何内容。发送内容与其他提问一样经过同一过滤器和分隔符。API：`GET /api/advisor`、`POST /api/advisor/ask`、`POST /api/advisor/vote`、`POST /api/advisor/digest`。
+
+另外：启用 `ai.auto.changes`（默认开）时，失败运行的分析会附带自上次成功以来的提交标题和文件名。通过 MCP 时，`ai_explain` 会消耗调用次数，需要 `mcp_server.py --allow-ai`。

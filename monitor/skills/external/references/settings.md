@@ -22,6 +22,15 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.actions.second_person` (secure) | `-` | ai | Who the second person is |
 | `ai.actions.second_wait_seconds` | `-` | ai | Wait before the second confirmation |
 | `ai.actions.ttl_seconds` | `-` | ai | Proposal lifetime |
+| `ai.advisor.auto` (secure) | `false` | ai | Ask by itself about what needs attention now |
+| `ai.advisor.daily_cost_limit` | `0.2` | ai | Estimated cost of the advisor a day, at most |
+| `ai.advisor.daily_limit` | `20` | ai | Calls of the advisor a day, at most |
+| `ai.advisor.digest` (secure) | `false` | ai | Write a summary of the day |
+| `ai.advisor.enabled` (secure) | `false` | ai | Show the advisor |
+| `ai.advisor.min_useful_percent` | `60` | ai | Stop asking by itself under this share of useful answers |
+| `ai.advisor.panel_daily_limit` | `5` | ai | Calls a day for one panel |
+| `ai.advisor.panels_off` | `[]` | ai | Panels left out |
+| `ai.advisor.share_percent` | `50` | ai | Share of the caps of the AI it may use |
 | `ai.airgap_hosts` (secure) | `-` | ai | Private addresses allowed |
 | `ai.airgapped` (secure) | `-` | ai | Air-gapped mode of the AI |
 | `ai.allow_private_targets` (secure) | `-` | ai | Allow an AI provider on a private address |
@@ -34,6 +43,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.assistant.max_context` | `-` | ai | Context sent per question |
 | `ai.assistant.max_tool_calls` | `-` | ai | Tool calls per question |
 | `ai.assistant.tools` (secure) | `-` | ai | Tools it may use |
+| `ai.auto.changes` | `true` | ai | Send what changed since the last green run |
 | `ai.auto.daily_cost_limit` | `0.5` | ai | Estimated cost a day, at most |
 | `ai.auto.daily_limit` | `100` | ai | Automatic analyses a day, at most |
 | `ai.auto.enabled` (secure) | `false` | ai | Analyse each new real red run by itself |

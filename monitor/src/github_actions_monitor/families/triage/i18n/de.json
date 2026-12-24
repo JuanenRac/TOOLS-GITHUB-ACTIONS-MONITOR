@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "Wartet: das heutige Limit ist erreicht (ai.auto.repo_daily_limit).",
  "ui.triage.skip_daily_cost_limit": "Wartet: das heutige Limit ist erreicht (ai.auto.daily_cost_limit).",
  "cli.triage.need_run": "ai explain braucht --repo NAME und --run ID",
- "cli.triage.help_run": "die Nummer eines Laufs (ai explain)"
+ "cli.triage.help_run": "die Nummer eines Laufs (ai explain)",
+ "cfg.f.ai.auto.changes": "Mitsenden, was sich seit dem letzten grünen Lauf geändert hat",
+ "cfg.h.ai.auto.changes": "Standardmäßig ein. Mit dem Protokoll eines roten Laufs geht die Liste der Commit-Titel und Dateinamen seit dem letzten grünen Lauf desselben Workflows und Branches (2 zusätzliche Leseanfragen an GitHub je Analyse), damit die Antwort die auslösende Änderung nennen kann."
 }

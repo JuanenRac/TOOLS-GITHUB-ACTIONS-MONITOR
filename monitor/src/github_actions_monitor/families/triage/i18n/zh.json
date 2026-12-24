@@ -61,5 +61,7 @@
  "ui.triage.skip_repo_daily_limit": "等待中：已达到今日上限（ai.auto.repo_daily_limit）。",
  "ui.triage.skip_daily_cost_limit": "等待中：已达到今日上限（ai.auto.daily_cost_limit）。",
  "cli.triage.need_run": "ai explain 需要 --repo 名称 和 --run ID",
- "cli.triage.help_run": "运行编号（ai explain）"
+ "cli.triage.help_run": "运行编号（ai explain）",
+ "cfg.f.ai.auto.changes": "发送自上次成功运行以来的变更",
+ "cfg.h.ai.auto.changes": "默认开启。失败运行的日志会附带同一工作流与分支自上次成功运行以来的提交标题和文件名列表（每次分析多 2 次 GitHub 读取请求），使回答能指出导致失败的变更。"
 }

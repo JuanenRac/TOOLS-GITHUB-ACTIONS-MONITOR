@@ -12,6 +12,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Added
 
+- **The AI advisor** (`ai.advisor.enabled`, off by default): the findings of every panel of the Sentinel, grouped, ordered by urgency and told with what to do by rules; on request (or by itself inside its own caps and share) the model says when, why and what to do, and writes a summary of the day. It never dismisses or changes anything.
+- **What broke it:** with `ai.auto.changes` the analysis of a red run also gets the commit titles and file names since the last green run.
 - **The AI can analyse each new real red run by itself** (`ai.auto.enabled`, off by default because it spends calls): after a cycle it asks once about each new failure and shows cause, place, what to do, confidence and a quoted log line in the alert, `ALERTS_BRIEF.md`, the feed (field `ia`), the Alerts tab and the channels. Caps of its own: 100 analyses a day, 10 per repository, 0.50 of estimated cost. Transient failures, panel notices and runs started by other people are never sent.
 - **One failure, one call:** the same failing step and error lines, in a re-run, a later run or another repository, reuse the answer, and the alerts that share it are shown together.
 - **The quoted line is checked:** when it is not in the text that was sent, the answer says it has no proof and its confidence is not known.
@@ -21,11 +23,15 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Changed
 
+- The MCP tool `ai_explain` spends a call of the AI, so it now needs `mcp_server.py --allow-ai`.
 - The pictures of the documentation are taken again from the current pages and console tools, with invented data.
 - The Anthropic preset of the assistant suggests `claude-sonnet-5-6` and `claude-haiku-5-5`.
 
 ### Fixed
 
+- A job that no runner ever took is reported as transient (platform), not as a real red.
+- The automatic analysis looks at a later run of an alert that was already open when it was switched on; a provider that fails counts against the caps; a test that fails quoting a network message is still analysed; a lesson is not proposed for a re-run of the same commit, and is not lost when the green run is listed late.
+- The monitor of each account ends when its supervisor is killed.
 - A repository with an open finding is read again first, also right after a restart, so a closed CodeQL or secret alert no longer stays red for hours; an old reading now says when it was made.
 - `monitor_cli.py ai doctor` and `ai test` work from this computer while the session guard is on, and `MONITOR_ACCESS_TOKEN_FILE` is read.
 - The log sent to the AI no longer repeats the job, the step and the time on every line, so several times more of the failure fits in the same limit.

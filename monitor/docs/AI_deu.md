@@ -85,3 +85,15 @@ Derselbe Fehler (Schritt und Fehlerzeilen ohne Zeiten, Commits, Zahlen und Ordne
 Ein Lauf auf Anfrage: `monitor_cli.py ai explain --repo NAME --run ID` oder das MCP-Werkzeug `ai_explain`. Die Seite liest `GET /api/triage`. Die weiteren Routen sind `POST /api/triage/vote`, `POST /api/triage/lesson` und `POST /api/triage/explain`.
 
 Gesendet werden: Repository, Workflow, Branch und Schritt, bis zu `ai.auto.history` (5) frühere Fehler dieses Repositorys und ein Auszug des Fehlerlogs (die Zeilen, die sagen, was schiefging, dann das Ende) innerhalb von `ai.max_input_chars`. Er durchläuft denselben Filter und dieselben Begrenzer wie jede Frage und ist Daten, nie Anweisung.
+
+## Der Berater: Hilfe zu jedem Befund des Wächters
+
+Standardmäßig aus (`ai.advisor.enabled`, Einstellungen, Tab *Externe KI*). Dann zeigen die Reiter des Wächters einen Kasten mit allen Befunden, gruppiert (dasselbe Problem in dreißig Repositorys ist einer), geordnet nach *jetzt*, *bald* oder *kann warten*, mit dem, was zu tun ist. Das erledigen Regeln, ohne Modell und ohne zusätzliche Aufrufe an GitHub. Abgedeckt sind Sicherheitswarnungen, Verbrauch und Risiko von Actions (Spitzen, sehr häufige Läufe, Budgets, aktivierte Actions ohne Nutzung), hängende Builds, wartende Releases und Signaturen, stehende Pull Requests, langsame und unzuverlässige Workflows, Hygiene und der Zustand des Monitors selbst.
+
+Das Modell wird nur gefragt, wenn Sie bei einer Gruppe *Die KI fragen* drücken, oder selbsttätig mit `ai.advisor.auto` (höchstens 2 *jetzt*-Gruppen je Zyklus). Die Antwort sagt wann, warum und was zu tun ist (bei Sicherheit auch, ob der Befund wahrscheinlich echt ist). `ai.advisor.digest` schreibt einmal am Tag, was passiert ist, was Sie tun müssen und was warten kann. Die dringenden Antworten und die Zusammenfassung stehen auch in `ALERTS_BRIEF.md`.
+
+`ai.advisor.panels_off` lässt Bereiche aus (a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor). Grenzen: `ai.advisor.daily_limit` (20), `ai.advisor.panel_daily_limit` (5), `ai.advisor.daily_cost_limit` (0,2) und `ai.advisor.share_percent` (50): Erreichen Aufrufe oder Kosten des Tages diesen Anteil von `ai.daily_limit` oder `ai.cost_limit_daily`, hört der Berater auf, damit rote Läufe und Ihre Fragen Vorrang haben. Dieselben Befunde werden eine Woche lang nicht erneut gefragt; unter `ai.advisor.min_useful_percent` (60) nützlicher Stimmen fragt er nicht mehr selbst.
+
+Er liest und schlägt nur vor: nichts wird verworfen, geschlossen oder geändert. Alles Gesendete durchläuft denselben Filter und dieselben Begrenzer wie jede Frage. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
+
+Außerdem: Mit `ai.auto.changes` (ein) erhält die Analyse eines roten Laufs die Commit-Titel und Dateinamen seit dem letzten grünen Lauf. Über MCP verbraucht `ai_explain` einen Aufruf und braucht `mcp_server.py --allow-ai`.

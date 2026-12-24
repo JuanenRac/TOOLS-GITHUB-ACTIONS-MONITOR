@@ -85,3 +85,15 @@ Le même échec (étape et lignes d'erreur, sans heures, commits, nombres ni dos
 Une exécution à la demande : `monitor_cli.py ai explain --repo NOM --run ID`, ou l'outil MCP `ai_explain`. La page lit `GET /api/triage`. Les autres routes sont `POST /api/triage/vote`, `POST /api/triage/lesson` et `POST /api/triage/explain`.
 
 Ce qui est envoyé : le dépôt, le workflow, la branche et l'étape, jusqu'à `ai.auto.history` (5) échecs antérieurs de ce dépôt et un extrait du journal d'échec (les lignes qui disent ce qui a échoué, puis sa fin), dans la limite de `ai.max_input_chars`. Il passe par le même nettoyage et les mêmes délimiteurs que toute question : ce sont des données, jamais des instructions.
+
+## Le conseiller : de l'aide pour chaque constat de la Sentinelle
+
+Désactivé par défaut (`ai.advisor.enabled`, Réglages, onglet *IA externe*). Les onglets de la Sentinelle affichent alors un encadré avec tous les constats regroupés (le même problème dans trente dépôts n'en fait qu'un), classés *maintenant*, *bientôt* ou *peut attendre*, avec ce qu'il faut faire. Des règles s'en chargent, sans modèle et sans appel supplémentaire à GitHub. Il couvre les alertes de sécurité, la consommation et le risque d'Actions (pics, exécutions très fréquentes, budgets, Actions activé sans usage), les builds bloqués, les releases et signatures en attente, les pull requests à l'arrêt, les workflows lents ou instables, l'hygiène et la santé du moniteur lui-même.
+
+Le modèle n'est interrogé que si vous appuyez sur *Demander à l'IA* pour un groupe, ou seul avec `ai.advisor.auto` (au plus 2 groupes *maintenant* par cycle). La réponse dit quand, pourquoi et quoi faire (pour la sécurité, aussi si le constat est probablement réel). `ai.advisor.digest` écrit une fois par jour ce qui s'est passé, ce qui a besoin de vous et ce qui peut attendre. Les réponses urgentes et le résumé arrivent aussi dans `ALERTS_BRIEF.md`.
+
+`ai.advisor.panels_off` exclut des panneaux (a1, a3, a4, a5, a6, a7, a9, a10, a11, a12, a13, collab, security, delivery, supply, monitor). Plafonds : `ai.advisor.daily_limit` (20), `ai.advisor.panel_daily_limit` (5), `ai.advisor.daily_cost_limit` (0,2) et `ai.advisor.share_percent` (50) : quand les appels ou le coût du jour atteignent cette part de `ai.daily_limit` ou `ai.cost_limit_daily`, le conseiller s'arrête, pour laisser la priorité aux échecs et à vos questions. Les mêmes constats ne sont pas redemandés pendant une semaine ; sous `ai.advisor.min_useful_percent` (60) de votes utiles, il ne demande plus seul.
+
+Il ne fait que lire et proposer : rien n'est écarté, fermé ni modifié. Ce qui est envoyé passe par le même filtre et les mêmes délimiteurs que toute question. API : `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
+
+Aussi : avec `ai.auto.changes` (activé), l'analyse d'un échec reçoit les titres de commits et les noms de fichiers depuis la dernière exécution réussie. Par MCP, `ai_explain` consomme un appel et demande `mcp_server.py --allow-ai`.
