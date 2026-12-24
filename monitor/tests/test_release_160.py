@@ -469,6 +469,20 @@ class AiProviders(unittest.TestCase):
         self.assertNotIn("tools", body)                       # text only: no tools are offered to the model
         self.assertEqual(answer, "ok from the fake")
 
+    def test_anthropic_sends_no_sampling_parameter_and_leaves_room_for_thinking(self):
+        with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k-not-real"}), mock.patch.object(ai, "_post_json", return_value={"content": []}) as post:
+            ai.anthropic_chat(self.cfg(), "system text", "user text")
+        body = post.call_args.args[1]
+        self.assertEqual(set(body), {"model", "max_tokens", "system", "messages"})      # the current models answer 400 to `temperature`
+        self.assertGreaterEqual(body["max_tokens"], 4096)
+
+    def test_anthropic_reads_only_the_text_and_a_refusal_is_not_an_answer(self):
+        content = [{"type": "thinking", "thinking": ""}, {"type": "text", "text": "the answer"}]
+        with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k-not-real"}):
+            for reason, expected in (("end_turn", "the answer"), ("refusal", "")):
+                with mock.patch.object(ai, "_post_json", return_value={"stop_reason": reason, "content": content}):
+                    self.assertEqual(ai.anthropic_chat(self.cfg(), "s", "u"), expected)
+
     def test_anthropic_needs_a_model_you_choose_and_a_variable_name_never_a_key(self):
         self.assertIn(ai.DEFAULT_MODELS["anthropic"], ("",))
         with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k"}):
