@@ -104,8 +104,9 @@ class Form(unittest.TestCase):
 
 class Cleaner(unittest.TestCase):
     def test_the_folder_of_the_runner_is_not_a_persons_home(self):
-        self.assertIn("/home/runner/work", redact("path /home/runner/work/x/y missing"))
-        self.assertNotIn("/home/someone", redact("path /home/someone/x missing"))
+        with mock.patch.object(Path, "home", return_value=Path("/home/someone")):      # on a hosted runner /home/runner IS the own home, and then it is hidden
+            self.assertIn("/home/runner/work", redact("path /home/runner/work/x/y missing"))
+            self.assertNotIn("/home/another", redact("path /home/another/x missing"))
 
 
 class Prices(unittest.TestCase):

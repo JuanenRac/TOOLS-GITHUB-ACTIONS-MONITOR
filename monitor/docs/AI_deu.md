@@ -80,7 +80,7 @@ Standardmäßig aus (`ai.auto.enabled`, Einstellungen, Tab *Externe KI*). Es bra
 
 Die Antwort hat fünf Teile: Ursache, Datei oder Schritt, was zu tun ist, Vertrauen (hoch, mittel, unbekannt) und eine aus dem Log kopierte Zeile. Der Monitor sucht diese Zeile im Gesendeten; fehlt sie, heißt die Antwort *ohne Beleg*. Sie ist ein Vorschlag: nichts wird ausgeführt, zusammengeführt, geschlossen oder geschrieben. Neben jeder Antwort steht zum Vergleich, was der Monitor ohne Modell sagt.
 
-Derselbe Fehler (Schritt und Fehlerzeilen ohne Zeiten, Commits, Zahlen und Ordner) wird einmal gefragt, und die betroffenen Alarme stehen zusammen. Du stimmst *nützlich* oder *nicht nützlich*; ab 10 Stimmen hält die Analyse unter `ai.auto.min_useful_percent` (60) an, bis du die Stimmen löschst. Mit `ai.auto.propose_lessons` wird eine Lektion vorgeschlagen, wenn ein späterer Commit den Workflow grün macht, und nur mit deiner Freigabe geschrieben (`lessons.allow_write`).
+Derselbe Fehler (Schritt und Fehlerzeilen ohne Zeiten, Commits, Zahlen und Ordner) wird einmal gefragt, und die betroffenen Alarme stehen zusammen. Sie stimmen *nützlich* oder *nicht nützlich*; ab 10 Stimmen hält die Analyse unter `ai.auto.min_useful_percent` (60) an, bis Sie die Stimmen löschen. Mit `ai.auto.propose_lessons` wird eine Lektion vorgeschlagen, wenn ein späterer Commit den Workflow grün macht, und nur mit Ihrer Freigabe geschrieben (`lessons.allow_write`).
 
 Ein Lauf auf Anfrage: `monitor_cli.py ai explain --repo NAME --run ID` oder das MCP-Werkzeug `ai_explain`. Die Seite liest `GET /api/triage`. Die weiteren Routen sind `POST /api/triage/vote`, `POST /api/triage/lesson` und `POST /api/triage/explain`.
 
