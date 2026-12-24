@@ -78,6 +78,8 @@ _SECRETS = [
     (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,})"), "[token]"),
     (re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|(?:AKIA|ASIA)[0-9A-Z]{12,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,})"), "[key]"),
     (re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"), "[jwt]"),
+    (re.compile(r"\bSG\.[A-Za-z0-9_-]{16,40}\.[A-Za-z0-9_-]{30,80}"), "[key]"),      # SendGrid: two parts, each too short for the long blob rule
+    (re.compile(r"(?i)(<(?:password|passwd|secret|token|api[_-]?key)(?:\s[^<>]{0,100})?>)(?!\[)[^<>\r\n]{1,300}(?=</)"), r"\1[secret]"),      # <password>x</password> of a settings file
     (re.compile(r"""(?i)\b((?:proxy-)?authorization)(["']?\s*[:=]\s*)(?:(?:bearer|basic|token|digest|negotiate)\s+)?[^\r\n"']+"""), r"\1\2[secret]"),      # the whole credential, "Basic" or "Bearer" word included
     (re.compile(r"(?i)\b(set-cookie|cookie)(\s*:\s*)[^\r\n]+"), r"\1\2[secret]"),
     (re.compile(r"(?i)(--?(?:password|passwd|pwd|passphrase|token|secret|api[_-]?key|access[_-]?key)[ =])\S+"), r"\1[secret]"),      # mysql --password hunter2, curl --token abc

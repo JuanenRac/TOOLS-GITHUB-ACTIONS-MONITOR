@@ -33,7 +33,7 @@ def instructions(tools, nonce, calls_left):
 
 
 def ask(message, history, ai_cfg, reader, explain, role="viewer", nonce=None):
-    """{ok, text, error, sources, tool_calls, sent_chars}. Never raises. `explain(text)` is the call to the AI with the shared budget."""
+    """{ok, text, error, sources, tool_calls, sent_chars}. Never raises. `explain(text, guide)` is the call to the AI with the shared budget."""
     cfg = assistant.settings(ai_cfg)
     base = {"ok": False, "text": "", "error": "", "sources": [], "tool_calls": 0, "sent_chars": 0}
     if ai_cfg.get("provider", "none") == "none":
@@ -47,11 +47,12 @@ def ask(message, history, ai_cfg, reader, explain, role="viewer", nonce=None):
     read = []
     for _round in range(cfg["max_tool_calls"] + 1):
         left = cfg["max_tool_calls"] - toolbox.calls
-        prompt = redactor.redact("\n".join([instructions(toolbox.allowed if left else [], nonce, left), ""] + said + read))
+        guide = instructions(toolbox.allowed if left else [], nonce, left)      # written here, so it goes with the task: between the marks of untrusted data a model ignores it and never reads
+        prompt = redactor.redact("\n".join(said + read))
         if len(prompt) > cap:
             prompt = prompt[:cap] + "\n[cut]"
-        base["sent_chars"] += len(prompt)
-        answer = explain(prompt)
+        base["sent_chars"] += len(guide) + len(prompt)
+        answer = explain(prompt, guide)
         if not answer.get("ok"):
             return dict(base, error=str(answer.get("error") or "no_answer")[:300], sources=toolbox.sources, tool_calls=toolbox.calls)
         text = str(answer.get("text") or "")

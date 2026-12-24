@@ -483,6 +483,35 @@ class AiProviders(unittest.TestCase):
                 with mock.patch.object(ai, "_post_json", return_value={"stop_reason": reason, "content": content}):
                     self.assertEqual(ai.anthropic_chat(self.cfg(), "s", "u"), expected)
 
+    def test_an_answer_stopped_by_max_tokens_is_shown_as_cut(self):
+        with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k-not-real"}), mock.patch.object(ai, "_post_json", return_value={"stop_reason": "max_tokens", "content": [{"type": "text", "text": "half a"}]}):
+            self.assertEqual(ai.anthropic_chat(self.cfg(), "s", "u"), "half a...")
+
+    def test_a_test_of_the_connection_with_no_text_says_why(self):
+        store = ai.Store(Path(tempfile.mkdtemp()) / "c.json")
+        out = ai.test_connection(self.cfg(), store, transport=lambda *a: "")
+        self.assertFalse(out["ok"])
+        self.assertTrue(out["error"])
+
+    def test_the_openai_compatible_provider_pointed_at_anthropic_sends_no_temperature(self):
+        cfg = ai.ai_config({"ai": {"provider": "openai-compatible", "model": "demo-model", "base_url": "https://api.anthropic.com/v1", "api_key_env": "DEMO_AI_KEY"}})
+        with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k-not-real"}), mock.patch.object(ai, "_post_json", return_value={}) as post:
+            ai.openai_compatible_chat(cfg, "s", "u")
+        self.assertNotIn("temperature", post.call_args.args[1])
+
+    def test_a_sendgrid_key_and_a_password_element_do_not_reach_the_model(self):
+        body = "Zz9Qq8Ww7Ee6Rr5Tt4Yy3Uu2Ii1Oo0Pp"
+        for text in ("found SG." + body[:22] + "." + body + body[:11] + " here", "<password>" + body[:20] + "</password> here"):
+            clean = ai.sanitize_text(text, 2000)
+            self.assertNotIn(body[:16], clean)
+            self.assertIn("here", clean)
+
+    def test_the_word_data_in_a_sentence_is_not_taken_for_an_address(self):
+        for text in ("Not in the **data:** which run", "The data: none, the blob: empty"):
+            self.assertEqual(ai.clean_output(text), text)
+        for text in ("data:text/html;base64,AAAA", "DATA:,hello", "javascript:alert(1)", "blob:null/1234"):
+            self.assertNotIn(text, ai.clean_output("see " + text))
+
     def test_anthropic_needs_a_model_you_choose_and_a_variable_name_never_a_key(self):
         self.assertIn(ai.DEFAULT_MODELS["anthropic"], ("",))
         with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k"}):

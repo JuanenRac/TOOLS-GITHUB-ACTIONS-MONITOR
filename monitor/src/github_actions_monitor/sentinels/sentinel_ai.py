@@ -84,7 +84,8 @@ SECRET_PATTERNS = [
 ]
 MAX_REPORTED_TOKENS = 10_000_000      # what a provider says it spent is believed up to here: a figure above is a mistake of the provider and would shut the AI for the day
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-_]")
-ACTIVE_SCHEME = re.compile(r"(?i)\b(?:javascript|vbscript|data|blob):\S*")
+# `data:` and `blob:` are ordinary words of a sentence ("the data:** which"): only what has the shape of an address (a type, parameters or a path) is removed
+ACTIVE_SCHEME = re.compile(r"""(?i)\b(?:(?:javascript|vbscript):\S*|(?:data|blob):(?![*_`"'])(?=[^\s,;/]*[,;/])\S*)""")
 HTML_TAG = re.compile(r"(?i)</?[a-z][^>\n]{0,200}>")
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
@@ -427,9 +428,12 @@ def openai_compatible_chat(cfg, system, user):
     url = cfg["base_url"].rstrip("/")
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
+    payload = {"model": cfg["model"], "temperature": 0.1, "max_tokens": 500, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if urlparse(url).hostname == "api.anthropic.com":      # the current Claude models answer 400 to `temperature`, and their reasoning needs room in max_tokens
+        del payload["temperature"]
+        payload["max_tokens"] = ANTHROPIC_MAX_TOKENS
     try:
-        body = _post_json(url, {"model": cfg["model"], "temperature": 0.1, "max_tokens": 500,
-                                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+        body = _post_json(url, payload,
                           {"Authorization": "Bearer " + key, "api-key": key} if key else {}, cfg["timeout_seconds"], cfg.get("use_proxy") is True, allow_private=cfg.get("allow_private_targets") is True, ai=cfg)
     except urllib.error.HTTPError as error:
         raise ProviderError(i18n.t("ai.provider_answered", code=error.code), error.code) from None
@@ -467,7 +471,10 @@ def anthropic_chat(cfg, system, user):
     note_usage(body, "input_tokens", "output_tokens")
     if body.get("stop_reason") == "refusal":      # the model declined: what it wrote before stopping is not an answer
         return ""
-    return "".join(part.get("text", "") for part in (body.get("content") or []) if isinstance(part, dict) and part.get("type") == "text")
+    text = "".join(part.get("text", "") for part in (body.get("content") or []) if isinstance(part, dict) and part.get("type") == "text")
+    if text and body.get("stop_reason") == "max_tokens":      # the answer stopped in the middle: it is shown as cut, like one cut by the length limit
+        text += "..."
+    return text
 
 
 # Arguments of the GitHub Copilot CLI run through `gh`: a fixed list, never built from the model's text or from the configuration. It is asked for ONE text answer (`-p`) and is given NO permission
@@ -535,9 +542,10 @@ def status(cfg, store):
     return out
 
 
-def explain(kind, data, cfg, store, transport=None, task=None):
+def explain(kind, data, cfg, store, transport=None, task=None, guide=""):
     """Returns {ok, text, verdict, cached, provider, model, label, error[, fallback]}. Never raises. The model is the one of the task (`ai.tasks`) or the general one; when it fails, is retired or has
-    spent its budget the next of `ai.fallback` answers (at most `ai.fallback_max_attempts` calls, no loop)."""
+    spent its budget the next of `ai.fallback` answers (at most `ai.fallback_max_attempts` calls, no loop). `guide` is an instruction written by the monitor itself (never text from outside): it goes
+    with the task, not between the delimiters of the untrusted data."""
     base = {"ok": False, "text": "", "verdict": "", "cached": False, "provider": cfg["provider"], "model": model_of(cfg), "label": i18n.t(LABEL), "error": ""}
     if kind not in KINDS:
         return {**base, "error": i18n.t("err.bad_kind")}
@@ -551,7 +559,7 @@ def explain(kind, data, cfg, store, transport=None, task=None):
     base.update({"provider": first["provider"], "model": model_of(first)})
     first_chars = ai_models.fit_chars(first, store)
     clean = sanitize_text(data, first_chars, keep="tail" if kind == "build" else "head", terms=cfg["redact"]["extra_terms"], patterns=cfg["redact"]["extra_patterns"])
-    lesson = ""
+    lesson = guide
     if kind == "build":
         try:
             from github_actions_monitor.integrations import lessons
@@ -708,4 +716,5 @@ def test_connection(cfg, store, transport=None):
         answer = (transport or TRANSPORTS[cfg["provider"]])(cfg, "Reply with the single word: ok", "ping")
     except Exception as error:   # noqa: BLE001
         return {"ok": False, "error": sanitize_text(str(error), 300, keep="head"), "provider": cfg["provider"]}
-    return {"ok": bool(str(answer).strip()), "ms": int((_time.time() - started) * 1000), "provider": cfg["provider"], "model": model_of(cfg), "used_today": store.used_today(), "daily_limit": cfg["daily_limit"]}
+    ok = bool(str(answer).strip())
+    return {"ok": ok, **({} if ok else {"error": i18n.t("ai.no_text")}), "ms": int((_time.time() - started) * 1000), "provider": cfg["provider"], "model": model_of(cfg), "used_today": store.used_today(), "daily_limit": cfg["daily_limit"]}
