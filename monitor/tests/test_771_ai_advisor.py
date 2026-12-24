@@ -13,7 +13,7 @@ import _testenv  # noqa: F401
 import test_770_ai_triage as base
 from github_actions_monitor import families
 from github_actions_monitor.accounts import account_child
-from github_actions_monitor.families.advisor import engine
+from github_actions_monitor.families.advisor import advisor_engine as engine
 from github_actions_monitor.families.triage import triage_engine as triage
 from github_actions_monitor.integrations import ai_alerts, mcp_server
 from github_actions_monitor.sentinels import sentinel_ai

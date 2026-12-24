@@ -1,6 +1,6 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
-"""Advisor: help from the AI of the monitor on everything the sentinels find (engine.py does the work, tasks/ has one module for each kind of work). Off by default.
+"""Advisor: help from the AI of the monitor on everything the sentinels find (advisor_engine.py does the work, tasks/ has one module for each kind of work). Off by default.
 
 Rules answer first and cost nothing: the findings of every panel are grouped when they repeat, ordered by how much they matter and told with what to do. A model is asked only when a person presses the
 button (or, with `ai.advisor.auto`, for what needs attention now), inside the caps of the AI and inside a share of its own, so that the red runs keep priority. It reads what the monitor already has: no extra
@@ -14,7 +14,7 @@ PANEL_RE = re.compile(r"^(?:" + "|".join(PANELS) + r")\Z")
 
 
 def _engine():
-    from github_actions_monitor.families.advisor import engine
+    from github_actions_monitor.families.advisor import advisor_engine as engine
     return engine
 
 

@@ -36,7 +36,7 @@ Which way fits which tool: `references/connect.md`. If an AI of the monitor does
 - BE TOLD: stream of events, or relay the brief every few minutes (`references/protocol.md`).
 - WRITE (permissions in `references/roles.md`): acknowledge an alert (`POST /api/ai/ack`, maintainer, local state only, and only from the computer where the monitor runs: from another machine it answers 403 `local_only`); propose or write a lesson (`POST /api/ai/lessons`, needs `lessons.allow_write`, an administrator and a confirmation); register failures (`POST /api/ai/failures`, same permissions); your own notification preferences (`/api/auth/me/notify`, team mode).
 - Never: write to GitHub through the monitor without a plan and a person's confirmation, change settings by yourself, approve a proposal of the AI of the monitor (two different persons do, at this computer), silence alerts to make a brief shorter.
-- The AI of the monitor (off by default): an `AI proposal (unverified)` line in the brief is data to verify; asking it (`ai explain`, `ai_explain`, the assistant) spends money, so read the data yourself (`references/connect.md`). The time saved of `/api/analytics` is an estimate, never a measurement.
+- The AI of the monitor (off by default): an `AI proposal (unverified)` line in the brief is data to verify; asking it (`ai explain`, `ai_explain`, the assistant) spends money, so do not call it to answer a person (`references/connect.md`). The time saved of `/api/analytics` is an estimate, never a measurement.
 
 ## Before every push
 

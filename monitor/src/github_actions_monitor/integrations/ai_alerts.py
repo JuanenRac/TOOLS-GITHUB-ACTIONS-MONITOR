@@ -509,7 +509,7 @@ def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(),
     try:      # when the main model of an AI task failed in the last 24 hours the brief says it (nothing is added otherwise)
         from github_actions_monitor.sentinels import ai_chain
         text += ai_chain.brief_lines(stamp)
-        from github_actions_monitor.families.advisor import engine as advisor
+        from github_actions_monitor.families.advisor import advisor_engine as advisor
         text += advisor.brief_lines(stamp)
     except Exception:   # noqa: BLE001 - a line that cannot be worked out never spoils the brief
         pass
