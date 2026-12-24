@@ -499,6 +499,13 @@ class AiProviders(unittest.TestCase):
             ai.openai_compatible_chat(cfg, "s", "u")
         self.assertNotIn("temperature", post.call_args.args[1])
 
+    def test_a_sendgrid_key_and_a_password_element_do_not_reach_the_model(self):
+        body = "Zz9Qq8Ww7Ee6Rr5Tt4Yy3Uu2Ii1Oo0Pp"
+        for text in ("found SG." + body[:22] + "." + body + body[:11] + " here", "<password>" + body[:20] + "</password> here"):
+            clean = ai.sanitize_text(text, 2000)
+            self.assertNotIn(body[:16], clean)
+            self.assertIn("here", clean)
+
     def test_the_word_data_in_a_sentence_is_not_taken_for_an_address(self):
         for text in ("Not in the **data:** which run", "The data: none, the blob: empty"):
             self.assertEqual(ai.clean_output(text), text)
