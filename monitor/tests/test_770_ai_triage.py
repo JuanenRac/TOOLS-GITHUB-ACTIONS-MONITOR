@@ -114,6 +114,20 @@ class Prices(unittest.TestCase):
         found = ai_models.published("anthropic", "claude-haiku-5-5")
         self.assertIsNotNone(found)
 
+    def test_the_dated_name_and_the_openai_style_address_of_anthropic_have_the_same_price(self):
+        plain = ai_models.published("anthropic", "claude-haiku-4-5")
+        self.assertEqual({"in_per_mtok": 1.0, "out_per_mtok": 5.0}, plain)
+        self.assertEqual(plain, ai_models.published("anthropic", "claude-haiku-4-5-20251001"))
+        self.assertEqual(plain, ai_models.published("api.anthropic.com", "claude-haiku-4-5"))
+        self.assertEqual({}, ai_models.published("api.example.com", "claude-haiku-4-5"))
+
+    def test_a_name_without_the_date_of_the_listed_snapshot_exists(self):
+        cfg = {"provider": "anthropic", "model": "claude-haiku-4-5"}
+        listed = [{"id": "claude-haiku-4-5-20251001"}]
+        self.assertEqual("exists", ai_models.check_model(cfg, listed)["state"])
+        self.assertEqual("missing", ai_models.check_model(cfg, listed, model="claude-haiku-4")["state"])
+        self.assertEqual("missing", ai_models.check_model({"provider": "ollama", "model": "claude-haiku-4-5"}, listed)["state"])
+
 
 class Pass(unittest.TestCase):
     @classmethod

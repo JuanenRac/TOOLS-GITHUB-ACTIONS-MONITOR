@@ -35,6 +35,8 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **A change of the language of the AI answers is obeyed:** an answer kept from before was served again in the old language; the language is now part of what identifies a kept answer.
+- **The daily cost caps work with every current Claude model:** most models had no known price, so their calls counted as nothing and a cap in money never stopped them. The published prices are now shipped, also for a dated model name and for the OpenAI-style address of Anthropic. The doctor no longer says that a model such as `claude-haiku-4-5` may be retired when the provider lists it with the date of its snapshot.
 - A job that no runner ever took is reported as transient (platform), not as a real red.
 - The automatic analysis looks at a later run of an alert that was already open when it was switched on; a provider that fails counts against the caps; a test that fails quoting a network message is still analysed; a lesson is not proposed for a re-run of the same commit, and is not lost when the green run is listed late.
 - The monitor of each account ends when its supervisor is killed.

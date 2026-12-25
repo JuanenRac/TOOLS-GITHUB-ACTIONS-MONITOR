@@ -33,6 +33,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Il cambio della lingua delle risposte dell'IA viene rispettato:** una risposta conservata in precedenza veniva servita di nuovo nella vecchia lingua; la lingua ora fa parte di ciò che identifica una risposta conservata.
+- **I limiti giornalieri di spesa funzionano con tutti i modelli Claude attuali:** la maggior parte dei modelli non aveva un prezzo noto, quindi le loro chiamate contavano zero e un limite in denaro non le fermava mai. I prezzi pubblicati ora sono inclusi, anche per un nome di modello con data e per l'indirizzo di Anthropic in stile OpenAI. La diagnosi non dice più che un modello come `claude-haiku-4-5` potrebbe essere ritirato quando il fornitore lo elenca con la data della sua istantanea.
 - Un job che nessun runner ha mai preso è segnalato come transitorio (piattaforma), non come rosso reale.
 - L'analisi automatica esamina l'esecuzione successiva di un avviso già aperto all'attivazione; un fornitore che fallisce conta nei limiti; un test che cita un messaggio di rete viene analizzato lo stesso; non si propone una lezione per la ripetizione dello stesso commit, e non va persa se il verde compare tardi.
 - Il monitor di ogni account termina quando il suo supervisore viene ucciso.

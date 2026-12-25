@@ -33,6 +33,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Un changement de la langue des réponses de l'IA est respecté :** une réponse conservée auparavant était de nouveau servie dans l'ancienne langue ; la langue fait désormais partie de ce qui identifie une réponse conservée.
+- **Les plafonds de coût quotidiens fonctionnent avec tous les modèles Claude actuels :** la plupart des modèles n'avaient pas de prix connu, leurs appels comptaient donc pour rien et un plafond en argent ne les arrêtait jamais. Les prix publiés sont désormais fournis, aussi pour un nom de modèle daté et pour l'adresse d'Anthropic de style OpenAI. Le diagnostic ne dit plus qu'un modèle tel que `claude-haiku-4-5` est peut-être retiré quand le fournisseur le liste avec la date de sa version.
 - Un job qu'aucun runner n'a pris est signalé comme passager (plateforme), pas comme un échec réel.
 - L'analyse automatique examine l'exécution suivante d'une alerte déjà ouverte à l'activation ; un fournisseur en panne compte dans les plafonds ; un test qui cite un message réseau est quand même analysé ; aucune leçon n'est proposée pour la relance du même commit, et elle n'est pas perdue si la réussite apparaît tard.
 - Le moniteur de chaque compte s'arrête quand son superviseur est tué.

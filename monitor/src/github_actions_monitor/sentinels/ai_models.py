@@ -23,6 +23,8 @@ from github_actions_monitor.security import netguard
 from github_actions_monitor.sentinels import ai_airgap, sentinel_ai
 from github_actions_monitor.util import paths
 
+# an Anthropic model is listed with the date of its snapshot ("claude-haiku-4-5-20251001") and is also called by the name without it
+SNAPSHOT = re.compile(r"-20\d{6}$")
 CATALOG_DEFAULTS = {"enabled": False, "ttl_minutes": 360, "max_requests_per_day": 20, "fit_context": False}
 MAX_MODELS = 2000
 CONTEXT_KEYS = ("context_window", "context_length", "max_context_length", "max_input_tokens", "inputTokenLimit", "input_token_limit", "n_ctx")
@@ -246,6 +248,8 @@ def check_model(cfg, models, model=None):
     ids = [m["id"] if isinstance(m, dict) else str(m) for m in models]
     if name in ids:
         return {"state": "exists", "similar": []}
+    if provider_label(cfg) in ("anthropic", "api.anthropic.com") and any(SNAPSHOT.sub("", i) == name for i in ids):
+        return {"state": "exists", "similar": []}
     return {"state": "missing", "similar": difflib.get_close_matches(name, ids, n=5, cutoff=0.5)}
 
 
@@ -382,6 +386,8 @@ def published(provider, model):
             _PRICES.update(json.loads(PRICES_PATH.read_text(encoding="utf-8")).get("prices") or {})
         except (OSError, ValueError, AttributeError):
             _PRICES[""] = {}
+    if provider in ("anthropic", "api.anthropic.com"):      # the API of Anthropic, asked directly or through its OpenAI-style address
+        provider, model = "anthropic", SNAPSHOT.sub("", str(model))
     row = _PRICES.get(f"{provider}/{model}")
     return {k: v for k, v in row.items() if k in ("in_per_mtok", "out_per_mtok")} if isinstance(row, dict) else {}
 

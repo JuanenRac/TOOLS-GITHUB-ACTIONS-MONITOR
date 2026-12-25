@@ -92,6 +92,12 @@ class Nothing(Base):
         self.assertEqual(Fake.seen, ["m-ok"])
         self.assertEqual(ai_chain.brief_lines(), "")
 
+    def test_a_kept_answer_is_not_served_in_another_language(self):
+        self.assertFalse(self.ask(self.cfg(answer_language="Spanish"))["cached"])
+        self.assertFalse(self.ask(self.cfg(answer_language="German"))["cached"])
+        self.assertTrue(self.ask(self.cfg(answer_language="Spanish"))["cached"])
+        self.assertEqual(Fake.seen, ["m-ok", "m-ok"])
+
     def test_the_new_settings_exist_and_are_clamped(self):
         for key in ("ai.fallback", "ai.fallback_max_attempts", "ai.fallback_after_seconds", "ai.model_daily_limit", "ai.cost_limit_daily", "ai.model_cost_limit_daily", "ai.tasks.build.model",
                     "ai.tasks.alert.provider", "ai.tasks.diagnose.timeout_seconds"):
