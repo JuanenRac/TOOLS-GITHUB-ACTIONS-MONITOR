@@ -98,6 +98,7 @@ Les nouvelles actions des vues de collaboration n'ont été testées qu'avec des
 ### IA (facultative)
 
 - **Assistant, résumés et discussion** (désactivés) : un modèle local ou l'API d'un fournisseur. La clé reste dans une variable d'environnement.
+- **Analyse des nouveaux échecs** et **conseiller** (chacun désactivé) : le modèle donne la cause, l'endroit et quoi faire pour chaque nouvel échec réel et conseille sur ce que trouvent les sentinelles, dans ses propres plafonds ; il n'écarte ni ne modifie jamais rien ([guide](monitor/docs/AI_fra.md)).
 - **Propositions** : l'IA suggère, les personnes décident ; elle n'exécute jamais une commande seule ([guide](monitor/docs/ASSISTANT_fra.md)).
 - **Pour les outils d'IA externes** : un serveur MCP que vous lancez (lecture seule par défaut ; préparer une action par MCP est désactivé et une personne la confirme quand même dans le moniteur), un flux d'alertes, un flux en direct et deux skills ([SKILLS](monitor/docs/SKILLS_fra.md)).
 
@@ -135,7 +136,7 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 
 | | |
 |---|---|
-| **Version** | **2.2.5** · [toutes les versions](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Version** | **2.2.6** · [toutes les versions](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Prérequis** | Python 3.11+ et la CLI GitHub (`gh auth login`) ; rien d'autre (la vue console utilise le paquet optionnel `rich`) |
 | **S'ouvre** | sur une page `127.0.0.1` uniquement, en huit langues |
 | **Écrit sur GitHub** | jamais depuis une sentinelle ; actions de la page et de l'IA et commandes par lots demandent votre confirmation ; quelques automatismes existent, tous désactivés ([liste](#writes)) |
@@ -143,7 +144,7 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 
 <!-- glance:begin -->
 
-**Mesuré aujourd'hui** (v2.2.5)
+**Mesuré aujourd'hui** (v2.2.6)
 
 | | |
 |---|---|

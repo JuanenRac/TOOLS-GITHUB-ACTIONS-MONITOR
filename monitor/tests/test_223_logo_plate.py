@@ -8,6 +8,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 import urllib.request
@@ -71,7 +72,10 @@ class TheLogoInABrowser(unittest.TestCase):
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             cls.port = probe.getsockname()[1]
-        cls.demo = subprocess.Popen([sys.executable, "-I", str(HERE.parent / "tools" / "demo_monitor.py"), str(cls.port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        data = tempfile.TemporaryDirectory(prefix="ghamon_logo_", ignore_cleanup_errors=True)      # the logos uploaded here stay here: the data folder of the run is shared with the other tests
+        cls.addClassCleanup(data.cleanup)
+        cls.demo = subprocess.Popen([sys.executable, "-I", str(HERE.parent / "tools" / "demo_monitor.py"), str(cls.port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    env={**os.environ, "MONITOR_DATA_DIR": data.name})
         for _ in range(120):
             try:
                 socket.create_connection(("127.0.0.1", cls.port), 0.5).close()

@@ -9,6 +9,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+## [2.2.6]
+
 ### Adicionado
 
 - **O consultor de IA** (`ai.advisor.enabled`, desativado por predefinição): os resultados de todos os painéis da Sentinela, agrupados, ordenados por urgência e com o que fazer segundo regras; a pedido (ou sozinho, dentro dos seus limites e da sua parte) o modelo diz quando, porquê e o que fazer, e escreve um resumo do dia. Nunca descarta nem altera nada.
@@ -20,6 +22,12 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - `monitor_cli.py ai explain --repo NOME --run ID` e a ferramenta MCP `ai_explain` analisam uma execução a pedido; o preço publicado dos modelos Anthropic sugeridos é conhecido, por isso o custo é mostrado.
 - O registo enviado ao modelo começa agora pelas linhas que dizem o que falhou e segue com o fim, para que a causa não seja cortada por centenas de linhas impressas depois; `ai.max_input_chars` é 15000 de origem (um valor que escreveu mantém-se). A pasta de um executor alojado (`/home/runner`) já não é reescrita como `~`, e um registo não fornecido é pedido no máximo mais três vezes.
 
+### Alterado
+
+- A ferramenta MCP `ai_explain` gasta uma chamada de IA e passa a precisar de `mcp_server.py --allow-ai`.
+- As imagens da documentação foram tiradas de novo às páginas e ferramentas de consola atuais, com dados inventados.
+- A predefinição Anthropic do assistente sugere os modelos atuais desse fornecedor.
+
 ### Corrigido
 
 - Um trabalho que nenhum runner chegou a aceitar é dado como passageiro (plataforma), não como falha real.
@@ -30,10 +38,12 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - O registo enviado à IA já não repete o trabalho, o passo e a hora em cada linha, pelo que cabe várias vezes mais da falha no mesmo limite.
 - Uma execução relançada é diagnosticada a partir da tentativa que falhou, em vez de deixar o passo e as linhas vazios.
 - O comando de correção da higiene do repositório mantém o caminho do repositório, a lista de rotas experimentais não tem caminhos partidos e as skills já não citam um endereço que não é uma rota do monitor.
-
-### Alterado
-
-- A ferramenta MCP `ai_explain` gasta uma chamada de IA e passa a precisar de `mcp_server.py --allow-ai`.
+- **A conversa livre do assistente volta a ler com as suas ferramentas:** a lista de ferramentas seguia dentro dos dados não fiáveis, pelo que a maioria dos modelos a ignorava e respondia que não tinha dados. Agora faz parte da instrução.
+- **A palavra «data:» numa resposta já não é substituída por «link removed»:** só o que tem a forma de um endereço.
+- Uma chave SendGrid e o valor de um elemento `<password>` são ocultados antes de qualquer texto sair do monitor.
+- Uma resposta que para no limite de comprimento do fornecedor termina em `...`, um teste de ligação falhado sem texto diz isso, e o fornecedor `openai-compatible` apontado ao endereço da Anthropic não envia `temperature`.
+- **O fornecedor `anthropic` do assistente volta a funcionar com os modelos atuais desse fornecedor:** cada pedido levava `temperature`, que esses modelos recusam (`the provider answered 400`), pelo que nenhuma explicação nem teste de ligação tinha êxito. Já não é enviada, a resposta tem espaço para o raciocínio do modelo além do texto, e uma recusa do modelo é comunicada como ausência de resposta.
+- Os testes no navegador dos ecrãs de parede usam uma pasta de dados própria, pelo que um logótipo carregado por um já não faz falhar outro na mesma execução.
 
 ## [2.2.5]
 

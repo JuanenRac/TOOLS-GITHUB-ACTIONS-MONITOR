@@ -9,6 +9,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.6]
+
 ### Añadido
 
 - **El asesor de IA** (`ai.advisor.enabled`, desactivado de fábrica): los hallazgos de todos los paneles del Centinela, agrupados, ordenados por urgencia y con lo que hay que hacer según reglas; a petición (o solo, dentro de sus topes y su parte) el modelo dice cuándo, por qué y qué hacer, y escribe un resumen del día. Nunca descarta ni cambia nada.
@@ -20,6 +22,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - `monitor_cli.py ai explain --repo NOMBRE --run ID` y la herramienta MCP `ai_explain` analizan una ejecución a petición; se conoce el precio publicado de los modelos de Anthropic sugeridos, así que se ve el coste.
 - El registro enviado al modelo empieza ahora por las líneas que dicen qué falló y sigue con su final, así la causa no se pierde tras cientos de líneas impresas después; `ai.max_input_chars` vale 15000 de fábrica (un valor que escribiste se conserva). La carpeta de un ejecutor alojado (`/home/runner`) ya no se reescribe como `~`, y un registro que GitHub no dio se vuelve a pedir como máximo tres veces.
 
+### Cambiado
+
+- La herramienta MCP `ai_explain` gasta una llamada de IA, así que ahora necesita `mcp_server.py --allow-ai`.
+- Las imágenes de la documentación se han vuelto a tomar de las páginas y herramientas de consola actuales, con datos inventados.
+- El preajuste de Anthropic del asistente sugiere los modelos actuales de ese proveedor.
+
 ### Corregido
 
 - Un repositorio con un hallazgo abierto se vuelve a leer primero, también nada más reiniciar, así que una alerta de CodeQL o de secretos ya cerrada no sigue en rojo durante horas; una lectura antigua dice ahora cuándo se hizo.
@@ -27,16 +35,15 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - El registro que se envía a la IA ya no repite el trabajo, el paso y la hora en cada línea, así que cabe varias veces más del fallo en el mismo límite.
 - Una ejecución relanzada se diagnostica con el intento que falló, en vez de dejar vacíos el paso y las líneas.
 - La orden de arreglo del panel de higiene conserva la ruta del repositorio, la lista de rutas experimentales no tiene ninguna ruta rota y las skills ya no citan una dirección que no es una ruta del monitor.
-
-### Cambiado
-
-- La herramienta MCP `ai_explain` gasta una llamada de IA, así que ahora necesita `mcp_server.py --allow-ai`.
-
-### Arreglado
-
 - Un trabajo que ningún ejecutor llegó a tomar se da como pasajero (plataforma), no como roja real.
 - El análisis automático mira la ejecución posterior de una alerta ya abierta al activarlo; un proveedor que falla cuenta en los topes; una prueba que falla citando un mensaje de red se analiza igual; no se propone lección por relanzar el mismo commit, y no se pierde si el verde tarda en aparecer.
 - El monitor de cada cuenta termina cuando se mata a su supervisor.
+- **El chat libre del asistente vuelve a leer con sus herramientas:** la lista de herramientas iba dentro de los datos no fiables, así que la mayoría de los modelos la ignoraba y respondía que no tenía datos. Ahora forma parte de la instrucción.
+- **La palabra «data:» de una respuesta ya no se sustituye por «link removed»:** solo se sustituye lo que tiene forma de dirección.
+- Una clave de SendGrid y el valor de un elemento `<password>` se ocultan antes de que ningún texto salga del monitor.
+- Una respuesta que se detiene en el límite de longitud del proveedor termina en `...`, una prueba de conexión fallida sin texto lo dice, y el proveedor `openai-compatible` apuntado a la dirección de Anthropic no envía `temperature`.
+- **El proveedor `anthropic` del asistente funciona de nuevo con los modelos actuales de ese proveedor:** cada petición llevaba `temperature`, que esos modelos rechazan (`the provider answered 400`), así que ninguna explicación ni prueba de conexión funcionaba. Ya no se envía, la respuesta tiene sitio para el razonamiento del modelo además del texto, y una negativa del modelo se comunica como ausencia de respuesta.
+- Las pruebas en navegador de las pantallas de pared usan su propia carpeta de datos, así que un logotipo subido por una ya no hace fallar a otra en la misma ejecución.
 
 ## [2.2.5]
 

@@ -9,6 +9,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.6]
+
 ### Hinzugefügt
 
 - **Der KI-Berater** (`ai.advisor.enabled`, standardmäßig aus): die Befunde aller Bereiche des Wächters, gruppiert, nach Dringlichkeit geordnet und per Regeln mit dem, was zu tun ist; auf Wunsch (oder selbsttätig innerhalb eigener Grenzen und seines Anteils) sagt das Modell wann, warum und was zu tun ist und schreibt eine Tageszusammenfassung. Es wird nie etwas verworfen oder geändert.
@@ -20,6 +22,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - `monitor_cli.py ai explain --repo NAME --run ID` und das MCP-Werkzeug `ai_explain` analysieren einen Lauf auf Anfrage; der veröffentlichte Preis der vorgeschlagenen Anthropic-Modelle ist bekannt, die Kosten werden also gezeigt.
 - Das an das Modell gesendete Log beginnt jetzt mit den Zeilen, die sagen, was schiefging, und folgt dann mit seinem Ende, damit die Ursache nicht hinter Hunderten späterer Zeilen verloren geht; `ai.max_input_chars` ist standardmäßig 15000 (ein selbst gesetzter Wert bleibt). Der Ordner eines gehosteten Runners (`/home/runner`) wird nicht mehr als `~` geschrieben, und ein nicht geliefertes Log wird höchstens dreimal erneut angefragt.
 
+### Geändert
+
+- Das MCP-Werkzeug `ai_explain` verbraucht einen KI-Aufruf und braucht jetzt `mcp_server.py --allow-ai`.
+- Die Bilder der Dokumentation wurden neu von den aktuellen Seiten und Konsolenwerkzeugen aufgenommen, mit erfundenen Daten.
+- Die Anthropic-Voreinstellung des Assistenten schlägt die aktuellen Modelle dieses Anbieters vor.
+
 ### Behoben
 
 - Ein Job, den nie ein Runner übernahm, wird als vorübergehend (Plattform) gemeldet, nicht als echter roter Lauf.
@@ -30,10 +38,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Das an die KI gesendete Protokoll wiederholt Job, Schritt und Uhrzeit nicht mehr in jeder Zeile, sodass ein Vielfaches des Fehlers in dieselbe Grenze passt.
 - Ein erneut gestarteter Lauf wird anhand des fehlgeschlagenen Versuchs diagnostiziert, statt Schritt und Zeilen leer zu lassen.
 - Der Korrekturbefehl der Repository-Hygiene behält den Pfad des Repositorys, die Liste der experimentellen Routen enthält keinen kaputten Pfad, und die Skills nennen keine Adresse mehr, die keine Route des Monitors ist.
-
-### Geändert
-
-- Das MCP-Werkzeug `ai_explain` verbraucht einen KI-Aufruf und braucht jetzt `mcp_server.py --allow-ai`.
+- **Der freie Chat des Assistenten liest wieder mit seinen Werkzeugen:** Die Werkzeugliste stand in den nicht vertrauenswürdigen Daten, sodass die meisten Modelle sie übergingen und antworteten, sie hätten keine Daten. Sie ist jetzt Teil der Anweisung.
+- **Das Wort „data:“ in einer Antwort wird nicht mehr durch „link removed“ ersetzt:** nur was die Form einer Adresse hat.
+- Ein SendGrid-Schlüssel und der Wert eines `<password>`-Elements werden verborgen, bevor Text den Monitor verlässt.
+- Eine Antwort, die an der Längengrenze des Anbieters endet, schließt mit `...`, ein fehlgeschlagener Verbindungstest ohne Text sagt das, und der Anbieter `openai-compatible`, der auf die Adresse von Anthropic zeigt, sendet keine `temperature`.
+- **Der Anbieter `anthropic` des Assistenten funktioniert wieder mit den aktuellen Modellen dieses Anbieters:** Jede Anfrage enthielt `temperature`, was diese Modelle ablehnen (`the provider answered 400`), sodass keine Erklärung und kein Verbindungstest gelang. Sie wird nicht mehr gesendet, die Antwort hat Platz für die Überlegungen des Modells neben dem Text, und eine Weigerung des Modells gilt als keine Antwort.
+- Die Browsertests der Wandbildschirme verwenden einen eigenen Datenordner, sodass ein von einem Test hochgeladenes Logo keinen anderen im selben Lauf mehr scheitern lässt.
 
 ## [2.2.5]
 
