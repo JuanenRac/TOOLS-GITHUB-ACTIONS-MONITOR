@@ -27,7 +27,7 @@ BRIEFS = (HERE / "src" / "github_actions_monitor" / "data_pipeline" / "briefs.py
 TABS_FOR_AI = (HERE / "skills" / "external" / "references" / "tabs.md").read_text(encoding="utf-8")
 
 # The single register: every tab of the page. A tab is registered here when it is created.
-SURFACES = ("now", "al", "charts", "sent", "sci", "scol", "ssec", "sdel", "ssup", "strend", "syvt", "team", "fleet", "repos", "rep", "trep", "les", "hist", "upd", "cfg")
+SURFACES = ("now", "al", "aip", "charts", "sent", "sci", "scol", "ssec", "sdel", "ssup", "strend", "syvt", "team", "fleet", "repos", "rep", "trep", "les", "hist", "upd", "cfg")
 
 # Things that do not exist yet for ANY surface (the shared mechanisms still to build) and the version that closes them. When the mechanism exists, its check below turns true and the line must go. Empty today: the decision of the wall
 # screens (screens.TAB_DECISIONS) and the demo with data for each tab (tools/demo_monitor.py --rich, TAB_DEMO) exist, and the two checks below look at every tab.
@@ -72,7 +72,7 @@ def wall_screen_decided(tab):
     decision = screens.TAB_DECISIONS.get(tab)
     if not decision:
         return False
-    return decision.get("screen") in screens.KINDS if decision.get("screen") else decision.get("reason") in screens.NO_SCREEN_REASONS
+    return decision.get("screen") in screens.PAGES if decision.get("screen") else decision.get("reason") in screens.NO_SCREEN_REASONS
 
 
 def demo_declared(tab):
