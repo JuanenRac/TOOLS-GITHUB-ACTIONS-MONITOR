@@ -9,6 +9,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -103,7 +104,10 @@ class TheRotatingScreen(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.port = _port()
-        cls.demo = subprocess.Popen([sys.executable, "-I", str(TOOLS / "demo_monitor.py"), str(cls.port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**os.environ, "MONITOR_TIMEZONE": "Europe/Madrid"})
+        data = tempfile.TemporaryDirectory(prefix="ghamon_rotation_", ignore_cleanup_errors=True)      # an empty data folder: no logo that another test uploaded
+        cls.addClassCleanup(data.cleanup)
+        cls.demo = subprocess.Popen([sys.executable, "-I", str(TOOLS / "demo_monitor.py"), str(cls.port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    env={**os.environ, "MONITOR_TIMEZONE": "Europe/Madrid", "MONITOR_DATA_DIR": data.name})
         for _ in range(80):
             try:
                 socket.create_connection(("127.0.0.1", cls.port), 0.5).close()
@@ -120,6 +124,7 @@ class TheRotatingScreen(unittest.TestCase):
     def tearDownClass(cls):
         cls.relay.shutdown()
         cls.demo.terminate()
+        cls.demo.wait(timeout=15)
 
     def test_a_new_red_jumps_to_its_screen_stays_and_goes_on_turning(self):
         report = check_overflow.measure(self.browser, self.base + "/screen/overview?lang=en&refresh=120&theme=Armor", (1920, 1080), report=REPORT)

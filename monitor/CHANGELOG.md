@@ -45,6 +45,7 @@ when this file and `tool_version.py` disagree.
 - A SendGrid key and the value of a `<password>` element are hidden before any text leaves the monitor.
 - An answer that stops at the length limit of the provider ends in `...`, a failed connection test with no text says so, and the `openai-compatible` provider pointed at the address of Anthropic sends no `temperature`.
 - **The `anthropic` provider of the assistant works with the current Claude models again:** every request carried `temperature`, which those models refuse (`the provider answered 400`), so no explanation and no connection test succeeded. It is no longer sent, an answer has room for the reasoning of the model as well as the text, and a refusal of the model is reported as no answer.
+- The browser tests of the wall screens use a data folder of their own, so a logo uploaded by one no longer makes another fail in the same run.
 
 ## [2.2.5]
 

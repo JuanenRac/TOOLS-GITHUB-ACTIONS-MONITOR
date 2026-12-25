@@ -43,6 +43,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Una chiave SendGrid e il valore di un elemento `<password>` vengono nascosti prima che qualsiasi testo lasci il monitor.
 - Una risposta che si ferma al limite di lunghezza del fornitore termina con `...`, una prova di connessione fallita senza testo lo dice, e il fornitore `openai-compatible` puntato all'indirizzo di Anthropic non invia `temperature`.
 - **Il fornitore `anthropic` dell'assistente funziona di nuovo con i modelli attuali di quel fornitore:** ogni richiesta portava `temperature`, che quei modelli rifiutano (`the provider answered 400`), quindi nessuna spiegazione e nessuna prova di connessione riusciva. Non viene più inviata, la risposta ha spazio per il ragionamento del modello oltre al testo, e un rifiuto del modello è riportato come mancata risposta.
+- I test nel browser degli schermi a parete usano una cartella dati propria, così un logo caricato da uno non fa più fallire un altro nella stessa esecuzione.
 
 ## [2.2.5]
 

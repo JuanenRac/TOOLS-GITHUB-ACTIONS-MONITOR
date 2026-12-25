@@ -43,6 +43,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Ein SendGrid-Schlüssel und der Wert eines `<password>`-Elements werden verborgen, bevor Text den Monitor verlässt.
 - Eine Antwort, die an der Längengrenze des Anbieters endet, schließt mit `...`, ein fehlgeschlagener Verbindungstest ohne Text sagt das, und der Anbieter `openai-compatible`, der auf die Adresse von Anthropic zeigt, sendet keine `temperature`.
 - **Der Anbieter `anthropic` des Assistenten funktioniert wieder mit den aktuellen Modellen dieses Anbieters:** Jede Anfrage enthielt `temperature`, was diese Modelle ablehnen (`the provider answered 400`), sodass keine Erklärung und kein Verbindungstest gelang. Sie wird nicht mehr gesendet, die Antwort hat Platz für die Überlegungen des Modells neben dem Text, und eine Weigerung des Modells gilt als keine Antwort.
+- Die Browsertests der Wandbildschirme verwenden einen eigenen Datenordner, sodass ein von einem Test hochgeladenes Logo keinen anderen im selben Lauf mehr scheitern lässt.
 
 ## [2.2.5]
 
