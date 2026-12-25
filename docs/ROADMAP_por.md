@@ -4,7 +4,7 @@ O que já foi publicado, o que vem a seguir e o que é apenas uma ideia, por ess
 
 ## Onde está o monitor agora
 
-Versão 2.2.5. A edição lite mostra o que corre e o que falhou. A edição completa acrescenta três sentinelas (CI, Collab e Security), uma lista de alertas, várias contas e uma equipa com funções, a pontuação de cada conta, a saúde de cada repositório e da equipa, relatórios agendados, um registo de ações, notificações (ntfy, Teams, correio eletrónico e Apprise), um assistente de IA opcional com predefinições de serviços compatíveis, o modo de serviço com Docker e uma página para todos os tamanhos de ecrã, do telemóvel ao 4K. A partir desta versão as releases são assinadas, e as extensões, as fontes de CI externas, as verificações de postura, as vistas de colaboração e de frota, um modo estrito só de leitura e um relatório de conformidade existem, todos desligados até os ligar.
+Versão 2.2.6. A edição lite mostra o que corre e o que falhou. A edição completa acrescenta três sentinelas (CI, Collab e Security), uma lista de alertas, várias contas e uma equipa com funções, a pontuação de cada conta, a saúde de cada repositório e da equipa, relatórios agendados, um registo de ações, notificações (ntfy, Teams, correio eletrónico e Apprise), um assistente de IA opcional com predefinições de serviços compatíveis, o modo de serviço com Docker e uma página para todos os tamanhos de ecrã, do telemóvel ao 4K. A partir desta versão as releases são assinadas, e as extensões, as fontes de CI externas, as verificações de postura, as vistas de colaboração e de frota, um modo estrito só de leitura e um relatório de conformidade existem, todos desligados até os ligar.
 
 ## Previsto, por esta ordem
 
@@ -14,7 +14,11 @@ Aquilo contra o qual as partes opcionais da 2.2.0 não foram experimentadas (ser
 
 Os workflows do próprio monitor cumprem o que a sentinela de higiene pedirá aos outros: ações fixadas a um commit, as permissões mínimas e um limite de tempo em cada job.
 
-## Feito da 1.8.2 à 2.2.5
+## Feito da 1.8.2 à 2.2.6
+
+### 2.2.6 - A IA integrada analisa e aconselha
+
+A IA integrada pode agora analisar sozinha cada nova falha real e aconselhar sobre o que as sentinelas encontram, com limites próprios, verificação da linha que cita e o seu voto em cada resposta. Ambas vêm desativadas e nunca descartam nem alteram nada. Por MCP, ai_explain precisa agora de --allow-ai. Corrigidos também o fornecedor Anthropic com os modelos atuais, a conversa livre que volta a ler com as suas ferramentas, mais segredos ocultados antes de sair texto, os trabalhos que nenhum runner aceitou e os alertas fechados que continuavam a vermelho.
 
 ### 2.2.5 - Menos falsos alarmes e leituras fiéis
 

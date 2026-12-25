@@ -98,6 +98,7 @@ As ações novas das vistas de colaboração só foram testadas com respostas in
 ### IA (opcional)
 
 - **Assistente, resumos e conversa** (desligados): um modelo local ou a API de um fornecedor. A chave fica numa variável de ambiente.
+- **Análise das novas falhas** e **consultor** (cada um desligado): o modelo diz a causa, o local e o que fazer em cada nova falha real e aconselha sobre o que as sentinelas encontram, dentro dos seus próprios limites; nunca descarta nem altera nada ([guia](monitor/docs/AI_por.md)).
 - **Propostas**: a IA sugere, as pessoas decidem; nunca executa um comando sozinha ([guia](monitor/docs/ASSISTANT_por.md)).
 - **Para ferramentas de IA externas**: um servidor MCP que inicia (só leitura por predefinição; planear uma ação por MCP está desligado e, mesmo assim, uma pessoa confirma-a no monitor), um feed, um fluxo em direto e duas skills ([SKILLS](monitor/docs/SKILLS_por.md)).
 
@@ -135,7 +136,7 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 
 | | |
 |---|---|
-| **Versão** | **2.2.5** · [todas as versões](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Versão** | **2.2.6** · [todas as versões](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Requisitos** | Python 3.11+ e a CLI do GitHub (`gh auth login`); mais nada (a vista de consola usa o pacote opcional `rich`) |
 | **Abre** | uma página só em `127.0.0.1`, em oito idiomas |
 | **Escreve no GitHub** | nunca a partir de uma sentinela; ações da página e da IA e comandos em lote pedem a sua confirmação; há poucas automáticas, todas desligadas ([lista](#writes)) |
@@ -143,7 +144,7 @@ Método, pressupostos e como medi-lo na sua própria utilização: [`monitor/doc
 
 <!-- glance:begin -->
 
-**Medido hoje** (v2.2.5)
+**Medido hoje** (v2.2.6)
 
 | | |
 |---|---|

@@ -4,7 +4,7 @@ Ciò che è stato pubblicato, ciò che viene dopo e ciò che è solo un'idea, in
 
 ## A che punto è il monitor
 
-Versione 2.2.5. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
+Versione 2.2.6. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
 
 ## Previsto, in quest'ordine
 
@@ -14,7 +14,11 @@ Ciò contro cui le parti opzionali della 2.2.0 non sono state provate (veri serv
 
 I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiederà agli altri: azioni fissate a un commit, permessi minimi e un limite di tempo su ogni job.
 
-## Fatto dalla 1.8.2 alla 2.2.5
+## Fatto dalla 1.8.2 alla 2.2.6
+
+### 2.2.6 - L'IA integrata analizza e consiglia
+
+L'IA integrata può ora analizzare da sola ogni nuovo errore reale e consigliare su ciò che trovano le sentinelle, con limiti propri, un controllo della riga citata e il tuo voto su ogni risposta. Entrambe sono disattivate di fabbrica e non scartano né modificano mai nulla. Via MCP, ai_explain richiede ora --allow-ai. Corretti anche il fornitore Anthropic con i modelli attuali, la chat libera che torna a leggere con i suoi strumenti, più segreti nascosti prima che esca del testo, i job che nessun runner ha preso e gli avvisi chiusi che restavano rossi.
 
 ### 2.2.5 - Meno falsi allarmi e letture fedeli
 

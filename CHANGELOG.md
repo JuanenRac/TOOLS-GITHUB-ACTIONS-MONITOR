@@ -10,6 +10,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+## [2.2.6]
+
 ### Added
 
 - **The AI advisor** (`ai.advisor.enabled`, off by default): the findings of every panel of the Sentinel, grouped, ordered by urgency and told with what to do by rules; on request (or by itself inside its own caps and share) the model says when, why and what to do, and writes a summary of the day. It never dismisses or changes anything.

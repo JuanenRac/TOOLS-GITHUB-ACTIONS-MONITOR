@@ -9,7 +9,7 @@ What has shipped, what comes next and what is only an idea, in that order of cer
 
 ## Where the monitor is now
 
-Version 2.2.5. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
+Version 2.2.6. The lite edition shows what runs and what failed. The complete edition adds three sentinels (CI, Collab and Security), one list of alerts, several accounts and a team with roles, the score of each account, the health of each repository and of the team, scheduled reports, a log of actions, notifications (ntfy, Teams, e-mail and Apprise), an optional AI assistant with presets of compatible services, the service mode with Docker, and a page for every size of screen from a phone to 4K. Releases are signed from this version on, and plugins, external CI sources, posture checks, collaboration and fleet views, a strict read-only mode and a compliance report are there, all off until you switch them on.
 
 ## Planned, in this order
 
@@ -19,7 +19,11 @@ What the optional parts of 2.2.0 have not been tried against (real external CI s
 
 The monitor's own workflows keep to what the hygiene sentinel will ask of others: actions pinned to a commit, the least permissions and a time limit on every job.
 
-## Done in 1.8.2 to 2.2.5
+## Done in 1.8.2 to 2.2.6
+
+### 2.2.6 - The built-in AI analyses and advises
+
+The built-in AI can now analyse each new real red run by itself and advise on what the sentinels find, with its own caps, a check of the line it quotes and your vote on each answer. Both are off by default and never dismiss or change anything. Over MCP, ai_explain now needs --allow-ai. Also fixed: the Anthropic provider with the current models, the free chat reading with its tools, more secrets hidden before any text leaves, runners that never took a job and alerts that stayed red after being closed.
 
 ### 2.2.5 - Fewer false alarms and honest readings
 

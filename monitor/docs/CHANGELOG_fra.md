@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.6]
+
 ### Ajouté
 
 - **Le conseiller IA** (`ai.advisor.enabled`, désactivé par défaut) : les constats de tous les panneaux de la Sentinelle, regroupés, classés par urgence et avec ce qu'il faut faire selon des règles ; sur demande (ou seul, dans ses plafonds et sa part) le modèle dit quand, pourquoi et quoi faire, et écrit un résumé du jour. Rien n'est jamais écarté ni modifié.
@@ -20,6 +22,12 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - `monitor_cli.py ai explain --repo NOM --run ID` et l'outil MCP `ai_explain` analysent une exécution à la demande ; le prix publié des modèles Anthropic proposés est connu, le coût est donc affiché.
 - Le journal envoyé au modèle commence désormais par les lignes qui disent ce qui a échoué, puis donne sa fin, pour que la cause ne soit pas coupée par des centaines de lignes imprimées ensuite ; `ai.max_input_chars` vaut 15000 par défaut (une valeur que vous avez écrite est conservée). Le dossier d'un exécuteur hébergé (`/home/runner`) n'est plus réécrit en `~`, et un journal non fourni est redemandé au plus trois fois.
 
+### Modifié
+
+- L'outil MCP `ai_explain` consomme un appel à l'IA et demande désormais `mcp_server.py --allow-ai`.
+- Les images de la documentation ont été reprises sur les pages et les outils en console actuels, avec des données inventées.
+- Le préréglage Anthropic de l'assistant propose les modèles actuels de ce fournisseur.
+
 ### Corrigé
 
 - Un job qu'aucun runner n'a pris est signalé comme passager (plateforme), pas comme un échec réel.
@@ -30,10 +38,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Le journal envoyé à l'IA ne répète plus le travail, l'étape et l'heure à chaque ligne : la même limite contient plusieurs fois plus de l'échec.
 - Une exécution relancée est diagnostiquée à partir de la tentative qui a échoué, au lieu de laisser l'étape et les lignes vides.
 - La commande de correction de l'hygiène du dépôt conserve le chemin du dépôt, la liste des routes expérimentales n'a plus de chemin cassé et les skills ne citent plus une adresse qui n'est pas une route du moniteur.
-
-### Modifié
-
-- L'outil MCP `ai_explain` consomme un appel à l'IA et demande désormais `mcp_server.py --allow-ai`.
+- **La discussion libre de l'assistant lit de nouveau avec ses outils :** la liste des outils était envoyée dans les données non fiables, si bien que la plupart des modèles l'ignoraient et répondaient ne pas avoir de données. Elle fait maintenant partie de l'instruction.
+- **Le mot « data: » d'une réponse n'est plus remplacé par « link removed » :** seul ce qui a la forme d'une adresse l'est.
+- Une clé SendGrid et la valeur d'un élément `<password>` sont masquées avant que le moindre texte quitte le moniteur.
+- Une réponse arrêtée à la limite de longueur du fournisseur se termine par `...`, un test de connexion échoué sans texte le dit, et le fournisseur `openai-compatible` dirigé vers l'adresse d'Anthropic n'envoie pas de `temperature`.
+- **Le fournisseur `anthropic` de l'assistant fonctionne de nouveau avec les modèles actuels de ce fournisseur :** chaque requête portait `temperature`, que ces modèles refusent (`the provider answered 400`), si bien qu'aucune explication ni aucun test de connexion n'aboutissait. Il n'est plus envoyé, la réponse a de la place pour le raisonnement du modèle en plus du texte, et un refus du modèle est signalé comme une absence de réponse.
 
 ## [2.2.5]
 

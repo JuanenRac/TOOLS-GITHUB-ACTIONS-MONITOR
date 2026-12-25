@@ -98,6 +98,7 @@ GPL-3.0-or-later - see LICENSE
 ### AI(可选)
 
 - **助手、摘要和聊天**(默认关闭):本地模型或服务商 API。密钥只放在环境变量中。
+- **新失败分析**和**顾问**（各自默认关闭）：模型为每个新的真实失败说明原因、位置和应做什么，并在独立上限内就哨兵的发现给出建议；绝不忽略或修改任何内容（[指南](monitor/docs/AI_zho.md)）。
 - **提议**:AI 建议,人来决定;它从不自行执行命令([指南](monitor/docs/ASSISTANT_zho.md))。
 - **供外部 AI 工具使用**:由你启动的 MCP 服务器(默认只读;通过 MCP 规划操作默认关闭,且仍需有人在监视器中确认)、警报流、实时事件流和两个技能包([SKILLS](monitor/docs/SKILLS_zho.md))。
 
@@ -135,7 +136,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| **版本** | **2.2.5** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **版本** | **2.2.6** · [所有发布](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **需要** | Python 3.11+ 和 GitHub CLI（`gh auth login`）；不需要其他东西(终端视图使用可选的 `rich` 包) |
 | **打开** | 仅在 `127.0.0.1` 上的页面，支持八种语言 |
 | **写入 GitHub** | 哨兵从不写入;页面操作、AI 命令和批量命令需要你确认;另有少数自动功能,全部默认关闭([清单](#writes)) |
@@ -143,7 +144,7 @@ GPL-3.0-or-later - see LICENSE
 
 <!-- glance:begin -->
 
-**今日实测** (v2.2.5)
+**今日实测** (v2.2.6)
 
 | | |
 |---|---|
