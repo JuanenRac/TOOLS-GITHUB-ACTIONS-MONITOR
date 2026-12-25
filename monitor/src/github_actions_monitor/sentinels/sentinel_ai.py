@@ -576,7 +576,8 @@ def explain(kind, data, cfg, store, transport=None, task=None, guide="", own_cap
             skill = skills.core("internal", first.get("skill_max_chars", 3000))
         except Exception:   # noqa: BLE001 - a guide that cannot be read never stops the explanation
             skill = ""
-    key = hashlib.sha256(f"{kind}|{first['provider']}|{model_of(first)}|{clean}|{lesson}|{len(skill)}".encode("utf-8")).hexdigest()
+    language = cfg.get("answer_language") or i18n.ENGLISH_NAMES.get(i18n.language(), "English")      # part of the key: an answer kept in one language is not the answer in another
+    key = hashlib.sha256(f"{kind}|{first['provider']}|{model_of(first)}|{language}|{clean}|{lesson}|{len(skill)}".encode("utf-8")).hexdigest()
     with store.lock:
         hit = store.get(key)
         if hit:
