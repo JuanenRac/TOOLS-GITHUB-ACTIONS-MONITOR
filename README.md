@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7077_passing-brightgreen.svg" alt="7077 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7080_passing-brightgreen.svg" alt="7080 tests (exact)">
 </p>
 
 > Watches the workflows of every repository you own and tells you, on one local page, what is red, what is stuck and what is waiting for you.
@@ -149,7 +149,7 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 | | |
 |---|---|
 | **Maturity** | functional |
-| **Tests** | 7077 tests, exact, counted by the test runner (`python -m unittest discover -s monitor/tests`) |
+| **Tests** | 7080 tests, exact, counted by the test runner (`python -m unittest discover -s monitor/tests`) |
 | **Settings** | 1360 settings, all with help |
 | **Languages** | 8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese) |
 | **Tested in the CI on** | ubuntu, windows, Python 3.11, 3.13 |

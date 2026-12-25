@@ -11,6 +11,11 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A change of the language of the AI answers is obeyed:** an answer kept from before was served again in the old language; the language is now part of what identifies a kept answer.
+- **The daily cost caps work with every current Claude model:** most models had no known price, so their calls counted as nothing and a cap in money never stopped them. The published prices are now shipped, also for a dated model name and for the OpenAI-style address of Anthropic. The doctor no longer says that a model such as `claude-haiku-4-5` may be retired when the provider lists it with the date of its snapshot.
+
 ## [2.2.6]
 
 ### Added
