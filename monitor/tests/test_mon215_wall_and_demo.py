@@ -3,7 +3,6 @@
 """Two shared mechanisms that every tab of the page answers to. (1) The decision of the wall screens, tab by tab: `screens.TAB_DECISIONS` says, for each tab, on which wall screen it is shown (and in which field of
 the answer of /api/screens/data) or why it is not; the guide of the screens (eight languages) lists the same table. (2) The demo with data for each tab: `tools/demo_monitor.py --rich` fills every tab that the plain demo
 leaves empty, and `TAB_DEMO` names, for every tab, what it puts there; the test starts the demo and reads each of those tabs through its own endpoint."""
-import importlib.util
 import json
 import os
 import re
