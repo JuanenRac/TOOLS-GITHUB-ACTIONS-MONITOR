@@ -1,0 +1,9 @@
+/* Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+   GPL-3.0-or-later - see LICENSE */
+.aip-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.aip-form label{display:flex;flex-direction:column;gap:3px;flex:1;min-width:200px}
+.aip-form input{width:100%;min-width:0}
+.aip-item{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.aip-item p{margin:3px 0}
+.aip-text{white-space:pre-wrap}
+.aip-spend{margin:3px 0}

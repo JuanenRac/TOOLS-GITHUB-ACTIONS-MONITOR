@@ -97,3 +97,11 @@ Solo se pregunta al modelo al pulsar *Preguntar a la IA* en un grupo, o solo con
 Solo lee y propone: no descarta, cierra ni cambia nada. Lo que se envía pasa por el mismo limpiador y delimitadores que cualquier pregunta. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
 
 Además: con `ai.auto.changes` (activado) el análisis de una roja recibe los títulos de commits y nombres de ficheros desde la última ejecución en verde. Por MCP, `ai_explain` gasta una llamada y necesita `mcp_server.py --allow-ai`.
+
+## El panel de la IA
+
+Apagado de fábrica (`ai.panel.enabled`). La pestaña **IA** (dirección `#ai`) guarda entonces lo que va diciendo la IA del monitor: los análisis de rojos nuevos, los consejos sobre los avisos de los centinelas, los resúmenes del día y las respuestas a mensajes, lo más nuevo primero, sin secretos, en un fichero de la carpeta de datos acotado por `ai.panel.history` (100) y `ai.panel.keep_days` (7). Muestra lo gastado hoy frente a cada tope. La caja para escribir usa el chat libre (`ai.chat.enabled`): la respuesta puede dejar una propuesta, que decide una persona en la pestaña Alertas como siempre. El panel no llama a ningún modelo por sí solo. API: `GET /api/aipanel`, `POST /api/aipanel/clear`.
+
+`ai.panel.wall` (apagado) lo muestra en la pantalla de pared `/screen/ai`, y `ai.panel.wall_write` (apagado) añade allí una caja para enviar mensajes (`POST /api/screens/ai`). **Encendido, cualquiera que esté delante de esa pantalla puede escribir y gastar llamadas a la IA.** Tiene su propio tope, `ai.panel.wall_daily_limit` (10 llamadas al día), dentro de `ai.daily_limit` y del tope de coste. Lo escrito en la pared se trata como datos de una persona desconocida: el modelo solo lee una imagen anonimizada (un repositorio oculto es private-N, con números y sin texto), solo puede leer, una propuesta nacida ahí necesita siempre la aprobación de una persona en el ordenador y desde la pared no se aprueba nada.
+
+Los nombres de repositorios en la pared siguen `screens.show_repo_names`. Un texto de la IA es texto libre, así que no se reescribe: lo alimentado por un repositorio oculto (o por la cuenta entera mientras haya alguno), o que nombre uno, no se muestra allí. La pantalla no forma parte de la pared giratoria.

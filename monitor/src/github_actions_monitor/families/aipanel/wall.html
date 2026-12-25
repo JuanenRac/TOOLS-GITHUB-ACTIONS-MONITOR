@@ -1,0 +1,71 @@
+<!-- Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com> ; GPL-3.0-or-later - see LICENSE. The one wall screen with a box to write in: added by the server to /screen/ai only. -->
+<style>
+#s-ai{grid-template-columns:1fr;grid-template-rows:1fr}
+.aiw-row{border-top:1px solid var(--line);padding:.3rem 0;overflow-wrap:anywhere}
+.aiw-row p{margin:0}
+.aiw-write{display:flex;gap:.6rem;flex:0 0 auto}
+.aiw-write input{flex:1;min-width:0;font:inherit;padding:.3rem .6rem;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:.4rem}
+.aiw-write button{font:inherit;padding:.3rem 1rem;background:var(--card);color:var(--tx);border:1px solid var(--cy);border-radius:.4rem;cursor:pointer}
+#aiw-warn{color:var(--warn);font-weight:600}
+</style>
+<template id="aiw-tpl">
+<main class="screen" id="s-ai" aria-labelledby="h-title">
+ <section class="card" id="aiw-card" style="--i:0"><h2 id="aiw-usage"></h2><div class="body">
+  <div id="aiw-warn" role="note" hidden></div>
+  <div class="aiw-write" id="aiw-write" hidden><input id="aiw-msg" type="text" autocomplete="off"><button type="button" id="aiw-send"></button></div>
+  <div id="aiw-out" role="status"></div>
+  <div class="list" id="aiw-list"></div>
+ </div></section>
+</main>
+</template>
+<script>
+(function(){
+"use strict";
+const tpl=document.getElementById("aiw-tpl");
+document.querySelector("main.screen").before(tpl.content.cloneNode(true));
+const $=id=>document.getElementById(id);
+let history=[],limit=500,wired=false;
+function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+function wire(T,load){
+  if(wired)return;wired=true;
+  const input=$("aiw-msg"),send=$("aiw-send"),out=$("aiw-out");
+  input.setAttribute("aria-label",T("ui.scr_ai_message"));input.placeholder=T("ui.scr_ai_message");send.textContent=T("ui.scr_ai_send");
+  const go=async()=>{
+    const message=input.value.trim();
+    if(!message||send.disabled)return;
+    send.disabled=true;out.textContent=T("ui.scr_ai_waiting");
+    try{
+      const t=await (await fetch("/api/session-token",{cache:"no-store"})).json();
+      const r=await fetch("/api/screens/ai",{method:"POST",headers:{"Content-Type":"application/json","X-Monitor-Token":t.token||""},body:JSON.stringify({message:message,history:history})});
+      const j=await r.json();
+      if(!j.ok)out.textContent=T("ui.scr_ai_refused",{reason:j.error||j.reason||String(r.status)});
+      else{history=history.concat({role:"user",text:message},{role:"assistant",text:String(j.text||"").slice(0,2000)}).slice(-6);input.value="";
+        out.textContent=(j.withheld?T("ui.scr_ai_withheld"):j.text)+(j.proposals?" "+T("ui.scr_ai_proposals",{n:j.proposals}):"");load()}
+    }catch(e){out.textContent=T("ui.scr_ai_refused",{reason:"network"})}
+    send.disabled=false;
+  };
+  send.addEventListener("click",go);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+}
+window.SCREEN_PARTS={ai:function(d){
+  const T=(k,v)=>{let s=D.texts[k];if(s===undefined)s=k;if(v)for(const x in v)s=s.split("{"+x+"}").join(String(v[x]));return s};
+  const list=$("aiw-list"),spend=d.spend,warn=$("aiw-warn");
+  limit=d.max_message||limit;$("aiw-msg").maxLength=limit;
+  wire(T,()=>window.__screens.goReload());
+  $("aiw-usage").textContent=spend?T("ui.scr_ai_usage",{calls:spend.calls,limit:spend.daily_limit,wall:spend.wall.calls,wall_limit:spend.wall.daily_limit}):T("ui.scr_ai_title");
+  $("aiw-write").hidden=!d.write;
+  warn.hidden=!d.write;warn.textContent=T("ui.scr_ai_warning");
+  list.textContent="";
+  if(!d.enabled)list.append(el("div",T("ui.scr_ai_off"),"empty"));
+  else if(!(d.entries||[]).length)list.append(el("div",T("ui.scr_ai_empty"),"empty"));
+  (d.entries||[]).forEach(e=>{
+    const row=el("div","","aiw-row");
+    row.append(el("p",T("ui.scr_ai_kind_"+e.kind)+(e.repo?" · "+e.repo:"")+(e.origin==="wall"?" · "+T("ui.scr_ai_from_wall"):"")+" · "+new Date((e.at||0)*1000).toLocaleTimeString(D.locale,{hour:"2-digit",minute:"2-digit"}),"mut"));
+    if(e.q)row.append(el("p","> "+e.q));
+    row.append(el("p",e.withheld?T("ui.scr_ai_withheld"):e.text,e.withheld?"mut":""));
+    list.append(row);
+  });
+  return [];
+}};
+})();
+</script>

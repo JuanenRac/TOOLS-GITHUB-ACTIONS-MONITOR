@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7077_passing-brightgreen.svg" alt="7077 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7097_passing-brightgreen.svg" alt="7097 tests (exact)">
 </p>
 
 > Überwacht die Workflows aller Ihrer Repositories und zeigt Ihnen auf einer lokalen Seite, was rot ist, was hängt und was auf Sie wartet.
@@ -99,6 +99,7 @@ Die neuen Aktionen der Zusammenarbeitsansichten sind nur mit erfundenen Antworte
 
 - **Assistent, Zusammenfassungen und Chat** (aus): ein lokales Modell oder die API eines Anbieters. Der Schlüssel bleibt in einer Umgebungsvariable.
 - **Analyse neuer roter Läufe** und **Berater** (je aus): Das Modell nennt zu jedem neuen echten Fehler Ursache, Ort und was zu tun ist und berät zu den Funden der Wächter, innerhalb eigener Grenzen; es verwirft oder ändert nie etwas ([Anleitung](monitor/docs/AI_deu.md)).
+- **Panel der KI** (aus): ein Reiter mit dem, was die KI sagt (rote Läufe, Rat, Zusammenfassungen, Antworten) und ihrem Verbrauch gegen die Limits, auf Wunsch auf einem Wandbildschirm; das Schreiben dort hat einen eigenen Schalter ([Anleitung](monitor/docs/AI_deu.md)).
 - **Vorschläge**: Die KI schlägt vor, Menschen entscheiden; sie führt nie selbst einen Befehl aus ([Anleitung](monitor/docs/ASSISTANT_deu.md)).
 - **Für externe KI-Werkzeuge**: ein MCP-Server, den Sie starten (standardmäßig nur lesend; eine Aktion über MCP zu planen ist aus, und ein Mensch bestätigt sie trotzdem im Monitor), ein Feed, ein Live-Stream und zwei Skills ([SKILLS](monitor/docs/SKILLS_deu.md)).
 
@@ -149,8 +150,8 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 | | |
 |---|---|
 | **Reifegrad** | functional |
-| **Tests** | 7077 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
-| **Einstellungen** | 1360 Einstellungen, alle mit Hilfe |
+| **Tests** | 7097 Tests, genau, vom Test-Runner gezählt (`python -m unittest discover -s monitor/tests`) |
+| **Einstellungen** | 1366 Einstellungen, alle mit Hilfe |
 | **Sprachen** | 8 (Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und Portugiesisch) |
 | **Im CI getestet auf** | ubuntu, windows, Python 3.11, 3.13 |
 

@@ -97,3 +97,11 @@ Das Modell wird nur gefragt, wenn Sie bei einer Gruppe *Die KI fragen* drücken,
 Er liest und schlägt nur vor: nichts wird verworfen, geschlossen oder geändert. Alles Gesendete durchläuft denselben Filter und dieselben Begrenzer wie jede Frage. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
 
 Außerdem: Mit `ai.auto.changes` (ein) erhält die Analyse eines roten Laufs die Commit-Titel und Dateinamen seit dem letzten grünen Lauf. Über MCP verbraucht `ai_explain` einen Aufruf und braucht `mcp_server.py --allow-ai`.
+
+## Das Panel der KI
+
+Standardmäßig aus (`ai.panel.enabled`). Der Reiter **KI** (Adresse `#ai`) bewahrt dann auf, was die KI des Monitors sagt: Analysen neuer roter Läufe, Rat zu Wächterbefunden, Zusammenfassungen des Tages und Antworten auf Nachrichten, das Neueste zuerst, ohne Geheimnisse, in einer Datei des Datenordners, begrenzt durch `ai.panel.history` (100) und `ai.panel.keep_days` (7). Er zeigt den heutigen Verbrauch gegen jedes Limit. Das Eingabefeld nutzt den freien Chat (`ai.chat.enabled`): die Antwort kann einen Vorschlag hinterlassen, über den wie immer eine Person im Reiter Alarme entscheidet. Das Panel ruft von sich aus kein Modell auf. API: `GET /api/aipanel`, `POST /api/aipanel/clear`.
+
+`ai.panel.wall` (aus) zeigt es auf dem Wandbildschirm `/screen/ai`, und `ai.panel.wall_write` (aus) ergänzt dort ein Eingabefeld (`POST /api/screens/ai`). **Eingeschaltet kann jeder vor diesem Bildschirm schreiben und KI-Aufrufe verbrauchen.** Es hat ein eigenes Limit, `ai.panel.wall_daily_limit` (10 Aufrufe pro Tag), innerhalb von `ai.daily_limit` und dem Kostenlimit. Was an der Wand getippt wird, gilt als Daten einer unbekannten Person: das Modell liest nur ein anonymisiertes Bild (ein verborgenes Repository ist private-N, mit Zahlen und ohne Text), es kann nur lesen, ein daraus entstehender Vorschlag braucht immer die Freigabe einer Person am Computer, und von der Wand wird nichts freigegeben.
+
+Repository-Namen an der Wand folgen `screens.show_repo_names`. Ein Text der KI ist freier Text und wird deshalb nicht umgeschrieben: was von einem verborgenen Repository gespeist wurde (oder vom ganzen Konto, solange eines verborgen ist) oder eines nennt, wird dort nicht gezeigt. Der Bildschirm gehört nicht zur wechselnden Wand.

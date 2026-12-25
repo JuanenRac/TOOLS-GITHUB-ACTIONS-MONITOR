@@ -63,6 +63,12 @@ Un test de navigateur ouvre la page dans chacune de ces tailles, parcourt tous l
 2. Ouvrez `http://cet-ordinateur:8765/screen/1` dans une fenêtre du premier écran et `/screen/2` sur le second ; F11 pour le plein écran. Depuis un autre ordinateur, utilisez le mode réseau avec son jeton d'accès.
 3. Pour un écran mural que personne ne touche, donnez-lui plusieurs onglets et mettez `ui.rotate_seconds` à 20-30.
 
+## Le panneau de l'IA
+
+`ai.panel.wall` (désactivé) l'affiche sur l'écran mural `/screen/ai`, et `ai.panel.wall_write` (désactivé) y ajoute une zone pour envoyer un message (`POST /api/screens/ai`). **Activé, toute personne devant cet écran peut écrire et consommer des appels à l'IA.** Il a son propre plafond, `ai.panel.wall_daily_limit` (10 appels par jour), dans les limites de `ai.daily_limit` et du coût. Ce qui est tapé au mur est traité comme les données d'une personne inconnue : le modèle ne lit qu'une image anonymisée (un dépôt masqué est private-N, avec des chiffres et sans texte), il ne peut que lire, une proposition qui en sort exige toujours l'approbation d'une personne à l'ordinateur, et rien n'est approuvé depuis un mur.
+
+Les noms de dépôts au mur suivent `screens.show_repo_names`. Un texte de l'IA est libre et n'est donc pas réécrit : ce qui a été nourri par un dépôt masqué (ou par tout le compte tant qu'il y en a un), ou qui en nomme un, n'y est pas affiché. L'écran ne fait pas partie du mur tournant.
+
 ## Écrans muraux : vue d'ensemble, parc, en ce moment et sentinelles
 
 Quatre pages pour un moniteur ou un téléviseur que personne ne touche. Elles n'ont ni menu latéral ni navigation, montrent tout en une seule vue avec de grands caractères, animent ce qui est vivant et font clignoter doucement les échecs. Elles ne font que lire : aucun bouton ne modifie quoi que ce soit, et elles n'appellent jamais GitHub (elles montrent ce que le moniteur détient déjà).
@@ -89,6 +95,7 @@ Une adresse par moniteur. Un paramètre peut rendre une fenêtre plus calme ou p
 | `?jump=off` | Seulement avec `screens.mode` = rotate : la fenêtre tourne mais ne saute jamais vers un nouveau rouge. |
 | `?blink=off` | Les échecs gardent un halo fixe au lieu de clignoter. Il ne peut pas activer ce que `screens.blink` laisse désactivé. |
 | `?repo=WORD,WORD` | Seulement les dépôts dont le nom contient l'un des mots (lettres, chiffres et `. _ - /`, jusqu'à huit mots). `/screen/overview` et `/screen/now` ne gardent que les dépôts dont l'écran montre le nom (un nom masqué ne correspond jamais), les chiffres suivent les lignes gardées, et la note et la carte des groupes, qui concernent toute la flotte, ne sont pas affichées ; `/screen/sentinels` n'est pas filtré. |
+| IA | `/screen/ai` | Ce que dit l'IA et sa dépense (`ai.panel.wall`) ; hors du mur tournant. |
 | `?sound=on` | Un bip court pour un nouvel échec, seulement si `screens.sound` l'autorise. Désactivé par défaut. |
 | `?safe=4` | Garde le contenu à ce pourcentage (0 à 10) de chaque bord de la fenêtre, pour un téléviseur qui coupe la bordure (overscan). Remplace `screens.safe_margin_percent` pour cette fenêtre. |
 
@@ -204,6 +211,7 @@ Chaque onglet de la page a une décision, écrite dans le code (`TAB_DECISIONS` 
 |---|---|---|---|
 | `now` | Maintenant | `/screen/now` | - |
 | `al` | Alertes | `/screen/overview` | - |
+| `aip` | IA | `/screen/ai` | - |
 | `charts` | Graphiques | `/screen/overview` | - |
 | `sent` | Résumé | `/screen/sentinels` | - |
 | `sci` | Sentinelle CI | `/screen/sentinels` | - |

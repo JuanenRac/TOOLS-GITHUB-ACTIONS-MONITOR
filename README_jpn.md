@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7077_passing-brightgreen.svg" alt="7077 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7097_passing-brightgreen.svg" alt="7097 tests (exact)">
 </p>
 
 > 所有するすべてのリポジトリのワークフローを監視し、赤いもの・止まっているもの・対応待ちのものを、ローカルの1ページで教えます。
@@ -99,6 +99,7 @@ GPL-3.0-or-later - see LICENSE
 
 - **アシスタント、要約、チャット**(オフ):ローカルのモデルまたは事業者の API。キーは環境変数に置きます。
 - **新しい失敗の分析**と**アドバイザー**（各オフ）: モデルが新しい本当の失敗ごとに原因、場所、対処を示し、独自の上限の範囲でセンチネルの検出結果について助言します。何も却下や変更はしません（[ガイド](monitor/docs/AI_jpn.md)）。
+- **AI のパネル**（オフ）: AI の発言（失敗した実行、助言、まとめ、返答）と上限に対する使用量を示すタブ。壁画面にも表示でき、そこからの書き込みは別のスイッチです（[ガイド](monitor/docs/AI_jpn.md)）。
 - **提案**:AI が提案し、人が決めます。AI が自分でコマンドを実行することはありません([ガイド](monitor/docs/ASSISTANT_jpn.md))。
 - **外部の AI ツール向け**:自分で起動する MCP サーバー(既定は読み取り専用。MCP で操作を計画する機能はオフで、有効でも人がモニター上で確認)、フィード、ライブストリーム、2 つのスキル([SKILLS](monitor/docs/SKILLS_jpn.md))。
 
@@ -149,8 +150,8 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | **成熟度** | functional |
-| **テスト** | テスト 7077 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
-| **設定** | 設定 1360 件、すべてヘルプ付き |
+| **テスト** | テスト 7097 件、正確(テストランナーが集計)(`python -m unittest discover -s monitor/tests`) |
+| **設定** | 設定 1366 件、すべてヘルプ付き |
 | **言語** | 8(英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ポルトガル語) |
 | **CI で検証したシステム** | ubuntu, windows、Python 3.11, 3.13 |
 

@@ -97,3 +97,11 @@ Il modello è interrogato solo quando premi *Chiedi all'IA* su un gruppo, o da s
 Legge e propone soltanto: nulla viene scartato, chiuso o modificato. Ciò che viene inviato passa per lo stesso filtro e gli stessi delimitatori di ogni domanda. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
 
 Inoltre: con `ai.auto.changes` (attivo) l'analisi di un'esecuzione rossa riceve i titoli dei commit e i nomi dei file dall'ultima esecuzione verde. Via MCP, `ai_explain` consuma una chiamata e richiede `mcp_server.py --allow-ai`.
+
+## Il pannello dell'IA
+
+Disattivato per impostazione predefinita (`ai.panel.enabled`). La scheda **IA** (indirizzo `#ai`) conserva allora ciò che dice l'IA del monitor: le analisi delle nuove esecuzioni fallite, i consigli sugli avvisi delle sentinelle, i riepiloghi del giorno e le risposte ai messaggi, dal più recente, senza segreti, in un file della cartella dati limitato da `ai.panel.history` (100) e `ai.panel.keep_days` (7). Mostra la spesa di oggi rispetto a ogni tetto. La casella per scrivere usa la chat libera (`ai.chat.enabled`): la risposta può lasciare una proposta, che come sempre decide una persona nella scheda Avvisi. Il pannello non chiama alcun modello da solo. API: `GET /api/aipanel`, `POST /api/aipanel/clear`.
+
+`ai.panel.wall` (disattivato) lo mostra sullo schermo a parete `/screen/ai`, e `ai.panel.wall_write` (disattivato) vi aggiunge una casella per inviare messaggi (`POST /api/screens/ai`). **Se attivo, chiunque sia davanti a quello schermo può scrivere e consumare chiamate all'IA.** Ha un tetto proprio, `ai.panel.wall_daily_limit` (10 chiamate al giorno), entro `ai.daily_limit` e il limite di costo. Ciò che si scrive dalla parete è trattato come dati di una persona sconosciuta: il modello legge solo un'immagine anonimizzata (un repository nascosto è private-N, con numeri e senza testo), può solo leggere, una proposta nata lì richiede sempre l'approvazione di una persona al computer e dalla parete non si approva nulla.
+
+I nomi dei repository sulla parete seguono `screens.show_repo_names`. Un testo dell'IA è testo libero, quindi non viene riscritto: ciò che è stato alimentato da un repository nascosto (o dall'intero account finché ce n'è uno), o che ne nomina uno, lì non viene mostrato. Lo schermo non fa parte della parete a rotazione.

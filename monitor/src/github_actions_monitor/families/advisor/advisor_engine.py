@@ -239,7 +239,15 @@ def ask_item(config, item, state=None):
         return False, answer["error"]
     record = {"mark": fingerprint, "at": int(time.time()), "text": answer["text"], "model": answer["model"], **parse(answer["text"])}
     change(lambda s: s["answers"].__setitem__(item["id"], record))
+    if not answer["cached"]:
+        _remember(config, "advice", record, item["repos"] or ["*"], f"{item['panel']} / {item['kind']}")
     return True, record
+
+
+def _remember(config, kind, record, repos, question):
+    """What the advisor says goes to the panel of the AI (families/aipanel)."""
+    from github_actions_monitor.families.aipanel import panel_engine
+    panel_engine.note(config, kind, record["text"], repo=repos[0] if len(repos) == 1 and repos[0] != "*" else "", scope=repos, question=question, model=record.get("model", ""))
 
 
 def ask_group(config, ident):
@@ -314,6 +322,8 @@ def make_digest(config, groups=None, now=None):
         return False, answer["error"]
     record = {"at": int(time.time()), "day": _today(time.time()), "text": answer["text"], "model": answer["model"]}
     change(lambda s: s.__setitem__("digest", record))
+    if not answer["cached"]:
+        _remember(config, "digest", record, ["*"], "")
     return True, record
 
 

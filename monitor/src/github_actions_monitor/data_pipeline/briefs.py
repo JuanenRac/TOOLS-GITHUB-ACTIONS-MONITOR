@@ -24,6 +24,7 @@ ACCESS_MAX_BYTES = 256 * 1024
 CATALOG = {
     "now": {"prefixes": ["now", "quota", "connection", "health.refresh"], "sources": ["/api/data", "/api/quota"], "kind": "live"},
     "al": {"prefixes": ["alerts"], "sources": ["/api/ai/alerts"], "kind": "live"},
+    "aip": {"prefixes": [], "sources": ["/api/ai/budget"], "kind": "report"},
     "charts": {"prefixes": ["now", "sentinel.a3"], "sources": ["/api/data"], "kind": "trend"},
     "sent": {"prefixes": ["sentinel"], "sources": ["/api/sentinel"], "kind": "panel"},
     "sci": {"prefixes": ["sentinel", "now"], "sources": ["/api/sentinel"], "kind": "panel"},

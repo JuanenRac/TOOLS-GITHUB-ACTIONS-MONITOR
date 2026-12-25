@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7077_passing-brightgreen.svg" alt="7077 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7097_passing-brightgreen.svg" alt="7097 tests (exact)">
 </p>
 
 > Watches the workflows of every repository you own and tells you, on one local page, what is red, what is stuck and what is waiting for you.
@@ -99,6 +99,7 @@ The new actions of the collaboration views have been tested against made-up answ
 
 - **Assistant, summaries and chat** (off): a local model or a provider's API. The key stays in an environment variable.
 - **Analysis of new red runs** and **advisor** (each off): the model tells cause, place and what to do for each new real failure, and advises on what the sentinels find, inside its own caps; it never dismisses or changes anything ([guide](monitor/docs/AI.md)).
+- **Panel of the AI** (off): a tab with what the AI says (red runs, advice, summaries, answers) and what it spent against its caps, optionally on a wall screen, where writing to it is a separate switch ([guide](monitor/docs/AI.md)).
 - **Proposals**: the AI suggests, people decide; it never runs a command by itself ([guide](monitor/docs/ASSISTANT.md)).
 - **For outside AI tools**: an MCP server you start (read only by default; planning an action over MCP is off and a person still confirms it in the monitor), a feed, a stream, and two skills ([SKILLS](monitor/docs/SKILLS.md)).
 
@@ -149,8 +150,8 @@ Method, assumptions and how to measure it in your own use: [`monitor/docs/PRODUC
 | | |
 |---|---|
 | **Maturity** | functional |
-| **Tests** | 7077 tests, exact, counted by the test runner (`python -m unittest discover -s monitor/tests`) |
-| **Settings** | 1360 settings, all with help |
+| **Tests** | 7097 tests, exact, counted by the test runner (`python -m unittest discover -s monitor/tests`) |
+| **Settings** | 1366 settings, all with help |
 | **Languages** | 8 (English, Spanish, German, French, Italian, Japanese, Chinese, Portuguese) |
 | **Tested in the CI on** | ubuntu, windows, Python 3.11, 3.13 |
 

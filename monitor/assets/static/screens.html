@@ -345,7 +345,7 @@ function logoPaint(kind){
   img.style.setProperty("--lw",LG.max_width);img.style.setProperty("--lh",LG.max_height);img.hidden=false;
 }
 if(!P.blink)body.classList.add("noblink");
-const RENDER={};
+const RENDER=Object.assign({},window.SCREEN_PARTS);      /* a screen added by the server (the panel of the AI) brings its own */
 const STATE={kind:D.screen,data:null,fails:0,timer:0,tickAt:0,got:0,prevRed:new Set(),first:true,redSince:new Map(),lastSound:{},sq:[],sqAt:0,al:null,offSound:false};
 /* ---------- formatting ---------- */
 function dur(sec){
@@ -441,7 +441,7 @@ function fitFigures(){
 const lampHtml=l=>'<span class="ico lamp l-'+esc(l)+' '+esc(l)+'" aria-hidden="true"></span>';
 const levelWord=l=>T("ui.lv_"+l);
 /* ---------- the common frame ---------- */
-const titles={overview:"ui.scr_title_overview",fleet:"ui.scr_title_fleet",now:"ui.scr_title_now",sentinels:"ui.scr_title_sentinels"};
+const titles={overview:"ui.scr_title_overview",fleet:"ui.scr_title_fleet",now:"ui.scr_title_now",sentinels:"ui.scr_title_sentinels",ai:"ui.scr_ai_title"};
 function frame(){
   const k=STATE.kind;
   $("h-title").textContent=T(titles[k]);
@@ -913,7 +913,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D.viewer_
 $("fs").addEventListener("click",()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}});
 show(STATE.kind);clock();setInterval(clock,1000);setInterval(slideTimeline,1000);burnIn();schedule();load();
 (function(){/* the monitor was updated or restarted under this page: reload (screens.version_check_seconds, 0 = never; at least 30). Only a valid answer that differs from the first one reloads, so a server that does not answer never makes a loop */const every=Number(S.version_check_seconds)||0;if(every>=30){let base=null;const look=async()=>{try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||typeof j.version!=="string"||typeof j.started!=="number")return;if(base===null){base=j;return}if(j.version!==base.version||j.started!==base.started)location.reload()}catch(e){}};look();setInterval(look,every*1000)}})();
-window.__screens={state:STATE,show:show,paint:paint,observe:observe,turn:R,params:P,theme:applyTheme,schedule:schedule,life:LIFE,goTo:goTo,settings:S};
+window.__screens={goReload:load,state:STATE,show:show,paint:paint,observe:observe,turn:R,params:P,theme:applyTheme,schedule:schedule,life:LIFE,goTo:goTo,settings:S};
 })();
 </script>
 </body>

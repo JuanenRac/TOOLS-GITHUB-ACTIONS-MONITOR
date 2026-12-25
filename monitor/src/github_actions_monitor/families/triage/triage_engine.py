@@ -321,7 +321,18 @@ def analyse_alert(config, cfg, alert, owner, runner, now):
         change(count, now)
     analysis["fingerprint"] = mark
     change(lambda s: s["items"].__setitem__(ident, {**analysis, "repo": repo, "workflow": alert["workflow"], "url": alert["url"]}), now)
+    if not analysis.get("cached"):
+        remember(config, repo, alert["workflow"], analysis)
     return analysis
+
+
+def remember(config, repo, workflow, analysis):
+    """What the analysis says goes to the panel of the AI (families/aipanel)."""
+    from github_actions_monitor.families.aipanel import panel_engine
+    said = " ".join(str(analysis.get("cause") or "").split())
+    if analysis.get("do"):
+        said += " -> " + " ".join(str(analysis["do"]).split())
+    panel_engine.note(config, "red", said, repo=repo, scope=(repo,), question=f"{repo} / {workflow}", model=analysis.get("model", ""))
 
 
 def public(analysis):
@@ -496,6 +507,8 @@ def explain_now(config, repo, run, runner=None, now=None):
         analysis = {**shaped(answer, found, rules, run, now), "cached": answer["cached"]}
         if mark:
             change(lambda s: s["cache"].__setitem__(mark, dict(analysis)), now)
+        if not answer["cached"]:
+            remember(config, repo, f"run {run}", analysis)
     return {"ok": True, "repo": repo, **ai_alerts.redact_data(public(analysis)), "cached": bool(analysis.get("cached")), "step": found["step"], "rules": rules, "label": i18n.t(sentinel_ai.LABEL)}
 
 

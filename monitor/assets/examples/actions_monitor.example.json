@@ -461,6 +461,14 @@
       "notify": true,
       "changes": true
     },
+    "panel": {
+      "enabled": false,
+      "history": 100,
+      "keep_days": 7,
+      "wall": false,
+      "wall_write": false,
+      "wall_daily_limit": 10
+    },
     "advisor": {
       "enabled": false,
       "panels_off": [],

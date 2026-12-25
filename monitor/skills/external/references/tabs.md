@@ -7,6 +7,7 @@
 
 Generated from the page. The same data is in the endpoints; an AI does not need the page.
 
+- `aip`: aip
 - `al`: Alerts (every sentinel in one list, silences)
 - `cfg`: Settings (tabs Basic, General ... AI, Quota ...)
 - `charts`: Charts and history

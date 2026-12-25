@@ -72,6 +72,12 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.model_cost_limit_daily` | `-` | ai | Estimated cost per model per day |
 | `ai.model_daily_limit` | `-` | ai | Calls per model per day |
 | `ai.ollama_url` | `-` | ai | Ollama address |
+| `ai.panel.enabled` (secure) | `false` | ai | Keep what the AI says in a panel of its own |
+| `ai.panel.history` | `100` | ai | Entries kept, at most |
+| `ai.panel.keep_days` | `7` | ai | Days an entry is kept |
+| `ai.panel.wall` (secure) | `false` | ai | Show the panel of the AI on wall screens |
+| `ai.panel.wall_daily_limit` | `10` | ai | Calls a day from wall screens, at most |
+| `ai.panel.wall_write` (secure) | `false` | ai | Let a wall screen send messages to the AI |
 | `ai.prompt_log.enabled` (secure) | `-` | ai | Local record of prompts |
 | `ai.prompt_log.keep` | `-` | ai | Prompts kept |
 | `ai.provider` (secure) | `"none"` | ai | AI service |

@@ -63,6 +63,12 @@ Una prueba de navegador abre la página en cada uno de estos tamaños, recorre t
 2. Abre `http://este-equipo:8765/screen/1` en una ventana del primer monitor y `/screen/2` en el segundo; pulsa F11 para pantalla completa. Desde otro equipo, usa el modo red con su token de acceso.
 3. Para una pantalla de pared que nadie toca, dale varias pestañas y pon `ui.rotate_seconds` en 20-30.
 
+## El panel de la IA
+
+`ai.panel.wall` (apagado) lo muestra en la pantalla de pared `/screen/ai`, y `ai.panel.wall_write` (apagado) añade allí una caja para enviar mensajes (`POST /api/screens/ai`). **Encendido, cualquiera que esté delante de esa pantalla puede escribir y gastar llamadas a la IA.** Tiene su propio tope, `ai.panel.wall_daily_limit` (10 llamadas al día), dentro de `ai.daily_limit` y del tope de coste. Lo escrito en la pared se trata como datos de una persona desconocida: el modelo solo lee una imagen anonimizada (un repositorio oculto es private-N, con números y sin texto), solo puede leer, una propuesta nacida ahí necesita siempre la aprobación de una persona en el ordenador y desde la pared no se aprueba nada.
+
+Los nombres de repositorios en la pared siguen `screens.show_repo_names`. Un texto de la IA es texto libre, así que no se reescribe: lo alimentado por un repositorio oculto (o por la cuenta entera mientras haya alguno), o que nombre uno, no se muestra allí. La pantalla no forma parte de la pared giratoria.
+
 ## Pantallas de pared: general, flota, ahora y centinelas
 
 Cuatro páginas para un monitor o una tele que nadie toca. No tienen menú lateral ni navegación, lo muestran todo en una sola vista con letra grande, animan lo que está vivo y hacen parpadear los fallos con suavidad. Solo leen: ningún botón cambia nada y nunca llaman a GitHub (muestran lo que el monitor ya tiene).
@@ -89,6 +95,7 @@ Una dirección para cada monitor. Un parámetro puede hacer una ventana más tra
 | `?jump=off` | Solo con `screens.mode` = rotate: la ventana rota pero nunca salta a un rojo nuevo. |
 | `?blink=off` | Los fallos conservan un halo fijo en lugar de parpadear. No puede activar lo que `screens.blink` mantiene apagado. |
 | `?repo=WORD,WORD` | Solo los repositorios cuyo nombre contiene una de las palabras (letras, cifras y `. _ - /`, hasta ocho palabras). `/screen/overview` y `/screen/now` conservan solo los repositorios cuyo nombre muestra la pantalla (un nombre oculto nunca coincide), las cifras siguen las filas conservadas y la puntuación y el mapa de grupos, que son de toda la flota, no se muestran; `/screen/sentinels` no se filtra. |
+| IA | `/screen/ai` | Lo que dice la IA y lo que ha gastado (`ai.panel.wall`); no forma parte de la pared giratoria. |
 | `?sound=on` | Un pitido corto con cada fallo nuevo, solo si `screens.sound` lo permite. Desactivado por defecto. |
 | `?safe=4` | Mantiene el contenido a este porcentaje (0 a 10) de distancia de cada borde de la ventana, para un televisor que recorta el borde (overscan). Sustituye a `screens.safe_margin_percent` en esta ventana. |
 
@@ -204,6 +211,7 @@ Cada pestaña de la página tiene una decisión, escrita en el código (`TAB_DEC
 |---|---|---|---|
 | `now` | Ahora | `/screen/now` | - |
 | `al` | Alertas | `/screen/overview` | - |
+| `aip` | IA | `/screen/ai` | - |
 | `charts` | Gráficas | `/screen/overview` | - |
 | `sent` | Resumen | `/screen/sentinels` | - |
 | `sci` | Centinela de CI | `/screen/sentinels` | - |

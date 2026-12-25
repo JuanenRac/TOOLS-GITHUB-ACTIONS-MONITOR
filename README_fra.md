@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7077_passing-brightgreen.svg" alt="7077 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7097_passing-brightgreen.svg" alt="7097 tests (exact)">
 </p>
 
 > Surveille les workflows de tous vos dépôts et vous dit, sur une page locale, ce qui est rouge, ce qui est bloqué et ce qui vous attend.
@@ -99,6 +99,7 @@ Les nouvelles actions des vues de collaboration n'ont été testées qu'avec des
 
 - **Assistant, résumés et discussion** (désactivés) : un modèle local ou l'API d'un fournisseur. La clé reste dans une variable d'environnement.
 - **Analyse des nouveaux échecs** et **conseiller** (chacun désactivé) : le modèle donne la cause, l'endroit et quoi faire pour chaque nouvel échec réel et conseille sur ce que trouvent les sentinelles, dans ses propres plafonds ; il n'écarte ni ne modifie jamais rien ([guide](monitor/docs/AI_fra.md)).
+- **Panneau de l'IA** (désactivé) : un onglet avec ce que dit l'IA (échecs, conseils, résumés, réponses) et sa dépense face aux plafonds, au besoin sur un écran mural, où l'écriture a son propre interrupteur ([guide](monitor/docs/AI_fra.md)).
 - **Propositions** : l'IA suggère, les personnes décident ; elle n'exécute jamais une commande seule ([guide](monitor/docs/ASSISTANT_fra.md)).
 - **Pour les outils d'IA externes** : un serveur MCP que vous lancez (lecture seule par défaut ; préparer une action par MCP est désactivé et une personne la confirme quand même dans le moniteur), un flux d'alertes, un flux en direct et deux skills ([SKILLS](monitor/docs/SKILLS_fra.md)).
 
@@ -149,8 +150,8 @@ Méthode, hypothèses et comment le mesurer dans votre propre usage: [`monitor/d
 | | |
 |---|---|
 | **Maturité** | functional |
-| **Tests** | 7077 tests, exact, compté par l'exécuteur de tests (`python -m unittest discover -s monitor/tests`) |
-| **Réglages** | 1360 réglages, tous avec aide |
+| **Tests** | 7097 tests, exact, compté par l'exécuteur de tests (`python -m unittest discover -s monitor/tests`) |
+| **Réglages** | 1366 réglages, tous avec aide |
 | **Langues** | 8 (anglais, espagnol, allemand, français, italien, japonais, chinois et portugais) |
 | **Testé dans le CI sur** | ubuntu, windows, Python 3.11, 3.13 |
 
