@@ -34,7 +34,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 ### Corrigido
 
 - **Uma alteração do idioma das respostas da IA é respeitada:** uma resposta guardada anteriormente voltava a ser apresentada no idioma antigo; o idioma passa a fazer parte do que identifica uma resposta guardada.
-- **Os limites diários de custo funcionam com todos os modelos Claude atuais:** a maioria dos modelos não tinha preço conhecido, pelo que as suas chamadas contavam como nada e um limite em dinheiro nunca as parava. Os preços publicados passam a estar incluídos, também para um nome de modelo com data e para o endereço da Anthropic ao estilo OpenAI. O diagnóstico já não diz que um modelo como `claude-haiku-4-5` pode ter sido retirado quando o fornecedor o apresenta com a data da sua versão.
+- **Os limites diários de custo funcionam com todos os modelos atuais da Anthropic:** a maioria dos modelos não tinha preço conhecido, pelo que as suas chamadas contavam como nada e um limite em dinheiro nunca as parava. Os preços publicados passam a estar incluídos, também para um nome de modelo com data e para o endereço da Anthropic ao estilo OpenAI. O diagnóstico já não diz que um modelo pode ter sido retirado quando o fornecedor o apresenta com a data da sua versão.
 - Um trabalho que nenhum runner chegou a aceitar é dado como passageiro (plataforma), não como falha real.
 - A análise automática vê a execução seguinte de um alerta já aberto na ativação; um fornecedor que falha conta para os limites; um teste que cita uma mensagem de rede é analisado na mesma; não se propõe lição por repetir o mesmo commit, e não se perde se o verde aparecer tarde.
 - O monitor de cada conta termina quando o seu supervisor é morto.
