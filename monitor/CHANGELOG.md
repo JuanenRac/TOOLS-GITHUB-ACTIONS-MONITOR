@@ -11,13 +11,6 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
-### Fixed
-
-- **File and test names reach the AI:** a path or a test name of 40 characters or more was cut to `[blob]` before the model saw it, and a version of four parts such as `0.3.7.0` to `[ip]`; strings made of words stay, opaque ones are still hidden.
-- **The advice on sentinel findings is more useful and no longer raises an alarm for one busy day:** the model gets the advice the page already shows, a rule for what is urgent, and no longer the guide written for red runs; a day of high usage is *soon*, and *now* only when the repository also ran very many times.
-- **The explanation of a red run looks for the root cause:** it is asked to look past the first error (a dependency resolved to another version, a value that does not match) and to mark an inferred reason as probable.
-- **A wall screen shows the answers to the messages typed on it:** with any repository name hidden, every one of those answers was withheld, although the model only had the anonymous picture; an answer that names a hidden repository is still withheld.
-
 ## [2.2.6]
 
 ### Added
@@ -58,6 +51,10 @@ when this file and `tool_version.py` disagree.
 - An answer that stops at the length limit of the provider ends in `...`, a failed connection test with no text says so, and the `openai-compatible` provider pointed at the address of Anthropic sends no `temperature`.
 - **The `anthropic` provider of the assistant works with the current Claude models again:** every request carried `temperature`, which those models refuse (`the provider answered 400`), so no explanation and no connection test succeeded. It is no longer sent, an answer has room for the reasoning of the model as well as the text, and a refusal of the model is reported as no answer.
 - The browser tests of the wall screens use a data folder of their own, so a logo uploaded by one no longer makes another fail in the same run.
+- **File and test names reach the AI:** a path or a test name of 40 characters or more was cut to `[blob]` before the model saw it, and a version of four parts such as `0.3.7.0` to `[ip]`; strings made of words stay, opaque ones are still hidden.
+- **The advice on sentinel findings is more useful and no longer raises an alarm for one busy day:** the model gets the advice the page already shows, a rule for what is urgent, and no longer the guide written for red runs; a day of high usage is *soon*, and *now* only when the repository also ran very many times.
+- **The explanation of a red run looks for the root cause:** it is asked to look past the first error (a dependency resolved to another version, a value that does not match) and to mark an inferred reason as probable.
+- **A wall screen shows the answers to the messages typed on it:** with any repository name hidden, every one of those answers was withheld, although the model only had the anonymous picture; an answer that names a hidden repository is still withheld.
 
 ## [2.2.5]
 
