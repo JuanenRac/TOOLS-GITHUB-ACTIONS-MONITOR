@@ -9,6 +9,10 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Corregido
+
+- **El monitor ya no mantiene ocupado un procesador mientras la página está abierta**: cada respuesta a la página volvía a limpiar las mismas lecciones, alertas abiertas y líneas del libro de fallos, y construía tres veces la imagen del centinela de CI para una sola actualización del feed. El limpiador ahora guarda su respuesta para un texto corto (bajo un resumen criptográfico, nunca el texto tal como era), el libro solo limpia las líneas nuevas y una actualización construye una sola imagen. Lo que se oculta es lo mismo, y una lección editada u otro idioma se ve al momento.
+
 ## [2.2.6]
 
 ### Añadido

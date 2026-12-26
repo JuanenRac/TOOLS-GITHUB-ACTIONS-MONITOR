@@ -3,6 +3,7 @@
 """The ONE cleaner of text that leaves the monitor towards an AI, a feed, an endpoint, a hook or a provider: tokens, keys, credentials in addresses, e-mail addresses, IP addresses,
 the home folder of a person and long opaque strings. By pattern: it lowers the risk, it is not a guarantee. Every output that an AI can read goes through `redact()`, `redact_data()` or
 `redact_json()`; nothing else in the product defines its own list of secret patterns."""
+import hashlib
 import json
 import re
 import unicodedata
@@ -212,14 +213,36 @@ _MARK = re.compile(r"\[(?:secret|token|key|jwt|email|ip|credentials|pem|hex|blob
 _INVISIBLE = re.compile("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200d\u2060-\u2064\u3164\ufeff]")
 
 
+#: {(digest of a text, home folder): the cleaned text} - the page asks several times a second for the same lessons and alerts, and they do not change between two answers
+_DONE = {}
+_DONE_ENTRIES, _DONE_LENGTH = 20000, 2000
+
+
 def redact(text, limit=None):
-    """`_clean` of the text as it is and, when the text hides itself behind an encoding (full-width letters, zero-width characters, %XX), of its plain form too: the one that finds more wins."""
-    out = _clean(str(text or ""))
+    """`_clean` of the text as it is and, when the text hides itself behind an encoding (full-width letters, zero-width characters, %XX), of its plain form too: the one that finds more wins.
+    The answer for a short text is kept: it only depends on the text and on the home folder that is hidden, so a text that changes by one character is cleaned again. The key is a digest: the text as
+    it was, with whatever it hid, is not kept."""
+    text = str(text or "")
+    if len(text) > _DONE_LENGTH:
+        out = _redact(text)
+    else:
+        key = (hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest(), str(Path.home()))
+        out = _DONE.get(key)
+        if out is None:
+            out = _redact(text)
+            if len(_DONE) >= _DONE_ENTRIES:
+                _DONE.clear()
+            _DONE[key] = out
+    return out[:limit] if limit else out
+
+
+def _redact(text):
+    out = _clean(text)
     plain = _INVISIBLE.sub("", unicodedata.normalize("NFKC", out))
     plain = unquote(plain) if "%" in plain else plain
     if plain != out:      # a secret that is only seen once the text is plain: the plain form is cleaned too and is the one that is kept (the zero-width characters and the %XX are not information)
         out = _clean(plain)
-    return out[:limit] if limit else out
+    return out
 
 
 _SECRET_KEY = re.compile(r"(?i)(?:^|[_.\s-])(?:password|passwd|pwd|passphrase|secret|token|cookie|credential|credentials|authorization)$|api[_-]?key$|apikey$")

@@ -10,6 +10,10 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+### Fixed
+
+- **The monitor no longer keeps a processor busy while the page is open**: every answer of the page cleaned the same lessons, open alerts and lines of the book of failures again, and built the picture of the CI sentinel three times for one refresh of the feed. The cleaner now keeps its answer for a short text (under a digest of it, never the text as it was), the book only cleans the lines that are new, and one refresh builds one picture. What is hidden is the same, and an edited lesson or another language shows at once.
+
 ## [2.2.6]
 
 ### Added

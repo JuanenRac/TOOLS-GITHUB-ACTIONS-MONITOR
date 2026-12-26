@@ -9,6 +9,10 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+### Corrigido
+
+- **O monitor já não mantém um processador ocupado enquanto a página está aberta**: cada resposta à página voltava a limpar as mesmas lições, os alertas abertos e as linhas do livro de falhas, e construía três vezes o quadro da sentinela de CI para uma única atualização do feed. O limpador passa a guardar a sua resposta para um texto curto (sob um resumo criptográfico, nunca o texto original), o livro só limpa as linhas novas e uma atualização constrói um único quadro. O que se esconde é o mesmo, e uma lição editada ou outro idioma aparece de imediato.
+
 ## [2.2.6]
 
 ### Adicionado
