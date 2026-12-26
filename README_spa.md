@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Dependencies-none-2EE6A6.svg" alt="No dependencies">
   <img src="https://img.shields.io/badge/Languages-8-FFB300.svg" alt="8 languages">
-  <img src="https://img.shields.io/badge/Tests-7080_passing-brightgreen.svg" alt="7080 tests (exact)">
+  <img src="https://img.shields.io/badge/Tests-7100_passing-brightgreen.svg" alt="7100 tests (exact)">
 </p>
 
 > Vigila los workflows de todos tus repositorios y te dice, en una página local, qué está en rojo, qué está atascado y qué te espera.
@@ -99,6 +99,7 @@ Las acciones nuevas de las vistas de colaboración solo se han probado con respu
 
 - **Asistente, resúmenes y chat** (apagados): un modelo local o la API de un proveedor. La clave se queda en una variable de entorno.
 - **Análisis de las rojas nuevas** y **asesor** (cada uno desactivado): el modelo dice causa, sitio y qué hacer en cada fallo real nuevo, y aconseja sobre lo que encuentran los centinelas, dentro de sus propios topes; nunca descarta ni cambia nada ([guía](monitor/docs/AI_spa.md)).
+- **Panel de la IA** (desactivado): una pestaña con lo que dice la IA (rojos, consejos, resúmenes, respuestas) y lo gastado frente a sus topes, si se quiere en una pantalla de pared, donde escribir tiene su propio interruptor ([guía](monitor/docs/AI_spa.md)).
 - **Propuestas**: la IA sugiere y las personas deciden; nunca ejecuta una orden sola ([guía](monitor/docs/ASSISTANT_spa.md)).
 - **Para IAs externas**: un servidor MCP que arrancas tú (solo lectura por defecto; planificar una acción por MCP está apagado y aun así una persona la confirma en el monitor), un flujo de avisos, un flujo en directo y dos skills ([SKILLS](monitor/docs/SKILLS_spa.md)).
 
@@ -149,8 +150,8 @@ Método, supuestos y cómo medirlo en tu propio uso: [`monitor/docs/PRODUCTIVITY
 | | |
 |---|---|
 | **Madurez** | functional |
-| **Tests** | 7080 tests, exacto, contado por el ejecutor de tests (`python -m unittest discover -s monitor/tests`) |
-| **Ajustes** | 1360 ajustes, todos con ayuda |
+| **Tests** | 7100 tests, exacto, contado por el ejecutor de tests (`python -m unittest discover -s monitor/tests`) |
+| **Ajustes** | 1366 ajustes, todos con ayuda |
 | **Idiomas** | 8 (inglés, español, alemán, francés, italiano, japonés, chino y portugués) |
 | **Probado en el CI en** | ubuntu, windows, Python 3.11, 3.13 |
 

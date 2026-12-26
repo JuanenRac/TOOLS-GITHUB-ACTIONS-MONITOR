@@ -97,3 +97,11 @@ The model is asked only when you press *Ask the AI* on a group, or by itself wit
 It only reads and proposes: nothing is dismissed, closed or changed. What is sent goes through the same cleaner and delimiters as every question. API: `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
 
 Also: with `ai.auto.changes` (on) the analysis of a red run is told the commit titles and file names since the last green run. Over MCP, `ai_explain` spends a call and needs `mcp_server.py --allow-ai`.
+
+## The panel of the AI
+
+Off by default (`ai.panel.enabled`). The **AI** tab (address `#ai`) then keeps what the AI of the monitor says: the analyses of new red runs, the advice on sentinel findings, the summaries of the day and the answers to messages, newest first, cleaned of secrets, in one file of the data folder bounded by `ai.panel.history` (100) and `ai.panel.keep_days` (7). It shows what was spent today against each cap. The box to write uses the free chat (`ai.chat.enabled`): the answer may leave a proposal, which a person decides in the Alerts tab as always. The panel calls no model by itself. API: `GET /api/aipanel`, `POST /api/aipanel/clear`.
+
+`ai.panel.wall` (off) shows it on the wall screen `/screen/ai`, and `ai.panel.wall_write` (off) adds a box there to send a message (`POST /api/screens/ai`). **With it on, anyone in front of that screen can write and spend calls to the AI.** It has its own cap, `ai.panel.wall_daily_limit` (10 calls a day), inside `ai.daily_limit` and the cost limit. What a wall types is treated as data of an unknown person: the model reads only an anonymised picture (a hidden repository is private-N, with numbers and no text), it can only read, a proposal that comes out of it always needs the approval of a person at the computer, and nothing is approved from a wall.
+
+Names of repositories on the wall follow `screens.show_repo_names`. A text of the AI is free text, so it is not rewritten: anything fed by a hidden repository (or by the whole account while there is one), or that names one, is not shown there. The screen is not part of the turning wall.

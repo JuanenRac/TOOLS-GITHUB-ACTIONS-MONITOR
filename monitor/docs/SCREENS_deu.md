@@ -63,6 +63,12 @@ Ein Browser-Test öffnet die Seite in jeder dieser Größen, geht alle Tabs durc
 2. `http://dieser-rechner:8765/screen/1` im Fenster des ersten Monitors und `/screen/2` im zweiten öffnen; F11 für Vollbild. Von einem anderen Rechner den Netzmodus mit Zugriffstoken nutzen.
 3. Für einen Wandbildschirm, den niemand bedient, mehrere Tabs vergeben und `ui.rotate_seconds` auf 20-30 setzen.
 
+## Das Panel der KI
+
+`ai.panel.wall` (aus) zeigt es auf dem Wandbildschirm `/screen/ai`, und `ai.panel.wall_write` (aus) ergänzt dort ein Eingabefeld (`POST /api/screens/ai`). **Eingeschaltet kann jeder vor diesem Bildschirm schreiben und KI-Aufrufe verbrauchen.** Es hat ein eigenes Limit, `ai.panel.wall_daily_limit` (10 Aufrufe pro Tag), innerhalb von `ai.daily_limit` und dem Kostenlimit. Was an der Wand getippt wird, gilt als Daten einer unbekannten Person: das Modell liest nur ein anonymisiertes Bild (ein verborgenes Repository ist private-N, mit Zahlen und ohne Text), es kann nur lesen, ein daraus entstehender Vorschlag braucht immer die Freigabe einer Person am Computer, und von der Wand wird nichts freigegeben.
+
+Repository-Namen an der Wand folgen `screens.show_repo_names`. Ein Text der KI ist freier Text und wird deshalb nicht umgeschrieben: was von einem verborgenen Repository gespeist wurde (oder vom ganzen Konto, solange eines verborgen ist) oder eines nennt, wird dort nicht gezeigt. Der Bildschirm gehört nicht zur wechselnden Wand.
+
 ## Wandanzeigen: Übersicht, Flotte, Gerade jetzt und Wächter
 
 Vier Seiten für einen Monitor oder Fernseher, den niemand bedient. Sie haben kein Seitenmenü und keine Navigation, zeigen alles in einer Ansicht mit großer Schrift, animieren, was lebt, und lassen Fehler sanft blinken. Sie lesen nur: Keine Schaltfläche ändert etwas, und sie rufen GitHub nie auf (sie zeigen, was der Monitor schon hat).
@@ -89,6 +95,7 @@ Eine Adresse je Monitor. Ein Parameter kann ein Fenster ruhiger oder kleiner mac
 | `?jump=off` | Nur mit `screens.mode` = rotate: Das Fenster wechselt, springt aber nie zu einem neuen Rot. |
 | `?blink=off` | Fehler behalten einen festen Schein statt zu blinken. Es kann nicht einschalten, was `screens.blink` ausgeschaltet lässt. |
 | `?repo=WORD,WORD` | Nur die Repositories, deren Name eines der Wörter enthält (Buchstaben, Ziffern und `. _ - /`, bis zu acht Wörter). `/screen/overview` und `/screen/now` behalten nur Repositories, deren Name der Bildschirm zeigt (ein verborgener Name passt nie), die Zahlen folgen den behaltenen Zeilen, und die Bewertung und die Gruppenkarte, die zur ganzen Flotte gehören, werden nicht gezeigt; `/screen/sentinels` wird nicht gefiltert. |
+| KI | `/screen/ai` | Was die KI sagt und verbraucht hat (`ai.panel.wall`); nicht Teil der wechselnden Wand. |
 | `?sound=on` | Ein kurzer Signalton bei einem neuen Fehler, nur wenn `screens.sound` es erlaubt. Standardmäßig aus. |
 | `?safe=4` | Hält den Inhalt um diesen Prozentsatz (0 bis 10) vom Rand des Fensters entfernt, für einen Fernseher, der den Rand abschneidet (Overscan). Ersetzt `screens.safe_margin_percent` für dieses Fenster. |
 
@@ -204,6 +211,7 @@ Jeder Tab der Seite hat eine Entscheidung, die im Code steht (`TAB_DECISIONS` in
 |---|---|---|---|
 | `now` | Jetzt | `/screen/now` | - |
 | `al` | Alarme | `/screen/overview` | - |
+| `aip` | KI | `/screen/ai` | - |
 | `charts` | Diagramme | `/screen/overview` | - |
 | `sent` | Übersicht | `/screen/sentinels` | - |
 | `sci` | CI-Wächter | `/screen/sentinels` | - |

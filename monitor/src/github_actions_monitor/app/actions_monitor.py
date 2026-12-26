@@ -3301,6 +3301,9 @@ def render_screen(kind, query):
     cfg = screens.settings(config)
     chosen = screens.global_theme(config)
     page = (paths.STATIC / "screens.html").read_text(encoding="utf-8").replace("/*THEME_CSS*/", screens.theme_css(), 1)
+    if kind == "ai":      # the only wall screen with something to write in (ai.panel.wall_write): its part is added here, the others stay read only
+        from github_actions_monitor.families.aipanel import panel_engine
+        page = panel_engine.wall_page(page)
     data = screens.page_data(kind, cfg, screens.params(query, cfg, kind, chosen), logo=orglogo.info(), global_name=chosen)
     data["viewer_aware"] = bool(viewers.settings(config)["idle_minutes"])      # modes.idle_minutes: a hidden window stops asking
     from github_actions_monitor.integrations import soundalert
@@ -3317,6 +3320,12 @@ def screens_payload(kind, cfg, repo=""):
     """GET /api/screens/data: what the screens show, from what the monitor holds. Nothing is read from GitHub here: the last cycle, the snapshot of the sentinel, the alerts and the score are already in memory or in the local files."""
     with LOCK:
         state = STATE["data"]
+    if kind == "ai":      # the panel of the AI (families/aipanel); the edition without sentinels has no AI panel
+        meta = screens.meta(state, time.time(), cfg["refresh_seconds"], "lite" if LITE["on"] else "complete")
+        if LITE["on"]:
+            return {"meta": meta, "screen": "ai", "enabled": False, "entries": [], "spend": None, "write": False, "write_reason": "off", "max_message": 0}
+        from github_actions_monitor.families.aipanel import panel_engine
+        return panel_engine.wall_payload(toolconfig.raw_config(), state or {}, meta)
     extra = external_ci("red_rows")
     if extra and isinstance(state, dict):
         state = dict(state, external_red=extra)
@@ -4588,7 +4597,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
             from urllib.parse import parse_qs
             ask = {k: v[0] for k, v in parse_qs(self.path.partition("?")[2]).items() if v}
             kind = screens.kind_of(path) or ask.get("screen", "")
-            if not screens.enabled(toolconfig.raw_config()) or (path == "/api/screens/data" and kind not in screens.KINDS):
+            if not screens.enabled(toolconfig.raw_config()) or (path == "/api/screens/data" and kind not in screens.PAGES):
                 self.send_response(404)
                 self.end_headers()
                 return
@@ -5539,6 +5548,11 @@ def assistant_ask(request, role="admin"):
     store = ai_store()
     out = assistant.ask(request.get("action"), {"repo": request.get("repo"), "alert": request.get("alert")}, cfg, assistant_reader(), lambda text: sentinel_ai.explain("assistant", text, cfg, store), role)
     out["used_today"], out["daily_limit"] = store.used_today(), cfg["daily_limit"]
+    if out.get("ok") and not out.get("cached"):
+        from github_actions_monitor.families.aipanel import panel_engine
+        repo = str(request.get("repo") or "")[:140]
+        one = repo if request.get("action") in ("explain_repo", "why_slow") else ""
+        panel_engine.note(toolconfig.raw_config(), "ask", out["text"], origin="page", repo=one, scope=(one or "*",), question=f"{out['action']} {repo}".strip(), model=out.get("model", ""))
     return out
 
 

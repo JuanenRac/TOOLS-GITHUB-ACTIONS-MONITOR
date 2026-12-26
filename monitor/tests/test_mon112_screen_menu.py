@@ -200,10 +200,8 @@ class TheCommandAndTheTool(unittest.TestCase):
     def test_the_command_lists_and_prints_the_addresses(self):
         import contextlib
         import io
-        from unittest import mock
 
         from github_actions_monitor import i18n
-        from github_actions_monitor.app import toolconfig
         from github_actions_monitor.cli import monitor_cli as cli
         self.assertIn("screens", cli.COMMANDS)
         self.assertNotIn("screens", cli.LITE_COMMANDS)
@@ -217,7 +215,7 @@ class TheCommandAndTheTool(unittest.TestCase):
                 code = cli.main(["screens", action, "--url", url, "--lang", "en"])
             self.assertEqual(code, cli.EXIT_OK)
             self.assertIn(expect, out.getvalue())
-            self.assertIn("13 kinds of screen", out.getvalue())
+            self.assertIn("14 kinds of screen", out.getvalue())
         bad = io.StringIO()
         with contextlib.redirect_stdout(bad), contextlib.redirect_stderr(bad):
             self.assertEqual(cli.main(["screens", "open", "--url", url, "--lang", "en"]), cli.EXIT_USAGE)

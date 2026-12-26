@@ -20,8 +20,8 @@ TARGETS = ("new", "same")
 DEFAULTS = {key: screens.DEFAULTS[key] for key in ("menu", "menu_target", "menu_max_windows", "menu_rotate_seconds", "menu_tv_scale")}
 LANGS = ("en", "es", "de", "fr", "it", "ja", "zh", "pt")
 #: the views the page opens with ?view= (the same names as the VIEWS of the page) that make sense as a kiosk
-VIEWS = ("now", "alerts", "charts", "repos", "sentinel", "sentinel-ci", "sentinel-collab", "sentinel-security", "sentinel-delivery", "sentinel-supply", "sentinel-trend", "sentinel-yesterday", "team", "fleet", "reports", "lessons", "live")
-TAB_IDS = ("now", "al", "charts", "sent", "sci", "scol", "ssec", "sdel", "ssup", "strend", "syvt", "team", "fleet", "repos", "rep", "trep", "les", "hist", "upd", "cfg")
+VIEWS = ("now", "alerts", "ai", "charts", "repos", "sentinel", "sentinel-ci", "sentinel-collab", "sentinel-security", "sentinel-delivery", "sentinel-supply", "sentinel-trend", "sentinel-yesterday", "team", "fleet", "reports", "lessons", "live")
+TAB_IDS = ("now", "al", "aip", "charts", "sent", "sci", "scol", "ssec", "sdel", "ssup", "strend", "syvt", "team", "fleet", "repos", "rep", "trep", "les", "hist", "upd", "cfg")
 ORIENTATIONS = ("auto", "portrait", "landscape")
 LAYOUTS = ("row", "column", "grid")
 SETS = ("wall", "wall_turning", "tabs")
@@ -46,6 +46,7 @@ CATALOGUE = (
     {"id": "fleet", "group": "wall", "path": "/screen/fleet", "fixed": {}, "params": WALL_PARAMS, "needs": "wall"},
     {"id": "now", "group": "wall", "path": "/screen/now", "fixed": {}, "params": WALL_PARAMS, "needs": "wall"},
     {"id": "sentinels", "group": "wall", "path": "/screen/sentinels", "fixed": {}, "params": WALL_PARAMS, "needs": "wall"},
+    {"id": "ai", "group": "wall", "path": "/screen/ai", "fixed": {}, "params": ("theme", "density", "refresh", "scale", "lang", "monitor"), "needs": "wall"},
     {"id": "wall_turning", "group": "wall", "path": "/screen/overview", "fixed": {}, "params": WALL_PARAMS + ("rotate", "jump"), "needs": "wall"},
     {"id": "tv", "group": "wall", "path": "/screen/overview", "fixed": {}, "params": WALL_PARAMS + ("rotate", "jump"), "needs": "wall"},
     {"id": "multi", "group": "multi", "path": "/screen/overview", "fixed": {}, "params": ("windows", "layout", "set") + WALL_PARAMS[:5] + ("repo",), "needs": "wall"},

@@ -97,3 +97,11 @@ Le modèle n'est interrogé que si vous appuyez sur *Demander à l'IA* pour un g
 Il ne fait que lire et proposer : rien n'est écarté, fermé ni modifié. Ce qui est envoyé passe par le même filtre et les mêmes délimiteurs que toute question. API : `GET /api/advisor`, `POST /api/advisor/ask`, `POST /api/advisor/vote`, `POST /api/advisor/digest`.
 
 Aussi : avec `ai.auto.changes` (activé), l'analyse d'un échec reçoit les titres de commits et les noms de fichiers depuis la dernière exécution réussie. Par MCP, `ai_explain` consomme un appel et demande `mcp_server.py --allow-ai`.
+
+## Le panneau de l'IA
+
+Désactivé par défaut (`ai.panel.enabled`). L'onglet **IA** (adresse `#ai`) conserve alors ce que dit l'IA du moniteur : analyses des nouveaux échecs, conseils sur les constats des sentinelles, résumés du jour et réponses aux messages, le plus récent d'abord, sans secrets, dans un fichier du dossier de données borné par `ai.panel.history` (100) et `ai.panel.keep_days` (7). Il montre la dépense du jour face à chaque plafond. La zone de saisie utilise la discussion libre (`ai.chat.enabled`) : la réponse peut laisser une proposition, qu'une personne décide comme toujours dans l'onglet Alertes. Le panneau n'appelle aucun modèle de lui-même. API : `GET /api/aipanel`, `POST /api/aipanel/clear`.
+
+`ai.panel.wall` (désactivé) l'affiche sur l'écran mural `/screen/ai`, et `ai.panel.wall_write` (désactivé) y ajoute une zone pour envoyer un message (`POST /api/screens/ai`). **Activé, toute personne devant cet écran peut écrire et consommer des appels à l'IA.** Il a son propre plafond, `ai.panel.wall_daily_limit` (10 appels par jour), dans les limites de `ai.daily_limit` et du coût. Ce qui est tapé au mur est traité comme les données d'une personne inconnue : le modèle ne lit qu'une image anonymisée (un dépôt masqué est private-N, avec des chiffres et sans texte), il ne peut que lire, une proposition qui en sort exige toujours l'approbation d'une personne à l'ordinateur, et rien n'est approuvé depuis un mur.
+
+Les noms de dépôts au mur suivent `screens.show_repo_names`. Un texte de l'IA est libre et n'est donc pas réécrit : ce qui a été nourri par un dépôt masqué (ou par tout le compte tant qu'il y en a un), ou qui en nomme un, n'y est pas affiché. L'écran ne fait pas partie du mur tournant.

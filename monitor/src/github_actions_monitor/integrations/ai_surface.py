@@ -31,7 +31,7 @@ def repo_report(request):
         return dict(ai_report.report(view), ok=True, repo=repo)
 
 
-def _watched():
+def watched_repos():
     return [r for r in ((actions_monitor.STATE["data"] or {}).get("repos") or []) if isinstance(r, str)]
 
 
@@ -48,15 +48,18 @@ def _may_decide(config, user):
         return False
 
 
-def _propose(config, message, answer, user):
-    """With ai.assistant.can_propose (and ai.actions.enabled): a command of the closed list in the answer, about the one repository the question names, becomes a proposal people must approve."""
-    repo = ai_chat.named_repo(message, _watched())
+def propose(config, message, answer, user, wall=False, watched=None):
+    """With ai.assistant.can_propose (and ai.actions.enabled): a command of the closed list in the answer, about the one repository the question names, becomes a proposal people must approve.
+    `wall` = asked from a wall screen: the proposal always needs the approval of a person, and `watched` is the list of the repositories that screen may name."""
+    known = watched_repos() if watched is None else watched
+    repo = ai_chat.named_repo(message, known)
     if not repo:
         return []
     data = actions_monitor.STATE["data"] or {}
     runs = lambda r: (actions_monitor.RUN_CACHE.get(r) or {}).get("runs", [])      # noqa: E731
-    return ai_actions.ACTIONS.propose(answer, repo, config, _watched(), lambda r, n: any(x.get("id") == n for x in runs(r)),
-                                      lambda r, n: any(i.get("repo") == r and i.get("number") == n for i in data.get("issues", [])), toolconfig.github_owner(config), creator=user or "", creator_decides=_may_decide(config, user))
+    return ai_actions.ACTIONS.propose(answer, repo, config, known, lambda r, n: any(x.get("id") == n for x in runs(r)),
+                                      lambda r, n: any(i.get("repo") == r and i.get("number") == n for i in data.get("issues", [])), toolconfig.github_owner(config), creator=user or "",
+                                      creator_decides=bool(user or not wall) and _may_decide(config, user), wall=wall)
 
 
 def chat(request):
@@ -71,6 +74,9 @@ def chat(request):
     audit_log.note("chat", {"tool_calls": out["tool_calls"], "ok": out["ok"]})      # never the question nor the answer
     out["proposals"] = []
     if out["ok"] and _on(config, "ai.assistant", "can_propose"):
-        out["proposals"] = _propose(config, message, out["text"], request.user)
+        out["proposals"] = propose(config, message, out["text"], request.user)
+    if out["ok"]:
+        from github_actions_monitor.families.aipanel import panel_engine
+        panel_engine.note(config, "chat", out["text"], origin="page", question=message)
     out["used_today"], out["daily_limit"] = store.used_today(), cfg["daily_limit"]
     return (400 if out["error"] == "argument" else 200), out

@@ -13,6 +13,9 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Hinzugefügt
 
+- **Das Panel der KI** (`ai.panel.enabled`, standardmäßig aus): ein Reiter, der aufbewahrt, was die KI sagt (Analysen roter Läufe, Rat zu Wächterbefunden, Zusammenfassungen, Antworten), begrenzt durch `ai.panel.history` und `ai.panel.keep_days`, mit dem heutigen Verbrauch gegen jedes Limit und einem Feld für Nachrichten über den freien Chat.
+- **Das Panel an der Wand:** mit `ai.panel.wall` (aus) zeigt es der Bildschirm `/screen/ai`, der im Menü Bildschirme steht; Texte, die ein an der Wand verborgenes Repository betrafen, werden dort nicht gezeigt.
+- **Schreiben von der Wand** hat einen eigenen Schalter (`ai.panel.wall_write`, aus: jeder vor dem Bildschirm kann schreiben und Aufrufe verbrauchen) und ein eigenes Tageslimit (`ai.panel.wall_daily_limit`, 10). Das Modell liest dort nur ein anonymisiertes Bild, ein daraus entstehender Vorschlag braucht immer die Freigabe einer Person am Computer, und von der Wand wird nichts freigegeben.
 - **Der KI-Berater** (`ai.advisor.enabled`, standardmäßig aus): die Befunde aller Bereiche des Wächters, gruppiert, nach Dringlichkeit geordnet und per Regeln mit dem, was zu tun ist; auf Wunsch (oder selbsttätig innerhalb eigener Grenzen und seines Anteils) sagt das Modell wann, warum und was zu tun ist und schreibt eine Tageszusammenfassung. Es wird nie etwas verworfen oder geändert.
 - **Was es kaputt gemacht hat:** Mit `ai.auto.changes` erhält die Analyse eines roten Laufs auch die Commit-Titel und Dateinamen seit dem letzten grünen Lauf.
 - **Die KI kann jeden neuen echten roten Lauf selbst analysieren** (`ai.auto.enabled`, standardmäßig aus, weil es Aufrufe verbraucht): nach einem Zyklus fragt sie je neuem Fehler einmal und zeigt Ursache, Ort, was zu tun ist, Vertrauen und eine zitierte Logzeile im Alarm, in `ALERTS_BRIEF.md`, im Feed (Feld `ia`), im Tab Alarme und in den Kanälen. Eigene Grenzen: 100 Analysen am Tag, 10 je Repository, 0,50 geschätzte Kosten. Vorübergehende Fehler, Panel-Hinweise und Läufe anderer Personen werden nie gesendet.
@@ -30,6 +33,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Ein Wechsel der Sprache der KI-Antworten wird befolgt:** eine früher gespeicherte Antwort wurde erneut in der alten Sprache ausgeliefert; die Sprache gehört jetzt zu dem, was eine gespeicherte Antwort kennzeichnet.
+- **Die täglichen Kostengrenzen greifen bei allen aktuellen Modellen von Anthropic:** für die meisten Modelle war kein Preis bekannt, sodass ihre Aufrufe als null zählten und eine Grenze in Geld sie nie stoppte. Die veröffentlichten Preise werden jetzt mitgeliefert, auch für einen Modellnamen mit Datum und für die Anthropic-Adresse im OpenAI-Stil. Die Diagnose meldet nicht mehr, dass ein Modell abgekündigt sein könnte, wenn der Anbieter es mit dem Datum seines Stands aufführt.
 - Ein Job, den nie ein Runner übernahm, wird als vorübergehend (Plattform) gemeldet, nicht als echter roter Lauf.
 - Die automatische Analyse prüft den späteren Lauf eines beim Einschalten schon offenen Alarms; ein ausfallender Anbieter zählt zu den Grenzen; ein Test, der eine Netzmeldung zitiert, wird trotzdem analysiert; für einen erneuten Lauf desselben Commits wird keine Lektion vorgeschlagen, und sie geht nicht verloren, wenn der grüne Lauf spät erscheint.
 - Der Monitor jedes Kontos endet, wenn sein Supervisor beendet wird.

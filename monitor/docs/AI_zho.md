@@ -97,3 +97,11 @@
 它只读取和建议：不会忽略、关闭或修改任何内容。发送内容与其他提问一样经过同一过滤器和分隔符。API：`GET /api/advisor`、`POST /api/advisor/ask`、`POST /api/advisor/vote`、`POST /api/advisor/digest`。
 
 另外：启用 `ai.auto.changes`（默认开）时，失败运行的分析会附带自上次成功以来的提交标题和文件名。通过 MCP 时，`ai_explain` 会消耗调用次数，需要 `mcp_server.py --allow-ai`。
+
+## AI 面板
+
+默认关闭（`ai.panel.enabled`）。启用后，**AI** 标签页（地址 `#ai`）会保存监视器内置 AI 说过的内容：新失败运行的分析、对哨兵发现的建议、今日总结以及对消息的回复，最新的在前，已去除机密，存放在数据文件夹的一个文件中，条数上限为 `ai.panel.history`（100），天数上限为 `ai.panel.keep_days`（7）。页面显示今日用量与各项上限。输入框使用自由聊天（`ai.chat.enabled`）：回复可能留下一条建议，仍由人在警报标签页中决定。面板本身不会调用任何模型。API：`GET /api/aipanel`、`POST /api/aipanel/clear`。
+
+`ai.panel.wall`（关闭）在墙屏 `/screen/ai` 上显示它，`ai.panel.wall_write`（关闭）在那里增加一个发送消息的输入框（`POST /api/screens/ai`）。**启用后，屏幕前的任何人都可以输入并消耗 AI 调用次数。** 它有自己的上限 `ai.panel.wall_daily_limit`（每天 10 次），并受 `ai.daily_limit` 和费用上限约束。墙屏输入的内容按不明身份者的数据处理：模型只读取匿名化的数据（隐藏仓库显示为 private-N，只有数字没有文字），只能读取，由此产生的建议一律需要有人在电脑上批准，墙屏不能批准任何操作。
+
+墙屏上的仓库名称遵循 `screens.show_repo_names`。AI 的文字是自由文本，因此不做改写：依据隐藏仓库数据（或在存在隐藏仓库时依据整个账户数据）生成的内容，或提到其名称的内容，不会在那里显示。该屏幕不参与轮播墙屏。

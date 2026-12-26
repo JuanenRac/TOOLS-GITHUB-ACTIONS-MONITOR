@@ -1,7 +1,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 """The wall screens: /screen/overview (the whole fleet in one view), /screen/now (what is happening this minute) and /screen/sentinels (one card per sentinel). They are pages for a monitor or a TV that
-nobody touches, with no menu and no buttons that change anything. This module is the server side of them and holds no state:
+nobody touches, with no menu and no buttons that change anything. The one exception is /screen/ai, which shows what the AI said and, only with `ai.panel.wall_write`, has a box to send it a message (never to approve anything). This module is the server side of them and holds no state:
 
   settings(config)            the block `screens` of the configuration, every value clamped to its range
   params(query, cfg, kind, global_theme)  what the address may change for one window (?monitor ?theme ?density ?refresh ?scale ?rotate ?jump ?blink ?sound): it can only make a window quieter or smaller than
@@ -27,7 +27,8 @@ from github_actions_monitor.util import paths
 
 SCHEMA = 1
 KINDS = ("overview", "fleet", "now", "sentinels")      # the four screens of the wall in the order they turn: Overview, Fleet, Right now, Sentinels (?monitor=1 to 4 only names the window)
-PATH_RE = re.compile(r"^/screen/(overview|fleet|now|sentinels)/?\Z")
+PAGES = KINDS + ("ai",)      # plus the panel of the AI (families/aipanel): a screen of its own, never part of the turning wall (somebody may be typing on it)
+PATH_RE = re.compile(r"^/screen/(overview|fleet|now|sentinels|ai)/?\Z")
 TRANSITIONS = ("none", "fade", "slide")
 MIN_FONT_LOW, MIN_FONT_HIGH = 8, 32      # the smallest letter (screens.min_font_px) a screen may be asked to keep, in pixels
 THEMES = ("dark", "light", "contrast")
@@ -63,6 +64,7 @@ NO_SCREEN_REASONS = ("people", "controls", "reading", "text")
 TAB_DECISIONS = {
     "now": {"screen": "now", "field": "running"},
     "al": {"screen": "overview", "field": "alerts"},
+    "aip": {"screen": "ai", "field": "entries"},
     "charts": {"screen": "overview", "field": "trend24"},
     "sent": {"screen": "sentinels", "field": "cards"},
     "sci": {"screen": "sentinels", "field": "cards"},
@@ -228,6 +230,8 @@ def params(query, cfg, kind=None, global_name="auto"):
     except ValueError:
         pass
     asked = _theme(query.get("theme"), SCREEN_THEMES, None)
+    if kind == "ai":
+        rotate, turning = 0, False
     return {"monitor": monitor, "theme": asked or resolve_theme(cfg, kind, global_name), "theme_locked": asked is not None, "density": _choice(query.get("density"), DENSITIES, cfg["default_density"]),
             "refresh": _int(query.get("refresh"), 5, 120, cfg["refresh_seconds"]), "scale": scale, "safe": _int(query.get("safe"), 0, MAX_SAFE, cfg["safe_margin_percent"]), "rotate": rotate, "mode": cfg.get("mode", "three"),
             "jump": turning and rotate > 0 and _flag(query.get("jump"), True), "hold": cfg["alert_hold_seconds"],
@@ -270,10 +274,10 @@ def page_keys():
 
 def page_data(kind, cfg, prm, lang=None, logo=None, global_name="auto"):
     """The object embedded in the page: language, texts of this language, the settings that matter to the page, the parameters of the window, the theme of each screen and the logo."""
-    return {"screen": kind, "kinds": list(KINDS), "lang": lang or i18n.language(), "html_lang": i18n.HTML_LANG.get(lang or i18n.language(), "en"), "locale": i18n.BROWSER_LOCALE.get(lang or i18n.language(), "en-GB"),
+    return {"screen": kind, "kinds": list(PAGES if kind == "ai" else KINDS), "lang": lang or i18n.language(), "html_lang": i18n.HTML_LANG.get(lang or i18n.language(), "en"), "locale": i18n.BROWSER_LOCALE.get(lang or i18n.language(), "en-GB"),
             "texts": {k: i18n.t(k) for k in page_keys()}, "version": TOOL_VERSION,
             "settings": {k: cfg[k] for k in ("blink", "blink_calm_minutes", "burn_in_protection", "night_dim", "night_dim_from_hour", "night_dim_to_hour", "life", "glance_seconds", "transition", "hide_healthy", "idle_dim_minutes", "min_font_px", "version_check_seconds")}, "params": prm,
-            "themes": {k: resolve_theme(cfg, k, global_name) for k in KINDS}, "logo": logo_block(cfg, logo)}
+            "themes": {k: resolve_theme(cfg, k, global_name) for k in (PAGES if kind == "ai" else KINDS)}, "logo": logo_block(cfg, logo)}
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -434,6 +438,9 @@ def _kind_of_run(run):
     if conclusion == "success":
         return "ok"
     return "skip"
+
+
+meta = _meta      # the same block for a screen that a part of the monitor builds (families/aipanel)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------

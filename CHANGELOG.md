@@ -10,15 +10,13 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
-### Fixed
-
-- **A change of the language of the AI answers is obeyed:** an answer kept from before was served again in the old language; the language is now part of what identifies a kept answer.
-- **The daily cost caps work with every current Claude model:** most models had no known price, so their calls counted as nothing and a cap in money never stopped them. The published prices are now shipped, also for a dated model name and for the OpenAI-style address of Anthropic. The doctor no longer says that a model such as `claude-haiku-4-5` may be retired when the provider lists it with the date of its snapshot.
-
 ## [2.2.6]
 
 ### Added
 
+- **The panel of the AI** (`ai.panel.enabled`, off by default): a tab that keeps what the AI says (analyses of red runs, advice on sentinel findings, summaries, answers to messages), bounded by `ai.panel.history` and `ai.panel.keep_days`, with what was spent today against each cap, and a box to send it a message through the free chat.
+- **The panel on the wall:** with `ai.panel.wall` (off) the screen `/screen/ai` shows it, listed in the Screens menu; the text of anything that touched a repository whose name the wall hides is not shown there.
+- **Writing from the wall** is a switch of its own (`ai.panel.wall_write`, off: anyone in front of the screen can write and spend calls), with its own daily cap (`ai.panel.wall_daily_limit`, 10). The model reads only an anonymised picture there, a proposal that comes out of it always needs the approval of a person at the computer, and nothing is approved from a wall.
 - **The AI advisor** (`ai.advisor.enabled`, off by default): the findings of every panel of the Sentinel, grouped, ordered by urgency and told with what to do by rules; on request (or by itself inside its own caps and share) the model says when, why and what to do, and writes a summary of the day. It never dismisses or changes anything.
 - **What broke it:** with `ai.auto.changes` the analysis of a red run also gets the commit titles and file names since the last green run.
 - **The AI can analyse each new real red run by itself** (`ai.auto.enabled`, off by default because it spends calls): after a cycle it asks once about each new failure and shows cause, place, what to do, confidence and a quoted log line in the alert, `ALERTS_BRIEF.md`, the feed (field `ia`), the Alerts tab and the channels. Caps of its own: 100 analyses a day, 10 per repository, 0.50 of estimated cost. Transient failures, panel notices and runs started by other people are never sent.
@@ -36,6 +34,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ### Fixed
 
+- **A change of the language of the AI answers is obeyed:** an answer kept from before was served again in the old language; the language is now part of what identifies a kept answer.
+- **The daily cost caps work with every current Claude model:** most models had no known price, so their calls counted as nothing and a cap in money never stopped them. The published prices are now shipped, also for a dated model name and for the OpenAI-style address of Anthropic. The doctor no longer says that a model such as `claude-haiku-4-5` may be retired when the provider lists it with the date of its snapshot.
 - A job that no runner ever took is reported as transient (platform), not as a real red.
 - The automatic analysis looks at a later run of an alert that was already open when it was switched on; a provider that fails counts against the caps; a test that fails quoting a network message is still analysed; a lesson is not proposed for a re-run of the same commit, and is not lost when the green run is listed late.
 - The monitor of each account ends when its supervisor is killed.

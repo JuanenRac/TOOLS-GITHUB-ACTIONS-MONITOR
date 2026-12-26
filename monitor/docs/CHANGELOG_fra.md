@@ -13,6 +13,9 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Ajouté
 
+- **Le panneau de l'IA** (`ai.panel.enabled`, désactivé par défaut) : un onglet qui conserve ce que dit l'IA (analyses d'échecs, conseils sur les constats des sentinelles, résumés, réponses), borné par `ai.panel.history` et `ai.panel.keep_days`, avec la dépense du jour face à chaque plafond et une zone pour lui envoyer un message par la discussion libre.
+- **Le panneau au mur :** avec `ai.panel.wall` (désactivé), l'écran `/screen/ai` l'affiche et il figure dans le menu Écrans ; le texte de ce qui a touché un dépôt dont le mur masque le nom n'y est pas affiché.
+- **Écrire depuis le mur** a son propre interrupteur (`ai.panel.wall_write`, désactivé : toute personne devant l'écran peut écrire et consommer des appels) et son plafond quotidien (`ai.panel.wall_daily_limit`, 10). Le modèle n'y lit qu'une image anonymisée, une proposition qui en sort exige toujours l'approbation d'une personne à l'ordinateur, et rien n'est approuvé depuis un mur.
 - **Le conseiller IA** (`ai.advisor.enabled`, désactivé par défaut) : les constats de tous les panneaux de la Sentinelle, regroupés, classés par urgence et avec ce qu'il faut faire selon des règles ; sur demande (ou seul, dans ses plafonds et sa part) le modèle dit quand, pourquoi et quoi faire, et écrit un résumé du jour. Rien n'est jamais écarté ni modifié.
 - **Ce qui l'a cassé :** avec `ai.auto.changes`, l'analyse d'un échec reçoit aussi les titres de commits et les noms de fichiers depuis la dernière exécution réussie.
 - **L'IA peut analyser seule chaque nouvel échec réel** (`ai.auto.enabled`, désactivé par défaut car il consomme des appels) : après un cycle elle interroge une fois le modèle pour chaque nouvel échec et affiche cause, endroit, que faire, confiance et une ligne citée du journal dans l'alerte, `ALERTS_BRIEF.md`, le flux (champ `ia`), l'onglet Alertes et les canaux. Plafonds propres : 100 analyses par jour, 10 par dépôt, 0,50 de coût estimé. Les échecs passagers, les avis de panneaux et les exécutions lancées par d'autres ne sont jamais envoyés.
@@ -30,6 +33,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Un changement de la langue des réponses de l'IA est respecté :** une réponse conservée auparavant était de nouveau servie dans l'ancienne langue ; la langue fait désormais partie de ce qui identifie une réponse conservée.
+- **Les plafonds de coût quotidiens fonctionnent avec tous les modèles actuels d'Anthropic :** la plupart des modèles n'avaient pas de prix connu, leurs appels comptaient donc pour rien et un plafond en argent ne les arrêtait jamais. Les prix publiés sont désormais fournis, aussi pour un nom de modèle daté et pour l'adresse d'Anthropic de style OpenAI. Le diagnostic ne dit plus qu'un modèle est peut-être retiré quand le fournisseur le liste avec la date de sa version.
 - Un job qu'aucun runner n'a pris est signalé comme passager (plateforme), pas comme un échec réel.
 - L'analyse automatique examine l'exécution suivante d'une alerte déjà ouverte à l'activation ; un fournisseur en panne compte dans les plafonds ; un test qui cite un message réseau est quand même analysé ; aucune leçon n'est proposée pour la relance du même commit, et elle n'est pas perdue si la réussite apparaît tard.
 - Le moniteur de chaque compte s'arrête quand son superviseur est tué.

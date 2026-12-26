@@ -13,7 +13,6 @@ import html
 import json
 import re
 import threading
-from pathlib import Path
 
 from github_actions_monitor.util.paths import ROOT as HERE   # the product folder: the data of the person who runs the monitor stays there
 INDEX_FILE = HERE / "docs" / "help_index.json"
@@ -24,6 +23,7 @@ TAB_TOPICS = {
     "al": "collab",
     "rep": "extras",
     "les": "lessons",
+    "aip": "ai",
     "sent": "sentinel",
     "sci": "sentinel",
     "scol": "collab",

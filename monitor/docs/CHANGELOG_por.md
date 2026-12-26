@@ -13,6 +13,9 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Adicionado
 
+- **O painel da IA** (`ai.panel.enabled`, desligado por predefinição): um separador que guarda o que a IA diz (análises de execuções a vermelho, conselhos sobre os avisos das sentinelas, resumos, respostas), limitado por `ai.panel.history` e `ai.panel.keep_days`, com o gasto de hoje face a cada limite e uma caixa para lhe enviar uma mensagem pela conversa livre.
+- **O painel na parede:** com `ai.panel.wall` (desligado) o ecrã `/screen/ai` mostra-o e figura no menu Ecrãs; o texto do que tocou num repositório cujo nome a parede esconde não é mostrado lá.
+- **Escrever a partir da parede** tem um interruptor próprio (`ai.panel.wall_write`, desligado: qualquer pessoa diante do ecrã pode escrever e gastar chamadas) e um limite diário próprio (`ai.panel.wall_daily_limit`, 10). O modelo só lê ali uma imagem anonimizada, uma proposta nascida aí precisa sempre da aprovação de uma pessoa no computador e a partir da parede não se aprova nada.
 - **O consultor de IA** (`ai.advisor.enabled`, desativado por predefinição): os resultados de todos os painéis da Sentinela, agrupados, ordenados por urgência e com o que fazer segundo regras; a pedido (ou sozinho, dentro dos seus limites e da sua parte) o modelo diz quando, porquê e o que fazer, e escreve um resumo do dia. Nunca descarta nem altera nada.
 - **O que a partiu:** com `ai.auto.changes` a análise de uma execução a vermelho recebe também os títulos de commits e nomes de ficheiros desde a última execução verde.
 - **A IA pode analisar sozinha cada nova falha real** (`ai.auto.enabled`, desligado de origem porque gasta chamadas): depois de um ciclo pergunta uma vez por cada falha nova e mostra causa, local, o que fazer, confiança e uma linha citada do registo no alerta, em `ALERTS_BRIEF.md`, no canal (campo `ia`), no separador Alertas e nos canais de aviso. Limites próprios: 100 análises por dia, 10 por repositório, 0,50 de custo estimado. Falhas passageiras, avisos de painéis e execuções iniciadas por outras pessoas nunca são enviados.
@@ -30,6 +33,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **Uma alteração do idioma das respostas da IA é respeitada:** uma resposta guardada anteriormente voltava a ser apresentada no idioma antigo; o idioma passa a fazer parte do que identifica uma resposta guardada.
+- **Os limites diários de custo funcionam com todos os modelos atuais da Anthropic:** a maioria dos modelos não tinha preço conhecido, pelo que as suas chamadas contavam como nada e um limite em dinheiro nunca as parava. Os preços publicados passam a estar incluídos, também para um nome de modelo com data e para o endereço da Anthropic ao estilo OpenAI. O diagnóstico já não diz que um modelo pode ter sido retirado quando o fornecedor o apresenta com a data da sua versão.
 - Um trabalho que nenhum runner chegou a aceitar é dado como passageiro (plataforma), não como falha real.
 - A análise automática vê a execução seguinte de um alerta já aberto na ativação; um fornecedor que falha conta para os limites; um teste que cita uma mensagem de rede é analisado na mesma; não se propõe lição por repetir o mesmo commit, e não se perde se o verde aparecer tarde.
 - O monitor de cada conta termina quando o seu supervisor é morto.

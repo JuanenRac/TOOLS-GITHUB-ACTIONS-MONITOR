@@ -297,7 +297,7 @@
   };
 
   /* what the filter of the header covers: which tabs follow it and which are always global */
-  const OBEYS=["now","al","charts","sent","sci","scol","ssec","sdel","ssup","repos","hist"],GLOBAL=["syvt","strend","team","fleet","rep","trep","les","upd","cfg"];
+  const OBEYS=["now","al","charts","sent","sci","scol","ssec","sdel","ssup","repos","hist"],GLOBAL=["syvt","strend","team","fleet","rep","trep","les","upd","cfg","aip"];
   window.FILTER_SCOPE={obeys:OBEYS,global:GLOBAL};
   (function scope(){
     const input=document.getElementById("g-q");if(!input)return;

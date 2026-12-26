@@ -13,6 +13,9 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Aggiunto
 
+- **Il pannello dell'IA** (`ai.panel.enabled`, spento per impostazione predefinita): una scheda che conserva ciò che dice l'IA (analisi degli errori, consigli sugli avvisi delle sentinelle, riepiloghi, risposte), limitata da `ai.panel.history` e `ai.panel.keep_days`, con la spesa di oggi rispetto a ogni tetto e una casella per inviarle un messaggio tramite la chat libera.
+- **Il pannello sulla parete:** con `ai.panel.wall` (spento) lo mostra lo schermo `/screen/ai`, elencato nel menu Schermi; il testo di ciò che ha toccato un repository il cui nome la parete nasconde lì non viene mostrato.
+- **Scrivere dalla parete** ha un interruttore proprio (`ai.panel.wall_write`, spento: chiunque sia davanti allo schermo può scrivere e consumare chiamate) e un tetto giornaliero (`ai.panel.wall_daily_limit`, 10). Lì il modello legge solo un'immagine anonimizzata, una proposta nata lì richiede sempre l'approvazione di una persona al computer e dalla parete non si approva nulla.
 - **Il consigliere IA** (`ai.advisor.enabled`, disattivato per impostazione predefinita): i risultati di tutti i pannelli della Sentinella, raggruppati, ordinati per urgenza e con cosa fare secondo regole; su richiesta (o da solo, entro i suoi limiti e la sua quota) il modello dice quando, perché e cosa fare e scrive un riepilogo del giorno. Non scarta né modifica mai nulla.
 - **Cosa l'ha rotto:** con `ai.auto.changes` l'analisi di un'esecuzione rossa riceve anche i titoli dei commit e i nomi dei file dall'ultima esecuzione verde.
 - **L'IA può analizzare da sola ogni nuovo errore reale** (`ai.auto.enabled`, disattivato di fabbrica perché consuma chiamate): dopo un ciclo chiede una volta per ogni nuovo errore e mostra causa, punto, cosa fare, affidabilità e una riga citata del log nell'avviso, in `ALERTS_BRIEF.md`, nel flusso (campo `ia`), nella scheda Avvisi e nei canali. Limiti propri: 100 analisi al giorno, 10 per repository, 0,50 di costo stimato. Errori passeggeri, avvisi di pannelli ed esecuzioni avviate da altri non vengono mai inviati.
@@ -30,6 +33,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Il cambio della lingua delle risposte dell'IA viene rispettato:** una risposta conservata in precedenza veniva servita di nuovo nella vecchia lingua; la lingua ora fa parte di ciò che identifica una risposta conservata.
+- **I limiti giornalieri di spesa funzionano con tutti i modelli attuali di Anthropic:** la maggior parte dei modelli non aveva un prezzo noto, quindi le loro chiamate contavano zero e un limite in denaro non le fermava mai. I prezzi pubblicati ora sono inclusi, anche per un nome di modello con data e per l'indirizzo di Anthropic in stile OpenAI. La diagnosi non dice più che un modello potrebbe essere ritirato quando il fornitore lo elenca con la data della sua istantanea.
 - Un job che nessun runner ha mai preso è segnalato come transitorio (piattaforma), non come rosso reale.
 - L'analisi automatica esamina l'esecuzione successiva di un avviso già aperto all'attivazione; un fornitore che fallisce conta nei limiti; un test che cita un messaggio di rete viene analizzato lo stesso; non si propone una lezione per la ripetizione dello stesso commit, e non va persa se il verde compare tardi.
 - Il monitor di ogni account termina quando il suo supervisore viene ucciso.

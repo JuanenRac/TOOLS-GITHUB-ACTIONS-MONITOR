@@ -54,6 +54,8 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/ai/state` | GET | viewer | every signal of the monitor, versioned, plus the lessons that apply now |
 | `/api/ai/stream` | GET | viewer | server-sent events of the alerts as they open and resolve (off by default) |
 | `/api/ai/test` | POST | admin | test the connection to the AI provider (this computer only) |
+| `/api/aipanel` | GET | viewer | what the AI of the monitor has said (ai.panel.enabled): analyses of red runs, advice, summaries and answers to messages, newest first, and what it has spent today against its caps; read only, no model is called |
+| `/api/aipanel/clear` | POST | admin | the history of the panel of the AI is emptied |
 | `/api/alerts` | GET | viewer | the alerts of every sentinel in one list, with silences and history |
 | `/api/alerts/mute` | POST | maintainer | silence an alert, a code or a sentinel for some hours (local only) (this computer only) |
 | `/api/alerts/unmute` | POST | maintainer | end a silence (this computer only) |
@@ -152,6 +154,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/score` | GET | viewer | the score of the account: a number from 0 to 100, a letter from A to E and a trend, with its parts, its coverage, the quality of the data and a breakdown by repository (Complete only; null and a state instead of a number when there is not enough data) |
 | `/api/score/global` | GET | viewer | the score of the whole installation, for information only (supervisor): the mean of the scored accounts the asker may see, weighted by their repositories with a number, with who is in it (Complete only) |
 | `/api/score/history` | GET | viewer | the points of the score over time (`?hours=`, `?limit=`), oldest first (Complete only) |
+| `/api/screens/ai` | POST | viewer | a message typed on the wall screen /screen/ai (ai.panel.wall_write, off by default): body {message, history}; the AI reads only what a wall screen may show, spends from a cap of its own and from the budget of the AI, and can only leave a proposal that a person approves on the computer |
 | `/api/screens/data` | GET | viewer | what the wall screens show, from what the monitor already holds and never from GitHub: `?screen=overview|now|sentinels`, a closed list of fields (no link, title, job or user name), the names of private repositories hidden unless `screens.show_repo_names` says all (read only; 404 while `screens.enabled` is off) |
 | `/api/screens/logo` | GET, POST | viewer | the logo of the organization for the wall screens: GET returns the image itself with its real type; POST uploads it as the body of the request (PNG, JPEG, WebP or SVG, at most 1 MB, the type is checked by the first bytes and an SVG with scripts or links is refused; it is kept in the data folder, never in the configuration; an administrator, a session token) |
 | `/api/screens/logo/info` | GET | viewer | whether a logo was uploaded: `present`, `kind`, `bytes` and the `tag` that goes in the address of the image |

@@ -13,6 +13,9 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Añadido
 
+- **El panel de la IA** (`ai.panel.enabled`, desactivado de fábrica): una pestaña que guarda lo que dice la IA (análisis de rojos, consejos sobre los avisos de los centinelas, resúmenes, respuestas a mensajes), acotado por `ai.panel.history` y `ai.panel.keep_days`, con lo gastado hoy frente a cada tope y una caja para enviarle un mensaje por el chat libre.
+- **El panel en la pared:** con `ai.panel.wall` (desactivado) lo muestra la pantalla `/screen/ai`, que aparece en el menú Pantallas; el texto de lo que tocó un repositorio cuyo nombre oculta la pared no se muestra allí.
+- **Escribir desde la pared** es un interruptor propio (`ai.panel.wall_write`, desactivado: cualquiera delante de la pantalla puede escribir y gastar llamadas), con su propio tope diario (`ai.panel.wall_daily_limit`, 10). El modelo solo lee allí una imagen anonimizada, una propuesta nacida ahí necesita siempre la aprobación de una persona en el ordenador y desde la pared no se aprueba nada.
 - **El asesor de IA** (`ai.advisor.enabled`, desactivado de fábrica): los hallazgos de todos los paneles del Centinela, agrupados, ordenados por urgencia y con lo que hay que hacer según reglas; a petición (o solo, dentro de sus topes y su parte) el modelo dice cuándo, por qué y qué hacer, y escribe un resumen del día. Nunca descarta ni cambia nada.
 - **Qué lo rompió:** con `ai.auto.changes` el análisis de una roja recibe además los títulos de commits y nombres de ficheros desde la última ejecución en verde.
 - **La IA puede analizar sola cada roja real nueva** (`ai.auto.enabled`, desactivado de fábrica porque gasta llamadas): tras un ciclo pregunta una vez por cada fallo nuevo y muestra causa, sitio, qué hacer, confianza y una línea citada del registro en la alerta, `ALERTS_BRIEF.md`, el canal (campo `ia`), la pestaña Alertas y los canales de aviso. Topes propios: 100 análisis al día, 10 por repositorio, 0,50 de coste estimado. Los fallos pasajeros, los avisos de paneles y las ejecuciones lanzadas por otras personas no se envían nunca.
@@ -30,6 +33,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **Un cambio del idioma de las respuestas de la IA se obedece:** una respuesta guardada de antes se volvía a servir en el idioma anterior; el idioma forma ahora parte de lo que identifica una respuesta guardada.
+- **Los topes diarios de gasto funcionan con todos los modelos actuales de Anthropic:** la mayoría no tenía precio conocido, así que sus llamadas contaban como nada y un tope en dinero nunca las paraba. Los precios publicados vienen ahora incluidos, también para un nombre de modelo con fecha y para la dirección de Anthropic de estilo OpenAI. El diagnóstico ya no dice que un modelo puede estar retirado cuando el proveedor lo lista con la fecha de su instantánea.
 - Un repositorio con un hallazgo abierto se vuelve a leer primero, también nada más reiniciar, así que una alerta de CodeQL o de secretos ya cerrada no sigue en rojo durante horas; una lectura antigua dice ahora cuándo se hizo.
 - `monitor_cli.py ai doctor` y `ai test` funcionan desde este equipo con la guardia de sesión activa, y `MONITOR_ACCESS_TOKEN_FILE` se lee.
 - El registro que se envía a la IA ya no repite el trabajo, el paso y la hora en cada línea, así que cabe varias veces más del fallo en el mismo límite.

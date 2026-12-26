@@ -63,6 +63,12 @@ Un test del browser apre la pagina in ciascuna di queste dimensioni, percorre tu
 2. Apri `http://questo-computer:8765/screen/1` in una finestra del primo monitor e `/screen/2` sul secondo; F11 per lo schermo intero. Da un altro computer usa la modalità rete con il suo token di accesso.
 3. Per uno schermo a parete che nessuno tocca, dagli più schede e imposta `ui.rotate_seconds` su 20-30.
 
+## Il pannello dell'IA
+
+`ai.panel.wall` (disattivato) lo mostra sullo schermo a parete `/screen/ai`, e `ai.panel.wall_write` (disattivato) vi aggiunge una casella per inviare messaggi (`POST /api/screens/ai`). **Se attivo, chiunque sia davanti a quello schermo può scrivere e consumare chiamate all'IA.** Ha un tetto proprio, `ai.panel.wall_daily_limit` (10 chiamate al giorno), entro `ai.daily_limit` e il limite di costo. Ciò che si scrive dalla parete è trattato come dati di una persona sconosciuta: il modello legge solo un'immagine anonimizzata (un repository nascosto è private-N, con numeri e senza testo), può solo leggere, una proposta nata lì richiede sempre l'approvazione di una persona al computer e dalla parete non si approva nulla.
+
+I nomi dei repository sulla parete seguono `screens.show_repo_names`. Un testo dell'IA è testo libero, quindi non viene riscritto: ciò che è stato alimentato da un repository nascosto (o dall'intero account finché ce n'è uno), o che ne nomina uno, lì non viene mostrato. Lo schermo non fa parte della parete a rotazione.
+
 ## Schermi da parete: panoramica, flotta, in questo momento e sentinelle
 
 Quattro pagine per un monitor o una TV che nessuno tocca. Non hanno menu laterale né navigazione, mostrano tutto in una sola vista con testo grande, animano ciò che è vivo e fanno lampeggiare dolcemente i guasti. Fanno solo lettura: nessun pulsante cambia nulla e non chiamano mai GitHub (mostrano ciò che il monitor ha già).
@@ -89,6 +95,7 @@ Un indirizzo per ogni monitor. Un parametro può rendere una finestra più tranq
 | `?jump=off` | Solo con `screens.mode` = rotate: la finestra ruota ma non salta mai a un nuovo rosso. |
 | `?blink=off` | I guasti mantengono un alone fisso invece di lampeggiare. Non può attivare ciò che `screens.blink` tiene spento. |
 | `?repo=WORD,WORD` | Solo i repository il cui nome contiene una delle parole (lettere, cifre e `. _ - /`, fino a otto parole). `/screen/overview` e `/screen/now` tengono solo i repository il cui nome è mostrato dalla schermata (un nome nascosto non corrisponde mai), le cifre seguono le righe tenute e il punteggio e la mappa dei gruppi, che riguardano l'intera flotta, non vengono mostrati; `/screen/sentinels` non è filtrata. |
+| IA | `/screen/ai` | Cosa dice l'IA e quanto ha speso (`ai.panel.wall`); non fa parte della parete a rotazione. |
 | `?sound=on` | Un breve segnale acustico per un nuovo guasto, solo se `screens.sound` lo consente. Disattivato per impostazione predefinita. |
 | `?safe=4` | Tiene il contenuto a questa percentuale (da 0 a 10) da ogni bordo della finestra, per un televisore che taglia il bordo (overscan). Sostituisce `screens.safe_margin_percent` per questa finestra. |
 
@@ -204,6 +211,7 @@ Ogni scheda della pagina ha una decisione, scritta nel codice (`TAB_DECISIONS` d
 |---|---|---|---|
 | `now` | Adesso | `/screen/now` | - |
 | `al` | Avvisi | `/screen/overview` | - |
+| `aip` | IA | `/screen/ai` | - |
 | `charts` | Grafici | `/screen/overview` | - |
 | `sent` | Riepilogo | `/screen/sentinels` | - |
 | `sci` | Sentinella CI | `/screen/sentinels` | - |

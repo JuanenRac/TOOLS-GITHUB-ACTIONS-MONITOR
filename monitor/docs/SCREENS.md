@@ -63,6 +63,12 @@ A browser test opens the page in each of these sizes, goes through every tab and
 2. Open `http://this-computer:8765/screen/1` in a window on the first monitor and `/screen/2` on the second; press F11 for full screen. From another computer, use the network mode with its access token.
 3. For a wall screen nobody touches, give it several tabs and set `ui.rotate_seconds` to 20-30.
 
+## The panel of the AI
+
+`ai.panel.wall` (off) shows it on the wall screen `/screen/ai`, and `ai.panel.wall_write` (off) adds a box there to send a message (`POST /api/screens/ai`). **With it on, anyone in front of that screen can write and spend calls to the AI.** It has its own cap, `ai.panel.wall_daily_limit` (10 calls a day), inside `ai.daily_limit` and the cost limit. What a wall types is treated as data of an unknown person: the model reads only an anonymised picture (a hidden repository is private-N, with numbers and no text), it can only read, a proposal that comes out of it always needs the approval of a person at the computer, and nothing is approved from a wall.
+
+Names of repositories on the wall follow `screens.show_repo_names`. A text of the AI is free text, so it is not rewritten: anything fed by a hidden repository (or by the whole account while there is one), or that names one, is not shown there. The screen is not part of the turning wall.
+
 ## Wall screens: overview, fleet, right now and sentinels
 
 Four pages for a monitor or a TV that nobody touches. They have no side menu and no navigation, show everything in one view with big type, animate what is alive and make failures blink softly. They only read: no button changes anything, and they never call GitHub (they show what the monitor already holds).
@@ -89,6 +95,7 @@ One address for each monitor. A parameter can make a window quieter or smaller t
 | `?jump=off` | Only with `screens.mode` = rotate: the window turns but never jumps to a new red. |
 | `?blink=off` | Failures keep a fixed glow instead of blinking. It cannot turn on what `screens.blink` keeps off. |
 | `?repo=WORD,WORD` | Only the repositories whose name holds one of the words (letters, digits and `. _ - /`, up to eight words). `/screen/overview` and `/screen/now` keep only the repositories whose name the screen shows (a hidden name is never matched), the figures follow the rows that are kept, and the score and the map of groups, which belong to the whole fleet, are not shown; `/screen/sentinels` is not filtered. |
+| AI | `/screen/ai` | What the AI says and what it spent (`ai.panel.wall`); not part of the turning wall. |
 | `?sound=on` | A short beep for a new failure, only if `screens.sound` allows it. Off by default. |
 | `?safe=4` | Keeps the content this many percent (0 to 10) away from each edge of the window, for a television that cuts the border (overscan). It replaces `screens.safe_margin_percent` for this window. |
 
@@ -204,6 +211,7 @@ Every tab of the page has a decision, written in the code (`TAB_DECISIONS` of `s
 |---|---|---|---|
 | `now` | Now | `/screen/now` | - |
 | `al` | Alerts | `/screen/overview` | - |
+| `aip` | AI | `/screen/ai` | - |
 | `charts` | Charts | `/screen/overview` | - |
 | `sent` | Summary | `/screen/sentinels` | - |
 | `sci` | CI sentinel | `/screen/sentinels` | - |

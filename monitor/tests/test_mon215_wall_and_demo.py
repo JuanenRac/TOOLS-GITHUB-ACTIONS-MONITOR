@@ -3,7 +3,6 @@
 """Two shared mechanisms that every tab of the page answers to. (1) The decision of the wall screens, tab by tab: `screens.TAB_DECISIONS` says, for each tab, on which wall screen it is shown (and in which field of
 the answer of /api/screens/data) or why it is not; the guide of the screens (eight languages) lists the same table. (2) The demo with data for each tab: `tools/demo_monitor.py --rich` fills every tab that the plain demo
 leaves empty, and `TAB_DEMO` names, for every tab, what it puts there; the test starts the demo and reads each of those tabs through its own endpoint."""
-import importlib.util
 import json
 import os
 import re
@@ -19,6 +18,7 @@ HERE = Path(__file__).resolve().parent.parent
 TOOLS = HERE.parent / "tools"
 sys.path.insert(0, str(HERE / "src"))
 
+from github_actions_monitor.families.aipanel import panel_engine  # noqa: E402
 from github_actions_monitor.app import screens  # noqa: E402
 
 PAGE = (HERE / "assets" / "static" / "actions_monitor.html").read_text(encoding="utf-8")
@@ -44,9 +44,10 @@ class TheWallScreensDecideTabByTab(unittest.TestCase):
 
     def test_a_decision_names_a_real_screen_and_a_real_field_or_a_known_reason(self):
         data = {kind: screens.build(kind, {}, {}, {}, None, screens.settings({})) for kind in screens.KINDS}
+        data["ai"] = panel_engine.wall_payload({}, {}, {})      # the panel of the AI is a screen of its own, outside the turning wall
         for tab, decision in screens.tab_decisions().items():
             if decision["screen"]:
-                self.assertIn(decision["screen"], screens.KINDS, tab)
+                self.assertIn(decision["screen"], screens.PAGES, tab)
                 self.assertIn(decision["field"], data[decision["screen"]], f"{tab}: the field is not in the answer of the screen")
                 self.assertEqual(decision["reason"], "", tab)
             else:
@@ -55,7 +56,7 @@ class TheWallScreensDecideTabByTab(unittest.TestCase):
 
     def test_every_screen_and_every_reason_is_used(self):
         used = screens.tab_decisions().values()
-        self.assertEqual({d["screen"] for d in used if d["screen"]}, set(screens.KINDS))
+        self.assertEqual({d["screen"] for d in used if d["screen"]}, set(screens.PAGES))
         self.assertEqual({d["reason"] for d in used if d["reason"]}, set(screens.NO_SCREEN_REASONS))
 
     def test_a_tab_that_names_people_is_never_on_a_wall_screen(self):

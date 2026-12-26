@@ -12,13 +12,12 @@ row the module locks itself until you unlock it.
 The closed list: `rerun_failed` (gh run rerun N --failed), `rerun` (gh run rerun N), `close_issue` (gh issue close N), `act_local` (act -W FILE -j JOB; only ever proposed, never run here).
 Not in the list, on purpose: deleting a branch, closing or merging a pull request, anything about secrets or settings.
 
-Every proposal comes from an AI (origin "ia"), carries the SHA-256 of what would run and is kept on disk (ai_proposals.json next to the log) until it expires. When the monitor answers a person (the page,
+Every proposal comes from an AI (origin "ia", or "wall" when a message typed on a wall screen led to it, which always needs the approval of a person), carries the SHA-256 of what would run and is kept on disk (ai_proposals.json next to the log) until it expires. When the monitor answers a person (the page,
 the command line) an approval is a decision of PEOPLE: with two or more users two persons are needed (the one who asked the AI counts as one and cannot approve; a proposal nobody asked for needs two
 approvals); with one person the approval needs the first eight characters of the hash typed back. Such an approval is needed whatever `ai.actions.require_approval` says.
 """
 import hashlib
 import json
-import os
 import re
 import secrets
 import subprocess
@@ -121,7 +120,7 @@ class Actions:
                     continue
                 kept = {key: str(row.get(key) or "")[:60] for key in ("creator", "by", "owner")}
                 self.pending.setdefault(str(row["id"]), dict(kept, id=str(row["id"]), action=row["action"], command=command, runnable=row.get("runnable") is True and argv is not None, argv=argv,
-                                                             repo=row["repo"], at=float(row["at"]), ttl=int(row["ttl"]), number=row.get("number"), origin="ia", hash=digest_of(command, row["repo"]),
+                                                             repo=row["repo"], at=float(row["at"]), ttl=int(row["ttl"]), number=row.get("number"), origin="wall" if row.get("origin") == "wall" else "ia", hash=digest_of(command, row["repo"]),
                                                              status=row.get("status") if row.get("status") in ("pending", "approved", "rejected") else "pending",
                                                              approvers=[str(a)[:60] for a in row.get("approvers") or []][:5], creator_decides=row.get("creator_decides") is not False))
                 first = row.get("first_at")
@@ -142,7 +141,7 @@ class Actions:
             pass      # kept in memory
 
     # ---- level 3
-    def propose(self, text, repo, config, watched, known_run, known_issue, owner, creator="", creator_decides=True):
+    def propose(self, text, repo, config, watched, known_run, known_issue, owner, creator="", creator_decides=True, wall=False):
         """The proposals of one answer for one repository: [{"id", "action", "command", "runnable", "argv"}] (only the ones that pass every check).
         known_run(repo, run_id) and known_issue(repo, number) say whether the monitor knows that target."""
         cfg = settings(config)
@@ -169,7 +168,7 @@ class Actions:
                 command = " ".join(argv)
             ident = secrets.token_hex(8)
             proposal = {"id": ident, "action": action, "command": command, "runnable": action in RUNNABLE and cfg["execute"], "argv": argv, "repo": repo, "at": self.clock(), "ttl": cfg["ttl_seconds"], "status": "pending", "by": "",
-                        "number": number, "owner": owner, "origin": "ia", "creator": str(creator or "")[:60], "creator_decides": creator_decides is True, "hash": digest_of(command, repo), "approvers": []}
+                        "number": number, "owner": owner, "origin": "wall" if wall else "ia", "creator": str(creator or "")[:60], "creator_decides": creator_decides is True, "hash": digest_of(command, repo), "approvers": []}
             with self.lock:
                 self._load()
                 self.pending[ident] = proposal
@@ -197,7 +196,7 @@ class Actions:
                 return {"ok": False, "reason": "mismatch"}
             if proposal.get("status") == "rejected":
                 return {"ok": False, "reason": "rejected"}
-            if (cfg.get("require_approval") or people is not None) and proposal.get("status") != "approved":      # asked by a person: an approval of people, always
+            if (cfg.get("require_approval") or people is not None or proposal.get("origin") == "wall") and proposal.get("status") != "approved":      # asked by a person: an approval of people, always
                 return {"ok": False, "reason": "not_approved"}
             if self.locked:
                 return {"ok": False, "reason": "locked"}
@@ -233,7 +232,7 @@ class Actions:
                 del self.pending[key]
             for proposal in sorted(self.pending.values(), key=lambda v: v["at"]):
                 out.append({"id": proposal["id"], "action": proposal["action"], "command": proposal["command"], "repo": proposal["repo"], "runnable": proposal["runnable"],
-                            "origin": "ia", "creator": proposal.get("creator", ""), "hash": proposal.get("hash", ""), "approvals": len(proposal.get("approvers") or []),
+                            "origin": proposal.get("origin", "ia"), "creator": proposal.get("creator", ""), "hash": proposal.get("hash", ""), "approvals": len(proposal.get("approvers") or []),
                             "status": proposal.get("status", "pending"), "by": proposal.get("by", ""), "age_s": int(now - proposal["at"]), "expires_in_s": max(0, int(proposal["ttl"] - (now - proposal["at"])))})
         return out
 

@@ -41,7 +41,7 @@ REPOS = ["demo-alpha-core", "demo-alpha-app", "demo-beta-fw", "demo-beta-docs", 
 #: what the demo puts in each tab of the page: `plain` = the invented runs, alerts and analytics of the plain demo already fill it; `rich` = only `--rich` fills it, with the thing named here. Every tab of the page is here
 #: (a test fails when a tab is added without its line, and runs `--rich` to check that every `rich` tab really has data).
 TAB_DEMO = {
-    "now": ("plain", "running, queued and recent runs"), "al": ("plain", "alerts of the sentinels"), "charts": ("plain", "analytics of the demo runs"),
+    "now": ("plain", "running, queued and recent runs"), "al": ("plain", "alerts of the sentinels"), "aip": ("plain", "the panel of the AI, off as it comes, saying how to switch it on"), "charts": ("plain", "analytics of the demo runs"),
     "sent": ("plain", "the sentinel snapshot"), "sci": ("plain", "red and stuck workflows"), "scol": ("plain", "collaboration alerts"),
     "ssec": ("rich", "security findings"), "sdel": ("rich", "delivery findings"), "ssup": ("rich", "supply chain findings"),
     "strend": ("rich", "fourteen days of daily trend"), "syvt": ("rich", "a saved report of the day before"),
