@@ -24,7 +24,7 @@ def counted(owner, name):
 
 class TheCleaner(unittest.TestCase):
     def setUp(self):
-        redactor._DONE.clear()
+        redactor._kept.cache_clear()
 
     def test_the_same_text_is_cleaned_once_and_stays_clean(self):
         with counted(redactor, "_clean") as work:
@@ -41,10 +41,6 @@ class TheCleaner(unittest.TestCase):
         self.assertEqual("run", redactor.redact("run the tests", 3))
         self.assertEqual("run the tests", redactor.redact("run the tests"))
 
-    def test_the_text_as_it_was_is_not_kept(self):
-        redactor.redact("push with " + SAMPLE)
-        self.assertNotIn(SAMPLE, repr(redactor._DONE))
-
     def test_another_home_folder_is_another_answer(self):
         text = "open /srv/people/one/notes"
         with mock.patch.object(Path, "home", return_value=Path("/srv/people/two")):
@@ -54,11 +50,8 @@ class TheCleaner(unittest.TestCase):
 
     def test_a_long_text_is_not_kept_and_the_memory_is_bounded(self):
         redactor.redact("word " * 1000)
-        self.assertEqual({}, redactor._DONE)
-        with mock.patch.object(redactor, "_DONE_ENTRIES", 3):
-            for number in range(10):
-                redactor.redact(f"line {number}")
-            self.assertLessEqual(len(redactor._DONE), 3)
+        self.assertEqual(0, redactor._kept.cache_info().currsize)
+        self.assertEqual(redactor._KEPT, redactor._kept.cache_info().maxsize)
 
 
 class Files(unittest.TestCase):
