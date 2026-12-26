@@ -11,6 +11,13 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Fixed
+
+- **File and test names reach the AI:** a path or a test name of 40 characters or more was cut to `[blob]` before the model saw it, and a version of four parts such as `0.3.7.0` to `[ip]`; strings made of words stay, opaque ones are still hidden.
+- **The advice on sentinel findings is more useful and no longer raises an alarm for one busy day:** the model gets the advice the page already shows, a rule for what is urgent, and no longer the guide written for red runs; a day of high usage is *soon*, and *now* only when the repository also ran very many times.
+- **The explanation of a red run looks for the root cause:** it is asked to look past the first error (a dependency resolved to another version, a value that does not match) and to mark an inferred reason as probable.
+- **A wall screen shows the answers to the messages typed on it:** with any repository name hidden, every one of those answers was withheld, although the model only had the anonymous picture; an answer that names a hidden repository is still withheld.
+
 ## [2.2.6]
 
 ### Added

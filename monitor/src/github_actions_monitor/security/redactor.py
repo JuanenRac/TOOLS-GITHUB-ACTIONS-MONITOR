@@ -39,10 +39,29 @@ def _pair(match):
     return key + sep + "[secret]"
 
 
+# a long string made only of words, numbers and separators is a path, a file or a test name, not an opaque secret: a random token mixes case and digits inside its pieces
+_WORDS = re.compile(r"(?:[a-z]{1,24}\d{0,4}|[A-Z][a-z]{1,23}\d{0,4}|[A-Z]{1,12}\d{0,4}|[a-z]{0,23}(?:[A-Z][a-z]{1,23})+\d{0,4}|[a-z]{1,8}\d{1,4}[a-z]{1,4}\d{0,4}|\d{1,8})")
+
+
+def is_name(text):
+    """True when every piece between `/`, `_` and `-` reads as a word or a number, with three pieces or more: `src/boot/boot_update_core_impl`, `test_the_route_has_a_client_call`."""
+    if "+" in text or "=" in text:
+        return False
+    pieces = [p for p in re.split(r"[/_-]+", text) if p]
+    return len(pieces) >= 3 and all(_WORDS.fullmatch(p) for p in pieces)
+
+
+def _long_string(match):
+    return match.group(0) if is_name(match.group(0)) else "[blob]"
+
+
 def _ipv4(match):
     """`[ip]` for four numbers up to 255, but not for a version of four components ("version 2.0.8.1", "v1.2.3.4")."""
     text = match.group(0)
-    if any(int(part) > 255 for part in text.split(".")):
+    parts = text.split(".")
+    if any(int(part) > 255 for part in parts):
+        return text
+    if parts[0] == "0" and text != "0.0.0.0":      # 0.x.x.x is not the address of any machine: it is a version of four components ("version_name 0.3.7.0")
         return text
     before = match.string[max(0, match.start() - 8):match.start()].lower()
     if before.endswith("v") or before.endswith("version "):
@@ -102,7 +121,7 @@ _SECRETS = [
     (re.compile(r"(?<![\w/~])~[A-Za-z_][\w.-]{1,31}(?=/)"), "~"),      # ~victima/project
     (re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{30,}(?![0-9A-Fa-f])"), "[hex]"),
     (re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{12,}={1,2}(?![A-Za-z0-9=])"), "[blob]"),      # base64 with its padding (user:password is 16 characters)
-    (re.compile(r"\b[A-Za-z0-9+/_-]{40,}={0,2}"), "[blob]"),
+    (re.compile(r"\b[A-Za-z0-9+/_-]{40,}={0,2}"), _long_string),
 ]
 
 
@@ -167,7 +186,7 @@ def _clean(text, limit=None):
 
     def keep(match):
         url = _github_safe(match)
-        if match.string[match.end():match.end() + 1] == "@" or any(pattern.search(url) for pattern, replacement in _SECRETS if replacement not in ("[hex]", "[blob]")):      # an address that goes on as an e-mail, or that itself holds a token, a key, a home folder...: it is cleaned like any text
+        if match.string[match.end():match.end() + 1] == "@" or any(pattern.search(url) for pattern, replacement in _SECRETS if replacement not in ("[hex]", _long_string)):      # an address that goes on as an e-mail, or that itself holds a token, a key, a home folder...: it is cleaned like any text
             return match.group(0)
         kept.append(url)
         return f"\ue000{len(kept) - 1}\ue001" + match.group(0)[len(url):]
@@ -175,7 +194,7 @@ def _clean(text, limit=None):
 
     def keep_path(match):
         path = match.group(0)
-        if any(_OPAQUE_SEGMENT.search(part) for part in match.groups()) or any(pattern.search(path) for pattern, replacement in _SECRETS if replacement not in ("[hex]", "[blob]")):
+        if any(_OPAQUE_SEGMENT.search(part) for part in match.groups()) or any(pattern.search(path) for pattern, replacement in _SECRETS if replacement not in ("[hex]", _long_string)):
             return path
         kept.append(path)
         return f"\ue000{len(kept) - 1}\ue001"

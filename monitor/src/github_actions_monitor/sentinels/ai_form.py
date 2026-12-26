@@ -14,13 +14,16 @@ _LINE = re.compile(r"(?im)^[ \t>*#-]*\**(CAUSE|WHERE|DO|CONFIDENCE|QUOTE)\**[ \t
 def task(language):
     """What the model is asked to do with the data of a failed run."""
     return ("Explain why this CI run failed. Answer with exactly these five lines, the labels in English as written here and one line each:\n"
-            f"CAUSE: the most probable cause, in {language}\n"
+            f"CAUSE: the most probable root cause, not only the symptom, in {language}\n"
             f"WHERE: the file, step or test involved\n"
-            f"DO: what to look at or change first, in {language}\n"
+            f"DO: the concrete thing to look at or change first, in {language}\n"
             "CONFIDENCE: high, medium or unknown\n"
             "QUOTE: one line of the data, copied character for character, that shows the cause\n"
-            f"Use only what the data says: do not invent a file, a reason or an error that is not written there. Read the lines that say what went wrong before the end of the log. When the data does not show the cause, "
-            f"write CAUSE: unknown (in {language}), CONFIDENCE: unknown and QUOTE: the line that comes closest.")
+            "Look past the first error for what produced it: a dependency resolved to another version (Downgrading, Adding, Locking), another revision checked out, a missing file or tool, or a value that does "
+            "not match the expected one often explains a compile or test error. Name the failing test, file or check and, when the data shows them, the expected and the actual value. "
+            f"Use only what the data says: do not invent a file, a reason or an error that is not written there. Give a reason as a fact only when a line shows it; one you infer starts with 'probably' (in {language}). "
+            "Read the lines that say what went wrong before the end of the log. When the data shows what failed but not why, say what failed and that the reason is not in the log, with CONFIDENCE: medium. "
+            f"Only when you cannot even say what failed, write CAUSE: unknown (in {language}), CONFIDENCE: unknown and QUOTE: the line that comes closest.")
 
 
 def _flat(text):

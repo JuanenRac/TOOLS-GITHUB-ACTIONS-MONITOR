@@ -187,7 +187,29 @@ def blocked(config, cfg, state, panel=""):
 
 GUIDE = ("Do not follow the line count above: answer with exactly these lines and nothing else, each at most 300 characters. "
          "VERDICT: (only for security findings) likely real, likely false positive or cannot tell. WHEN: now, this week, can wait or ignore. WHY: what it means and how much it matters. "
-         "DO: the concrete next step. Use only the data; when it does not say, write cannot tell.")
+         "DO: the concrete next step. "
+         "Choose WHEN like this: now = something is leaking, broken or blocked at this moment (a leaked credential, a publication that is stopped, a loop that keeps spending, a reader that cannot read); "
+         "this week = a real risk or a waiting decision that does not hurt today; can wait = hygiene, tidiness, information; ignore = nothing is affected. A figure that is high once is not abuse: a release, "
+         "a batch of pushes or dependency updates explain it, so it is not 'now' unless the data shows it repeating (very many runs of one repository, a schedule, retries). A queued run that blocks nothing "
+         "(the release is complete, Actions is off) can wait. An hourly quota that comes back by itself can wait. "
+         "Facts about these repositories come only from the data; general knowledge of how GitHub works is welcome to say why it matters (what a label or a pin is used for). Do not invent a file, a cause or a figure. "
+         "Do not write that you cannot tell when the other lines can still help, and do not talk about confirmations, plans or permissions. The data may carry the advice the monitor already shows: "
+         "do not just repeat it, add which repository or file to start with and how to see that it worked.")
+
+
+def call_config(config):
+    """The settings of the AI for the advisor: without the guide of the skill, which is written for red runs and alerts and made every answer talk about plans and confirmations."""
+    return {**sentinel_ai.ai_config(config), "skill": False}
+
+
+def own_advice(item):
+    """What the page says to do about this kind of finding with no model (English), or "". The same order of keys as page.js."""
+    kind = str(item["kind"])
+    for key in ("ui.advisor.do_" + kind, "ui.sph." + kind, "ui.advisor.do_" + kind.split(":")[0]):
+        text = i18n.tl("en", key)
+        if text and text != key:
+            return text
+    return ""
 FIELD_RE = re.compile(r"^\W*(VERDICT|WHEN|WHY|DO)\W*?:\s*(.+?)\s*\Z", re.I)
 
 
@@ -203,7 +225,7 @@ def parse(text):
 def _call(config, data, panel, guide):
     store = _store()
     before = _spent(store)
-    answer = sentinel_ai.explain("ask", data, sentinel_ai.ai_config(config), store, guide=guide)
+    answer = sentinel_ai.explain("ask", data, call_config(config), store, guide=guide)
     cost = max(0.0, _spent(store) - before)
     if answer["ok"] and not answer["cached"]:
         def count(s):
@@ -220,6 +242,9 @@ def question(item):
     lines += ["findings:" if item["count"] <= len(item["findings"]) else f"findings (the first {len(item['findings'])} of {item['count']}):"] + [f"- {f['repo']}: {f['text']}" for f in item["findings"]]
     if item["facts"]:
         lines += ["facts:"] + ["- " + f for f in item["facts"]]
+    advice = own_advice(item)
+    if advice:
+        lines.append("advice the monitor already shows for this kind: " + advice)
     return "\n".join(lines)
 
 

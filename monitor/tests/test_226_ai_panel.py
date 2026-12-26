@@ -118,6 +118,13 @@ class TheWall(Base):
         self.assertEqual("open-repo", out["entries"][0]["repo"])
         self.assertTrue(out["entries"][-1]["repo"].startswith("private-"))
 
+    def test_an_answer_to_a_wall_message_is_shown_while_a_repository_is_hidden(self):
+        status, out = panel.wall_ask(self.cfg, "what is red?", [], "")
+        self.assertEqual((200, False, "All is fine in open-repo."), (status, out["withheld"], out["text"]), out)
+        self.assertEqual("All is fine in open-repo.", self.wall()["entries"][0]["text"])
+        self.answer = "Look at the secret-firmware."
+        self.assertTrue(panel.wall_ask(self.cfg, "and now?", [], "")[1]["withheld"], "a private name in the answer still withholds it")
+
     def test_a_repository_never_read_as_public_is_private(self):
         panel.note(self.cfg, "red", "boom", repo="unknown-one", scope=("unknown-one",))
         out = panel.wall_payload(self.cfg, {}, {})      # before the first cycle

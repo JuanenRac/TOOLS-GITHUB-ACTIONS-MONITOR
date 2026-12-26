@@ -26,13 +26,15 @@ def findings(ctx):
             spikes.append((day - usual, row.get("repo"), day, usual, facts))
         elif runs >= MANY_RUNS:
             out.append(tasks.finding("a7", "many_runs", row.get("repo"), f"{runs} runs in 24 h ({day} min)", facts=facts))
+    runs_of = {row.get("repo"): row.get("runs24") or 0 for row in a7.get("rows") or []}
     spikes.sort(key=lambda s: -s[0])
     if len(spikes) > SPIKES_LISTED:
         total = [f"{len(spikes)} repositories are far above their usual day: {sum(s[2] for s in spikes)} min in 24 h against about {round(sum(s[3] for s in spikes))} min; the {SPIKES_LISTED} biggest are listed"]
     else:
         total = []
     for _extra, repo, day, usual, facts in spikes[:SPIKES_LISTED]:
-        out.append(tasks.finding("a7", "spike", repo, f"{day} min in 24 h against about {round(usual)} min on a usual day", level="bad", facts=total + facts))
+        # one day far above the usual is what a release or a batch of pushes looks like: it is urgent only when the repository also ran very many times (a loop, retries, a schedule)
+        out.append(tasks.finding("a7", "spike", repo, f"{day} min in 24 h against about {round(usual)} min on a usual day", level="bad" if runs_of.get(repo, 0) >= MANY_RUNS else "warn", facts=total + facts))
     for row in a7.get("budget") or []:
         if row.get("level") != "ok":
             out.append(tasks.finding("a7", "budget", row.get("ecosystem"), f"{row.get('used')} of {row.get('limit')} min ({row.get('period')})", level="bad" if row.get("level") == "over" else "warn"))
