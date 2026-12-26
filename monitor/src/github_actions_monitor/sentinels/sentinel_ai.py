@@ -39,7 +39,7 @@ from urllib.parse import urlparse
 from github_actions_monitor import i18n
 from github_actions_monitor.security import envguard, glob_patterns, netguard
 from github_actions_monitor.sentinels import ai_airgap, ai_form
-from github_actions_monitor.security.redactor import redact as _redact
+from github_actions_monitor.security.redactor import is_name, redact as _redact
 from github_actions_monitor.storage import locks, state_io
 
 from github_actions_monitor.util import paths
@@ -152,7 +152,7 @@ def sanitize_text(text, max_chars, keep="tail", terms=(), patterns=()):
     text = text[-(max_chars * 3 + 2000):] if keep == "tail" else text[:max_chars * 3 + 2000]      # a long log is cut BEFORE cleaning (the cleaner is not made for megabytes); the final cut comes after it
     text = glob_patterns.hide(hide_terms(_redact(text), terms), patterns)
     for pattern in SECRET_PATTERNS:
-        text = pattern.sub("[REDACTED]", text)
+        text = pattern.sub(lambda m: m.group(0) if pattern is SECRET_PATTERNS[-1] and is_name(m.group(0)) else "[REDACTED]", text)
     text = text.replace("<<<", "< < <").replace(">>>", "> > >")
     if len(text) > max_chars:
         text = ("..." + text[-max_chars:]) if keep == "tail" else (text[:max_chars] + "...")

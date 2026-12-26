@@ -49,6 +49,10 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - Una respuesta que se detiene en el límite de longitud del proveedor termina en `...`, una prueba de conexión fallida sin texto lo dice, y el proveedor `openai-compatible` apuntado a la dirección de Anthropic no envía `temperature`.
 - **El proveedor `anthropic` del asistente funciona de nuevo con los modelos actuales de ese proveedor:** cada petición llevaba `temperature`, que esos modelos rechazan (`the provider answered 400`), así que ninguna explicación ni prueba de conexión funcionaba. Ya no se envía, la respuesta tiene sitio para el razonamiento del modelo además del texto, y una negativa del modelo se comunica como ausencia de respuesta.
 - Las pruebas en navegador de las pantallas de pared usan su propia carpeta de datos, así que un logotipo subido por una ya no hace fallar a otra en la misma ejecución.
+- **Los nombres de ficheros y de pruebas llegan a la IA:** una ruta o un nombre de prueba de 40 caracteres o más se cortaba a `[blob]` antes de que el modelo lo viera, y una versión de cuatro partes como `0.3.7.0` a `[ip]`; las cadenas hechas de palabras se conservan y las opacas se siguen ocultando.
+- **El consejo sobre los avisos de los centinelas es más útil y ya no da la alarma por un solo día de mucho uso:** el modelo recibe el consejo que la página ya muestra y una regla sobre qué es urgente, y ya no la guía escrita para las ejecuciones en rojo; un día de mucho uso es *pronto*, y *ahora* solo cuando además el repositorio se ejecutó muchísimas veces.
+- **La explicación de una ejecución en rojo busca la causa de fondo:** se le pide que mire más allá del primer error (una dependencia resuelta a otra versión, un valor que no coincide) y que marque como probable un motivo deducido.
+- **Una pantalla de pared muestra las respuestas a los mensajes escritos en ella:** con cualquier nombre de repositorio oculto se retenían todas esas respuestas, aunque el modelo solo tenía la imagen anónima; la respuesta que nombra un repositorio oculto se sigue reteniendo.
 
 ## [2.2.5]
 

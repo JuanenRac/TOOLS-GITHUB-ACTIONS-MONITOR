@@ -49,6 +49,10 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - Una risposta che si ferma al limite di lunghezza del fornitore termina con `...`, una prova di connessione fallita senza testo lo dice, e il fornitore `openai-compatible` puntato all'indirizzo di Anthropic non invia `temperature`.
 - **Il fornitore `anthropic` dell'assistente funziona di nuovo con i modelli attuali di quel fornitore:** ogni richiesta portava `temperature`, che quei modelli rifiutano (`the provider answered 400`), quindi nessuna spiegazione e nessuna prova di connessione riusciva. Non viene più inviata, la risposta ha spazio per il ragionamento del modello oltre al testo, e un rifiuto del modello è riportato come mancata risposta.
 - I test nel browser degli schermi a parete usano una cartella dati propria, così un logo caricato da uno non fa più fallire un altro nella stessa esecuzione.
+- **I nomi di file e di test arrivano all'IA:** un percorso o il nome di un test di 40 caratteri o più veniva ridotto a `[blob]` prima che il modello lo vedesse, e una versione in quattro parti come `0.3.7.0` a `[ip]`; le stringhe fatte di parole restano, quelle opache sono ancora nascoste.
+- **Il consiglio sulle segnalazioni delle sentinelle è più utile e non dà più l'allarme per una sola giornata intensa:** il modello riceve il consiglio che la pagina già mostra e una regola su ciò che è urgente, e non più la guida scritta per le esecuzioni fallite; un giorno di uso elevato è *presto*, e *ora* solo se il repository è stato anche eseguito moltissime volte.
+- **La spiegazione di un'esecuzione fallita cerca la causa di fondo:** le si chiede di guardare oltre il primo errore (una dipendenza risolta in un'altra versione, un valore che non corrisponde) e di indicare come probabile un motivo dedotto.
+- **Uno schermo a parete mostra le risposte ai messaggi scritti su di esso:** con un qualsiasi nome di repository nascosto venivano trattenute tutte quelle risposte, anche se il modello aveva solo l'immagine anonima; una risposta che nomina un repository nascosto viene ancora trattenuta.
 
 ## [2.2.5]
 

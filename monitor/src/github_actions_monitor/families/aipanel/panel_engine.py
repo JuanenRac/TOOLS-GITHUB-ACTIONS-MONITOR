@@ -183,7 +183,7 @@ def shown_on_wall(rows, names):
     found = _mention(hidden)
     out = []
     for row in rows:
-        scope = row.get("scope") or [WHOLE]
+        scope = row.get("scope") or ([] if row.get("origin") == "wall" else [WHOLE])      # a wall message is answered from the anonymous picture: nothing private fed it
         repo = row.get("repo") or ""
         private = (bool(hidden) and WHOLE in scope) or any(names.hidden(r) for r in scope if r != WHOLE) or bool(repo and names.hidden(repo)) \
             or bool(found and (found.search(row.get("text") or "") or found.search(row.get("q") or "")))

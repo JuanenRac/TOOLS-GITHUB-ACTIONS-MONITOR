@@ -49,6 +49,10 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - Eine Antwort, die an der Längengrenze des Anbieters endet, schließt mit `...`, ein fehlgeschlagener Verbindungstest ohne Text sagt das, und der Anbieter `openai-compatible`, der auf die Adresse von Anthropic zeigt, sendet keine `temperature`.
 - **Der Anbieter `anthropic` des Assistenten funktioniert wieder mit den aktuellen Modellen dieses Anbieters:** Jede Anfrage enthielt `temperature`, was diese Modelle ablehnen (`the provider answered 400`), sodass keine Erklärung und kein Verbindungstest gelang. Sie wird nicht mehr gesendet, die Antwort hat Platz für die Überlegungen des Modells neben dem Text, und eine Weigerung des Modells gilt als keine Antwort.
 - Die Browsertests der Wandbildschirme verwenden einen eigenen Datenordner, sodass ein von einem Test hochgeladenes Logo keinen anderen im selben Lauf mehr scheitern lässt.
+- **Datei- und Testnamen erreichen die KI:** ein Pfad oder Testname ab 40 Zeichen wurde zu `[blob]` gekürzt, bevor das Modell ihn sah, und eine vierteilige Version wie `0.3.7.0` zu `[ip]`; aus Wörtern gebildete Zeichenketten bleiben erhalten, undurchsichtige werden weiterhin verborgen.
+- **Der Rat zu Befunden der Wächter ist nützlicher und schlägt nicht mehr wegen eines einzigen betriebsamen Tages Alarm:** das Modell erhält den Rat, den die Seite bereits zeigt, und eine Regel dafür, was dringend ist, und nicht mehr die für rote Läufe geschriebene Anleitung; ein Tag mit hoher Nutzung ist *bald*, und *jetzt* nur, wenn das Repository zudem sehr oft lief.
+- **Die Erklärung eines roten Laufs sucht die eigentliche Ursache:** sie soll über den ersten Fehler hinaussehen (eine auf eine andere Version aufgelöste Abhängigkeit, ein Wert, der nicht passt) und einen erschlossenen Grund als wahrscheinlich kennzeichnen.
+- **Ein Wandbildschirm zeigt die Antworten auf die dort eingegebenen Nachrichten:** sobald irgendein Repository-Name verborgen war, wurde jede dieser Antworten zurückgehalten, obwohl das Modell nur das anonyme Bild hatte; eine Antwort, die ein verborgenes Repository nennt, wird weiterhin zurückgehalten.
 
 ## [2.2.5]
 

@@ -49,6 +49,10 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - Une réponse arrêtée à la limite de longueur du fournisseur se termine par `...`, un test de connexion échoué sans texte le dit, et le fournisseur `openai-compatible` dirigé vers l'adresse d'Anthropic n'envoie pas de `temperature`.
 - **Le fournisseur `anthropic` de l'assistant fonctionne de nouveau avec les modèles actuels de ce fournisseur :** chaque requête portait `temperature`, que ces modèles refusent (`the provider answered 400`), si bien qu'aucune explication ni aucun test de connexion n'aboutissait. Il n'est plus envoyé, la réponse a de la place pour le raisonnement du modèle en plus du texte, et un refus du modèle est signalé comme une absence de réponse.
 - Les tests en navigateur des écrans muraux utilisent leur propre dossier de données : un logo envoyé par l'un ne fait plus échouer l'autre dans la même exécution.
+- **Les noms de fichiers et de tests parviennent à l'IA :** un chemin ou un nom de test de 40 caractères ou plus était réduit à `[blob]` avant que le modèle ne le voie, et une version en quatre parties comme `0.3.7.0` à `[ip]` ; les chaînes faites de mots sont conservées, les chaînes opaques restent masquées.
+- **Le conseil sur les constats des sentinelles est plus utile et ne donne plus l'alarme pour une seule journée chargée :** le modèle reçoit le conseil que la page affiche déjà et une règle sur ce qui est urgent, et non plus le guide écrit pour les exécutions en échec ; un jour de forte utilisation est *bientôt*, et *maintenant* seulement si le dépôt a aussi été exécuté un très grand nombre de fois.
+- **L'explication d'une exécution en échec cherche la cause profonde :** il lui est demandé de regarder au-delà de la première erreur (une dépendance résolue vers une autre version, une valeur qui ne correspond pas) et de signaler comme probable une raison déduite.
+- **Un écran mural affiche les réponses aux messages qu'on y saisit :** dès qu'un nom de dépôt était masqué, toutes ces réponses étaient retenues, alors que le modèle n'avait que l'image anonyme ; une réponse qui nomme un dépôt masqué reste retenue.
 
 ## [2.2.5]
 
