@@ -4,7 +4,7 @@ Lo ya publicado, lo que viene y lo que solo es una idea, en ese orden de certeza
 
 ## Dónde está el monitor ahora
 
-Versión 2.2.6. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
+Versión 2.2.7. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
 
 ## Previsto, en este orden
 
@@ -14,7 +14,11 @@ Aquello contra lo que las partes opcionales de la 2.2.0 no se han probado (servi
 
 Los workflows del propio monitor cumplen lo que el centinela de higiene pedirá a los demás: acciones fijadas a un commit, los permisos mínimos y un límite de tiempo en cada trabajo.
 
-## Hecho en la 1.8.2 a la 2.2.6
+## Hecho en la 1.8.2 a la 2.2.7
+
+### 2.2.7 - Un procesador tranquilo con la página abierta
+
+El monitor ya no mantiene ocupado un procesador mientras la página está abierta: cada lección, alerta y línea del libro de fallos se limpia una vez en lugar de en cada respuesta, y una actualización del feed construye una sola vez la imagen del centinela de CI. Lo que se oculta es lo mismo, y una lección editada u otro idioma se ve al momento.
 
 ### 2.2.6 - La IA integrada analiza y aconseja
 

@@ -1,0 +1,12 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "en": "The monitor no longer keeps a processor busy while the page is open: it cleans each lesson, alert and line of the book of failures once instead of on every answer, and builds the picture of the CI sentinel once per refresh. What is hidden stays the same.",
+ "es": "El monitor ya no mantiene ocupado un procesador mientras la página está abierta: limpia cada lección, alerta y línea del libro de fallos una vez en lugar de en cada respuesta, y construye la imagen del centinela de CI una vez por actualización. Lo que se oculta es lo mismo.",
+ "de": "Der Monitor lastet keinen Prozessor mehr aus, solange die Seite offen ist: Jede Lektion, Warnung und Zeile des Fehlerbuchs wird einmal statt bei jeder Antwort bereinigt, und das Bild des CI-Wächters entsteht einmal pro Aktualisierung. Was verborgen wird, bleibt gleich.",
+ "fr": "Le moniteur n'occupe plus un processeur en continu quand la page est ouverte : il nettoie chaque leçon, alerte et ligne du livre des échecs une fois au lieu de le faire à chaque réponse, et construit l'image de la sentinelle CI une fois par actualisation. Ce qui est masqué reste identique.",
+ "it": "Il monitor non tiene più occupato un processore mentre la pagina è aperta: ripulisce ogni lezione, avviso e riga del libro dei fallimenti una volta invece che a ogni risposta, e costruisce il quadro della sentinella CI una volta per aggiornamento. Ciò che viene nascosto resta uguale.",
+ "ja": "ページを開いている間、モニターがプロセッサを占有し続けなくなりました。レッスン、アラート、失敗記録の各行は応答のたびではなく一度だけ消毒し、CI センチネルの画面は更新ごとに一度だけ組み立てます。隠される内容は変わりません。",
+ "zh": "打开页面时,监视器不再持续占满一个处理器核心:每条经验、告警和失败记录中的行只清理一次,而不是每次应答都清理,CI 哨兵的画面每次刷新只构建一次。隐藏的内容保持不变。",
+ "pt": "O monitor já não mantém um processador ocupado enquanto a página está aberta: limpa cada lição, alerta e linha do livro de falhas uma vez em vez de a cada resposta, e constrói o quadro da sentinela de CI uma vez por atualização. O que é ocultado continua igual."
+}

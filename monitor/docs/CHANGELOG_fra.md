@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.7]
+
 ### Corrigé
 
 - **Le moniteur n'occupe plus un processeur en continu quand la page est ouverte** : chaque réponse à la page nettoyait de nouveau les mêmes leçons, alertes ouvertes et lignes du livre des échecs, et construisait trois fois l'image de la sentinelle CI pour une seule actualisation du flux. Le nettoyeur conserve désormais sa réponse pour un texte court (uniquement dans la mémoire du processus), le livre ne nettoie que les lignes nouvelles et une actualisation construit une seule image. Ce qui est masqué reste identique, et une leçon modifiée ou une autre langue apparaît aussitôt.

@@ -137,7 +137,7 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| **バージョン** | **2.2.6** · [すべてのリリース](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **バージョン** | **2.2.7** · [すべてのリリース](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **必要なもの** | Python 3.11 以上と GitHub CLI（`gh auth login`）。それ以外は不要(ターミナル表示は任意のパッケージ `rich` を使います) |
 | **開く先** | `127.0.0.1` 上のページのみ、8言語対応 |
 | **GitHub への書き込み** | センチネルは書き込みません。ページの操作、AI のコマンド、一括コマンドは確認が必要です。少数の自動機能があり、すべてオフです([一覧](#writes)) |
@@ -145,7 +145,7 @@ GPL-3.0-or-later - see LICENSE
 
 <!-- glance:begin -->
 
-**現時点の実測** (v2.2.6)
+**現時点の実測** (v2.2.7)
 
 | | |
 |---|---|

@@ -9,6 +9,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.7]
+
 ### Behoben
 
 - **Der Monitor lastet keinen Prozessor mehr aus, solange die Seite offen ist**: Jede Antwort an die Seite bereinigte dieselben Lektionen, offenen Warnungen und Zeilen des Fehlerbuchs erneut und baute für eine einzige Aktualisierung des Feeds dreimal das Bild des CI-Wächters auf. Der Bereiniger behält jetzt seine Antwort für einen kurzen Text (nur im Arbeitsspeicher des Prozesses), das Buch bereinigt nur die neuen Zeilen, und eine Aktualisierung baut ein einziges Bild. Verborgen wird dasselbe, und eine geänderte Lektion oder eine andere Sprache erscheint sofort.

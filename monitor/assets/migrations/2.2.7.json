@@ -1,0 +1,15 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.2.7",
+ "previous": "2.2.6",
+ "digest": "ed21dd201716d531db1150d2c3c3beafbf6d4bed5a9ae8527ecae74714e2d23f",
+ "data_schema": 2,
+ "settings": {
+  "added": [],
+  "removed": [],
+  "changed": []
+ },
+ "manual": {}
+}
