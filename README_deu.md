@@ -137,7 +137,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 
 | | |
 |---|---|
-| **Version** | **2.2.6** · [alle Releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
+| **Version** | **2.2.7** · [alle Releases](https://github.com/JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR/releases) |
 | **Voraussetzung** | Python 3.11+ und die GitHub-CLI (`gh auth login`); sonst nichts (die Konsolenansicht nutzt das optionale Paket `rich`) |
 | **Öffnet** | eine Seite nur auf `127.0.0.1`, in acht Sprachen |
 | **Schreibt auf GitHub** | nie durch einen Sentinel; Aktionen der Seite und der KI und Stapelbefehle verlangen Ihre Bestätigung; wenige Automatiken gibt es, alle aus ([Liste](#writes)) |
@@ -145,7 +145,7 @@ Methode, Annahmen und wie Sie es in Ihrer eigenen Nutzung messen: [`monitor/docs
 
 <!-- glance:begin -->
 
-**Heute gemessen** (v2.2.6)
+**Heute gemessen** (v2.2.7)
 
 | | |
 |---|---|

@@ -4,7 +4,7 @@ Ciò che è stato pubblicato, ciò che viene dopo e ciò che è solo un'idea, in
 
 ## A che punto è il monitor
 
-Versione 2.2.6. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
+Versione 2.2.7. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
 
 ## Previsto, in quest'ordine
 
@@ -14,7 +14,11 @@ Ciò contro cui le parti opzionali della 2.2.0 non sono state provate (veri serv
 
 I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiederà agli altri: azioni fissate a un commit, permessi minimi e un limite di tempo su ogni job.
 
-## Fatto dalla 1.8.2 alla 2.2.6
+## Fatto dalla 1.8.2 alla 2.2.7
+
+### 2.2.7 - Un processore tranquillo con la pagina aperta
+
+Il monitor non tiene più occupato un processore mentre la pagina è aperta: ogni lezione, avviso e riga del libro dei fallimenti viene ripulita una volta invece che a ogni risposta, e un aggiornamento del feed costruisce una sola volta il quadro della sentinella CI. Ciò che viene nascosto resta uguale, e una lezione modificata o un'altra lingua si vede subito.
 
 ### 2.2.6 - L'IA integrata analizza e consiglia
 
