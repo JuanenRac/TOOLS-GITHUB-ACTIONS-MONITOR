@@ -2252,12 +2252,38 @@ def red_rows(data):
     return actions_red_rows(data) + external_ci("red_rows")
 
 
+_PICTURE = threading.local()
+
+
+@contextlib.contextmanager
+def one_picture():
+    """Inside this block, and in this thread only, the picture of the sentinel is built once: one refresh of the feed asks for it several times and each one reads everything again."""
+    if getattr(_PICTURE, "kept", None) is not None:
+        yield
+        return
+    _PICTURE.kept = {}
+    try:
+        yield
+    finally:
+        _PICTURE.kept = None
+
+
+def sentinel_picture(sentinel):
+    """`sentinel.snapshot()`, or the one already built in this `one_picture` block."""
+    kept = getattr(_PICTURE, "kept", None)
+    if kept is None:
+        return sentinel.snapshot()
+    if id(sentinel) not in kept:
+        kept[id(sentinel)] = sentinel.snapshot()
+    return kept[id(sentinel)]
+
+
 def actions_red_rows(data):
     """The red workflows of Actions: those of the sentinel when it runs, else the same small rule the lite edition uses."""
     sentinel = SENTINEL["obj"]
     if sentinel is not None:
         try:
-            return list(((sentinel.snapshot() or {}).get("a2") or {}).get("red") or [])
+            return list(((sentinel_picture(sentinel) or {}).get("a2") or {}).get("red") or [])
         except Exception as error:   # noqa: BLE001
             degraded.note("loop.extra", error)
             pass
@@ -2293,7 +2319,7 @@ def panel_list(lang=None):
     if LITE["on"] or sentinel is None:
         return []
     from github_actions_monitor.sentinels import sentinel_panels
-    snapshot = sentinel.snapshot()
+    snapshot = sentinel_picture(sentinel)
     if not snapshot or snapshot.get("enabled") is False or snapshot.get("loading") == "starting":
         return []
     registry = SENTINEL.get("registry")
@@ -2383,7 +2409,7 @@ def ai_state(lang=None, data=None, panels=None):
     trend = None
     try:
         sentinel = None if LITE["on"] else SENTINEL.get("obj")
-        trend = ((sentinel.snapshot() or {}).get("a3") or {}).get("trend") if sentinel is not None else None      # the daily trend of the CI sentinel, for its brief
+        trend = ((sentinel_picture(sentinel) or {}).get("a3") or {}).get("trend") if sentinel is not None else None      # the daily trend of the CI sentinel, for its brief
     except Exception as error:   # noqa: BLE001
         degraded.note("loop.extra", error)
     doc = signals.state(data, panels, "lite" if LITE["on"] else "complete", {"age_seconds": age, "stale": stale, "warnings": warnings, "working_mode": MODE.name, "auto_mode": bool(MODE.auto),
@@ -2506,7 +2532,7 @@ def ai_sections(data, panels):
 
 def feed_alerts(config, data, diagnose=True):
     """`_feed_alerts` in the language of the monitor: a refresh asked by a viewer of another language never rewrites the files in the language of that viewer."""
-    with i18n.use_language(i18n.process_language()):
+    with i18n.use_language(i18n.process_language()), one_picture():
         return _feed_alerts(config, data, diagnose)
 
 

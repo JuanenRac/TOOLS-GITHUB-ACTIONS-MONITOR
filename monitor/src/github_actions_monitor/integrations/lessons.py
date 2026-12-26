@@ -271,21 +271,34 @@ def valid_entry(entry):
     return out
 
 
+#: {(path of a book, home folder): (its text, {line: cleaned entry or None})} - what was read last, so that only the lines that are new are cleaned again
+_BOOK_READ = {}
+
+
 def read_book(path=None):
-    """The valid lines of the book, oldest first (a damaged line is skipped)."""
-    out = []
+    """The valid lines of the book, oldest first (a damaged line is skipped). The file is read every time; the cleaning of a line that was there at the last reading is not done again."""
+    path = path or book_path()
     try:
-        with open(path or book_path(), encoding="utf-8") as handle:
-            for line in handle:
-                try:
-                    entry = valid_entry(json.loads(line))
-                except ValueError:
-                    continue
-                if entry:
-                    out.append(entry)
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
     except OSError:
-        pass
-    return out
+        return []
+    key = (str(path), str(Path.home()))
+    before_text, before = _BOOK_READ.get(key, (None, {}))
+    if text == before_text:
+        lines = before
+    else:
+        lines = {}
+        for line in text.split("\n"):
+            if line in before:
+                lines[line] = before[line]
+                continue
+            try:
+                lines[line] = valid_entry(json.loads(line))
+            except ValueError:
+                lines[line] = None
+        _BOOK_READ[key] = (text, lines)
+    return [dict(lines[line]) for line in text.split("\n") if lines[line]]      # copies: what a caller changes never reaches the next reading
 
 
 def _prune(path, cfg, now):
@@ -408,7 +421,7 @@ def round_close(config, now=None):
     return [{"category": r["category"], "n7": r["n7"], "repos": r["repos"], "trend": r["trend"]} for r in analyze(config, now) if r["needs_guard"]]
 
 
-def open_categories(config):
+def open_categories(config, library=None):
     """The categories of the alerts that are open now (the feed of the AIs): what the failures of today would be filed under."""
     own = settings(config)
     rules, found = load_rules(egress=own["blocked_egress"], exchange=own["oidc_exchange"]), {}
@@ -417,10 +430,11 @@ def open_categories(config):
     except Exception as error:   # noqa: BLE001 - a feed that cannot be read is no lessons, not a failure
         degraded.note("lessons.apply", error)
         rows = []
+    library = library if library is not None else load_library()      # once for all the alerts
     for alert in rows:
         if alert.get("conclusion") == "panel":
             continue
-        entry = entry_from_alert(alert, rules=rules)
+        entry = entry_from_alert(alert, rules=rules, library=library)
         found.setdefault(entry["category"], []).append(alert.get("repo"))
     return found
 
@@ -430,7 +444,7 @@ def apply_now(config, repo="", limit=5, now=None):
     library = load_library()
     analysis = {r["category"]: r for r in analyze(config, now, library=library)}
     wanted = {}
-    for category, repos in open_categories(config).items():
+    for category, repos in open_categories(config, library).items():
         wanted[category] = {"reason": "open", "repos": sorted({r for r in repos if r})[:10]}
     for category, row in analysis.items():
         if row["recurring"] and category not in wanted:

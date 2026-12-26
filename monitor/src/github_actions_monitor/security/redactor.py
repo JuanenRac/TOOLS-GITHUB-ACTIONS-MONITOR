@@ -3,6 +3,7 @@
 """The ONE cleaner of text that leaves the monitor towards an AI, a feed, an endpoint, a hook or a provider: tokens, keys, credentials in addresses, e-mail addresses, IP addresses,
 the home folder of a person and long opaque strings. By pattern: it lowers the risk, it is not a guarantee. Every output that an AI can read goes through `redact()`, `redact_data()` or
 `redact_json()`; nothing else in the product defines its own list of secret patterns."""
+import functools
 import json
 import re
 import unicodedata
@@ -212,14 +213,31 @@ _MARK = re.compile(r"\[(?:secret|token|key|jwt|email|ip|credentials|pem|hex|blob
 _INVISIBLE = re.compile("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200d\u2060-\u2064\u3164\ufeff]")
 
 
+#: the most answers kept, and the longest text whose answer is kept
+_KEPT, _KEPT_LENGTH = 20000, 2000
+
+
 def redact(text, limit=None):
     """`_clean` of the text as it is and, when the text hides itself behind an encoding (full-width letters, zero-width characters, %XX), of its plain form too: the one that finds more wins."""
-    out = _clean(str(text or ""))
+    text = str(text or "")
+    out = _kept(text, str(Path.home())) if len(text) <= _KEPT_LENGTH else _redact(text)
+    return out[:limit] if limit else out
+
+
+@functools.lru_cache(maxsize=_KEPT)
+def _kept(text, home):
+    """The cleaning of a short text, kept in the memory of the process only: the page asks several times a second for the same lessons and alerts. The answer only depends on the text and on the home
+    folder that is hidden (`home`, part of the key), so a text that changes by one character is cleaned again."""
+    return _redact(text)
+
+
+def _redact(text):
+    out = _clean(text)
     plain = _INVISIBLE.sub("", unicodedata.normalize("NFKC", out))
     plain = unquote(plain) if "%" in plain else plain
     if plain != out:      # a secret that is only seen once the text is plain: the plain form is cleaned too and is the one that is kept (the zero-width characters and the %XX are not information)
         out = _clean(plain)
-    return out[:limit] if limit else out
+    return out
 
 
 _SECRET_KEY = re.compile(r"(?i)(?:^|[_.\s-])(?:password|passwd|pwd|passphrase|secret|token|cookie|credential|credentials|authorization)$|api[_-]?key$|apikey$")

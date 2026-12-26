@@ -9,6 +9,10 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+### Corretto
+
+- **Il monitor non tiene più occupato un processore mentre la pagina è aperta**: ogni risposta alla pagina ripuliva di nuovo le stesse lezioni, gli avvisi aperti e le righe del libro dei fallimenti, e costruiva tre volte il quadro della sentinella CI per un solo aggiornamento del feed. Il pulitore ora conserva la sua risposta per un testo breve (solo nella memoria del processo), il libro ripulisce solo le righe nuove e un aggiornamento costruisce un solo quadro. Ciò che viene nascosto è lo stesso, e una lezione modificata o un'altra lingua compare subito.
+
 ## [2.2.6]
 
 ### Aggiunto
