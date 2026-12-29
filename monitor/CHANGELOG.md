@@ -11,6 +11,10 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Changed
+
+- **The screenshots of the documentation are new**: every picture of the page and of the console was taken again from the current version with the demonstration data.
+
 ## [2.2.7]
 
 ### Fixed
