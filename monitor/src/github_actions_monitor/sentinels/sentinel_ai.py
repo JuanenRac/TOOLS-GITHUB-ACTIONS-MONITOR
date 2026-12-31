@@ -388,6 +388,11 @@ def ollama_available(cfg):
         return False, i18n.t("ai.ollama_down", url=cfg["ollama_url"])
 
 
+def shown_as_cut(text, stopped_by_length):
+    """An answer the provider stopped in the middle is shown as cut, like one cut by the length limit (an empty one stays empty: it is "no text")."""
+    return text + "..." if text and stopped_by_length else text
+
+
 def ollama_chat(cfg, system, user):
     if not _loopback(cfg["ollama_url"]):
         raise RuntimeError(i18n.t("ai.ollama_local"))
@@ -396,7 +401,7 @@ def ollama_chat(cfg, system, user):
                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
                       {}, cfg["timeout_seconds"], cfg.get("use_proxy") is True, allow_private=cfg.get("allow_private_targets") is True, ai=cfg)
     note_usage(body, "prompt_eval_count", "eval_count")
-    return (body.get("message") or {}).get("content", "")
+    return shown_as_cut((body.get("message") or {}).get("content", ""), body.get("done_reason") == "length")
 
 
 ENV_NAME = envguard.NamePattern(own=envguard.AI_KEY_NAMES)      # the NAME of the variable of the key: a plain name that is not a variable of the system or a secret of the monitor
@@ -438,7 +443,8 @@ def openai_compatible_chat(cfg, system, user):
     except urllib.error.HTTPError as error:
         raise ProviderError(i18n.t("ai.provider_answered", code=error.code), error.code) from None
     note_usage(body, "prompt_tokens", "completion_tokens")
-    return (((body.get("choices") or [{}])[0]).get("message") or {}).get("content", "")
+    choice = (body.get("choices") or [{}])[0]
+    return shown_as_cut((choice.get("message") or {}).get("content", ""), choice.get("finish_reason") == "length")
 
 
 def anthropic_problem(cfg):
@@ -472,9 +478,7 @@ def anthropic_chat(cfg, system, user):
     if body.get("stop_reason") == "refusal":      # the model declined: what it wrote before stopping is not an answer
         return ""
     text = "".join(part.get("text", "") for part in (body.get("content") or []) if isinstance(part, dict) and part.get("type") == "text")
-    if text and body.get("stop_reason") == "max_tokens":      # the answer stopped in the middle: it is shown as cut, like one cut by the length limit
-        text += "..."
-    return text
+    return shown_as_cut(text, body.get("stop_reason") == "max_tokens")
 
 
 # Arguments of the GitHub Copilot CLI run through `gh`: a fixed list, never built from the model's text or from the configuration. It is asked for ONE text answer (`-p`) and is given NO permission
@@ -706,8 +710,10 @@ def run_call(cfg, store, kind, data, transport=None, language=None):
 
 
 def test_connection(cfg, store, transport=None):
-    """The smallest call the provider can answer ("reply with ok"), to check the address, the model and the key. It counts against the daily cap like any call. Never raises."""
+    """The smallest call the provider can answer ("reply with ok"), to check the address, the model and the key. It counts against the daily cap and the budgets of the model and of cost, and its
+    cost is written down, like any call. Never raises."""
     import time as _time
+    from github_actions_monitor.sentinels import ai_chain, ai_models
     air = ai_airgap.problem(cfg, ai_airgap.target(cfg))
     if air and cfg["provider"] != "none":
         return {"ok": False, "error": ai_airgap.message(air, urlparse(ai_airgap.target(cfg) or "").hostname or ""), "provider": cfg["provider"]}
@@ -716,11 +722,21 @@ def test_connection(cfg, store, transport=None):
             return {"ok": False, "error": i18n.t("ai.is_off")}
         if store.used_today() >= cfg["daily_limit"]:
             return {"ok": False, "error": i18n.t("ai.daily_cap", n=cfg["daily_limit"])}
+        spent = ai_chain.budget_block(cfg, store)
+        if spent:
+            return {"ok": False, "error": i18n.t("ai.budget_spent", model=ai_chain.label_of(cfg), why=ai_chain.reason_text(spent))}
         store.add_call()
+        ai_chain.add_model_call(store, cfg)
+    system, user = "Reply with the single word: ok", "ping"
+    _USAGE.value = None
     started = _time.time()
     try:
-        answer = (transport or TRANSPORTS[cfg["provider"]])(cfg, "Reply with the single word: ok", "ping")
+        answer = (transport or TRANSPORTS[cfg["provider"]])(cfg, system, user)
     except Exception as error:   # noqa: BLE001
         return {"ok": False, "error": sanitize_text(str(error), 300, keep="head"), "provider": cfg["provider"]}
     ok = bool(str(answer).strip())
+    if ok:
+        reported = getattr(_USAGE, "value", None)
+        tokens_in, tokens_out = reported if reported and reported[0] is not None and reported[1] is not None else (len(system + user) // 4, len(str(answer)) // 4)
+        ai_chain.add_model_usage(store, cfg, tokens_in, tokens_out, ai_models.cost_of(store, ai_models.provider_label(cfg), model_of(cfg), tokens_in, tokens_out))
     return {"ok": ok, **({} if ok else {"error": i18n.t("ai.no_text")}), "ms": int((_time.time() - started) * 1000), "provider": cfg["provider"], "model": model_of(cfg), "used_today": store.used_today(), "daily_limit": cfg["daily_limit"]}

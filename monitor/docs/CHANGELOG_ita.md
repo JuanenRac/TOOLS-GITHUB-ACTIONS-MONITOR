@@ -21,6 +21,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Un file di configurazione salvato a metà non spegne più la modalità squadra**: resta l'ultima lettura buona e, se non ce n'è, la rete viene rifiutata finché il file non è leggibile.
 - **Un commit con molti controlli non viene più letto come verde**: se la lettura a gruppi non li porta tutti, il repository si legge a parte.
 - **L'archivio SQLite chiude le connessioni delle richieste finite** invece di tenerne una per richiesta fino allo spegnimento.
+- **Una risposta troncata dal fornitore si vede**: un server in stile OpenAI o Ollama che si ferma al limite di lunghezza ora chiude la risposta con `...`, come già faceva Anthropic; prima mezza risposta sembrava intera.
+- **La prova di connessione dell’IA rispetta i budget**: la chiamata ora si ferma a `ai.model_daily_limit` e `ai.cost_limit_daily`, e i suoi token e il costo vengono annotati.
 
 ## [2.2.7]
 

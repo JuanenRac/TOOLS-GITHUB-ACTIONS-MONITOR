@@ -21,6 +21,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Eine halb gespeicherte Konfigurationsdatei schaltet den Teammodus nicht mehr ab**: Die letzte gute Lesung bleibt, und ohne eine solche wird das Netz abgewiesen, bis die Datei lesbar ist.
 - **Ein Commit mit vielen Prüfungen wird nicht mehr als grün gelesen**: Liefert die Sammelabfrage nicht alle, wird das Repository einzeln gelesen.
 - **Der SQLite-Speicher schließt die Verbindungen beendeter Anfragen**, statt bis zum Stoppen eine je Anfrage zu behalten.
+- **Eine vom Anbieter abgeschnittene Antwort ist erkennbar**: Stoppt ein OpenAI-kompatibler Server oder Ollama an seiner Längengrenze, endet die Antwort nun mit `...`, wie bisher schon bei Anthropic; vorher sah eine halbe Antwort vollständig aus.
+- **Der Verbindungstest der KI hält die Budgets ein**: Der Aufruf endet nun an `ai.model_daily_limit` und `ai.cost_limit_daily`, und seine Token und Kosten werden festgehalten.
 
 ## [2.2.7]
 
