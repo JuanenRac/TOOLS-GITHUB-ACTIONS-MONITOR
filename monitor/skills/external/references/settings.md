@@ -224,7 +224,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `cache.etag.enabled` | `true` | cache | Conditional reads on |
 | `cache.etag.max_mb` | `40` | cache | Largest size of the cache file |
 | `cache.etag.revalidate_active` | `true` | cache | Read lists with running work in full |
-| `cache.etag.save_every_s` | `120` | cache | Write the cache file at most every |
+| `cache.etag.save_every_s` | `1800` | cache | Write the large data files at most every |
 | `cache.etag.skip_stateful` | `true` | cache | Always read live state in full |
 | `cache.etag.ttl_hours` | `24` | cache | Entry lifetime |
 | `cache.heavy_fresh_s` | `5` | cache | Fresh for |

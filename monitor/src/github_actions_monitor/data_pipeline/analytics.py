@@ -15,12 +15,10 @@ of extra reads, only for runs not seen before; each one answered with the same c
 The samples are kept in `analytics_history.json` (local, never published) for `keep_days` days, at most `max_samples` per workflow, so the file cannot grow without limit.
 """
 import json
-import os
 import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from github_actions_monitor.security import private_io
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths
@@ -112,8 +110,9 @@ def execution_sample(jobs):
 class Store:
     """The local samples: queue times, step times and the daily p50 of each workflow."""
 
-    def __init__(self, path=HISTORY_FILE, keep_days=30, max_samples=200):
+    def __init__(self, path=HISTORY_FILE, keep_days=30, max_samples=200, save_every=0):
         self.path, self.keep_days, self.max_samples = Path(path), keep_days, max_samples
+        self.save_every, self.written_at = max(0, int(save_every)), None      # seconds between two writes of the file; monotonic time of the last one
         self.lock = threading.Lock()
         self.data = {"seen": [], "queue": {}, "steps": {}, "daily": {}, "exec": {}, "daily_exec": {}, "slow": {}}
         self.dirty = False
@@ -221,10 +220,14 @@ class Store:
                     out.append({"repo": row["repo"], "workflow": row["workflow"], "p50": row["p50"], "usual": base, "factor": round(row["p50"] / base, 2)})
         return sorted(out, key=lambda r: -r["factor"])
 
-    def save(self):
+    def save(self, force=False):
+        """Writes the file when something changed, at most every `save_every` seconds unless `force`. What is not written yet stays marked and goes out with a later call."""
         with self.lock:
             if not self.dirty:
                 return False
+            if not force and self.save_every and self.written_at is not None and time.monotonic() - self.written_at < self.save_every:
+                return False
+            self.written_at = time.monotonic()
             payload = json.dumps(self.data)
             self.dirty = False
         try:

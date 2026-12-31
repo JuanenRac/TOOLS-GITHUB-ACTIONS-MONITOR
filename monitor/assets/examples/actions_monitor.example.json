@@ -712,7 +712,7 @@
       "ttl_hours": 24,
       "skip_stateful": true,
       "revalidate_active": true,
-      "save_every_s": 120,
+      "save_every_s": 1800,
       "max_mb": 40
     },
     "negative_ttl_s": 300,
