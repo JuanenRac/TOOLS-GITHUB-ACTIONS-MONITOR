@@ -46,8 +46,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import sys as _sys
-from pathlib import Path as _Path
 from github_actions_monitor import i18n
 from github_actions_monitor.integrations import monitor_link
 from github_actions_monitor.util import platform_compat
