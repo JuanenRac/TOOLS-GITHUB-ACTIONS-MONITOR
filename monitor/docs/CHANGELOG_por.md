@@ -14,6 +14,11 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Um lote pergunta antes de lançar**: `dispatch --go`, e a opção 2 do lançador por lotes, mostram o plano e exigem o número de workflows (ou `--confirm N`); o primeiro alvo vai sozinho mesmo sem perfil, com uma pausa entre lançamentos.
 - **Um `--only` vazio não lança nada**: antes significava o catálogo inteiro.
 - **Uma build não é lançada duas vezes e um lote interrompido mantém o registo**: um lançamento só se repete se a lista de execuções mostrar que não há nenhuma; caso contrário fica como desconhecido; o ficheiro do lote é escrito a cada lançamento e uma leitura falhada já não interrompe o lote.
+- **Uma atualização que terminou a meio pode ser desfeita**: após um corte de energia ou uma janela fechada, `rollback` repõe a versão anterior, e o bloqueio de um processo que já não existe deixa de impedir durante duas horas.
+- **Voltar atrás conserva o que mudou desde a cópia**: as definições e os dados que vão ser substituídos são antes copiados para a pasta `left_behind` dessa cópia.
+- **Uma atualização falhada de uma instalação plana antiga devolve o programa**: os ficheiros que a nova estrutura de pastas tinha afastado regressam, e a versão instalada é verificada.
+- **Uma credencial exposta já não é escrita no disco**: os alertas de segredos são pedidos com o valor oculto e só se guardam número, tipo, estado, data e ligação; o que uma versão anterior guardou é limpo no arranque.
+- **Um ficheiro de configuração meio guardado já não desliga o modo de equipa**: mantém-se a última leitura boa e, sem nenhuma, a rede é recusada até o ficheiro ser legível.
 
 ## [2.2.7]
 

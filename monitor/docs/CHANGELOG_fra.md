@@ -14,6 +14,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Un lot demande avant de lancer** : `dispatch --go`, et l'option 2 du lanceur par lots, montrent le plan et exigent le nombre de workflows (ou `--confirm N`) ; la première cible part seule même sans profil, avec une pause entre les lancements.
 - **Un `--only` vide ne lance rien** : il signifiait auparavant tout le catalogue.
 - **Un build n'est pas lancé deux fois et un lot interrompu garde sa trace** : un lancement n'est retenté que si la liste des exécutions n'en montre aucune, sinon il est noté comme inconnu ; le fichier du lot est écrit à chaque lancement et une lecture ratée n'arrête plus le lot.
+- **Une mise à jour interrompue en cours de route peut être annulée** : après une coupure ou une fenêtre fermée, `rollback` remet la version précédente, et le verrou d'un processus disparu ne bloque plus pendant deux heures.
+- **Le retour en arrière garde ce qui a changé depuis la copie** : les réglages et données qui vont être écrasés sont d'abord copiés dans le dossier `left_behind` de la copie.
+- **Une mise à jour ratée d'une ancienne installation à plat rend le programme** : les fichiers mis de côté par la nouvelle arborescence reviennent, et la version installée est vérifiée.
+- **Un identifiant divulgué n'est plus écrit sur le disque** : les alertes de secrets sont demandées avec la valeur masquée et seuls numéro, type, état, date et lien sont gardés ; l'ancien contenu est nettoyé au démarrage.
+- **Un fichier de configuration à moitié enregistré ne désactive plus le mode équipe** : la dernière lecture correcte est conservée et, à défaut, le réseau est refusé tant que le fichier est illisible.
 
 ## [2.2.7]
 
