@@ -49,7 +49,7 @@ Findet die Versionsprüfung (`updates.check`) eine neuere Version, zeigt in der 
 3. Sie wählen die Zielversion. Eine niedrigere ist ein Downgrade: dafür braucht es `--allow-downgrade`.
 4. Zeigt den PLAN als Probelauf: die Kette der Schritte zwischen beiden Versionen (aus dem Register der Migrationen gelesen), was sich in IHRER Konfiguration ändert, die Verhaltensänderungen, die Sie bemerken werden, und jede gefundene Unstimmigkeit.
 5. Wendet ihn an: vorherige Kopie, SHA-256 gegen SHA256SUMS geprüft, Zip in einen neuen Ordner entpackt und untersucht (Pfade mit `..`, Links, Größe), Produkt kopiert, Ihre eigenen Zeilen in den Startskripten zurückgesetzt, Konfiguration migriert, Ordnerstruktur migriert und auf Wunsch der Monitor gestartet und `/api/health` geprüft.
-6. Schlägt etwas fehl, kehrt er selbst zum vorherigen Zustand zurück und schreibt einen Bericht. Jede Aktualisierung kommt in den Verlauf (`update_history.jsonl`), und die letzte lässt sich mit dem Befehl `rollback` rückgängig machen.
+6. Schlägt etwas fehl, kehrt er selbst zum vorherigen Zustand zurück und schreibt einen Bericht. Jede Aktualisierung kommt in den Verlauf (`update_history.jsonl`), und die letzte lässt sich mit dem Befehl `rollback` rückgängig machen. `rollback` macht auch ein Update rückgängig, dessen Prozess mittendrin beendet wurde (Rechner ausgeschaltet, Programm geschlossen). Bevor die Kopie zurückgelegt wird, werden seitdem geänderte Einstellungen und Daten in ihren Ordner `left_behind` kopiert.
 
 ## Befehle
 

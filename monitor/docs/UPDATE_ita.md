@@ -49,7 +49,7 @@ Quando il controllo (`updates.check`) trova una versione più nuova, una finestr
 3. Scegli la versione di destinazione. Una inferiore è un downgrade: richiede `--allow-downgrade`.
 4. Mostra il PIANO come prova a secco: la catena di passi tra le due versioni (letta dal registro delle migrazioni), cosa cambia nella TUA configurazione, i cambi di comportamento che noterai e ogni incoerenza trovata.
 5. Lo applica: copia preventiva, SHA-256 verificato con SHA256SUMS, zip estratto in una cartella nuova e ispezionato (percorsi con `..`, link, dimensione), prodotto copiato, le tue righe nei launcher rimesse a posto, configurazione migrata, struttura delle cartelle migrata e, se vuoi, monitor avviato e `/api/health` verificato.
-6. Se qualcosa fallisce torna da solo allo stato precedente e scrive un rapporto. Ogni aggiornamento entra nella cronologia (`update_history.jsonl`) e l'ultimo si può annullare con il comando `rollback`.
+6. Se qualcosa fallisce torna da solo allo stato precedente e scrive un rapporto. Ogni aggiornamento entra nella cronologia (`update_history.jsonl`) e l'ultimo si può annullare con il comando `rollback`. `rollback` annulla anche un aggiornamento il cui processo si è interrotto a metà (computer spento, programma chiuso). Prima di rimettere la copia, impostazioni e dati cambiati da allora vengono copiati nella sua cartella `left_behind`.
 
 ## Comandi
 

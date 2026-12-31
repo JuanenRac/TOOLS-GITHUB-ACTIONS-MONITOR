@@ -621,6 +621,10 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         """The door of the team mode, judging the route WITHOUT its version prefix: `/api/v1/advanced` is the route `/api/advanced` and needs the same role. The account behind takes the prefix off itself
         (it keeps its own `api.v1_enabled` switch), so the request is forwarded with the prefix and only judged here without it. The three routes of the prefix (me, repos, openapi.json) keep their path."""
         from github_actions_monitor.app import api_v1
+        from github_actions_monitor.app import toolconfig
+        if toolconfig.unreadable() and not auth_http.at_this_computer(self):      # whether there are users and roles is not known: only the person at this computer, who can mend the file
+            self.json({"error": "the configuration file cannot be read", "code": "config_unreadable"}, 503)
+            return False
         real = self.path
         route = real.split("?")[0]
         version, rest = api_v1.route_of(route)

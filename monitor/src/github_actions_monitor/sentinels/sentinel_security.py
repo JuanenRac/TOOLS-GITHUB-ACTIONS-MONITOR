@@ -24,6 +24,7 @@ and it pauses while the allowance is below `min_rate_remaining`. Besides that, a
 `open_alert_recheck_seconds` has only its own source read again (one conditional request, more only for several pages), at most `open_alert_calls_per_hour` of them in an hour (0 switches it off). The state (`security_state.json`) keeps the open alerts so that a restart announces nothing again; the events of the first look at a
 repository are not written. The metrics carry `security_penalty`: points taken off the security part of the score for what is open.
 """
+import contextlib
 import json
 import re
 import threading
@@ -116,12 +117,29 @@ def stamp(now):
     return datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+SECRET_KEPT = ("number", "secret_type", "secret_type_display_name", "state", "created_at", "html_url")
+
+
+def without_secrets(record):
+    """Keeps only what names a secret-scanning alert in the facts of one repository; the API also sends the credential itself, which is never kept. True when something was taken out."""
+    facts = record.get("facts") if isinstance(record, dict) else None
+    fact = facts.get("secret") if isinstance(facts, dict) else None
+    if not isinstance(fact, dict) or not isinstance(fact.get("items"), list):
+        return False
+    clean = [{k: i[k] for k in SECRET_KEPT if k in i} for i in fact["items"] if isinstance(i, dict)]
+    changed, fact["items"] = clean != fact["items"], clean
+    return changed
+
+
 def load_state(path):
     try:
         data = state_io.load_json(path)
         if isinstance(data, dict) and isinstance(data.get("alerts"), dict) and isinstance(data.get("per_repo"), dict):
             data["alerts"] = {str(k): v for k, v in data["alerts"].items() if isinstance(v, dict) and isinstance(v.get("repo"), str) and v.get("code") in TITLE_KEYS}
             data["per_repo"] = {str(k): v for k, v in data["per_repo"].items() if isinstance(v, dict)}
+            if sum(without_secrets(record) for record in data["per_repo"].values()):      # written by an earlier version with the credentials in it: rewritten now, not at the next round
+                with contextlib.suppress(OSError):
+                    state_io.save_text(path, json.dumps(data))
             for name, record in data["per_repo"].items():
                 if record.get("logic") != BRANCH_LOGIC and isinstance(record.get("facts"), dict):      # judged before the rulesets were read: its "unprotected" is not a finding, and the repository is looked at again first
                     for fact in BRANCH_FACTS:
@@ -515,7 +533,8 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
             for kind, key, endpoint in (("dependabot", "dependabot", "dependabot/alerts"), ("code_scanning", "code_scanning", "code-scanning/alerts"), ("secret", "secret", "secret-scanning/alerts")):
                 if not rules[kind]["enabled"] or (only is not None and kind not in only):
                     continue
-                status, body = read(key, f"repos/{owner}/{repo}/{endpoint}?state=open&per_page={PER_PAGE}")
+                hide = "&hide_secret=true" if kind == "secret" else ""
+                status, body = read(key, f"repos/{owner}/{repo}/{endpoint}?state=open&per_page={PER_PAGE}{hide}")
                 if status == 200 and isinstance(body, list):
                     items = [i for i in body if isinstance(i, dict)][:PER_PAGE]
                     cut = False
@@ -524,6 +543,8 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                         items += [i for i in more["items"] if isinstance(i, dict)]
                         cut = more["cut"]
                     facts[kind] = {"items": items, "cut": cut}
+                    if kind == "secret":
+                        without_secrets({"facts": facts})
                     unread.pop(kind, None)
                 elif status == 200:      # a 200 that is not a list is not a reading
                     unavailable[key] = 0

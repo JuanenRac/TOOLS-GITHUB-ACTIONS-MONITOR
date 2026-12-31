@@ -1093,7 +1093,7 @@ class Collector:
         if on(self.cfg, "secret_resolved"):
             try:
                 calls += 1
-                out["secret_resolved"] = len(self.gh("api", f"repos/{owner()}/{repo}/secret-scanning/alerts?state=resolved&per_page=100", retries=1) or [])
+                out["secret_resolved"] = len(self.gh("api", f"repos/{owner()}/{repo}/secret-scanning/alerts?state=resolved&per_page=100&hide_secret=true", retries=1) or [])
             except Exception:
                 out["secret_resolved"] = None
         if (on(self.cfg, "required_checks") and out.get("required")) or on(self.cfg, "commit_state"):

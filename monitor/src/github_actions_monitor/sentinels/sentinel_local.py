@@ -1591,7 +1591,7 @@ class Sentinel:
             else:
                 res["codeql"], res["note"], failed = old.get("codeql"), "error: " + str(error)[:80], True
         try:
-            res["secret"] = len(self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/secret-scanning/alerts?state=open&per_page=100", retries=1) or [])
+            res["secret"] = len(self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/secret-scanning/alerts?state=open&per_page=100&hide_secret=true", retries=1) or [])
         except Exception:
             res["secret"], failed = old.get("secret"), True
         if failed:      # what is shown is the old figure: it keeps the time of the reading that gave it (it never looks fresh) and the repository is asked again in five minutes

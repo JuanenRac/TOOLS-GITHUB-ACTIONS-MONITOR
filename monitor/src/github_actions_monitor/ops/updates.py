@@ -141,7 +141,7 @@ def pid_alive(pid):
         return False
     try:
         if os.name == "nt":
-            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=10, creationflags=NO_WINDOW).stdout
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, errors="replace", timeout=10, creationflags=NO_WINDOW).stdout
             return str(pid) in out
         os.kill(pid, 0)
         return True
