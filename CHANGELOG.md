@@ -20,6 +20,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **A failed update of an old flat installation brings the program back**: the files that the new folder layout had moved aside are returned, and the installed version is checked before saying so.
 - **A leaked credential is no longer written to disk**: secret-scanning alerts are asked with the value hidden and only their number, type, state, date and link are kept; what an earlier version had stored is cleaned on start.
 - **A half-saved configuration file no longer switches the team mode off**: the last good reading stays, and if there is none the network is refused until the file can be read.
+- **A commit with many check suites is no longer read as green**: when the batched read does not carry all of them, the repository is read one by one.
+- **The SQLite storage closes the connections of finished requests** instead of keeping one per request until the monitor stops.
 
 ### Changed
 
