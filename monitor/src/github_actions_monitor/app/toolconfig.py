@@ -35,29 +35,42 @@ _lock = threading.Lock()
 _owner = {"pinned": None, "lookup": None}
 _ecosystems_override = {"value": None}
 _raw_cache = {"at": 0.0, "value": {}}
+_good = {}             # path of the configuration -> what was last read from it
+_unreadable = {"value": False}
 _table_cache = {}      # path of the ecosystem file -> (its stamp, its "ecosystems" block)
 
 
 def raw_config():
-    """The content of actions_monitor.json as a dict ({} when it is missing or broken), cached for a few seconds."""
+    """The content of actions_monitor.json as a dict, cached for a few seconds. While the file does not exist the template counts. A file that exists but cannot be read (half saved, a stray comma) is
+    never replaced by the template, which would switch off what you switched on: the last good reading stays; with none, {} and `unreadable()` is true."""
     now = time.time()
     with _lock:
         if now - _raw_cache["at"] < 5 and _raw_cache["at"]:
             return _raw_cache["value"]
-    value = {}
-    for path in (CONFIG_FILE, paths.EXAMPLES / "actions_monitor.example.json"):   # before the first start the template is what counts
-        try:
-            value = json.loads(path.read_text(encoding="utf-8"))
-            value = value if isinstance(value, dict) else {}
-            if path == CONFIG_FILE:
-                from github_actions_monitor.app import configcheck
-                value = configcheck.readable(value)[0]      # a block that is not an object counts as not written
-            break
-        except (OSError, ValueError):
-            continue
+    own = CONFIG_FILE.exists()
+    path = CONFIG_FILE if own else paths.EXAMPLES / "actions_monitor.example.json"   # before the first start the template is what counts
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(value, dict):
+            raise ValueError("not an object")
+        if own:
+            from github_actions_monitor.app import configcheck
+            value = configcheck.readable(value)[0]      # a block that is not an object counts as not written
+            _good[str(path)] = value
+        broken = False
+    except (OSError, ValueError):
+        value = _good.get(str(path), {}) if own else {}
+        broken = own and str(path) not in _good
     with _lock:
         _raw_cache.update({"at": now, "value": value})
+        _unreadable["value"] = broken
     return value
+
+
+def unreadable():
+    """True when the configuration file exists and this process has never managed to read it: what it says about who may come in is unknown."""
+    raw_config()
+    return _unreadable["value"]
 
 
 def forget():

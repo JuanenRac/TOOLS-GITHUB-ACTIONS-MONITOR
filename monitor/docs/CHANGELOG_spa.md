@@ -14,6 +14,11 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Un lote pregunta antes de lanzar**: `dispatch --go`, y la opción 2 del lanzador por lotes, enseñan el plan y exigen escribir el número de workflows (o `--confirm N`); el primer objetivo va solo también sin perfil y hay una pausa entre lanzamientos.
 - **Un `--only` vacío no lanza nada**: antes significaba todo el catálogo.
 - **Un build no se lanza dos veces y un lote cortado conserva su registro**: un lanzamiento solo se repite si la lista de ejecuciones muestra que no hay ninguna; si no, queda como desconocido; el fichero del lote se escribe en cada lanzamiento y una lectura fallida ya no aborta el lote.
+- **Una actualización que murió a medias se puede deshacer**: tras un corte de luz o una ventana cerrada, `rollback` repone la versión anterior, y el bloqueo de un proceso que ya no existe deja de estorbar dos horas.
+- **Volver atrás conserva lo que cambiaste desde la copia**: los ajustes y datos que se van a sobrescribir se guardan antes en la carpeta `left_behind` de esa copia.
+- **Una actualización fallida de una instalación plana antigua devuelve el programa**: los ficheros que la nueva estructura de carpetas había apartado vuelven a su sitio, y se comprueba la versión instalada antes de darlo por hecho.
+- **Una credencial filtrada ya no se escribe en disco**: las alertas de secretos se piden con el valor oculto y solo se guardan número, tipo, estado, fecha y enlace; lo que guardó una versión anterior se limpia al arrancar.
+- **Un fichero de configuración a medio guardar ya no apaga el modo equipo**: se mantiene la última lectura buena y, si no hay ninguna, se rechaza la red hasta que el fichero se pueda leer.
 
 ## [2.2.7]
 

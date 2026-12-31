@@ -16,6 +16,11 @@ when this file and `tool_version.py` disagree.
 - **A batch asks before it fires**: `dispatch --go`, and option 2 of the batch launcher, show the plan and need the number of workflows typed (or `--confirm N`); the first target goes alone also without a profile, and there is a pause between dispatches.
 - **An empty `--only` fires nothing**: it used to mean the whole catalogue.
 - **A build is not fired twice and a cut batch keeps its record**: a dispatch is only retried after the list of runs shows there is none, otherwise it is recorded as unknown; the batch file is written around every dispatch, and a failed read no longer aborts the batch.
+- **An update that died half way can be undone**: after a power cut or a closed window, `rollback` puts the previous version back, and the lock of a process that no longer exists no longer blocks for two hours.
+- **Going back keeps what you changed since the copy**: the settings and data about to be overwritten are first copied into the `left_behind` folder of that copy.
+- **A failed update of an old flat installation brings the program back**: the files that the new folder layout had moved aside are returned, and the installed version is checked before saying so.
+- **A leaked credential is no longer written to disk**: secret-scanning alerts are asked with the value hidden and only their number, type, state, date and link are kept; what an earlier version had stored is cleaned on start.
+- **A half-saved configuration file no longer switches the team mode off**: the last good reading stays, and if there is none the network is refused until the file can be read.
 
 ### Changed
 

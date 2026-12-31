@@ -14,6 +14,11 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Un lotto chiede prima di avviare**: `dispatch --go`, e l'opzione 2 del lanciatore a lotti, mostrano il piano e richiedono il numero di workflow (o `--confirm N`); il primo target parte da solo anche senza profilo, con una pausa tra gli avvii.
 - **Un `--only` vuoto non avvia nulla**: prima significava tutto il catalogo.
 - **Una build non parte due volte e un lotto interrotto conserva la sua registrazione**: un avvio si ripete solo se l'elenco delle esecuzioni non ne mostra nessuna, altrimenti resta come sconosciuto; il file del lotto viene scritto a ogni avvio e una lettura fallita non interrompe più il lotto.
+- **Un aggiornamento interrotto a metà si può annullare**: dopo un blackout o una finestra chiusa, `rollback` rimette la versione precedente, e il blocco di un processo che non esiste più non ferma più per due ore.
+- **Tornare indietro conserva ciò che è cambiato dalla copia**: impostazioni e dati che verrebbero sovrascritti sono prima copiati nella cartella `left_behind` della copia.
+- **Un aggiornamento fallito di una vecchia installazione piatta restituisce il programma**: i file spostati dalla nuova struttura di cartelle tornano al loro posto e la versione installata viene verificata.
+- **Una credenziale trapelata non viene più scritta su disco**: gli avvisi sui segreti si chiedono con il valore nascosto e si conservano solo numero, tipo, stato, data e collegamento; il vecchio contenuto si pulisce all'avvio.
+- **Un file di configurazione salvato a metà non spegne più la modalità squadra**: resta l'ultima lettura buona e, se non ce n'è, la rete viene rifiutata finché il file non è leggibile.
 
 ## [2.2.7]
 

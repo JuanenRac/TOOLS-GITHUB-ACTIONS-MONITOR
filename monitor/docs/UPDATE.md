@@ -49,7 +49,7 @@ When the update check (`updates.check`) finds a newer version, a window in the C
 3. You choose the target version. A lower one is a downgrade: it asks for `--allow-downgrade`.
 4. Shows the PLAN as a dry run: the chain of steps between the two versions (read from the registry of migrations), what changes in YOUR configuration, the changes of behaviour you will notice and every incoherence found.
 5. Applies it: a copy first, the SHA-256 checked against SHA256SUMS, the zip unpacked into a new folder and inspected (paths with `..`, links, size), the product copied, your own lines of the launchers put back, the configuration migrated, the layout migrated, and optionally the monitor started and `/api/health` checked.
-6. If anything fails it returns to the previous state by itself and writes a report. Every update is added to the history (`update_history.jsonl`) and the last one can be undone with the command `rollback`.
+6. If anything fails it returns to the previous state by itself and writes a report. Every update is added to the history (`update_history.jsonl`) and the last one can be undone with the command `rollback`. `rollback` also undoes an update whose process died half way (the computer was switched off, the program was closed). Before putting the copy back, the settings and data that changed since it was taken are copied into its `left_behind` folder.
 
 ## Commands
 

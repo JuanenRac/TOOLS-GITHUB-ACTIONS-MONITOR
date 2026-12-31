@@ -49,7 +49,7 @@ Quando a verificação (`updates.check`) encontra uma versão mais nova, uma jan
 3. Escolhe a versão de destino. Uma inferior é um downgrade: pede `--allow-downgrade`.
 4. Mostra o PLANO como ensaio a seco: a cadeia de passos entre as duas versões (lida do registo de migrações), o que muda na SUA configuração, as mudanças de comportamento que vai notar e cada incoerência encontrada.
 5. Aplica-o: cópia prévia, SHA-256 verificado com o SHA256SUMS, zip extraído para uma pasta nova e inspecionado (caminhos com `..`, ligações, tamanho), produto copiado, as suas linhas próprias dos lançadores repostas, configuração migrada, estrutura de pastas migrada e, se quiser, o monitor iniciado e `/api/health` verificado.
-6. Se algo falhar volta sozinho ao estado anterior e escreve um relatório. Cada atualização fica no histórico (`update_history.jsonl`) e a última pode ser desfeita com o comando `rollback`.
+6. Se algo falhar volta sozinho ao estado anterior e escreve um relatório. Cada atualização fica no histórico (`update_history.jsonl`) e a última pode ser desfeita com o comando `rollback`. `rollback` também desfaz uma atualização cujo processo terminou a meio (o computador foi desligado, o programa foi fechado). Antes de repor a cópia, as definições e os dados alterados desde então são copiados para a sua pasta `left_behind`.
 
 ## Comandos
 

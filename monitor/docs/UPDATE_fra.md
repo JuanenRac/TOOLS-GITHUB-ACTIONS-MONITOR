@@ -49,7 +49,7 @@ Quand la vérification (`updates.check`) trouve une version plus récente, une f
 3. Vous choisissez la version cible. Une version plus basse est un retour en arrière : il faut `--allow-downgrade`.
 4. Montre le PLAN en simulation : la chaîne d'étapes entre les deux versions (lue dans le registre des migrations), ce qui change dans VOTRE configuration, les changements de comportement que vous remarquerez et chaque incohérence trouvée.
 5. L'applique : copie préalable, SHA-256 vérifié avec SHA256SUMS, zip extrait dans un dossier neuf et inspecté (chemins avec `..`, liens, taille), produit copié, vos propres lignes des lanceurs remises en place, configuration migrée, arborescence migrée et, si vous le voulez, moniteur démarré et `/api/health` vérifié.
-6. Si quelque chose échoue, il revient seul à l'état précédent et écrit un rapport. Chaque mise à jour entre dans l'historique (`update_history.jsonl`) et la dernière peut être annulée avec la commande `rollback`.
+6. Si quelque chose échoue, il revient seul à l'état précédent et écrit un rapport. Chaque mise à jour entre dans l'historique (`update_history.jsonl`) et la dernière peut être annulée avec la commande `rollback`. `rollback` annule aussi une mise à jour dont le processus s'est arrêté en cours de route (ordinateur éteint, programme fermé). Avant de remettre la copie, les réglages et données modifiés depuis sont copiés dans son dossier `left_behind`.
 
 ## Commandes
 

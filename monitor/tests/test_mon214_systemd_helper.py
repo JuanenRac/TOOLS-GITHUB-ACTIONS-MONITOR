@@ -119,17 +119,34 @@ class TheUpdateAroundTheUnit(base.Base):
             calls.append(args[2])
             if args[2] == "stop":
                 self.running["on"] = False
-            elif args[2] == "start":
+            elif args[2] == "start" and not self.running["on"]:      # as systemd does: a unit that is running is left alone
                 self.running["on"] = True
                 self.version = "2.0.1" if calls.count("start") > 1 else "9.9.9"      # the first start answers a version that is not the one asked for
             return mock.Mock(returncode=0, stdout="", stderr="")
         with mock.patch.dict(mu.SYSTEMCTL, {"run": call}), mock.patch.object(mu.time, "sleep", lambda s: None):
             report = up.apply("2.0.8", {"systemd_unit": UNIT, "start": True, "handover": True, "start_timeout": 5})
         self.assertEqual(report["code"], mu.ROLLED_BACK, report)
-        self.assertEqual(calls, ["stop", "start", "start"])
+        self.assertEqual(calls, ["stop", "start", "stop", "start"])
         self.assertEqual(mu.read_tool_version(self.root), "2.0.1")
         self.assertEqual(base.tree_hash(self.root), self.before)
         del double
+
+    def test_the_recommended_command_leaves_the_service_running(self):
+        self.version = "2.0.1"
+        calls = []
+
+        def call(args, **kw):
+            calls.append(args[2])
+            if args[2] in ("stop", "start"):
+                self.running["on"] = args[2] == "start"
+                self.version = "2.0.8"
+            return mock.Mock(returncode=0, stdout="", stderr="")
+        up = self.updater(self.root, probe=self.probe)
+        with mock.patch.dict(mu.SYSTEMCTL, {"run": call}), mock.patch.object(mu.time, "sleep", lambda s: None):
+            report = up.apply("2.0.8", {"systemd_unit": UNIT, "start_timeout": 5})
+        self.assertTrue(report["ok"], report)
+        self.assertEqual([c for c in calls if c in ("stop", "start")], ["stop", "start"])
+        self.assertTrue(self.running["on"])
 
     def test_the_way_back_stops_and_starts_the_unit_too(self):
         self.running["on"] = False

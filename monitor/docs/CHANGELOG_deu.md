@@ -14,6 +14,11 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Ein Stapel fragt vor dem Start**: `dispatch --go` und Option 2 des Stapelstarters zeigen den Plan und verlangen die Anzahl der Workflows (oder `--confirm N`); das erste Ziel läuft auch ohne Profil allein, und zwischen den Starts liegt eine Pause.
 - **Ein leeres `--only` startet nichts**: Früher bedeutete es den ganzen Katalog.
 - **Ein Build wird nicht doppelt gestartet, und ein abgebrochener Stapel behält seine Aufzeichnung**: Ein Start wird nur wiederholt, wenn die Liste der Läufe keinen zeigt, sonst wird er als unbekannt vermerkt; die Stapeldatei wird bei jedem Start geschrieben, und ein fehlgeschlagenes Lesen bricht den Stapel nicht mehr ab.
+- **Ein mittendrin abgebrochenes Update lässt sich rückgängig machen**: Nach Stromausfall oder geschlossenem Fenster stellt `rollback` die vorherige Version wieder her, und die Sperre eines nicht mehr existierenden Prozesses blockiert nicht mehr zwei Stunden.
+- **Das Zurückgehen bewahrt, was seit der Kopie geändert wurde**: Einstellungen und Daten, die überschrieben würden, werden zuvor in den Ordner `left_behind` der Kopie kopiert.
+- **Ein fehlgeschlagenes Update einer alten flachen Installation bringt das Programm zurück**: Die von der neuen Ordnerstruktur beiseitegelegten Dateien kehren zurück, und die installierte Version wird geprüft.
+- **Eine geleakte Zugangsinformation wird nicht mehr gespeichert**: Secret-Scanning-Warnungen werden mit verborgenem Wert abgefragt, behalten werden nur Nummer, Typ, Status, Datum und Link; früher Gespeichertes wird beim Start bereinigt.
+- **Eine halb gespeicherte Konfigurationsdatei schaltet den Teammodus nicht mehr ab**: Die letzte gute Lesung bleibt, und ohne eine solche wird das Netz abgewiesen, bis die Datei lesbar ist.
 
 ## [2.2.7]
 

@@ -28,11 +28,11 @@ was restored; 6 the update failed AND the automatic return failed (the copy is i
 import argparse
 import base64
 import contextlib
+import filecmp
 import difflib
 import hashlib
 import hmac
 import http.client
-import io
 import json
 import os
 import re
@@ -42,7 +42,6 @@ import socket
 import stat
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import urllib.error
@@ -206,7 +205,7 @@ _add("c.downgrade", "You are going back from {from_} to {to}: the configuration 
 _add("c.container", "This is a container: the image cannot be replaced from inside. Update the image and keep the volumes; use the migrate command on the /config volume.", "Esto es un contenedor: la imagen no se puede cambiar desde dentro. Actualiza la imagen y conserva los volúmenes; usa el comando migrate sobre el volumen /config.", "Dies ist ein Container: das Image lässt sich von innen nicht ersetzen. Aktualisieren Sie das Image, behalte die Volumes; nutzen Sie den Befehl migrate auf dem Volume /config.", "Ceci est un conteneur : l'image ne peut pas être remplacée de l'intérieur. Mettez l'image à jour, gardez les volumes ; utilisez la commande migrate sur le volume /config.", "Questo è un contenitore: l'immagine non si può sostituire dall'interno. Aggiorna l'immagine, conserva i volumi; usa il comando migrate sul volume /config.", "これはコンテナーです。内部からイメージを置き換えられません。イメージを更新してボリュームは保持し、/config ボリュームに migrate コマンドを使ってください。", "这是容器：无法从内部替换镜像。请更新镜像并保留卷；对 /config 卷使用 migrate 命令。", "Isto é um contentor: a imagem não se pode substituir por dentro. Atualize a imagem, mantenha os volumes; use o comando migrate no volume /config.")
 _add("c.launcher", "Your launcher {name} has changes of your own: they are kept ({how}).", "Tu lanzador {name} tiene cambios tuyos: se conservan ({how}).", "Ihr Starter {name} enthält eigene Änderungen: sie bleiben erhalten ({how}).", "Votre lanceur {name} contient vos modifications : elles sont conservées ({how}).", "Il tuo avviatore {name} ha modifiche tue: vengono conservate ({how}).", "起動スクリプト {name} に独自の変更があります。保持されます（{how}）。", "你的启动脚本 {name} 含有你自己的修改：将被保留（{how}）。", "O seu lançador {name} tem alterações suas: são mantidas ({how}).")
 _add("c.registry_gap", "The registry of migrations has no entry for {versions}: the configuration is only checked, not converted, for those versions.", "El registro de migraciones no tiene entrada para {versions}: para esas versiones la configuración solo se comprueba, no se convierte.", "Das Migrationsregister hat keinen Eintrag für {versions}: für diese Versionen wird die Konfiguration nur geprüft, nicht umgewandelt.", "Le registre de migrations n'a pas d'entrée pour {versions} : pour ces versions la configuration est seulement vérifiée, pas convertie.", "Il registro delle migrazioni non ha voci per {versions}: per quelle versioni la configurazione è solo controllata, non convertita.", "移行レジストリに {versions} の項目がありません。それらのバージョンでは設定は確認のみで変換されません。", "迁移注册表中没有 {versions} 的条目：这些版本的配置只检查，不转换。", "O registo de migrações não tem entrada para {versions}: para essas versões a configuração só é verificada, não convertida.")
-_add("c.pending", "A previous update did not finish ({backup}). Resume it or go back before starting another one.", "Una actualización anterior no terminó ({backup}). Reanúdala o vuelve atrás antes de empezar otra.", "Ein früheres Update wurde nicht beendet ({backup}). Setzen Sie es fort oder gehen Sie zurück, bevor Sie ein neues beginnst.", "Une mise à jour précédente n'est pas terminée ({backup}). Reprenez-la ou revenez en arrière avant d'en lancer une autre.", "Un aggiornamento precedente non è terminato ({backup}). Riprendilo o torna indietro prima di iniziarne un altro.", "前回の更新が完了していません（{backup}）。再開するか元に戻してから新しい更新を始めてください。", "上一次更新尚未完成（{backup}）：请先继续或回退，再开始新的更新。", "Uma atualização anterior não terminou ({backup}). Retome-a ou volte atrás antes de iniciar outra.")
+_add("c.pending", "A previous update did not finish ({backup}). Go back before starting another one.", "Una actualización anterior no terminó ({backup}). Vuelve atrás antes de empezar otra.", "Ein früheres Update wurde nicht beendet ({backup}). Gehen Sie zurück, bevor Sie ein neues beginnen.", "Une mise à jour précédente n'est pas terminée ({backup}). Revenez en arrière avant d'en lancer une autre.", "Un aggiornamento precedente non è terminato ({backup}). Torna indietro prima di iniziarne un altro.", "前回の更新が完了していません（{backup}）。元に戻してから新しい更新を始めてください。", "上一次更新尚未完成（{backup}）：请先回退，再开始新的更新。", "Uma atualização anterior não terminou ({backup}). Volte atrás antes de iniciar outra.")
 _add("c.applying", "An update is in progress ({backup}). Wait for it to finish before going back.", "Hay una actualización en curso ({backup}). Espera a que termine antes de volver atrás.", "Ein Update läuft gerade ({backup}). Warten Sie, bis es fertig ist, bevor Sie zurückgehst.", "Une mise à jour est en cours ({backup}). Attendez qu'elle se termine avant de revenir en arrière.", "È in corso un aggiornamento ({backup}). Attendi che finisca prima di tornare indietro.", "更新の実行中です（{backup}）。終わるまで待ってから元に戻してください。", "正在进行更新（{backup}）：请等它完成后再回退。", "Há uma atualização em curso ({backup}). Espere que termine antes de voltar atrás.")
 _add("c.locked", "Another updater is working on this folder.", "Otro actualizador está trabajando en esta carpeta.", "Ein anderer Updater arbeitet in diesem Ordner.", "Un autre outil de mise à jour travaille dans ce dossier.", "Un altro aggiornatore sta lavorando in questa cartella.", "別のアップデーターがこのフォルダーで作業中です。", "另一个更新程序正在处理此文件夹。", "Outro atualizador está a trabalhar nesta pasta.")
 _add("c.required", "Version {need} must be installed first (or update from a version at least {need}).", "Hay que instalar antes la versión {need} (o actualizar desde una versión de al menos {need}).", "Zuerst muss Version {need} installiert werden (oder von mindestens {need} aktualisieren).", "Il faut d'abord installer la version {need} (ou mettre à jour depuis au moins {need}).", "Occorre prima installare la versione {need} (o aggiornare da almeno {need}).", "先にバージョン {need} をインストールしてください（または {need} 以上から更新）。", "需要先安装版本 {need}（或从至少 {need} 的版本更新）。", "É preciso instalar antes a versão {need} (ou atualizar a partir de pelo menos {need}).")
@@ -257,6 +256,7 @@ _add("web.confirm_discard", "Delete this copy? Only that copy is deleted, never 
 _add("r.copy_incomplete", "The copy of the previous version is incomplete: {count} file(s) are missing or unreadable (the first is {first}). Nothing was changed.", "La copia de la versión anterior está incompleta: faltan o no se pueden leer {count} fichero(s) (el primero es {first}). No se cambió nada.", "Die Kopie der vorherigen Version ist unvollständig: {count} Datei(en) fehlen oder sind nicht lesbar (die erste ist {first}). Nichts wurde geändert.", "La copie de la version précédente est incomplète : {count} fichier(s) manquent ou sont illisibles (le premier est {first}). Rien n'a été modifié.", "La copia della versione precedente è incompleta: {count} file mancano o non sono leggibili (il primo è {first}). Nulla è stato modificato.", "前のバージョンのコピーが不完全です。{count} 個のファイルが無い、または読めません（最初は {first}）。何も変更していません。", "上一版本的副本不完整：有 {count} 个文件缺失或无法读取（第一个是 {first}）。未做任何更改。", "A cópia da versão anterior está incompleta: faltam ou não se conseguem ler {count} ficheiro(s) (o primeiro é {first}). Nada foi alterado.")
 _add("r.copy_incomplete_why", "The copy of the previous version could not be prepared: {why}. Nothing was changed.", "No se pudo preparar la copia de la versión anterior: {why}. No se cambió nada.", "Die Kopie der vorherigen Version konnte nicht vorbereitet werden: {why}. Nichts wurde geändert.", "La copie de la version précédente n'a pas pu être préparée : {why}. Rien n'a été modifié.", "Non è stato possibile preparare la copia della versione precedente: {why}. Nulla è stato modificato.", "前のバージョンのコピーを準備できませんでした: {why}。何も変更していません。", "无法准备上一版本的副本：{why}。未做任何更改。", "Não foi possível preparar a cópia da versão anterior: {why}. Nada foi alterado.")
 _add("r.back_failed", "Going back failed: {error} The copy is {backup}. The monitor was started again in the version that is installed.", "La vuelta atrás falló: {error} La copia es {backup}. El monitor se volvió a arrancar en la versión instalada.", "Die Rückkehr ist fehlgeschlagen: {error} Die Kopie ist {backup}. Der Monitor wurde in der installierten Version neu gestartet.", "Le retour en arrière a échoué : {error} La copie est {backup}. Le moniteur a été relancé dans la version installée.", "Il ritorno è fallito: {error} La copia è {backup}. Il monitor è stato riavviato nella versione installata.", "元に戻せませんでした: {error} コピーは {backup} です。モニターはインストール済みのバージョンで再起動しました。", "回退失败：{error} 副本为 {backup}。监视器已按已安装的版本重新启动。", "O regresso falhou: {error} A cópia é {backup}. O monitor foi iniciado de novo na versão instalada.")
+_add("r.back_version", "The files of the copy were put back but the installed version reads {found} instead of {expected}. The copy is in {backup}: check it by hand.", "Se repusieron los ficheros de la copia pero la versión instalada dice {found} en vez de {expected}. La copia está en {backup}: revísala a mano.", "Die Dateien der Kopie wurden zurückgelegt, aber die installierte Version meldet {found} statt {expected}. Die Kopie liegt in {backup}: bitte von Hand prüfen.", "Les fichiers de la copie ont été remis mais la version installée indique {found} au lieu de {expected}. La copie est dans {backup} : vérifiez-la à la main.", "I file della copia sono stati rimessi ma la versione installata risulta {found} invece di {expected}. La copia è in {backup}: controllala a mano.", "コピーのファイルは戻しましたが、導入バージョンは {expected} ではなく {found} です。コピーは {backup} にあります。手動で確認してください。", "副本中的文件已放回，但已安装版本显示为 {found} 而不是 {expected}。副本在 {backup}：请手动检查。", "Os ficheiros da cópia foram repostos mas a versão instalada indica {found} em vez de {expected}. A cópia está em {backup}: verifique-a à mão.")
 _add("r.no_previous", "There is no earlier update to go back to.", "No hay ninguna actualización anterior a la que volver.", "Es gibt kein früheres Update, zu dem man zurückkehren könnte.", "Il n'y a aucune mise à jour antérieure à laquelle revenir.", "Non c'è alcun aggiornamento precedente a cui tornare.", "戻れる以前の更新がありません。", "没有可回到的更早更新。", "Não há nenhuma atualização anterior a que voltar.")
 _add("r.no_network", "No connection to GitHub and no zip was given: use a zip you already have.", "Sin conexión con GitHub y sin zip indicado: usa un zip que ya tengas.", "Keine Verbindung zu GitHub und kein Zip angegeben: nutzen Sie ein vorhandenes Zip.", "Pas de connexion à GitHub et aucun zip indiqué : utilisez un zip que vous avez déjà.", "Nessuna connessione a GitHub e nessuno zip indicato: usa uno zip che hai già.", "GitHub に接続できず、zip も指定されていません。手元の zip を使ってください。", "无法连接 GitHub 且未指定 zip：请使用你已有的 zip。", "Sem ligação ao GitHub e sem zip indicado: use um zip que já tenha.")
 _add("p.confirm", "Apply this update? Type yes: ", "¿Aplicar esta actualización? Escribe sí: ", "Dieses Update anwenden? Geben Sie ja ein: ", "Appliquer cette mise à jour ? Tapez oui : ", "Applicare questo aggiornamento? Scrivi sì: ", "この更新を適用しますか？ yes と入力: ", "应用此更新？请输入 yes：", "Aplicar esta atualização? Escreva sim: ")
@@ -1460,6 +1460,51 @@ def resolve_launchers(read_old, product, registry, installed_version):
     return out
 
 
+def pid_alive(pid):
+    """False only when this computer has no process with that number; any doubt counts as alive. (On Windows `os.kill` ends the process, so it is never used there.)"""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        kernel.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        handle = kernel.OpenProcess(0x1000, False, pid)      # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return ctypes.get_last_error() != 87      # ERROR_INVALID_PARAMETER: there is no such process
+        try:
+            code = wintypes.DWORD()
+            return not kernel.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value == 259      # STILL_ACTIVE
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except (OSError, OverflowError):
+        return True
+    return True
+
+
+def lock_owner():
+    return {"pid": os.getpid(), "host": socket.gethostname(), "time": time.time()}
+
+
+def lock_live(data):
+    """True while a lock still stands for a running updater: younger than two hours and, when it was taken on this computer, its process still exists."""
+    try:
+        if time.time() - float(data.get("time") or 0) > 7200:
+            return False
+        if data.get("host") == socket.gethostname() and data.get("pid") is not None:
+            return pid_alive(int(data["pid"]))
+    except (TypeError, ValueError, AttributeError):
+        return False
+    return True
+
+
 class Updater:
     def __init__(self, root, source=None, backups=None, env=None, emit=None, probe=None, lang=None, keys=None, allow_unsigned=False):
         self.allow_unsigned = allow_unsigned is True      # the express permission to install a zip with no signature (--allow-unsigned); never for a version that must be signed
@@ -1576,9 +1621,7 @@ class Updater:
             data = json.loads(lock.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             data = {}
-        if time.time() - float(data.get("time") or 0) > 7200:
-            return None
-        return data
+        return data if lock_live(data) else None
 
     # --- the plan
     def plan(self, target=None, options=None):
@@ -1826,9 +1869,9 @@ class Updater:
             launchers = self._step(report, journal, "launchers", lambda: self._launchers(product, registry, bk, installed))
             report["launchers"] = [{"name": n, "state": s} for n, s in launchers]
             report["config"] = self._step(report, journal, "config", lambda: self._migrate_configs(registry, installed, to, plan["policy"], folders))
-            self._step(report, journal, "layout", lambda: self._layout(installed))
+            self._step(report, journal, "layout", lambda: self._layout(installed, bk))
             self._step(report, journal, "verify", lambda: self._verify(to))
-            if opts.get("start"):
+            if opts.get("start") or opts.get("systemd_unit"):      # a unit this process stopped is started again, and its health checked
                 self._step(report, journal, "start", lambda: self._start(plan, to, journal, started_process, opts))
             journal["status"] = "done"
             self._write_journal(journal)
@@ -1847,9 +1890,13 @@ class Updater:
                     with contextlib.suppress(OSError):
                         started_process["proc"].terminate()
                         started_process["proc"].wait(timeout=10)
+                if opts.get("systemd_unit") and any(s["step"] == "start" for s in report["steps"]):      # starting a unit that is running does nothing: the new version is stopped before its files go
+                    code, why = systemctl_user("stop", opts["systemd_unit"])
+                    if code != 0:
+                        raise RuntimeError(tr("c.systemd_stop", unit=opts["systemd_unit"], why=why or "?"))
                 if journal.get("manifest"):      # before the copy of the installation is finished nothing was changed: there is nothing to put back (and no manifest to put it back from)
                     self.restore(bk, restore_data=bool(journal.get("monitor_started")) or "start" in journal["steps"])
-                if opts.get("handover"):
+                if opts.get("handover") or opts.get("systemd_unit"):
                     with contextlib.suppress(BaseException):      # the monitor that was stopped for the update comes back in the version it had
                         self._start(plan, installed, journal, {"proc": None}, dict(opts, start_timeout=60))
                 journal["status"] = "rolled_back"
@@ -1880,15 +1927,15 @@ class Updater:
         if self.lock_state():
             raise UpdaterError(BLOCKED, tr("c.locked"))
         temp = lock.with_name(f".lock.{secrets.token_hex(4)}")
-        temp.write_text(json.dumps({"pid": os.getpid(), "time": time.time()}), encoding="utf-8")
+        temp.write_text(json.dumps(lock_owner()), encoding="utf-8")
         try:
             if existed:      # an old one (lock_state said so): it is moved aside under a name of our own, so two updaters never both remove "the old one"
                 stale = lock.with_name(f".lock.stale.{secrets.token_hex(4)}")
                 with contextlib.suppress(FileNotFoundError):
                     os.replace(lock, stale)
                     try:
-                        young = time.time() - float(json.loads(stale.read_text(encoding="utf-8")).get("time") or 0) <= 7200
-                    except (OSError, ValueError, AttributeError):
+                        young = lock_live(json.loads(stale.read_text(encoding="utf-8")))
+                    except (OSError, ValueError):
                         young = False
                     if young:      # somebody else rescued it first and this is their new lock: given back
                         with contextlib.suppress(OSError):
@@ -1906,13 +1953,13 @@ class Updater:
                 except FileExistsError:
                     raise UpdaterError(BLOCKED, tr("c.locked")) from None
                 with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                    json.dump({"pid": os.getpid(), "time": time.time()}, handle)
+                    json.dump(lock_owner(), handle)
         finally:
             with contextlib.suppress(OSError):
                 temp.unlink()
 
     def _snapshot(self, bk, folders):
-        manifest = {"format": 1, "files": {}, "folders": {k: str(v) for k, v in folders.items()}, "root": str(self.root)}
+        manifest = {"format": 1, "files": {}, "folders": {k: str(v) for k, v in folders.items()}, "root": str(self.root), "version": read_tool_version(self.root)}
         for area, rel, path in inventory(self.root, folders):
             if not path.is_file():
                 continue
@@ -1979,10 +2026,15 @@ class Updater:
             done.append({"file": str(path), "changes": changes})
         return done
 
-    def _layout(self, installed):
+    def _layout_backups(self):
+        return sorted(p.name for p in self.root.glob("layout_backup_*") if p.is_dir())
+
+    def _layout(self, installed, bk):
         flat = vkey(installed) < vkey("1.8.2") or any(p.suffix == ".py" for p in self.root.glob("*.py"))
         script = self.root / "tools" / "migrate_layout.py"
         if flat and script.is_file():
+            before = self._layout_backups()
+            (Path(bk) / "layout.json").write_text(json.dumps({"before": before}), encoding="utf-8")      # written first: a process that dies in the middle leaves enough to undo it
             done = run_quiet([sys.executable, "-I", str(script), str(self.root), "--apply"], timeout=180)
             if done.returncode != 0:
                 raise RuntimeError("migrate_layout failed: " + (done.stderr or done.stdout)[-200:])
@@ -2056,7 +2108,7 @@ class Updater:
         if broken:      # an incomplete or unreadable copy is found BEFORE anything is moved: the installation stays as it is
             raise UpdaterError(ROLLBACK_FAILED, tr("r.copy_incomplete", count=len(broken), first=broken[0]))
         current = {f"{a}/{r}": p for a, r, p in inventory(self.root, folders) if a in areas}
-        staged = []
+        staged, kept = [], []
         try:      # every file of the copy is put next to its place first: a full disk or a file that cannot be read stops here, before one file of the installation is touched
             for key, meta in wanted.items():
                 target = base_of(meta["area"], self.root, folders) / meta["rel"]
@@ -2066,6 +2118,14 @@ class Updater:
                 shutil.copyfile(str(source), str(temp))
                 shutil.copystat(str(source), str(temp))
                 staged.append((temp, target))
+            left = bk / "left_behind"
+            if left.exists():
+                left = bk / f"left_behind_{secrets.token_hex(3)}"
+            for key, meta in wanted.items():      # what you (or the version being left) wrote since the copy is copied aside before the copy goes over it
+                path = current.get(key)
+                if meta["area"] != "product" and path is not None and path.is_file() and not filecmp.cmp(str(path), str(bk / "files" / meta["area"] / meta["rel"]), shallow=False):
+                    copy_file(path, left / meta["area"] / meta["rel"])
+                    kept.append(key)
         except BaseException as error:
             for temp, _ in staged:
                 with contextlib.suppress(OSError):
@@ -2082,7 +2142,27 @@ class Updater:
                 if temp.exists():
                     with contextlib.suppress(OSError):
                         temp.unlink()
-        return {"restored": len(wanted), "data": restore_data}
+        self._undo_layout(bk)
+        expected, found = manifest.get("version"), read_tool_version(self.root)
+        if expected and found != expected:
+            raise UpdaterError(ROLLBACK_FAILED, tr("r.back_version", found=found or "?", expected=expected, backup=str(bk)))
+        return {"restored": len(wanted), "data": restore_data, "left_behind": kept}
+
+    def _undo_layout(self, bk):
+        """Puts back the flat modules, page and languages that the layout step of this update moved into layout_backup_*/old_code."""
+        try:
+            record = json.loads((bk / "layout.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        for name in self._layout_backups():
+            old = self.root / name / "old_code"
+            if name in record.get("before", ()) or not old.is_dir():
+                continue
+            for item in sorted(old.iterdir()):
+                target = self.root / item.name
+                if target.exists():
+                    move_aside(target, bk / "rolled_back", "layout/" + item.name)
+                shutil.move(str(item), str(target))
 
     @staticmethod
     def _source_usable(bk, meta):
@@ -2201,14 +2281,14 @@ class Updater:
     def go_back(self, restore_data=None, confirm=None, handover=False, systemd_unit=None):
         """Puts the previous version back. It takes the same lock as `apply`, so it never restores while an update is in progress (a live lock, or a journal that says `applying` under one)."""
         report = {"ok": False, "code": OK, "error": None}
-        entry = self.previous()
-        if not entry:
-            report.update(code=USAGE, error=tr("r.no_previous"))
-            return report
         lock = self.backups / ".lock"
         working = self.pending()
         if working is not None and self.lock_state():
             report.update(code=BLOCKED, error=tr("c.applying", backup=working.name))
+            return report
+        entry = self._interrupted(working) if working is not None else self.previous()      # an update that died half way is what there is to go back from
+        if not entry:
+            report.update(code=USAGE, error=tr("r.no_previous"))
             return report
         try:
             self._take_lock(lock)
@@ -2220,6 +2300,26 @@ class Updater:
         finally:
             with contextlib.suppress(OSError):
                 lock.unlink()
+
+    @staticmethod
+    def _interrupted(folder):
+        """The entry `go_back` uses for an update whose process died. Without a whole manifest the copy was not finished, so nothing of the installation had been changed."""
+        try:
+            journal = json.loads((folder / "journal.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        try:
+            json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+            copied = True
+        except (OSError, ValueError):
+            copied = False
+        return {"backup": folder.name, "from": journal.get("from"), "to": journal.get("to"), "interrupted": True, "copied": copied}
+
+    def _close_journal(self, folder, status):
+        with contextlib.suppress(OSError, ValueError):
+            journal = json.loads((folder / "journal.json").read_text(encoding="utf-8"))
+            journal.update(status=status, dir=str(folder))
+            self._write_journal(journal)
 
     def _go_back_locked(self, report, entry, restore_data, confirm, handover, systemd_unit):
         if systemd_unit:
@@ -2239,12 +2339,17 @@ class Updater:
             return report
         bk = self.backups / entry["backup"]
         folders = self.folders()
+        if entry.get("interrupted") and not entry["copied"]:
+            self._close_journal(bk, "abandoned")
+            self._history({"result": "abandoned", "from": entry["from"], "to": entry["to"], "backup": entry["backup"]}, folders)
+            report.update(ok=True, to=entry["from"], backup=str(bk), data=False, abandoned=True)
+            return report
         if restore_data is None:
             registry = load_registry(None, self.root)
             want = (registry.docs.get(entry["from"]) or {}).get("data_schema")
             restore_data = bool(want and data_schema_of(folders) > want)
         try:
-            self.restore(bk, restore_data=restore_data)
+            restored = self.restore(bk, restore_data=restore_data)
         except BaseException as error:      # noqa: B902 - whatever stops the return is told, written in the history, and the monitor that was stopped for it starts again
             if isinstance(error, (KeyboardInterrupt, SystemExit)):
                 raise
@@ -2257,7 +2362,9 @@ class Updater:
                     self._start({"editions": self.detect(probing=False)["editions"]}, entry["to"], {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})
             return report
         self._history({"result": "manual_rollback", "from": entry["to"], "to": entry["from"], "undid": entry["backup"], "backup": entry["backup"]}, folders)
-        report.update(ok=True, to=entry["from"], backup=str(bk), data=restore_data)
+        if entry.get("interrupted"):
+            self._close_journal(bk, "rolled_back")
+        report.update(ok=True, to=entry["from"], backup=str(bk), data=restore_data, left_behind=restored["left_behind"])
         if handover or systemd_unit:
             with contextlib.suppress(BaseException):      # the monitor that was stopped for the return comes back in the version that was restored
                 self._start({"editions": self.detect(probing=False)["editions"]}, entry["from"], {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})

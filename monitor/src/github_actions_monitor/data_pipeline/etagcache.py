@@ -115,6 +115,10 @@ class EtagCache:
             if isinstance(data, dict) and isinstance(data.get("entries"), dict):
                 self.entries = {k: v for k, v in data["entries"].items() if isinstance(v, dict) and KEY_RE.match(str(k)) and ETAG_RE.match(str(v.get("etag", ""))) and isinstance(v.get("data"), (dict, list))}
                 self.saved = int(data.get("saved") or 0)
+                kept = {k: v for k, v in self.entries.items() if "secret-scanning/alerts" not in k or "hide_secret=true" in k}      # an answer of an earlier version, with the credentials in its body
+                if len(kept) != len(self.entries):
+                    self.entries, self.dirty = kept, True
+                    self.save(force=True)
         except (OSError, ValueError, TypeError):
             self.entries = {}
 
