@@ -98,7 +98,9 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 `python bin/gha_dispatch_all.py plan --inputs` 还会在每个目标下列出其工作流在手动触发时要求的输入(名称、类型、必填或可选、默认值、选择项的选项以及说明)。它们通过 `git show` 从本地克隆 `origin/main` 中的工作流文件读取:不会触发任何运行、不会发送任何内容,也不会调用 `gh`。`--json` 会为每一行添加 `inputs` 列表;当文件不在 `origin/main` 中或使用读取器不认识的写法(流式 `inputs: {…}`)时为 `null`,工作流不需要输入时为 `[]`。
 
-`gha_dispatch_all.py` 的其他选项： `--only NAME ...` (只处理指定的目标)；`--ecosystem E` (某个生态系统的所有目标)；`--min-rate N` (GitHub API 剩余调用次数低于此值时拒绝触发（默认取 profiles.json 的 min_rate_remaining，否则 1500；0 = 不设限）)；`--no-canary` (配合 --profile：一次触发全部目标，而不是先只触发第一个)；`--write-candidates` (把约定推导出的条目写入 targets.candidates.json（显式操作，不会应用任何更改）)；`--go` (真正触发 workflow（不加此选项只显示计划）)；`--real` (dry_run=false：创建未签名的草稿（需要所有者在 run 页面批准）)。
+`gha_dispatch_all.py` 的其他选项： `--only NAME ...` (只处理指定的目标)；`--ecosystem E` (某个生态系统的所有目标)；`--min-rate N` (GitHub API 剩余调用次数低于此值时拒绝触发（默认取 profiles.json 的 min_rate_remaining，否则 1500；0 = 不设限）)；`--no-canary` (一次触发全部目标，而不是先只触发第一个)；`--write-candidates` (把约定推导出的条目写入 targets.candidates.json（显式操作，不会应用任何更改）)；`--go` (真正触发 workflow（不加此选项只显示计划）)；`--real` (dry_run=false：创建未签名的草稿（需要所有者在 run 页面批准）)。
+
+`--go` 在触发任何任务前会列出将要触发的内容并要求输入该数量；脚本用 `--confirm N` 给出。第一个目标总是单独触发，其构建成功后才触发其余目标，两次触发之间有间隔（profiles.json 的 `dispatch_pause_seconds`，默认 5）。可能已被接受的触发绝不重发：无法查到其运行时，该目标记为未知。每次触发时批次都会写入磁盘。
 
 `python bin/release_candidates.py [--days N] [--min-entries N] [--out FILE]` 以只读方式列出 [Unreleased] 至少有 `--min-entries` 条（默认 1）且最近一次发布已超过 `--days` 天（默认 2）的仓库，并给出条目数、该发布的天数和它包含的内容；`--out` 指定写入的文件。
 

@@ -87,6 +87,7 @@ BAD_CONCLUSIONS = ("failure", "timed_out", "startup_failure", "action_required")
 PROFILES_FILE = toolconfig.profiles_path()   # "profiles_file" in actions_monitor.json, default profiles.json
 DEFAULT_MIN_RATE = 1500   # `dispatch --go` refuses to start when the GitHub allowance left is below this (profiles.json min_rate_remaining or --min-rate)
 CANARY_WAIT_SECONDS = 1800
+DISPATCH_PAUSE_SECONDS = 5      # between two dispatches ("dispatch_pause_seconds" in profiles.json)
 CANDIDATES_FILE = paths.place("targets.candidates.json")
 # convention: ecosystem prefix -> default signing tool, from the ecosystems file ("tool"; "firmware_tool" + "firmware_extra" for a firmware workflow that needs its own tool)
 
@@ -337,7 +338,9 @@ def ci_green(repo, sha, required=None, config=None):
 def pick(only, ecosystem=None, profile=None):
     if profile:
         return profile_names(profile)
-    names = list(only) if only else list(TARGETS)
+    if only is not None and not only:      # an empty list is not "no filter": `--only $EMPTY_VARIABLE` must never fire the whole catalogue
+        sys.exit(t("gd.only_empty"))
+    names = list(TARGETS) if only is None else list(only)
     unknown = [n for n in names if n not in TARGETS]
     if unknown:
         sys.exit(t("gd.unknown_targets", names=", ".join(unknown)) + "\n" + t("gd.known", names=", ".join(TARGETS)))
@@ -419,12 +422,30 @@ def quota_gate(minimum, remaining_fn=None):
     return True, t("gd.quota_ok", left=left)
 
 
+READ_ERRORS = (RuntimeError, OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError)
+
+
+class DispatchRefused(RuntimeError):
+    """The dispatch failed and no new run exists. `known` are the runs that existed before it, so that a retry can look once more before it fires again."""
+
+    def __init__(self, message, known):
+        super().__init__(message)
+        self.known = known
+
+
+class DispatchUnknown(Exception):
+    """The dispatch may have been accepted and it cannot be checked. It is never fired again by this program."""
+
+
 def wait_canary(repo, run_id, timeout=CANARY_WAIT_SECONDS, state_fn=None, sleep_fn=None, clock=None):
     """Polls the run of the canary until it finishes. Returns its conclusion, or 'timeout'. Polls every 30 s (the allowance is shared)."""
     state_fn, sleep_fn, clock = state_fn or run_state, sleep_fn or time.sleep, clock or time.time
     end = clock() + timeout
     while clock() < end:
-        status, conclusion, _url, _bad = state_fn(repo, run_id)
+        try:
+            status, conclusion, _url, _bad = state_fn(repo, run_id)
+        except READ_ERRORS:      # a read that fails says nothing about the run: ask again until the time is up
+            status, conclusion = None, None
         if status == "completed":
             return conclusion
         sleep_fn(30)
@@ -442,7 +463,10 @@ def run_with_canary(names, real, go, canary=True, wait_fn=None, **fns):
     conclusion = (wait_fn or wait_canary)(repo_of(names[0]), info["run"])
     if conclusion != "success":
         return batch, t("gd.canary_finished", name=names[0], conclusion=conclusion, n=len(names) - 1)
-    rest = run_batch(names[1:], real, go, **fns)
+    pause = fns.get("pause", 0)
+    if pause:
+        (fns.get("sleep_fn") or time.sleep)(pause)
+    rest = run_batch(names[1:], real, go, **{**fns, "batch": batch})
     batch["targets"].update(rest["targets"])
     return batch, ""
 
@@ -653,8 +677,9 @@ def cmd_plan(args):
     return 0
 
 
-def fire(name, repo, sha, real):
-    """Fires the workflow of one target and finds the run it created. Raises RuntimeError when the API refuses the dispatch."""
+def fire(name, repo, sha, real, known=None):
+    """Fires the workflow of one target and finds the run it created. Raises DispatchRefused when the dispatch failed and there is no new run, and DispatchUnknown when that
+    cannot be told. `known` (the retry of a refused dispatch) are the runs that existed before the first attempt: a run that has appeared since is taken, not fired again."""
     target = TARGETS[name]
     before = time.time()
     try:
@@ -662,20 +687,49 @@ def fire(name, repo, sha, real):
     except ValueError as error:
         raise RuntimeError(f"extra of {name} refused: {error}"[:200]) from None
     listing = ("run", "list", "-R", f"{toolconfig.github_owner()}/{repo}", "--workflow", target["workflow"], "--event", "workflow_dispatch", "-L", "20", "--json", "databaseId,createdAt,headSha,event,attempt")
-    # the runs that already exist are noted BEFORE the dispatch and only a run that did not exist then can be ours (no clocks: a run of another batch, person or dry_run is never taken)
-    known = {r.get("databaseId") for r in (ghj(*listing) or []) if isinstance(r, dict)}
-    gh(*args)
-    run_id, matched, attempt = None, False, None
+
+    def read_runs():
+        return [r for r in (ghj(*listing) or []) if isinstance(r, dict)]
+
+    def new_runs(runs):
+        return [r for r in runs if r.get("event") == "workflow_dispatch" and r.get("databaseId") not in known]
+
+    error = None
+    if known is None:
+        # the runs that already exist are noted BEFORE the dispatch and only a run that did not exist then can be ours (no clocks: a run of another batch, person or dry_run is never taken)
+        known = {r.get("databaseId") for r in read_runs()}
+        fresh = []
+    else:
+        try:
+            fresh = new_runs(read_runs())
+        except READ_ERRORS as problem:
+            raise DispatchUnknown(str(problem)[:200]) from None
+    if not fresh:
+        try:
+            gh(*args)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as problem:
+            error = problem      # GitHub may have accepted it all the same (a time limit, a cut connection): only the list of runs can tell
+    looked = False
     for _ in range(10):  # the run appears a moment later
-        time.sleep(3)
-        fresh = [r for r in (ghj(*listing) or []) if isinstance(r, dict) and r.get("event") == "workflow_dispatch" and r.get("databaseId") not in known]
         if fresh:
-            exact = [r for r in fresh if r.get("headSha") == sha]      # the run must be on the commit we checked, not another concurrent one
-            chosen = (exact or fresh)[0]
-            # more than one new candidate (a second dispatch at the same time): which one is ours cannot be told, so it is not offered for signing (needs review)
-            run_id, matched = chosen["databaseId"], bool(exact) and len(fresh) == 1
-            attempt = chosen.get("attempt") if isinstance(chosen.get("attempt"), int) and not isinstance(chosen.get("attempt"), bool) else None      # a re-run of the same run is a different attempt
             break
+        time.sleep(3)
+        try:
+            fresh = new_runs(read_runs())
+            looked = True
+        except READ_ERRORS:
+            looked = False
+    if error is not None and not fresh:
+        if looked:
+            raise DispatchRefused(str(error)[:200], known)
+        raise DispatchUnknown(str(error)[:200])
+    run_id, matched, attempt = None, False, None
+    if fresh:
+        exact = [r for r in fresh if r.get("headSha") == sha]      # the run must be on the commit we checked, not another concurrent one
+        chosen = (exact or fresh)[0]
+        # more than one new candidate (a second dispatch at the same time): which one is ours cannot be told, so it is not offered for signing (needs review)
+        run_id, matched = chosen["databaseId"], bool(exact) and len(fresh) == 1
+        attempt = chosen.get("attempt") if isinstance(chosen.get("attempt"), int) and not isinstance(chosen.get("attempt"), bool) else None      # a re-run of the same run is a different attempt
     if run_id and not matched:
         print(te("gd.warn_other_sha", name=name, sha=sha[:7]))
     print(te("gd.dispatched", name=name, run=run_id))
@@ -683,45 +737,88 @@ def fire(name, repo, sha, real):
             "dispatched_at": datetime.fromtimestamp(before, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
-def run_batch(names, real, go, fire_fn=None, head_fn=None, green_fn=None, sleep_fn=None):
-    """The dispatch loop. Returns the batch dict. A dispatch the API refuses is marked ('retry') and retried once at the end;
-    the rest of the batch is never aborted. The *_fn arguments are for the tests."""
+def run_batch(names, real, go, fire_fn=None, head_fn=None, green_fn=None, sleep_fn=None, batch=None, record=None, pause=0):
+    """The dispatch loop. Returns the batch dict. A dispatch that failed with no new run is marked ('retry') and retried once at the end; one that cannot be checked is
+    marked ('unknown') and left alone; the rest of the batch is never aborted. `record(batch)` is called around every dispatch, so that what was fired is on disk even when
+    the run is cut. `pause` seconds pass between two dispatches. The *_fn arguments are for the tests."""
     fire_fn, head_fn, green_fn, sleep_fn = fire_fn or fire, head_fn or local_head, green_fn or ci_green, sleep_fn or time.sleep
-    batch = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "dry_run": not real, "targets": {}}
+    batch = batch if batch is not None else {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "dry_run": not real, "targets": {}}
+    record = record or (lambda _batch: None)
     retry = []
-    for name in names:
-        target = TARGETS[name]
-        repo = repo_of(name)
-        sha, why = head_fn(repo)
-        if why:
-            print(te("gd.skip", name=name, why=why))
-            batch["targets"][name] = {"skipped": why}
-            continue
-        green, bad, pending = green_fn(repo, sha)
-        if not green:
-            reason = t("gd.ci_not_green_on", sha=sha[:7], bad=bad or t("gd.none_word"), pending=pending)
-            print(te("gd.skip", name=name, why=reason))
-            batch["targets"][name] = {"skipped": reason}
-            continue
-        if not go:
-            print(te("gd.would_dispatch", name=name, workflow=target['workflow'], sha=sha[:7], dry=not real))
-            continue
+    fired = 0
+
+    def dispatch(name, repo, sha, **extra):
+        nonlocal fired
+        if fired and pause:
+            sleep_fn(pause)
+        fired += 1
+        # written first: a cut between the dispatch and the answer leaves "unknown", never nothing
+        batch["targets"][name] = {"unknown": True, "error": "interrupted", "sha": sha}
+        record(batch)
         try:
-            batch["targets"][name] = fire_fn(name, repo, sha, real)
-        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
-            print(te("gd.retry_later", name=name, error=str(error)[:160]))
-            batch["targets"][name] = {"retry": True, "error": str(error)[:200], "sha": sha}
-            retry.append((name, repo, sha))
-    if retry:
-        sleep_fn(10)
-        print(t("gd.retrying", n=len(retry)))
-        for name, repo, sha in retry:
+            info = fire_fn(name, repo, sha, real, **extra)
+        except DispatchUnknown as error:
+            print(te("gd.unknown", name=name, error=str(error)[:160]))
+            info = {"unknown": True, "error": str(error)[:200], "sha": sha}
+        batch["targets"][name] = info
+        return info
+
+    try:
+        for name in names:
+            target = TARGETS[name]
+            repo = repo_of(name)
             try:
-                batch["targets"][name] = {**fire_fn(name, repo, sha, real), "retried": True}
+                sha, why = head_fn(repo)
+                green, bad, pending = (False, [], 0) if why else green_fn(repo, sha)
+            except READ_ERRORS as error:
+                why = t("gd.read_failed", why=str(error)[:120])
+            if why:
+                print(te("gd.skip", name=name, why=why))
+                batch["targets"][name] = {"skipped": why}
+                continue
+            if not green:
+                reason = t("gd.ci_not_green_on", sha=sha[:7], bad=bad or t("gd.none_word"), pending=pending)
+                print(te("gd.skip", name=name, why=reason))
+                batch["targets"][name] = {"skipped": reason}
+                continue
+            if not go:
+                print(te("gd.would_dispatch", name=name, workflow=target['workflow'], sha=sha[:7], dry=not real))
+                continue
+            try:
+                dispatch(name, repo, sha)
             except (RuntimeError, OSError, subprocess.SubprocessError) as error:
-                print(te("gd.failed", name=name, error=str(error)[:160]))
-                batch["targets"][name] = {"failed": str(error)[:200], "sha": sha, "retried": True}
+                print(te("gd.retry_later", name=name, error=str(error)[:160]))
+                batch["targets"][name] = {"retry": True, "error": str(error)[:200], "sha": sha}
+                retry.append((name, repo, sha, {"known": error.known} if isinstance(error, DispatchRefused) else {}))
+            record(batch)
+        if retry:
+            sleep_fn(10)
+            print(t("gd.retrying", n=len(retry)))
+            for name, repo, sha, extra in retry:
+                try:
+                    batch["targets"][name] = {**dispatch(name, repo, sha, **extra), "retried": True}
+                except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+                    print(te("gd.failed", name=name, error=str(error)[:160]))
+                    batch["targets"][name] = {"failed": str(error)[:200], "sha": sha, "retried": True}
+                record(batch)
+    finally:
+        record(batch)
     return batch
+
+
+def confirm_dispatch(names, real, expected=None, input_fn=None):
+    """True when the person has said how many workflows will be fired: the number typed at the prompt, or `--confirm N`. Anything else, a closed input included, is no."""
+    print(t("gd.confirm_plan", n=len(names)))
+    for name in names:
+        print(f"  - {name}: {TARGETS[name]['workflow']}" + ("  (dry_run=false)" if real else ""))
+    if expected is not None:
+        answer = str(expected)
+    else:
+        try:
+            answer = (input_fn or input)(t("gd.confirm_ask", n=len(names)) + " ")
+        except (EOFError, KeyboardInterrupt):
+            answer = ""
+    return answer.strip() == str(len(names))
 
 
 def cmd_dispatch(args):
@@ -736,22 +833,39 @@ def cmd_dispatch(args):
         return 2
     data = load_profiles()
     minimum = args.min_rate if getattr(args, "min_rate", None) is not None else int(data.get("min_rate_remaining", DEFAULT_MIN_RATE))
+    record, batch = None, None
     if args.go:
         ok, text = quota_gate(minimum)
         if not ok:
             print(t("gd.nothing_fired", why=text))
             return 3
-    canary = bool(profile and (data["profiles"][profile].get("canary", True)) and not getattr(args, "no_canary", False))
-    batch, note = run_with_canary(names, args.real, args.go, canary=canary, wait_fn=(lambda repo, run: wait_canary(repo, run, int(data.get("canary_wait_seconds", CANARY_WAIT_SECONDS)))))
+        if not confirm_dispatch(names, args.real, getattr(args, "confirm", None)):
+            print(t("gd.nothing_fired", why=t("gd.not_confirmed", n=len(names))))
+            return 3
+        BATCH_DIR.mkdir(parents=True, exist_ok=True)
+        path = BATCH_DIR / f"batch_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"      # UTC: the name sorts in order across a change of the clock
+        batch = {"created": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "dry_run": not args.real, "targets": {}}
+
+        def record(current):
+            if current["targets"]:
+                tmp = Path(str(path) + ".tmp")
+                private_io.write_tmp(tmp, json.dumps(current, indent=2))
+                os.replace(tmp, path)
+
+    # the first target always goes alone, with or without a profile
+    wants_canary = data["profiles"][profile].get("canary", True) if profile else True
+    canary = bool(wants_canary and not getattr(args, "no_canary", False))
+    extra = {"batch": batch, "record": record, "pause": int(data.get("dispatch_pause_seconds", DISPATCH_PAUSE_SECONDS))} if args.go else {}
+    batch, note = run_with_canary(names, args.real, args.go, canary=canary, wait_fn=(lambda repo, run: wait_canary(repo, run, int(data.get("canary_wait_seconds", CANARY_WAIT_SECONDS)))), **extra)
     if note:
         print(te("gd.canary", note=note))
         batch["canary_note"] = note
     if args.go:
-        BATCH_DIR.mkdir(parents=True, exist_ok=True)
-        path = BATCH_DIR / f"batch_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"      # UTC: the name sorts in order across a change of the clock
-        private_io.write_private(path, json.dumps(batch, indent=2))
+        if not batch["targets"]:
+            return 1
+        record(batch)
         print(t("gd.batch_recorded", path=path))
-        failed = [n for n, i in batch["targets"].items() if "failed" in i]
+        failed = [n for n, i in batch["targets"].items() if "failed" in i or i.get("unknown")]
         if failed:
             print(te("gd.dispatch_failed_after", names=", ".join(failed)))
             return 1
@@ -783,7 +897,7 @@ def cmd_status(args):
             counts["skipped"] += 1
             print("  " + te("gd.st_skipped", name=name, why=info['skipped']))
             continue
-        if "failed" in info or info.get("retry"):
+        if "failed" in info or info.get("retry") or info.get("unknown"):
             counts["failed"] += 1
             print("  " + te("gd.st_dispatch_failed", name=name, why=info.get('failed') or info.get('error')))
             continue
@@ -814,7 +928,7 @@ def finalize_rows(batch, state_fn=None, legacy=False, sha_fn=None):
     sha_fn = sha_fn or run_sha
     rows = []
     for name, info in sorted(batch["targets"].items(), key=lambda item: ":" in item[0]):   # parts after the packages they ride on
-        if "skipped" in info or "failed" in info or info.get("retry") or not info.get("run") or name not in TARGETS:
+        if "skipped" in info or "failed" in info or info.get("retry") or info.get("unknown") or not info.get("run") or name not in TARGETS:
             continue
         status, conclusion, url, bad = state_fn(repo_of(name), info["run"])
         row = {"name": name, "repo": repo_of(name), "run": info["run"], "url": url, "status": status, "conclusion": conclusion}
@@ -905,7 +1019,7 @@ def main():
     for name in ("plan", "dispatch"):
         p = sub.add_parser(name)
         group = p.add_mutually_exclusive_group()
-        group.add_argument("--only", nargs="*")
+        group.add_argument("--only", nargs="+")
         group.add_argument("--ecosystem", choices=ECOSYSTEMS, help=t("gd.help_ecosystem"))
         group.add_argument("--profile", help=t("gd.help_profile"))
         if name == "plan":
@@ -916,6 +1030,7 @@ def main():
             p.add_argument("--real", action="store_true", help=t("gd.help_real"))
             p.add_argument("--min-rate", type=int, default=None, help=t("gd.help_min_rate"))
             p.add_argument("--no-canary", action="store_true", help=t("gd.help_no_canary"))
+            p.add_argument("--confirm", type=int, metavar="N", help=t("gd.help_confirm"))
     sub.add_parser("status")
     h = sub.add_parser("hygiene", help=t("gd.help_hygiene"))
     h.add_argument("--write-candidates", action="store_true", help=t("gd.help_write_candidates"))

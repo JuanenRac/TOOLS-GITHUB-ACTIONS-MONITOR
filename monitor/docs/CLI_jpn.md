@@ -98,7 +98,9 @@ MONITOR_URL=http://192.168.0.20:8765 MONITOR_ACCESS_TOKEN=... python bin/monitor
 
 `python bin/gha_dispatch_all.py plan --inputs` は、各ターゲットの下に、手動で起動するときにそのワークフローが要求する入力(名前、型、必須か任意か、既定値、選択肢、説明)も一覧表示します。入力はローカルクローンの `origin/main` にあるワークフローファイルから `git show` で読み取ります。何も起動せず、何も送信せず、`gh` も呼び出しません。`--json` は各行に `inputs` リストを追加します。ファイルが `origin/main` にない場合や、リーダーが知らない書式(フロースタイルの `inputs: {…}`)の場合は `null`、ワークフローが入力を要求しない場合は `[]` です。
 
-`gha_dispatch_all.py` のその他のオプション： `--only NAME ...` (指定したターゲットだけ)；`--ecosystem E` (1 つのエコシステムのすべてのターゲット)；`--min-rate N` (GitHub API の残り呼び出し数がこれを下回ると起動しません（既定は profiles.json の min_rate_remaining、なければ 1500。0 = 制限なし）)；`--no-canary` (--profile 指定時: 最初のターゲットだけでなく、すべてを一度に起動します)；`--write-candidates` (規約が提案する項目を targets.candidates.json に書き出します（明示的な操作で、何も適用されません）)；`--go` (実際に workflow を起動します（指定しないと計画を表示するだけ）)；`--real` (dry_run=false: 未署名の下書きを作成します（run のページで所有者の承認が必要）)。
+`gha_dispatch_all.py` のその他のオプション： `--only NAME ...` (指定したターゲットだけ)；`--ecosystem E` (1 つのエコシステムのすべてのターゲット)；`--min-rate N` (GitHub API の残り呼び出し数がこれを下回ると起動しません（既定は profiles.json の min_rate_remaining、なければ 1500。0 = 制限なし）)；`--no-canary` (最初のターゲットだけでなく、すべてを一度に起動します)；`--write-candidates` (規約が提案する項目を targets.candidates.json に書き出します（明示的な操作で、何も適用されません）)；`--go` (実際に workflow を起動します（指定しないと計画を表示するだけ）)；`--real` (dry_run=false: 未署名の下書きを作成します（run のページで所有者の承認が必要）)。
+
+`--go` は起動の前に起動するものを一覧表示し、その件数の入力を求めます。スクリプトでは `--confirm N` で指定します。最初のターゲットは常に単独で起動し、残りはそのビルドが成功してから起動します。起動と起動の間には待ち時間があります (profiles.json の `dispatch_pause_seconds`、既定 5)。受け付けられた可能性のある起動は再送しません。実行を確認できない場合、そのターゲットは不明として記録します。バッチは起動のたびにディスクへ書き込みます。
 
 `python bin/release_candidates.py [--days N] [--min-entries N] [--out FILE]` は、[Unreleased] に `--min-entries` 件以上の項目があり(既定 1)、最後に公開されたリリースが `--days` 日より前(既定 2)のリポジトリを読み取り専用で一覧にし、項目数、そのリリースの経過日数、含まれるものを示します。`--out` は書き出すファイル名です。
 

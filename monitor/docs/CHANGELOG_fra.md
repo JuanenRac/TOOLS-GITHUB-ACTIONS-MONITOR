@@ -9,6 +9,12 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Un lot demande avant de lancer** : `dispatch --go`, et l'option 2 du lanceur par lots, montrent le plan et exigent le nombre de workflows (ou `--confirm N`) ; la première cible part seule même sans profil, avec une pause entre les lancements.
+- **Un `--only` vide ne lance rien** : il signifiait auparavant tout le catalogue.
+- **Un build n'est pas lancé deux fois et un lot interrompu garde sa trace** : un lancement n'est retenté que si la liste des exécutions n'en montre aucune, sinon il est noté comme inconnu ; le fichier du lot est écrit à chaque lancement et une lecture ratée n'arrête plus le lot.
+
 ## [2.2.7]
 
 ### Corrigé
