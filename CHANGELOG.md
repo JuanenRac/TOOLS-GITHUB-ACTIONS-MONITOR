@@ -10,6 +10,12 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+### Fixed
+
+- **A batch asks before it fires**: `dispatch --go`, and option 2 of the batch launcher, show the plan and need the number of workflows typed (or `--confirm N`); the first target goes alone also without a profile, and there is a pause between dispatches.
+- **An empty `--only` fires nothing**: it used to mean the whole catalogue.
+- **A build is not fired twice and a cut batch keeps its record**: a dispatch is only retried after the list of runs shows there is none, otherwise it is recorded as unknown; the batch file is written around every dispatch, and a failed read no longer aborts the batch.
+
 ### Changed
 
 - **The screenshots of the documentation are new**: every picture of the page and of the console was taken again from the current version with the demonstration data.

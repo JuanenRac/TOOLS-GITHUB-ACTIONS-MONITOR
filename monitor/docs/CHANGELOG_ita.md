@@ -9,6 +9,12 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+### Corretto
+
+- **Un lotto chiede prima di avviare**: `dispatch --go`, e l'opzione 2 del lanciatore a lotti, mostrano il piano e richiedono il numero di workflow (o `--confirm N`); il primo target parte da solo anche senza profilo, con una pausa tra gli avvii.
+- **Un `--only` vuoto non avvia nulla**: prima significava tutto il catalogo.
+- **Una build non parte due volte e un lotto interrotto conserva la sua registrazione**: un avvio si ripete solo se l'elenco delle esecuzioni non ne mostra nessuna, altrimenti resta come sconosciuto; il file del lotto viene scritto a ogni avvio e una lettura fallita non interrompe più il lotto.
+
 ## [2.2.7]
 
 ### Corretto

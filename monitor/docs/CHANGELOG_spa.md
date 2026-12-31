@@ -9,6 +9,12 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Corregido
+
+- **Un lote pregunta antes de lanzar**: `dispatch --go`, y la opción 2 del lanzador por lotes, enseñan el plan y exigen escribir el número de workflows (o `--confirm N`); el primer objetivo va solo también sin perfil y hay una pausa entre lanzamientos.
+- **Un `--only` vacío no lanza nada**: antes significaba todo el catálogo.
+- **Un build no se lanza dos veces y un lote cortado conserva su registro**: un lanzamiento solo se repite si la lista de ejecuciones muestra que no hay ninguna; si no, queda como desconocido; el fichero del lote se escribe en cada lanzamiento y una lectura fallida ya no aborta el lote.
+
 ## [2.2.7]
 
 ### Corregido

@@ -9,6 +9,12 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+### Behoben
+
+- **Ein Stapel fragt vor dem Start**: `dispatch --go` und Option 2 des Stapelstarters zeigen den Plan und verlangen die Anzahl der Workflows (oder `--confirm N`); das erste Ziel läuft auch ohne Profil allein, und zwischen den Starts liegt eine Pause.
+- **Ein leeres `--only` startet nichts**: Früher bedeutete es den ganzen Katalog.
+- **Ein Build wird nicht doppelt gestartet, und ein abgebrochener Stapel behält seine Aufzeichnung**: Ein Start wird nur wiederholt, wenn die Liste der Läufe keinen zeigt, sonst wird er als unbekannt vermerkt; die Stapeldatei wird bei jedem Start geschrieben, und ein fehlgeschlagenes Lesen bricht den Stapel nicht mehr ab.
+
 ## [2.2.7]
 
 ### Behoben
