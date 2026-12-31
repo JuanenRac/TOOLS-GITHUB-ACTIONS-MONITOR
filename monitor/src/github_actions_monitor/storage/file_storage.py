@@ -29,6 +29,7 @@ from github_actions_monitor.storage import archive, base, locks
 EVENTS_REL = "events/events_monitor.jsonl"
 ANALYTICS_REL = "analytics/analytics_history.json"
 SCORES_REL = "analytics/score_snapshots.json"      # {hour: snapshot}
+SCORES_NOW_REL = "analytics/score_current.json"      # the hour being written: it is saved many times, so it stays out of the large file until the next hour begins
 CONFIG_REL = "actions_monitor.json"
 SENTINEL_DIR = "sentinel_state"
 #: documents with a home of their own in the layout of 1.7; any other name goes to state/<name>.json
@@ -208,33 +209,47 @@ class FileStorage(base.Storage):
     # -- score snapshots
     def save_score_snapshot(self, account_id, hour, data):
         base.check_hour(hour)
-        path = self._path(account_id, SCORES_REL)
+        path, now_path = self._path(account_id, SCORES_REL), self._path(account_id, SCORES_NOW_REL)
         with locks.path_lock(path):
-            current = read_json(path, dict, {}, strict=True)
-            current[hour] = data
-            atomic_write(path, json.dumps(current, ensure_ascii=False, sort_keys=True))
+            held = read_json(now_path, dict, {}, strict=True)
+            done = {h: v for h, v in held.items() if h != hour}
+            if done:      # first the large file, then the small one: a stop between the two loses nothing
+                current = read_json(path, dict, {}, strict=True)
+                current.update(done)
+                atomic_write(path, json.dumps(current, ensure_ascii=False, sort_keys=True))
+            atomic_write(now_path, json.dumps({hour: data}, ensure_ascii=False, sort_keys=True))
 
     def load_score_snapshots(self, account_id, since=None, limit=None):
         if limit is not None and limit <= 0:
             return []
-        current = read_json(self._path(account_id, SCORES_REL), dict, {})
+        current = self._all_scores(account_id)
         hours = sorted(h for h, v in current.items() if isinstance(h, str) and base.HOUR_RE.match(h) and isinstance(v, dict) and (not since or h >= since))
         if limit is not None:
             hours = hours[-int(limit):]
         return [{**current[h], "hour": h} for h in hours]
 
+    def _all_scores(self, account_id):
+        """{hour: snapshot} of the large file and of the hour being written."""
+        with locks.path_lock(self._path(account_id, SCORES_REL)):
+            current = read_json(self._path(account_id, SCORES_REL), dict, {})
+            current.update(read_json(self._path(account_id, SCORES_NOW_REL), dict, {}))
+        return current
+
     def purge_score_snapshots(self, account_id, before_hour):
         path = self._path(account_id, SCORES_REL)
+        removed = set()
         with locks.path_lock(path):
-            current = read_json(path, dict, None, strict=True)
-            if not current:
-                return {"removed": 0}
-            old = [h for h in current if isinstance(h, str) and h < before_hour]
-            for hour in old:
-                del current[hour]
-            if old:
-                atomic_write(path, json.dumps(current, ensure_ascii=False, sort_keys=True))
-            return {"removed": len(old)}
+            for part in (path, self._path(account_id, SCORES_NOW_REL)):
+                current = read_json(part, dict, None, strict=True)
+                if not current:
+                    continue
+                old = [h for h in current if isinstance(h, str) and h < before_hour]
+                for hour in old:
+                    del current[hour]
+                if old:
+                    atomic_write(part, json.dumps(current, ensure_ascii=False, sort_keys=True))
+                    removed.update(old)
+        return {"removed": len(removed)}
 
     # -- events
     def append_events(self, account_id, events):
@@ -434,6 +449,9 @@ class FileStorage(base.Storage):
         with locks.path_lock(score_path):
             if scores or score_path.exists():
                 atomic_write(score_path, json.dumps(scores, ensure_ascii=False, sort_keys=True))
+            now_path = self._path(account_id, SCORES_NOW_REL)
+            if now_path.exists():      # the imported hours replace everything
+                atomic_write(now_path, "{}")
         events = [e for e in payload.get("events") or [] if isinstance(e, dict)]
         path = self.events_path(account_id)
         with locks.path_lock(path):
@@ -447,7 +465,7 @@ class FileStorage(base.Storage):
             if bad:
                 problems.append(f"{account_id}: {bad} damaged line(s) in the feed")
             folder = self._account_dir(account_id)
-            for rel in [CONFIG_REL, ANALYTICS_REL, SCORES_REL, *DOC_PATHS.values(), *(f"{SENTINEL_DIR}/{n}.json" for n in self._sentinel_names(account_id))]:
+            for rel in [CONFIG_REL, ANALYTICS_REL, SCORES_REL, SCORES_NOW_REL, *DOC_PATHS.values(), *(f"{SENTINEL_DIR}/{n}.json" for n in self._sentinel_names(account_id))]:
                 path = self._path(account_id, rel)
                 if path.is_file() and read_json(path, dict, None) is None:
                     problems.append(f"{account_id}: {path.relative_to(folder).as_posix()} is not a JSON object")

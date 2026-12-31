@@ -1,0 +1,25 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.2.8",
+ "previous": "2.2.7",
+ "digest": "deaab71ce82ba9e4c579455c846c8188090362ede3b31b7ef2bcdf5e12c1f4b4",
+ "data_schema": 2,
+ "settings": {
+  "added": [],
+  "removed": [],
+  "changed": [
+   {
+    "key": "cache.etag.save_every_s",
+    "old": {
+     "default": 120
+    },
+    "new": {
+     "default": 1800
+    }
+   }
+  ]
+ },
+ "manual": {}
+}
