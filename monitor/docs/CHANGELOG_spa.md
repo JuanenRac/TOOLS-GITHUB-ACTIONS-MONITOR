@@ -21,6 +21,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Un fichero de configuración a medio guardar ya no apaga el modo equipo**: se mantiene la última lectura buena y, si no hay ninguna, se rechaza la red hasta que el fichero se pueda leer.
 - **Un commit con muchas comprobaciones ya no se lee como verde**: cuando la lectura por lotes no las trae todas, el repositorio se lee aparte.
 - **El almacenamiento SQLite cierra las conexiones de las peticiones terminadas** en vez de guardar una por petición hasta parar el monitor.
+- **Una respuesta cortada por el proveedor se nota**: un servidor al estilo OpenAI u Ollama que para en su límite de longitud ahora acaba la respuesta con `...`, como ya hacía Anthropic; antes, media respuesta parecía entera.
+- **Probar la conexión de la IA respeta los presupuestos**: la llamada se detiene ahora en `ai.model_daily_limit` y `ai.cost_limit_daily`, y sus tokens y su coste quedan apuntados.
 
 ## [2.2.7]
 

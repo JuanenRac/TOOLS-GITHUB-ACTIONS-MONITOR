@@ -21,6 +21,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Un fichier de configuration à moitié enregistré ne désactive plus le mode équipe** : la dernière lecture correcte est conservée et, à défaut, le réseau est refusé tant que le fichier est illisible.
 - **Un commit avec de nombreuses vérifications n'est plus lu comme vert** : quand la lecture groupée ne les apporte pas toutes, le dépôt est lu à part.
 - **Le stockage SQLite ferme les connexions des requêtes terminées** au lieu d'en garder une par requête jusqu'à l'arrêt.
+- **Une réponse coupée par le fournisseur se voit** : un serveur de type OpenAI ou Ollama qui s’arrête à sa limite de longueur termine désormais la réponse par `...`, comme le faisait déjà Anthropic ; avant, une demi-réponse paraissait entière.
+- **Le test de connexion de l’IA respecte les budgets** : l’appel s’arrête désormais à `ai.model_daily_limit` et `ai.cost_limit_daily`, et ses jetons et son coût sont notés.
 
 ## [2.2.7]
 

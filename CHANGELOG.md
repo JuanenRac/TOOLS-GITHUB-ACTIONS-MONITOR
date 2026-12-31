@@ -23,6 +23,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 - **A commit with many check suites is no longer read as green**: when the batched read does not carry all of them, the repository is read one by one.
 - **The SQLite storage closes the connections of finished requests** instead of keeping one per request until the monitor stops.
 - **Far less is written to the disk**: large files were written whole after every cycle although little had changed. The cache of answers and the history of job times are now written at most every 30 minutes (`cache.etag.save_every_s`, 1800 by default, it was 120, which a cycle of 5 minutes never reached) and once more when the monitor is stopped with Ctrl+C; the score of the hour being measured is kept in a small file of its own (`score_current.json`) and joins the large one when the next hour begins.
+- **An answer cut by the provider shows it**: an OpenAI-style server or Ollama that stops at its length limit now ends the answer with `...`, as Anthropic already did; before, half an answer looked whole.
+- **Testing the connection of the AI respects the budgets**: the call now stops at `ai.model_daily_limit` and `ai.cost_limit_daily`, and its tokens and cost are written down.
 
 ### Changed
 
