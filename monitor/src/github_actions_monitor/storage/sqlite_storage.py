@@ -21,6 +21,7 @@ How it stays sound:
 import json
 import os
 import random
+import contextlib
 import sqlite3
 import threading
 import time
@@ -115,8 +116,13 @@ class SqliteStorage(base.Storage):
         self.journal_mode = str(mode[0]).lower() if mode else ""
         conn.execute("PRAGMA synchronous = NORMAL")
         conn.execute("PRAGMA foreign_keys = ON")
-        with self._guard:
-            self._all.append(conn)
+        with self._guard:      # every request is a new thread: what the finished ones left open is closed here
+            ended = [c for thread, c in self._all if not thread.is_alive()]
+            self._all = [(thread, c) for thread, c in self._all if thread.is_alive()]
+            self._all.append((threading.current_thread(), conn))
+        for old in ended:
+            with contextlib.suppress(sqlite3.Error):
+                old.close()
         if not self._ready:
             with self._guard:
                 if not self._ready:
@@ -124,7 +130,7 @@ class SqliteStorage(base.Storage):
                         self._migrate(conn)
                     except BaseException:
                         conn.close()
-                        self._all.remove(conn)
+                        self._all.remove((threading.current_thread(), conn))
                         raise
                     self._ready = True
         self._local.conn = conn
@@ -186,7 +192,7 @@ class SqliteStorage(base.Storage):
     def close(self):
         with self._guard:
             conns, self._all = self._all, []
-        for conn in conns:
+        for _thread, conn in conns:
             try:
                 conn.close()
             except sqlite3.Error:

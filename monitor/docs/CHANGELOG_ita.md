@@ -19,6 +19,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Un aggiornamento fallito di una vecchia installazione piatta restituisce il programma**: i file spostati dalla nuova struttura di cartelle tornano al loro posto e la versione installata viene verificata.
 - **Una credenziale trapelata non viene più scritta su disco**: gli avvisi sui segreti si chiedono con il valore nascosto e si conservano solo numero, tipo, stato, data e collegamento; il vecchio contenuto si pulisce all'avvio.
 - **Un file di configurazione salvato a metà non spegne più la modalità squadra**: resta l'ultima lettura buona e, se non ce n'è, la rete viene rifiutata finché il file non è leggibile.
+- **Un commit con molti controlli non viene più letto come verde**: se la lettura a gruppi non li porta tutti, il repository si legge a parte.
+- **L'archivio SQLite chiude le connessioni delle richieste finite** invece di tenerne una per richiesta fino allo spegnimento.
 
 ## [2.2.7]
 

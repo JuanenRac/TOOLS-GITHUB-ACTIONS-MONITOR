@@ -19,6 +19,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Una actualización fallida de una instalación plana antigua devuelve el programa**: los ficheros que la nueva estructura de carpetas había apartado vuelven a su sitio, y se comprueba la versión instalada antes de darlo por hecho.
 - **Una credencial filtrada ya no se escribe en disco**: las alertas de secretos se piden con el valor oculto y solo se guardan número, tipo, estado, fecha y enlace; lo que guardó una versión anterior se limpia al arrancar.
 - **Un fichero de configuración a medio guardar ya no apaga el modo equipo**: se mantiene la última lectura buena y, si no hay ninguna, se rechaza la red hasta que el fichero se pueda leer.
+- **Un commit con muchas comprobaciones ya no se lee como verde**: cuando la lectura por lotes no las trae todas, el repositorio se lee aparte.
+- **El almacenamiento SQLite cierra las conexiones de las peticiones terminadas** en vez de guardar una por petición hasta parar el monitor.
 
 ## [2.2.7]
 

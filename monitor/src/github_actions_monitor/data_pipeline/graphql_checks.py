@@ -40,7 +40,7 @@ def query(owner, repos):
     for index, repo in enumerate(repos):
         if not NAME_RE.match(str(repo)):
             continue
-        parts.append(f'r{index}: repository(owner: "{owner}", name: "{repo}") {{ defaultBranchRef {{ name target {{ ... on Commit {{ oid checkSuites(first: 30) {{ nodes {{ conclusion status createdAt '
+        parts.append(f'r{index}: repository(owner: "{owner}", name: "{repo}") {{ defaultBranchRef {{ name target {{ ... on Commit {{ oid checkSuites(first: 30) {{ totalCount nodes {{ conclusion status createdAt '
                      f'workflowRun {{ event runNumber databaseId url workflow {{ name resourcePath }} }} }} }} }} }} }} }}')
     return "query { " + " ".join(parts) + " rateLimit { cost remaining } }"
 
@@ -66,6 +66,13 @@ def _runs(repo, node):
     return runs
 
 
+def _cut(node):
+    """True when the commit has more check suites than the answer carries: which ones are missing is not known, so the repository is read through REST."""
+    suites = ((node["defaultBranchRef"].get("target") or {}).get("checkSuites") or {})
+    total = suites.get("totalCount")
+    return isinstance(total, int) and total > len(suites.get("nodes") or [])
+
+
 def parse(answer, repos):
     """{repo: [runs]} for the repositories the answer carries; a repository that came back null (no access, no Actions, no commit) is missing so that the caller reads it through REST."""
     data = (answer or {}).get("data") if isinstance(answer, dict) else None
@@ -74,7 +81,7 @@ def parse(answer, repos):
         return out
     for index, repo in enumerate(repos):
         node = data.get(f"r{index}")
-        if isinstance(node, dict) and node.get("defaultBranchRef"):
+        if isinstance(node, dict) and node.get("defaultBranchRef") and not _cut(node):
             out[repo] = _runs(repo, node)
     return out
 

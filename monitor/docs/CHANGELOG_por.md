@@ -19,6 +19,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Uma atualização falhada de uma instalação plana antiga devolve o programa**: os ficheiros que a nova estrutura de pastas tinha afastado regressam, e a versão instalada é verificada.
 - **Uma credencial exposta já não é escrita no disco**: os alertas de segredos são pedidos com o valor oculto e só se guardam número, tipo, estado, data e ligação; o que uma versão anterior guardou é limpo no arranque.
 - **Um ficheiro de configuração meio guardado já não desliga o modo de equipa**: mantém-se a última leitura boa e, sem nenhuma, a rede é recusada até o ficheiro ser legível.
+- **Um commit com muitas verificações já não é lido como verde**: quando a leitura em lote não as traz todas, o repositório é lido à parte.
+- **O armazenamento SQLite fecha as ligações dos pedidos terminados** em vez de guardar uma por pedido até o monitor parar.
 
 ## [2.2.7]
 

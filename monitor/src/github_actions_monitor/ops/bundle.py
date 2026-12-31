@@ -162,6 +162,13 @@ def default_name(sealed, now=None, account=None):
 def _filter(include_config):
     def payload_filter(_account_id, payload):
         payload = dict(payload)
+        state = (payload.get("sentinels") or {}).get("security_state")
+        if isinstance(state, dict) and isinstance(state.get("per_repo"), dict):      # an account whose security sentinel has not run since the upgrade still holds the leaked values
+            from github_actions_monitor.sentinels.sentinel_security import without_secrets
+            state = json.loads(json.dumps(state))
+            for record in state["per_repo"].values():
+                without_secrets(record)
+            payload["sentinels"] = {**payload["sentinels"], "security_state": state}
         if include_config:
             payload["config"] = clean_config(payload.get("config"))[0]
         else:

@@ -19,6 +19,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Ein fehlgeschlagenes Update einer alten flachen Installation bringt das Programm zurück**: Die von der neuen Ordnerstruktur beiseitegelegten Dateien kehren zurück, und die installierte Version wird geprüft.
 - **Eine geleakte Zugangsinformation wird nicht mehr gespeichert**: Secret-Scanning-Warnungen werden mit verborgenem Wert abgefragt, behalten werden nur Nummer, Typ, Status, Datum und Link; früher Gespeichertes wird beim Start bereinigt.
 - **Eine halb gespeicherte Konfigurationsdatei schaltet den Teammodus nicht mehr ab**: Die letzte gute Lesung bleibt, und ohne eine solche wird das Netz abgewiesen, bis die Datei lesbar ist.
+- **Ein Commit mit vielen Prüfungen wird nicht mehr als grün gelesen**: Liefert die Sammelabfrage nicht alle, wird das Repository einzeln gelesen.
+- **Der SQLite-Speicher schließt die Verbindungen beendeter Anfragen**, statt bis zum Stoppen eine je Anfrage zu behalten.
 
 ## [2.2.7]
 

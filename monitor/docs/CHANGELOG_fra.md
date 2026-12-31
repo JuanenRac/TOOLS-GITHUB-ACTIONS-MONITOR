@@ -19,6 +19,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Une mise à jour ratée d'une ancienne installation à plat rend le programme** : les fichiers mis de côté par la nouvelle arborescence reviennent, et la version installée est vérifiée.
 - **Un identifiant divulgué n'est plus écrit sur le disque** : les alertes de secrets sont demandées avec la valeur masquée et seuls numéro, type, état, date et lien sont gardés ; l'ancien contenu est nettoyé au démarrage.
 - **Un fichier de configuration à moitié enregistré ne désactive plus le mode équipe** : la dernière lecture correcte est conservée et, à défaut, le réseau est refusé tant que le fichier est illisible.
+- **Un commit avec de nombreuses vérifications n'est plus lu comme vert** : quand la lecture groupée ne les apporte pas toutes, le dépôt est lu à part.
+- **Le stockage SQLite ferme les connexions des requêtes terminées** au lieu d'en garder une par requête jusqu'à l'arrêt.
 
 ## [2.2.7]
 

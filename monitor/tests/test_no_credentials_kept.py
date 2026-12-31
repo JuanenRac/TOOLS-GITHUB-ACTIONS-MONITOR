@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE / "tests"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.data_pipeline import etagcache  # noqa: E402
+from github_actions_monitor.ops import bundle  # noqa: E402
 from github_actions_monitor.sentinels import sentinel_security as ss  # noqa: E402
 
 LEAK = "FAKE-LEAKED-CREDENTIAL-0000"
@@ -42,6 +43,12 @@ class NothingKeepsTheCredential(unittest.TestCase):
         cache = etagcache.EtagCache(path=path)
         self.assertEqual(list(cache.entries), ["00000000|repos/acme/r/pulls"])
         self.assertNotIn("secret-scanning", path.read_text(encoding="utf-8"))
+
+    def test_a_backup_package_does_not_carry_an_old_value(self):
+        state = {"per_repo": {"r": {"facts": {"secret": {"items": [dict(ALERT)]}}}}}
+        payload = bundle._filter(False)("default", {"config": {}, "sentinels": {"security_state": state}})
+        self.assertNotIn(LEAK, json.dumps(payload))
+        self.assertIn(LEAK, json.dumps(state))
 
     def test_every_read_of_the_secret_alerts_asks_github_to_hide_the_value(self):
         for path in (HERE / "src").rglob("*.py"):
