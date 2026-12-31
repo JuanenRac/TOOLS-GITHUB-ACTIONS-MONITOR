@@ -18,7 +18,7 @@ I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiede
 
 ### 2.2.8 - Meno scritture, lotti e aggiornamenti senza sorprese
 
-Il monitor scrive molto meno su disco. Un lotto di workflow chiede conferma prima di partire e non lancia mai due volte una build, un aggiornamento interrotto a metà si può annullare, una credenziale trapelata non viene più scritta su disco e un commit con molti controlli non risulta più verde per errore.
+Il monitor scrive molto meno su disco. Un lotto di workflow chiede conferma prima di partire e non lancia mai due volte una build, un aggiornamento interrotto a metà si può annullare, una credenziale trapelata non viene più scritta su disco e un commit con molti controlli non risulta più verde per errore. Una risposta dell'IA tagliata dal fornitore ora viene segnalata, e la prova di connessione rispetta i tetti di spesa.
 
 ### 2.2.7 - Un processore tranquillo con la pagina aperta
 

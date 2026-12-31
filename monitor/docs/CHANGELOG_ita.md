@@ -23,6 +23,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Un file di configurazione salvato a metà non spegne più la modalità squadra**: resta l'ultima lettura buona e, se non ce n'è, la rete viene rifiutata finché il file non è leggibile.
 - **Un commit con molti controlli non viene più letto come verde**: se la lettura a gruppi non li porta tutti, il repository si legge a parte.
 - **L'archivio SQLite chiude le connessioni delle richieste finite** invece di tenerne una per richiesta fino allo spegnimento.
+- **Una risposta troncata dal fornitore si vede**: un server in stile OpenAI o Ollama che si ferma al limite di lunghezza ora chiude la risposta con `...`, come già faceva Anthropic; prima mezza risposta sembrava intera.
+- **La prova di connessione dell’IA rispetta i budget**: la chiamata ora si ferma a `ai.model_daily_limit` e `ai.cost_limit_daily`, e i suoi token e il costo vengono annotati.
 - **Molte meno scritture su disco**: file grandi venivano riscritti per intero dopo ogni ciclo anche se era cambiato poco. La cache delle risposte e la cronologia dei tempi dei job ora si scrivono al massimo ogni 30 minuti (`cache.etag.save_every_s`, 1800 di default; era 120, che un ciclo di 5 minuti non raggiungeva mai) e ancora una volta quando il monitor viene fermato con Ctrl+C; il punteggio dell'ora in corso sta in un piccolo file a parte (`score_current.json`) e passa in quello grande quando inizia l'ora successiva.
 
 ### Modificato

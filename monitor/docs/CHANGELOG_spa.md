@@ -23,6 +23,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Un fichero de configuración a medio guardar ya no apaga el modo equipo**: se mantiene la última lectura buena y, si no hay ninguna, se rechaza la red hasta que el fichero se pueda leer.
 - **Un commit con muchas comprobaciones ya no se lee como verde**: cuando la lectura por lotes no las trae todas, el repositorio se lee aparte.
 - **El almacenamiento SQLite cierra las conexiones de las peticiones terminadas** en vez de guardar una por petición hasta parar el monitor.
+- **Una respuesta cortada por el proveedor se nota**: un servidor al estilo OpenAI u Ollama que para en su límite de longitud ahora acaba la respuesta con `...`, como ya hacía Anthropic; antes, media respuesta parecía entera.
+- **Probar la conexión de la IA respeta los presupuestos**: la llamada se detiene ahora en `ai.model_daily_limit` y `ai.cost_limit_daily`, y sus tokens y su coste quedan apuntados.
 - **Se escribe muchísimo menos en el disco**: tras cada ciclo se reescribían enteros ficheros grandes aunque hubiera cambiado poco. La caché de respuestas y el historial de tiempos de los jobs se escriben ahora como mucho cada 30 minutos (`cache.etag.save_every_s`, 1800 de fábrica; era 120, que un ciclo de 5 minutos nunca alcanzaba) y una vez más al parar el monitor con Ctrl+C; la nota de la hora en curso va en un fichero pequeño aparte (`score_current.json`) y pasa al grande cuando empieza la hora siguiente.
 
 ### Cambiado

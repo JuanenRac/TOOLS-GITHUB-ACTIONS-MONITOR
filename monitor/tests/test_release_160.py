@@ -486,6 +486,13 @@ class AiProviders(unittest.TestCase):
     def test_an_answer_stopped_by_max_tokens_is_shown_as_cut(self):
         with mock.patch.dict("os.environ", {"DEMO_AI_KEY": "k-not-real"}), mock.patch.object(ai, "_post_json", return_value={"stop_reason": "max_tokens", "content": [{"type": "text", "text": "half a"}]}):
             self.assertEqual(ai.anthropic_chat(self.cfg(), "s", "u"), "half a...")
+        compat = ai.ai_config({"ai": {"provider": "openai-compatible", "model": "demo-model", "base_url": "http://127.0.0.1:9/v1"}})
+        local = ai.ai_config({"ai": {"provider": "ollama", "model": "demo-model"}})
+        for text, finish, expected in (("half a", "length", "half a..."), ("whole", "stop", "whole"), ("", "length", ""), (None, "length", None)):
+            with mock.patch.object(ai, "_post_json", return_value={"choices": [{"finish_reason": finish, "message": {"content": text}}]}):
+                self.assertEqual(ai.openai_compatible_chat(compat, "s", "u"), expected)
+            with mock.patch.object(ai, "_post_json", return_value={"done_reason": finish, "message": {"content": text}}):
+                self.assertEqual(ai.ollama_chat(local, "s", "u"), expected)
 
     def test_a_test_of_the_connection_with_no_text_says_why(self):
         store = ai.Store(Path(tempfile.mkdtemp()) / "c.json")
@@ -576,6 +583,15 @@ class AiProviders(unittest.TestCase):
         first = ai.test_connection(cfg, store, transport=lambda *a: "ok")
         self.assertTrue(first["ok"])
         self.assertFalse(ai.test_connection(cfg, store, transport=lambda *a: "ok")["ok"])
+        for limit in ({"model_daily_limit": 1}, {"cost_limit_daily": 0.000001}):      # the budgets of the model and of cost stop it too, and its cost is written down
+            store = ai.Store(Path(tempfile.mkdtemp()) / "b.json")
+            cfg = ai.ai_config({"ai": dict(limit, provider="anthropic", model="claude-haiku-5-5", api_key_env="DEMO_AI_KEY")})
+            sent = []
+            reply = lambda *a: sent.append(a) or "ok"      # noqa: E731
+            self.assertTrue(ai.test_connection(cfg, store, transport=reply)["ok"])
+            store.data["usage"]["cost"] = max(store.data["usage"]["cost"], 0.000001)
+            self.assertFalse(ai.test_connection(cfg, store, transport=reply)["ok"])
+            self.assertEqual(len(sent), 1)
 
 
 class ClosedListOfActions(unittest.TestCase):

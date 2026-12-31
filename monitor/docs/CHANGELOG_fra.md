@@ -23,6 +23,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Un fichier de configuration à moitié enregistré ne désactive plus le mode équipe** : la dernière lecture correcte est conservée et, à défaut, le réseau est refusé tant que le fichier est illisible.
 - **Un commit avec de nombreuses vérifications n'est plus lu comme vert** : quand la lecture groupée ne les apporte pas toutes, le dépôt est lu à part.
 - **Le stockage SQLite ferme les connexions des requêtes terminées** au lieu d'en garder une par requête jusqu'à l'arrêt.
+- **Une réponse coupée par le fournisseur se voit** : un serveur de type OpenAI ou Ollama qui s’arrête à sa limite de longueur termine désormais la réponse par `...`, comme le faisait déjà Anthropic ; avant, une demi-réponse paraissait entière.
+- **Le test de connexion de l’IA respecte les budgets** : l’appel s’arrête désormais à `ai.model_daily_limit` et `ai.cost_limit_daily`, et ses jetons et son coût sont notés.
 - **Beaucoup moins d'écritures sur le disque** : de gros fichiers étaient réécrits en entier après chaque cycle alors que peu de choses avaient changé. Le cache des réponses et l'historique des durées des jobs sont désormais écrits au plus toutes les 30 minutes (`cache.etag.save_every_s`, 1800 par défaut ; c'était 120, qu'un cycle de 5 minutes n'atteignait jamais) et une dernière fois à l'arrêt du moniteur avec Ctrl+C ; la note de l'heure en cours est gardée dans un petit fichier à part (`score_current.json`) et rejoint le gros au début de l'heure suivante.
 
 ### Modifié

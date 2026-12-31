@@ -18,7 +18,7 @@ Os workflows do próprio monitor cumprem o que a sentinela de higiene pedirá ao
 
 ### 2.2.8 - Menos escritas, lotes e atualizações sem surpresas
 
-O monitor escreve muito menos no disco. Um lote de workflows pede confirmação antes de disparar e nunca dispara um build duas vezes, uma atualização que morreu a meio pode ser desfeita, uma credencial divulgada deixa de ser escrita no disco e um commit com muitas verificações já não é lido como verde.
+O monitor escreve muito menos no disco. Um lote de workflows pede confirmação antes de disparar e nunca dispara um build duas vezes, uma atualização que morreu a meio pode ser desfeita, uma credencial divulgada deixa de ser escrita no disco e um commit com muitas verificações já não é lido como verde. Uma resposta da IA cortada pelo fornecedor passa a ser assinalada, e testar a ligação respeita os limites de gasto.
 
 ### 2.2.7 - Um processador descansado com a página aberta
 

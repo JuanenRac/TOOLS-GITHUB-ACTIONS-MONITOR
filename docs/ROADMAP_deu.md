@@ -18,7 +18,7 @@ Die Workflows des Monitors selbst halten ein, was der Hygiene-Wächter von ander
 
 ### 2.2.8 - Weniger Schreiben, Stapel und Updates ohne Überraschungen
 
-Der Monitor schreibt viel weniger auf die Festplatte. Ein Stapel von Workflows fragt vor dem Start nach und startet nie einen Build zweimal, ein mittendrin abgebrochenes Update lässt sich rückgängig machen, ein durchgesickertes Geheimnis wird nicht mehr gespeichert und ein Commit mit vielen Prüfungen gilt nicht mehr fälschlich als grün.
+Der Monitor schreibt viel weniger auf die Festplatte. Ein Stapel von Workflows fragt vor dem Start nach und startet nie einen Build zweimal, ein mittendrin abgebrochenes Update lässt sich rückgängig machen, ein durchgesickertes Geheimnis wird nicht mehr gespeichert und ein Commit mit vielen Prüfungen gilt nicht mehr fälschlich als grün. Eine vom Anbieter abgeschnittene KI-Antwort wird jetzt gekennzeichnet, und der Verbindungstest hält die Budgets ein.
 
 ### 2.2.7 - Ein ruhiger Prozessor bei offener Seite
 

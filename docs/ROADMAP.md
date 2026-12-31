@@ -23,7 +23,7 @@ The monitor's own workflows keep to what the hygiene sentinel will ask of others
 
 ### 2.2.8 - Fewer writes, and batches and updates that do not surprise
 
-The monitor writes far less to the disk. A batch of workflows asks for confirmation before it fires and never fires a build twice, an update that died half way can be undone, a leaked credential is no longer written to disk and a commit with many checks is no longer read as green.
+The monitor writes far less to the disk. A batch of workflows asks for confirmation before it fires and never fires a build twice, an update that died half way can be undone, a leaked credential is no longer written to disk and a commit with many checks is no longer read as green. An answer of the AI cut by the provider is now marked, and testing its connection respects the budgets.
 
 ### 2.2.7 - A quiet processor with the page open
 

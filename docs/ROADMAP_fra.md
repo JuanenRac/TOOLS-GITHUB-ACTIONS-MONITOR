@@ -18,7 +18,7 @@ Les workflows du moniteur lui-même respectent ce que la sentinelle d'hygiène d
 
 ### 2.2.8 - Moins d'écritures, des lots et des mises à jour sans surprise
 
-Le moniteur écrit beaucoup moins sur le disque. Un lot de workflows demande confirmation avant de partir et ne lance jamais deux fois un build, une mise à jour interrompue peut être annulée, un secret divulgué n'est plus écrit sur le disque et un commit avec de nombreuses vérifications n'est plus lu comme vert.
+Le moniteur écrit beaucoup moins sur le disque. Un lot de workflows demande confirmation avant de partir et ne lance jamais deux fois un build, une mise à jour interrompue peut être annulée, un secret divulgué n'est plus écrit sur le disque et un commit avec de nombreuses vérifications n'est plus lu comme vert. Une réponse de l'IA coupée par le fournisseur est désormais signalée, et le test de connexion respecte les budgets.
 
 ### 2.2.7 - Un processeur au calme avec la page ouverte
 
