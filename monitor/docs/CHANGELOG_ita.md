@@ -9,6 +9,8 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+## [2.2.8]
+
 ### Corretto
 
 - **Un lotto chiede prima di avviare**: `dispatch --go`, e l'opzione 2 del lanciatore a lotti, mostrano il piano e richiedono il numero di workflow (o `--confirm N`); il primo target parte da solo anche senza profilo, con una pausa tra gli avvii.
@@ -21,6 +23,11 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **Un file di configurazione salvato a metà non spegne più la modalità squadra**: resta l'ultima lettura buona e, se non ce n'è, la rete viene rifiutata finché il file non è leggibile.
 - **Un commit con molti controlli non viene più letto come verde**: se la lettura a gruppi non li porta tutti, il repository si legge a parte.
 - **L'archivio SQLite chiude le connessioni delle richieste finite** invece di tenerne una per richiesta fino allo spegnimento.
+- **Molte meno scritture su disco**: file grandi venivano riscritti per intero dopo ogni ciclo anche se era cambiato poco. La cache delle risposte e la cronologia dei tempi dei job ora si scrivono al massimo ogni 30 minuti (`cache.etag.save_every_s`, 1800 di default; era 120, che un ciclo di 5 minuti non raggiungeva mai) e ancora una volta quando il monitor viene fermato con Ctrl+C; il punteggio dell'ora in corso sta in un piccolo file a parte (`score_current.json`) e passa in quello grande quando inizia l'ora successiva.
+
+### Modificato
+
+- **Le schermate della documentazione sono nuove**: ogni immagine della pagina e della console è stata rifatta con la versione attuale e i dati dimostrativi.
 
 ## [2.2.7]
 

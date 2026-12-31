@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.8]
+
 ### Corrigé
 
 - **Un lot demande avant de lancer** : `dispatch --go`, et l'option 2 du lanceur par lots, montrent le plan et exigent le nombre de workflows (ou `--confirm N`) ; la première cible part seule même sans profil, avec une pause entre les lancements.
@@ -21,6 +23,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Un fichier de configuration à moitié enregistré ne désactive plus le mode équipe** : la dernière lecture correcte est conservée et, à défaut, le réseau est refusé tant que le fichier est illisible.
 - **Un commit avec de nombreuses vérifications n'est plus lu comme vert** : quand la lecture groupée ne les apporte pas toutes, le dépôt est lu à part.
 - **Le stockage SQLite ferme les connexions des requêtes terminées** au lieu d'en garder une par requête jusqu'à l'arrêt.
+- **Beaucoup moins d'écritures sur le disque** : de gros fichiers étaient réécrits en entier après chaque cycle alors que peu de choses avaient changé. Le cache des réponses et l'historique des durées des jobs sont désormais écrits au plus toutes les 30 minutes (`cache.etag.save_every_s`, 1800 par défaut ; c'était 120, qu'un cycle de 5 minutes n'atteignait jamais) et une dernière fois à l'arrêt du moniteur avec Ctrl+C ; la note de l'heure en cours est gardée dans un petit fichier à part (`score_current.json`) et rejoint le gros au début de l'heure suivante.
+
+### Modifié
+
+- **Les captures d'écran de la documentation sont nouvelles** : chaque image de la page et de la console a été reprise avec la version actuelle et les données de démonstration.
 
 ## [2.2.7]
 
