@@ -16,7 +16,7 @@ import _testenv  # noqa: F401,E402
 from github_actions_monitor.data_pipeline import etagcache  # noqa: E402
 from github_actions_monitor.sentinels import sentinel_security as ss  # noqa: E402
 
-LEAK = "ghp_thisIsTheLeakedCredential000000000000"
+LEAK = "FAKE-LEAKED-CREDENTIAL-0000"
 ALERT = {"number": 7, "secret_type": "github_token", "state": "open", "html_url": "https://github.com/acme/r/security/secret-scanning/7", "secret": LEAK}
 
 

@@ -33,7 +33,6 @@ import difflib
 import hashlib
 import hmac
 import http.client
-import io
 import json
 import os
 import re
@@ -43,7 +42,6 @@ import socket
 import stat
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import urllib.error
@@ -1873,7 +1871,7 @@ class Updater:
             report["config"] = self._step(report, journal, "config", lambda: self._migrate_configs(registry, installed, to, plan["policy"], folders))
             self._step(report, journal, "layout", lambda: self._layout(installed, bk))
             self._step(report, journal, "verify", lambda: self._verify(to))
-            if opts.get("start"):
+            if opts.get("start") or opts.get("systemd_unit"):      # a unit this process stopped is started again, and its health checked
                 self._step(report, journal, "start", lambda: self._start(plan, to, journal, started_process, opts))
             journal["status"] = "done"
             self._write_journal(journal)
@@ -1892,9 +1890,13 @@ class Updater:
                     with contextlib.suppress(OSError):
                         started_process["proc"].terminate()
                         started_process["proc"].wait(timeout=10)
+                if opts.get("systemd_unit") and any(s["step"] == "start" for s in report["steps"]):      # starting a unit that is running does nothing: the new version is stopped before its files go
+                    code, why = systemctl_user("stop", opts["systemd_unit"])
+                    if code != 0:
+                        raise RuntimeError(tr("c.systemd_stop", unit=opts["systemd_unit"], why=why or "?"))
                 if journal.get("manifest"):      # before the copy of the installation is finished nothing was changed: there is nothing to put back (and no manifest to put it back from)
                     self.restore(bk, restore_data=bool(journal.get("monitor_started")) or "start" in journal["steps"])
-                if opts.get("handover"):
+                if opts.get("handover") or opts.get("systemd_unit"):
                     with contextlib.suppress(BaseException):      # the monitor that was stopped for the update comes back in the version it had
                         self._start(plan, installed, journal, {"proc": None}, dict(opts, start_timeout=60))
                 journal["status"] = "rolled_back"
