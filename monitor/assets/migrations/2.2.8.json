@@ -21,5 +21,23 @@
    }
   ]
  },
- "manual": {}
+ "manual": {
+  "notices": [
+   {
+    "id": "batch_confirm",
+    "level": "warning",
+    "keys": [],
+    "text": {
+     "en": "A batch (dispatch --go, and option 2 of the batch launcher) now asks for the number of workflows to be typed before it fires; a script that runs it on its own must add --confirm N.",
+     "es": "Un lote (dispatch --go, y la opción 2 del lanzador por lotes) pide ahora escribir el número de workflows antes de lanzar; un script que lo ejecute solo debe añadir --confirm N.",
+     "de": "Ein Stapel (dispatch --go und Option 2 des Stapelstarters) verlangt jetzt vor dem Start die Eingabe der Anzahl der Workflows; ein Skript, das ihn allein ausführt, muss --confirm N ergänzen.",
+     "fr": "Un lot (dispatch --go, et l'option 2 du lanceur par lots) demande désormais de taper le nombre de workflows avant de partir ; un script qui le lance seul doit ajouter --confirm N.",
+     "it": "Un lotto (dispatch --go, e l'opzione 2 del lanciatore a lotti) chiede ora di scrivere il numero di workflow prima di partire; uno script che lo esegue da solo deve aggiungere --confirm N.",
+     "ja": "一括実行（dispatch --go と一括ランチャーの 2 番）は、実行前にワークフロー数の入力を求めるようになりました。無人で実行するスクリプトには --confirm N を追加してください。",
+     "zh": "批量触发（dispatch --go 以及批量启动器的选项 2）现在会要求先输入工作流数量；无人值守运行它的脚本需要加上 --confirm N。",
+     "pt": "Um lote (dispatch --go e a opção 2 do lançador de lotes) pede agora que se escreva o número de workflows antes de disparar; um script que o execute sozinho tem de acrescentar --confirm N."
+    }
+   }
+  ]
+ }
 }

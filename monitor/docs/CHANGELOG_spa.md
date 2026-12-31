@@ -9,6 +9,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+## [2.2.8]
+
 ### Corregido
 
 - **Un lote pregunta antes de lanzar**: `dispatch --go`, y la opción 2 del lanzador por lotes, enseñan el plan y exigen escribir el número de workflows (o `--confirm N`); el primer objetivo va solo también sin perfil y hay una pausa entre lanzamientos.
@@ -23,6 +25,11 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **El almacenamiento SQLite cierra las conexiones de las peticiones terminadas** en vez de guardar una por petición hasta parar el monitor.
 - **Una respuesta cortada por el proveedor se nota**: un servidor al estilo OpenAI u Ollama que para en su límite de longitud ahora acaba la respuesta con `...`, como ya hacía Anthropic; antes, media respuesta parecía entera.
 - **Probar la conexión de la IA respeta los presupuestos**: la llamada se detiene ahora en `ai.model_daily_limit` y `ai.cost_limit_daily`, y sus tokens y su coste quedan apuntados.
+- **Se escribe muchísimo menos en el disco**: tras cada ciclo se reescribían enteros ficheros grandes aunque hubiera cambiado poco. La caché de respuestas y el historial de tiempos de los jobs se escriben ahora como mucho cada 30 minutos (`cache.etag.save_every_s`, 1800 de fábrica; era 120, que un ciclo de 5 minutos nunca alcanzaba) y una vez más al parar el monitor con Ctrl+C; la nota de la hora en curso va en un fichero pequeño aparte (`score_current.json`) y pasa al grande cuando empieza la hora siguiente.
+
+### Cambiado
+
+- **Las capturas de la documentación son nuevas**: todas las imágenes de la página y de la consola se han vuelto a tomar con la versión actual y los datos de demostración.
 
 ## [2.2.7]
 

@@ -10,6 +10,8 @@ The history of GitHub Actions Monitor, from the first version to the latest. Eac
 
 ## [Unreleased]
 
+## [2.2.8]
+
 ### Fixed
 
 - **A batch asks before it fires**: `dispatch --go`, and option 2 of the batch launcher, show the plan and need the number of workflows typed (or `--confirm N`); the first target goes alone also without a profile, and there is a pause between dispatches.

@@ -4,7 +4,7 @@ Ciò che è stato pubblicato, ciò che viene dopo e ciò che è solo un'idea, in
 
 ## A che punto è il monitor
 
-Versione 2.2.7. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
+Versione 2.2.8. L'edizione lite mostra ciò che gira e ciò che è fallito. L'edizione completa aggiunge tre sentinelle (CI, Collab e Security), un elenco di avvisi, più account e un team con ruoli, il punteggio di ogni account, la salute di ogni repository e del team, rapporti programmati, un registro delle azioni, notifiche (ntfy, Teams, e-mail e Apprise), un assistente IA facoltativo con preset di servizi compatibili, la modalità servizio con Docker e una pagina per ogni dimensione di schermo, dal telefono al 4K. Da questa versione le release sono firmate, e plugin, fonti di CI esterne, controlli di postura, viste di collaborazione e di flotta, una sola lettura rigorosa e un rapporto di conformità ci sono, tutti spenti finché non li si accende.
 
 ## Previsto, in quest'ordine
 
@@ -14,7 +14,11 @@ Ciò contro cui le parti opzionali della 2.2.0 non sono state provate (veri serv
 
 I workflow del monitor stesso rispettano ciò che la sentinella di igiene chiederà agli altri: azioni fissate a un commit, permessi minimi e un limite di tempo su ogni job.
 
-## Fatto dalla 1.8.2 alla 2.2.7
+## Fatto dalla 1.8.2 alla 2.2.8
+
+### 2.2.8 - Meno scritture, lotti e aggiornamenti senza sorprese
+
+Il monitor scrive molto meno su disco. Un lotto di workflow chiede conferma prima di partire e non lancia mai due volte una build, un aggiornamento interrotto a metà si può annullare, una credenziale trapelata non viene più scritta su disco e un commit con molti controlli non risulta più verde per errore. Una risposta dell'IA tagliata dal fornitore ora viene segnalata, e la prova di connessione rispetta i tetti di spesa.
 
 ### 2.2.7 - Un processore tranquillo con la pagina aperta
 

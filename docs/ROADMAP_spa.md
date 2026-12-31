@@ -4,7 +4,7 @@ Lo ya publicado, lo que viene y lo que solo es una idea, en ese orden de certeza
 
 ## Dónde está el monitor ahora
 
-Versión 2.2.7. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
+Versión 2.2.8. La edición lite muestra lo que se ejecuta y lo que falló. La edición completa añade tres centinelas (CI, Collab y Security), una lista de alertas, varias cuentas y un equipo con roles, la puntuación de cada cuenta, la salud de cada repositorio y del equipo, informes programados, un registro de acciones, notificaciones (ntfy, Teams, correo y Apprise), un asistente de IA opcional con preajustes de servicios compatibles, el modo servicio con Docker y una página para todos los tamaños de pantalla, de un móvil a 4K. Desde esta versión las releases van firmadas, y los complementos, las fuentes de CI externas, las comprobaciones de postura, las vistas de colaboración y de flota, un modo estricto de solo lectura y un informe de cumplimiento están disponibles, todo apagado hasta que lo enciendas.
 
 ## Previsto, en este orden
 
@@ -14,7 +14,11 @@ Aquello contra lo que las partes opcionales de la 2.2.0 no se han probado (servi
 
 Los workflows del propio monitor cumplen lo que el centinela de higiene pedirá a los demás: acciones fijadas a un commit, los permisos mínimos y un límite de tiempo en cada trabajo.
 
-## Hecho en la 1.8.2 a la 2.2.7
+## Hecho en la 1.8.2 a la 2.2.8
+
+### 2.2.8 - Menos escritura, y lotes y actualizaciones sin sorpresas
+
+El monitor escribe muchísimo menos en el disco. Un lote de workflows pide confirmación antes de lanzarse y nunca lanza dos veces un build, una actualización que murió a medias se puede deshacer, una credencial filtrada ya no se escribe en disco y un commit con muchas comprobaciones ya no se lee como verde. Una respuesta de la IA cortada por el proveedor se marca, y probar su conexión respeta los topes de gasto.
 
 ### 2.2.7 - Un procesador tranquilo con la página abierta
 

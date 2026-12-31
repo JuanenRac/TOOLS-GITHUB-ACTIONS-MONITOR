@@ -9,6 +9,8 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ## [Unreleased]
 
+## [2.2.8]
+
 ### Behoben
 
 - **Ein Stapel fragt vor dem Start**: `dispatch --go` und Option 2 des Stapelstarters zeigen den Plan und verlangen die Anzahl der Workflows (oder `--confirm N`); das erste Ziel läuft auch ohne Profil allein, und zwischen den Starts liegt eine Pause.
@@ -23,6 +25,11 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 - **Der SQLite-Speicher schließt die Verbindungen beendeter Anfragen**, statt bis zum Stoppen eine je Anfrage zu behalten.
 - **Eine vom Anbieter abgeschnittene Antwort ist erkennbar**: Stoppt ein OpenAI-kompatibler Server oder Ollama an seiner Längengrenze, endet die Antwort nun mit `...`, wie bisher schon bei Anthropic; vorher sah eine halbe Antwort vollständig aus.
 - **Der Verbindungstest der KI hält die Budgets ein**: Der Aufruf endet nun an `ai.model_daily_limit` und `ai.cost_limit_daily`, und seine Token und Kosten werden festgehalten.
+- **Viel weniger Schreibzugriffe auf die Festplatte**: Große Dateien wurden nach jedem Zyklus vollständig geschrieben, obwohl sich wenig geändert hatte. Der Antwort-Cache und der Verlauf der Job-Zeiten werden jetzt höchstens alle 30 Minuten geschrieben (`cache.etag.save_every_s`, standardmäßig 1800; vorher 120, was bei einem Zyklus von 5 Minuten nie griff) und noch einmal, wenn der Monitor mit Strg+C beendet wird; die Bewertung der laufenden Stunde steht in einer eigenen kleinen Datei (`score_current.json`) und kommt mit Beginn der nächsten Stunde in die große.
+
+### Geändert
+
+- **Die Bildschirmfotos der Dokumentation sind neu**: Jedes Bild der Seite und der Konsole wurde mit der aktuellen Version und den Demodaten neu aufgenommen.
 
 ## [2.2.7]
 

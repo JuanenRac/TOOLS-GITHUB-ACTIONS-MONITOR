@@ -9,6 +9,8 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+## [2.2.8]
+
 ### Corrigé
 
 - **Un lot demande avant de lancer** : `dispatch --go`, et l'option 2 du lanceur par lots, montrent le plan et exigent le nombre de workflows (ou `--confirm N`) ; la première cible part seule même sans profil, avec une pause entre les lancements.
@@ -23,6 +25,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Le stockage SQLite ferme les connexions des requêtes terminées** au lieu d'en garder une par requête jusqu'à l'arrêt.
 - **Une réponse coupée par le fournisseur se voit** : un serveur de type OpenAI ou Ollama qui s’arrête à sa limite de longueur termine désormais la réponse par `...`, comme le faisait déjà Anthropic ; avant, une demi-réponse paraissait entière.
 - **Le test de connexion de l’IA respecte les budgets** : l’appel s’arrête désormais à `ai.model_daily_limit` et `ai.cost_limit_daily`, et ses jetons et son coût sont notés.
+- **Beaucoup moins d'écritures sur le disque** : de gros fichiers étaient réécrits en entier après chaque cycle alors que peu de choses avaient changé. Le cache des réponses et l'historique des durées des jobs sont désormais écrits au plus toutes les 30 minutes (`cache.etag.save_every_s`, 1800 par défaut ; c'était 120, qu'un cycle de 5 minutes n'atteignait jamais) et une dernière fois à l'arrêt du moniteur avec Ctrl+C ; la note de l'heure en cours est gardée dans un petit fichier à part (`score_current.json`) et rejoint le gros au début de l'heure suivante.
+
+### Modifié
+
+- **Les captures d'écran de la documentation sont nouvelles** : chaque image de la page et de la console a été reprise avec la version actuelle et les données de démonstration.
 
 ## [2.2.7]
 
