@@ -9,6 +9,11 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ## [Unreleased]
 
+### Corrigido
+
+- **As diferenças de um registo longo chegam ao modelo**: linhas como `Diff in` e `Expected:`, com as que se seguem, perdiam-se quando um registo falhado não cabia; agora são enviadas com as linhas que dizem o que falhou.
+- **«Explicar» mantém a causa ao cortar o registo**: as linhas que nomeiam uma causa são mantidas antes das que apenas parecem erros, e um modelo que aceita menos texto perde primeiro o fim do registo, não essas linhas.
+
 ## [2.2.8]
 
 ### Corrigido

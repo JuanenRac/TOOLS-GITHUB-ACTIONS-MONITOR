@@ -9,6 +9,11 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ## [Unreleased]
 
+### Corregido
+
+- **Las diferencias de un registro largo llegan al modelo**: las líneas como `Diff in` y `Expected:`, con las que las siguen, se perdían cuando un registro fallido no cabía; ahora se envían con las líneas que dicen qué falló.
+- **«Explicar» conserva la causa al recortar el registro**: las líneas que nombran una causa se conservan antes que las que solo parecen errores, y un modelo que admite menos texto pierde primero el final del registro, no esas líneas.
+
 ## [2.2.8]
 
 ### Corregido

@@ -9,6 +9,11 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ## [Unreleased]
 
+### Corretto
+
+- **Le differenze di un log lungo arrivano al modello**: righe come `Diff in` e `Expected:`, con quelle che le seguono, andavano perse quando un log fallito non ci stava; ora vengono inviate con le righe che dicono cosa è andato storto.
+- **«Spiega» conserva la causa quando il log viene tagliato**: le righe che indicano una causa hanno la precedenza su quelle che sembrano soltanto errori, e un modello che accetta meno testo perde prima la fine del log, non quelle righe.
+
 ## [2.2.8]
 
 ### Corretto

@@ -9,6 +9,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Les différences d'un long journal parviennent au modèle** : les lignes comme `Diff in` et `Expected:`, avec celles qui les suivent, étaient perdues quand un journal d'échec ne tenait pas ; elles sont désormais envoyées avec les lignes qui disent ce qui a échoué.
+- **« Expliquer » garde la cause quand le journal est coupé** : les lignes qui nomment une cause passent avant celles qui ressemblent seulement à des erreurs, et un modèle qui accepte moins de texte perd d'abord la fin du journal, pas ces lignes.
+
 ## [2.2.8]
 
 ### Corrigé
