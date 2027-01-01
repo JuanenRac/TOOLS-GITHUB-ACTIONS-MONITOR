@@ -638,7 +638,7 @@ def build_now(state, snapshot, alerts, score, names, now):
         started = _parse(run.get("started"))
         if _is_red(run) and started is not None and now - started < 6 * 3600:
             repo = run.get("repo")
-            recent_bad.append({"repo": names.name(repo), "workflow": "" if names.hidden(repo) else str(run.get("name") or "")[:60], "ago": max(0, int(now - started)), "attempt": _int(run.get("attempt"), 1, 99, 1)})
+            recent_bad.append({"repo": names.name(repo), "workflow": "" if names.hidden(repo) else str(run.get("name") or "")[:60], "ago": max(0, int(now - started)), "since": int(started), "attempt": _int(run.get("attempt"), 1, 99, 1)})
     merges = []
     for run in sorted(runs, key=lambda r: _parse(r.get("started")) or 0, reverse=True):
         repo = run.get("repo")
