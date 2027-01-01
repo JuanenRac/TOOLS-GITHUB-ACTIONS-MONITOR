@@ -14,14 +14,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `act.allowed` (secure) | `[]` | advanced | Workflows that can run (closed list) |
 | `act.enabled` (secure) | `false` | advanced | Allow running workflows here with act |
 | `act.timeout_seconds` | `900` | advanced | Time limit of a run |
-| `ai.actions.allowed` | `-` | ai | Allowed actions |
-| `ai.actions.enabled` (secure) | `-` | ai | Proposals on |
-| `ai.actions.execute` (secure) | `-` | ai | Run with confirmation |
-| `ai.actions.max_per_hour` | `-` | ai | Actions per hour |
-| `ai.actions.require_approval` (secure) | `-` | ai | Approve before it runs |
-| `ai.actions.second_person` (secure) | `-` | ai | Who the second person is |
-| `ai.actions.second_wait_seconds` | `-` | ai | Wait before the second confirmation |
-| `ai.actions.ttl_seconds` | `-` | ai | Proposal lifetime |
+| `ai.actions.allowed` | `["rerun_failed", "close_issue"]` | ai | Allowed actions |
+| `ai.actions.enabled` (secure) | `false` | ai | Proposals on |
+| `ai.actions.execute` (secure) | `false` | ai | Run with confirmation |
+| `ai.actions.max_per_hour` | `5` | ai | Actions per hour |
+| `ai.actions.require_approval` (secure) | `true` | ai | Approve before it runs |
+| `ai.actions.second_person` (secure) | `"other_user"` | ai | Who the second person is |
+| `ai.actions.second_wait_seconds` | `60` | ai | Wait before the second confirmation |
+| `ai.actions.ttl_seconds` | `600` | ai | Proposal lifetime |
 | `ai.advisor.auto` (secure) | `false` | ai | Ask by itself about what needs attention now |
 | `ai.advisor.daily_cost_limit` | `0.2` | ai | Estimated cost of the advisor a day, at most |
 | `ai.advisor.daily_limit` | `20` | ai | Calls of the advisor a day, at most |
@@ -31,18 +31,18 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.advisor.panel_daily_limit` | `5` | ai | Calls a day for one panel |
 | `ai.advisor.panels_off` | `[]` | ai | Panels left out |
 | `ai.advisor.share_percent` | `50` | ai | Share of the caps of the AI it may use |
-| `ai.airgap_hosts` (secure) | `-` | ai | Private addresses allowed |
-| `ai.airgapped` (secure) | `-` | ai | Air-gapped mode of the AI |
-| `ai.allow_private_targets` (secure) | `-` | ai | Allow an AI provider on a private address |
-| `ai.allowed_repos` | `-` | ai | Repositories it may see |
-| `ai.answer_first` | `-` | ai | Answer before the reasoning |
-| `ai.answer_language` | `-` | ai | Language of the answers |
-| `ai.api_key_env` | `-` | ai | Key variable |
+| `ai.airgap_hosts` (secure) | `[]` | ai | Private addresses allowed |
+| `ai.airgapped` (secure) | `false` | ai | Air-gapped mode of the AI |
+| `ai.allow_private_targets` (secure) | `false` | ai | Allow an AI provider on a private address |
+| `ai.allowed_repos` | `[]` | ai | Repositories it may see |
+| `ai.answer_first` | `false` | ai | Answer before the reasoning |
+| `ai.answer_language` | `""` | ai | Language of the answers |
+| `ai.api_key_env` | `""` | ai | Key variable |
 | `ai.assistant.can_propose` (secure) | `false` | ai | The assistant may propose actions |
-| `ai.assistant.enabled` (secure) | `-` | ai | Assistant panel |
-| `ai.assistant.max_context` | `-` | ai | Context sent per question |
-| `ai.assistant.max_tool_calls` | `-` | ai | Tool calls per question |
-| `ai.assistant.tools` (secure) | `-` | ai | Tools it may use |
+| `ai.assistant.enabled` (secure) | `false` | ai | Assistant panel |
+| `ai.assistant.max_context` | `6000` | ai | Context sent per question |
+| `ai.assistant.max_tool_calls` | `4` | ai | Tool calls per question |
+| `ai.assistant.tools` (secure) | `["status", "alerts", "runs", "score"]` | ai | Tools it may use |
 | `ai.auto.changes` | `true` | ai | Send what changed since the last green run |
 | `ai.auto.daily_cost_limit` | `0.5` | ai | Estimated cost a day, at most |
 | `ai.auto.daily_limit` | `100` | ai | Automatic analyses a day, at most |
@@ -53,75 +53,75 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai.auto.notify` | `true` | ai | Send the analysis to the notification channels |
 | `ai.auto.propose_lessons` | `true` | ai | Propose a lesson when a later commit fixes a red run |
 | `ai.auto.repo_daily_limit` | `10` | ai | Analyses a day for one repository |
-| `ai.base_url` (secure) | `-` | ai | Endpoint of an OpenAI-compatible service |
-| `ai.catalog.enabled` (secure) | `-` | ai | Check the model against the provider's list |
-| `ai.catalog.fit_context` | `-` | ai | Fit the input to the context window |
-| `ai.catalog.max_requests_per_day` | `-` | ai | Requests for the list per day |
-| `ai.catalog.ttl_minutes` | `-` | ai | Life of the list of models |
+| `ai.base_url` (secure) | `""` | ai | Endpoint of an OpenAI-compatible service |
+| `ai.catalog.enabled` (secure) | `false` | ai | Check the model against the provider's list |
+| `ai.catalog.fit_context` | `false` | ai | Fit the input to the context window |
+| `ai.catalog.max_requests_per_day` | `20` | ai | Requests for the list per day |
+| `ai.catalog.ttl_minutes` | `360` | ai | Life of the list of models |
 | `ai.chat.enabled` (secure) | `false` | ai | Free chat with the AI |
-| `ai.cost_limit_daily` | `-` | ai | Estimated cost per day (all models) |
-| `ai.daily_limit` | `-` | ai | Calls per day |
-| `ai.events` | `-` | ai | Events it may analyse |
-| `ai.fallback` (secure) | `-` | ai | Models to try when the main one fails |
-| `ai.fallback_after_seconds` | `-` | ai | Give up the main model after |
-| `ai.fallback_cloud_allowed` (secure) | `-` | ai | Providers on the internet allowed as a fallback |
-| `ai.fallback_max_attempts` | `-` | ai | Most models tried per question |
-| `ai.max_input_chars` | `-` | ai | Input size |
-| `ai.max_output_chars` | `-` | ai | Answer size |
-| `ai.model` | `-` | ai | Model |
-| `ai.model_cost_limit_daily` | `-` | ai | Estimated cost per model per day |
-| `ai.model_daily_limit` | `-` | ai | Calls per model per day |
-| `ai.ollama_url` | `-` | ai | Ollama address |
+| `ai.cost_limit_daily` | `0.0` | ai | Estimated cost per day (all models) |
+| `ai.daily_limit` | `30` | ai | Calls per day |
+| `ai.events` | `["build", "codeql", "report"]` | ai | Events it may analyse |
+| `ai.fallback` (secure) | `""` | ai | Models to try when the main one fails |
+| `ai.fallback_after_seconds` | `0` | ai | Give up the main model after |
+| `ai.fallback_cloud_allowed` (secure) | `[]` | ai | Providers on the internet allowed as a fallback |
+| `ai.fallback_max_attempts` | `3` | ai | Most models tried per question |
+| `ai.max_input_chars` | `15000` | ai | Input size |
+| `ai.max_output_chars` | `1500` | ai | Answer size |
+| `ai.model` | `""` | ai | Model |
+| `ai.model_cost_limit_daily` | `0.0` | ai | Estimated cost per model per day |
+| `ai.model_daily_limit` | `0` | ai | Calls per model per day |
+| `ai.ollama_url` | `"http://127.0.0.1:11434"` | ai | Ollama address |
 | `ai.panel.enabled` (secure) | `false` | ai | Keep what the AI says in a panel of its own |
 | `ai.panel.history` | `100` | ai | Entries kept, at most |
 | `ai.panel.keep_days` | `7` | ai | Days an entry is kept |
 | `ai.panel.wall` (secure) | `false` | ai | Show the panel of the AI on wall screens |
 | `ai.panel.wall_daily_limit` | `10` | ai | Calls a day from wall screens, at most |
 | `ai.panel.wall_write` (secure) | `false` | ai | Let a wall screen send messages to the AI |
-| `ai.prompt_log.enabled` (secure) | `-` | ai | Local record of prompts |
-| `ai.prompt_log.keep` | `-` | ai | Prompts kept |
+| `ai.prompt_log.enabled` (secure) | `false` | ai | Local record of prompts |
+| `ai.prompt_log.keep` | `200` | ai | Prompts kept |
 | `ai.provider` (secure) | `"none"` | ai | AI service |
 | `ai.rag.enabled` (secure) | `false` | ai | Similar alerts by a local embedding model |
 | `ai.rag.max_mb` | `200` | ai | Largest size of the index (MB) |
 | `ai.rag.model` | `""` | ai | Embedding model |
 | `ai.rag.url` (secure) | `"http://127.0.0.1:11434"` | ai | Address of the local model |
-| `ai.redact.extra_patterns` (secure) | `-` | ai | Patterns to always hide |
-| `ai.redact.extra_terms` (secure) | `-` | ai | Words to always hide |
-| `ai.report_summary.enabled` | `-` | ai | AI draft for the summary of a report |
-| `ai.similar.enabled` | `-` | ai | Similar alerts |
-| `ai.similar.max` | `-` | ai | Most similar alerts |
-| `ai.skill` | `-` | ai | Give the AI its guide |
-| `ai.skill_max_chars` | `-` | ai | Size of the guide in the prompt |
-| `ai.tasks.alert.max_input_chars` | `-` | ai | Input limit (0 = the general one) |
-| `ai.tasks.alert.max_output_chars` | `-` | ai | Output limit (0 = the general one) |
-| `ai.tasks.alert.model` | `-` | ai | Model (empty = the general one) |
-| `ai.tasks.alert.provider` (secure) | `-` | ai | Provider (empty = the general one) |
-| `ai.tasks.alert.timeout_seconds` | `-` | ai | Time limit (0 = the general one) |
-| `ai.tasks.build.max_input_chars` | `-` | ai | Input limit (0 = the general one) |
-| `ai.tasks.build.max_output_chars` | `-` | ai | Output limit (0 = the general one) |
-| `ai.tasks.build.model` | `-` | ai | Model (empty = the general one) |
-| `ai.tasks.build.provider` (secure) | `-` | ai | Provider (empty = the general one) |
-| `ai.tasks.build.timeout_seconds` | `-` | ai | Time limit (0 = the general one) |
-| `ai.tasks.codeql.max_input_chars` | `-` | ai | Input limit (0 = the general one) |
-| `ai.tasks.codeql.max_output_chars` | `-` | ai | Output limit (0 = the general one) |
-| `ai.tasks.codeql.model` | `-` | ai | Model (empty = the general one) |
-| `ai.tasks.codeql.provider` (secure) | `-` | ai | Provider (empty = the general one) |
-| `ai.tasks.codeql.timeout_seconds` | `-` | ai | Time limit (0 = the general one) |
-| `ai.tasks.diagnose.max_input_chars` | `-` | ai | Input limit (0 = the general one) |
-| `ai.tasks.diagnose.max_output_chars` | `-` | ai | Output limit (0 = the general one) |
-| `ai.tasks.diagnose.model` | `-` | ai | Model (empty = the general one) |
-| `ai.tasks.diagnose.provider` (secure) | `-` | ai | Provider (empty = the general one) |
-| `ai.tasks.diagnose.timeout_seconds` | `-` | ai | Time limit (0 = the general one) |
-| `ai.tasks.report.max_input_chars` | `-` | ai | Input limit (0 = the general one) |
-| `ai.tasks.report.max_output_chars` | `-` | ai | Output limit (0 = the general one) |
-| `ai.tasks.report.model` | `-` | ai | Model (empty = the general one) |
-| `ai.tasks.report.provider` (secure) | `-` | ai | Provider (empty = the general one) |
-| `ai.tasks.report.timeout_seconds` | `-` | ai | Time limit (0 = the general one) |
-| `ai.timeout_seconds` | `-` | ai | Time limit |
-| `ai.untrusted_text_max` | `-` | ai | Size of outside text |
+| `ai.redact.extra_patterns` (secure) | `[]` | ai | Patterns to always hide |
+| `ai.redact.extra_terms` (secure) | `[]` | ai | Words to always hide |
+| `ai.report_summary.enabled` | `false` | ai | AI draft for the summary of a report |
+| `ai.similar.enabled` | `false` | ai | Similar alerts |
+| `ai.similar.max` | `5` | ai | Most similar alerts |
+| `ai.skill` | `true` | ai | Give the AI its guide |
+| `ai.skill_max_chars` | `3000` | ai | Size of the guide in the prompt |
+| `ai.tasks.alert.max_input_chars` | `0` | ai | Input limit (0 = the general one) |
+| `ai.tasks.alert.max_output_chars` | `0` | ai | Output limit (0 = the general one) |
+| `ai.tasks.alert.model` | `""` | ai | Model (empty = the general one) |
+| `ai.tasks.alert.provider` (secure) | `""` | ai | Provider (empty = the general one) |
+| `ai.tasks.alert.timeout_seconds` | `0` | ai | Time limit (0 = the general one) |
+| `ai.tasks.build.max_input_chars` | `0` | ai | Input limit (0 = the general one) |
+| `ai.tasks.build.max_output_chars` | `0` | ai | Output limit (0 = the general one) |
+| `ai.tasks.build.model` | `""` | ai | Model (empty = the general one) |
+| `ai.tasks.build.provider` (secure) | `""` | ai | Provider (empty = the general one) |
+| `ai.tasks.build.timeout_seconds` | `0` | ai | Time limit (0 = the general one) |
+| `ai.tasks.codeql.max_input_chars` | `0` | ai | Input limit (0 = the general one) |
+| `ai.tasks.codeql.max_output_chars` | `0` | ai | Output limit (0 = the general one) |
+| `ai.tasks.codeql.model` | `""` | ai | Model (empty = the general one) |
+| `ai.tasks.codeql.provider` (secure) | `""` | ai | Provider (empty = the general one) |
+| `ai.tasks.codeql.timeout_seconds` | `0` | ai | Time limit (0 = the general one) |
+| `ai.tasks.diagnose.max_input_chars` | `0` | ai | Input limit (0 = the general one) |
+| `ai.tasks.diagnose.max_output_chars` | `0` | ai | Output limit (0 = the general one) |
+| `ai.tasks.diagnose.model` | `""` | ai | Model (empty = the general one) |
+| `ai.tasks.diagnose.provider` (secure) | `""` | ai | Provider (empty = the general one) |
+| `ai.tasks.diagnose.timeout_seconds` | `0` | ai | Time limit (0 = the general one) |
+| `ai.tasks.report.max_input_chars` | `0` | ai | Input limit (0 = the general one) |
+| `ai.tasks.report.max_output_chars` | `0` | ai | Output limit (0 = the general one) |
+| `ai.tasks.report.model` | `""` | ai | Model (empty = the general one) |
+| `ai.tasks.report.provider` (secure) | `""` | ai | Provider (empty = the general one) |
+| `ai.tasks.report.timeout_seconds` | `0` | ai | Time limit (0 = the general one) |
+| `ai.timeout_seconds` | `90` | ai | Time limit |
+| `ai.untrusted_text_max` | `2000` | ai | Size of outside text |
 | `ai_alerts.brief_max_bytes` | `2048` | ai | Size of the brief |
-| `ai_alerts.brief_only_prefixes` | `-` | ai | Repositories of the brief |
-| `ai_alerts.brief_skip_prefixes` | `-` | ai | Repositories left out of the brief |
+| `ai_alerts.brief_only_prefixes` | `[]` | ai | Repositories of the brief |
+| `ai_alerts.brief_skip_prefixes` | `[]` | ai | Repositories left out of the brief |
 | `ai_alerts.briefs.access_log` | `false` | ai | Record of the briefs read |
 | `ai_alerts.cascade.enabled` | `true` | ai | Group alerts that fall together |
 | `ai_alerts.client_hook.block_on_stop` (secure) | `false` | ai | Ask the AI to look before it ends a turn |
@@ -129,7 +129,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ai_alerts.client_hook.enabled` | `true` | ai | Gate script for AI tools |
 | `ai_alerts.client_hook.max_chars` | `2400` | ai | Characters shown |
 | `ai_alerts.client_hook.max_lines` | `12` | ai | Alert lines shown |
-| `ai_alerts.client_hook.repeat_minutes` | `-` | ai | Do not repeat the same brief for |
+| `ai_alerts.client_hook.repeat_minutes` | `30` | ai | Do not repeat the same brief for |
 | `ai_alerts.client_hook.stale_hours` | `3` | ai | Warn when the brief is older than |
 | `ai_alerts.diagnose.enabled` (secure) | `false` | ai | Read the failing step of a red run |
 | `ai_alerts.diagnose.executed_refs` (secure) | `false` | ai | Name references that ran another commit |
@@ -158,25 +158,25 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `alerts.digest.threshold` | `10` | sentinel | Notifications per hour before summarising |
 | `alerts.group.by_commit` | `false` | sentinel | Group new reds of the same commit |
 | `alerts.group.min` | `3` | sentinel | Workflows needed to group |
-| `alerts.mute_hours` | `-` | sentinel | Hours of a silence |
+| `alerts.mute_hours` | `24` | sentinel | Hours of a silence |
 | `alerts.service.enabled` | `false` | sentinel | Treat short crons as services |
 | `alerts.service.failures` | `3` | sentinel | Failures in a row before it alerts |
 | `alerts.service.rate_percent` | `0` | sentinel | Or when this share of its last runs failed |
 | `alerts.service.workflows` | `[]` | sentinel | More workflows of the service class |
 | `alerts.silences` | `[]` | sentinel | Permanent silences |
 | `alerts.silences_expire_days` | `0` | sentinel | Days after the review date when a silence expires |
-| `analytics.enabled` | `-` | analytics | Analytics on |
-| `analytics.flaky` | `-` | analytics | Flaky detection |
-| `analytics.jobs_budget_s` | `-` | analytics | Time for reading jobs per cycle |
-| `analytics.jobs_per_cycle` | `-` | analytics | Jobs read per cycle |
-| `analytics.keep_days` | `-` | analytics | History |
-| `analytics.max_samples` | `-` | analytics | Most samples |
-| `analytics.min_samples` | `-` | analytics | Least samples |
-| `analytics.query_timeout_s` | `-` | analytics | Time ceiling of a heavy query |
-| `analytics.slow_factor` | `-` | analytics | Slower than usual |
-| `analytics.slow_min_days` | `-` | analytics | Slower: least history |
-| `analytics.slow_min_seconds` | `-` | analytics | Slower: least difference |
-| `analytics.steps` | `-` | analytics | Time per step |
+| `analytics.enabled` | `true` | analytics | Analytics on |
+| `analytics.flaky` | `true` | analytics | Flaky detection |
+| `analytics.jobs_budget_s` | `90` | analytics | Time for reading jobs per cycle |
+| `analytics.jobs_per_cycle` | `3` | analytics | Jobs read per cycle |
+| `analytics.keep_days` | `30` | analytics | History |
+| `analytics.max_samples` | `200` | analytics | Most samples |
+| `analytics.min_samples` | `5` | analytics | Least samples |
+| `analytics.query_timeout_s` | `120` | analytics | Time ceiling of a heavy query |
+| `analytics.slow_factor` | `1.5` | analytics | Slower than usual |
+| `analytics.slow_min_days` | `5` | analytics | Slower: least history |
+| `analytics.slow_min_seconds` | `120` | analytics | Slower: least difference |
+| `analytics.steps` | `true` | analytics | Time per step |
 | `api.cursor_ttl_seconds` | `900` | advanced | Seconds a page cursor lives |
 | `api.default_limit` | `50` | advanced | Items per page |
 | `api.experimental_routes` | `false` | advanced | Routes that are not frozen in /api/v1/ |
@@ -203,11 +203,11 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `audit_feed.clone_alert.enabled` | `false` | sentinel | Warn about abnormal clones |
 | `audit_feed.clone_alert.threshold` | `5` | sentinel | Repositories cloned before warning |
 | `audit_feed.clone_alert.window_hours` | `24` | sentinel | Window of the clones (hours) |
-| `audit_log.enabled` (secure) | `-` | sentinel | Log of actions on |
-| `audit_log.keep_generations` (secure) | `-` | sentinel | Rotated files kept |
-| `audit_log.maintainers_can_read` (secure) | `-` | sentinel | Maintainers may read it |
-| `audit_log.max_mb` | `-` | sentinel | Size before it is rotated |
-| `audit_log.required` (secure) | `-` | sentinel | No action without the log |
+| `audit_log.enabled` (secure) | `true` | sentinel | Log of actions on |
+| `audit_log.keep_generations` (secure) | `5` | sentinel | Rotated files kept |
+| `audit_log.maintainers_can_read` (secure) | `false` | sentinel | Maintainers may read it |
+| `audit_log.max_mb` | `10` | sentinel | Size before it is rotated |
+| `audit_log.required` (secure) | `false` | sentinel | No action without the log |
 | `auth.allow_bearer` (secure) | `false` | advanced | Tokens for scripts and apps |
 | `auth.audit` (secure) | `true` | advanced | Audit of the accesses |
 | `auth.enabled` (secure) | `false` | advanced | Team mode: users and roles |
@@ -280,7 +280,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `ci.stuck.ghost_days` | `7` | sentinel | Days in the queue until a run is a ghost |
 | `ci.stuck.ghost_enabled` | `true` | sentinel | Tell apart runs queued for days |
 | `ci.stuck.learned` | `false` | sentinel | Learn the limit of each workflow |
-| `ci.stuck.margin` | `2.0` | sentinel | Margin over that duration |
+| `ci.stuck.margin` | `2` | sentinel | Margin over that duration |
 | `ci.stuck.max_minutes` | `720` | sentinel | Largest learned limit |
 | `ci.stuck.min_minutes` | `30` | sentinel | Smallest learned limit |
 | `ci.stuck.min_samples` | `3` | sentinel | Finished runs needed to learn |
@@ -322,7 +322,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `discovery.fork_ci_days` | `90` | basic | A fork is maintained if its CI ran in the last |
 | `discovery.fork_policy` | `"show"` | basic | Forks |
 | `discovery.hide` | `[]` | basic | Leave out repositories of these kinds |
-| `discovery.min_keep_pct` | `-` | basic | Smallest listing believed (%) |
+| `discovery.min_keep_pct` | `50` | basic | Smallest listing believed (%) |
 | `discovery.skip_archived` | `true` | basic | Leave out archived repositories |
 | `discovery.suggest_groups` | `true` | basic | Suggest groups for unclassified repositories |
 | `dispatch.required_ci` | `["ci.yml"]` | advanced | Workflows that must pass before a build is fired |
@@ -334,7 +334,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `display.timezone` | `"local"` | general | Time zone of the texts |
 | `display.whats_new` | `true` | general | Show what's new after an update |
 | `ecosystems` | `"all"` | general | Ecosystems watched |
-| `ecosystems_file` | `-` | paths | Ecosystems file |
+| `ecosystems_file` | `"ecosystems.example.json"` | paths | Ecosystems file |
 | `events_feed.enabled` | `false` | polling | Find changes with the events of the account |
 | `events_feed.interval_seconds` | `60` | polling | Seconds between reads of the events |
 | `events_feed.max_per_tick` | `20` | polling | Repositories read again per turn |
@@ -404,7 +404,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `github_app.enabled` (secure) | `false` | quota | Read with a GitHub App |
 | `github_app.installation_id` (secure) | `""` | quota | Installation number (optional) |
 | `github_app.key_path` (secure) | `""` | quota | Path of the private key |
-| `github_app.openssl_path` (secure) | `-` | quota | Path of the program openssl |
+| `github_app.openssl_path` (secure) | `""` | quota | Path of the program openssl |
 | `github_app.share_reads` (secure) | `false` | quota | Let tools take a read-only token of the App |
 | `github_owner` | `""` | general | GitHub account |
 | `github_status.enabled` (secure) | `false` | polling | Show the state of GitHub |
@@ -438,276 +438,276 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `lessons.retention_days` | `180` | ai | Keep failures for |
 | `limits.memory_mb` | `512` | polling | Memory the held runs may take |
 | `limits.warn_percent` | `80` | polling | Warn at this share of a limit |
-| `lint.actions.allowed` | `-` | lint | Allowed actions |
-| `lint.actions.forbidden` | `-` | lint | Forbidden actions |
-| `lint.actions_table.enabled` (secure) | `-` | lint | Your table of retired actions |
-| `lint.allowed_binaries` | `-` | lint | Binaries that are allowed in a repository |
-| `lint.allowed_registries` | `-` | lint | Image registries that are allowed |
-| `lint.anonymous_public` (secure) | `-` | lint | Read public repositories without any credential |
-| `lint.api.max_calls_per_tick` | `-` | lint | API calls per cycle for workflow files |
-| `lint.api.max_files_per_repo` | `-` | lint | Workflow files read per repository |
-| `lint.api.refresh_seconds` | `-` | lint | Read a repository again after |
-| `lint.branches.enabled` | `-` | lint | Also read the other branches |
-| `lint.branches.max` | `-` | lint | Branches to read |
-| `lint.cloud_trust_owners` | `-` | lint | Owners you trust in jobs with a cloud identity |
-| `lint.compromised_actions` | `-` | lint | Compromised actions of your own list |
-| `lint.enabled` | `-` | lint | Linter on |
-| `lint.evaluate.enabled` | `-` | lint | Evaluate expressions and matrices |
-| `lint.exposure.enabled` | `-` | lint | Say who can start each workflow |
-| `lint.ignore` | `-` | lint | Ignored findings |
-| `lint.immutable_release_ok` | `-` | lint | A tag of an immutable release counts as pinned |
-| `lint.in_report` | `-` | lint | Warn in the report |
-| `lint.ledger_file` | `-` | lint | File that remembers the commits of tags and branches |
-| `lint.local_actions.enabled` | `-` | lint | Also lint your composite actions |
-| `lint.lock_max_age_days` | `-` | lint | Days a workflow lockfile may be old |
-| `lint.maintenance.inactive` | `-` | lint | Also report actions without activity |
-| `lint.maintenance.inactive_years` | `-` | lint | Years without activity |
-| `lint.maintenance.max_calls_per_tick` | `-` | lint | Reads of actions per scan |
-| `lint.maintenance.refresh_seconds` | `-` | lint | Ask about an action again after |
-| `lint.moving_tags` | `-` | lint | Tags that move |
-| `lint.online.cooldown_days` | `-` | lint | Days a new action version should wait |
-| `lint.online.max_calls` | `-` | lint | Calls per run of the rules that ask GitHub |
-| `lint.own_owners` | `-` | lint | Accounts whose actions are your own |
-| `lint.phone_home_actions` | `-` | lint | Actions of your own that call home |
-| `lint.phone_home_allowed` | `-` | lint | Actions whose destination you accept |
-| `lint.phone_home_mirrors` | `-` | lint | Copies of actions whose tags move |
-| `lint.policy.enabled` (secure) | `-` | lint | Policy file of the linter |
-| `lint.refresh_seconds` | `-` | lint | Scan every |
-| `lint.rules.action_metadata.enabled` | `-` | lint | lint.rules.action_metadata.enabled |
-| `lint.rules.action_metadata.severity` | `-` | lint | lint.rules.action_metadata.severity |
-| `lint.rules.actionlint.enabled` | `-` | lint | lint.rules.actionlint.enabled |
-| `lint.rules.actionlint.severity` | `-` | lint | lint.rules.actionlint.severity |
-| `lint.rules.adhoc_install.enabled` | `-` | lint | lint.rules.adhoc_install.enabled |
-| `lint.rules.adhoc_install.severity` | `-` | lint | lint.rules.adhoc_install.severity |
-| `lint.rules.advisory_action.enabled` | `-` | lint | lint.rules.advisory_action.enabled |
-| `lint.rules.advisory_action.severity` | `-` | lint | lint.rules.advisory_action.severity |
-| `lint.rules.agent_surface.enabled` | `-` | lint | lint.rules.agent_surface.enabled |
-| `lint.rules.agent_surface.severity` | `-` | lint | lint.rules.agent_surface.severity |
-| `lint.rules.app_key_in_pr.enabled` | `-` | lint | lint.rules.app_key_in_pr.enabled |
-| `lint.rules.app_key_in_pr.severity` | `-` | lint | lint.rules.app_key_in_pr.severity |
-| `lint.rules.archived_action.enabled` | `-` | lint | lint.rules.archived_action.enabled |
-| `lint.rules.artifact_retention.enabled` | `-` | lint | lint.rules.artifact_retention.enabled |
-| `lint.rules.artifact_retention.severity` | `-` | lint | lint.rules.artifact_retention.severity |
-| `lint.rules.attack_path.enabled` | `-` | lint | lint.rules.attack_path.enabled |
-| `lint.rules.attack_path.severity` | `-` | lint | lint.rules.attack_path.severity |
-| `lint.rules.bot_automerge.enabled` | `-` | lint | lint.rules.bot_automerge.enabled |
-| `lint.rules.bot_automerge.severity` | `-` | lint | lint.rules.bot_automerge.severity |
-| `lint.rules.bot_condition.enabled` | `-` | lint | lint.rules.bot_condition.enabled |
-| `lint.rules.bot_condition.severity` | `-` | lint | lint.rules.bot_condition.severity |
-| `lint.rules.broad_trigger.enabled` | `-` | lint | lint.rules.broad_trigger.enabled |
-| `lint.rules.broad_trigger.severity` | `-` | lint | lint.rules.broad_trigger.severity |
-| `lint.rules.build_of_fork_code.enabled` | `-` | lint | lint.rules.build_of_fork_code.enabled |
-| `lint.rules.build_of_fork_code.severity` | `-` | lint | lint.rules.build_of_fork_code.severity |
-| `lint.rules.cache_poisoning.enabled` | `-` | lint | lint.rules.cache_poisoning.enabled |
-| `lint.rules.cache_poisoning.severity` | `-` | lint | lint.rules.cache_poisoning.severity |
-| `lint.rules.cache_write_privileged.enabled` | `-` | lint | lint.rules.cache_write_privileged.enabled |
-| `lint.rules.cache_write_privileged.severity` | `-` | lint | lint.rules.cache_write_privileged.severity |
-| `lint.rules.checkout_credentials.enabled` | `-` | lint | lint.rules.checkout_credentials.enabled |
-| `lint.rules.checkout_credentials.severity` | `-` | lint | lint.rules.checkout_credentials.severity |
-| `lint.rules.composite_action.enabled` | `-` | lint | lint.rules.composite_action.enabled |
-| `lint.rules.composite_action.severity` | `-` | lint | lint.rules.composite_action.severity |
-| `lint.rules.compromised_action.enabled` | `-` | lint | lint.rules.compromised_action.enabled |
-| `lint.rules.compromised_action.severity` | `-` | lint | lint.rules.compromised_action.severity |
-| `lint.rules.container_input_name.enabled` | `-` | lint | lint.rules.container_input_name.enabled |
-| `lint.rules.container_input_name.severity` | `-` | lint | lint.rules.container_input_name.severity |
-| `lint.rules.context_dump.enabled` | `-` | lint | lint.rules.context_dump.enabled |
-| `lint.rules.context_dump.severity` | `-` | lint | lint.rules.context_dump.severity |
-| `lint.rules.context_unavailable.enabled` | `-` | lint | lint.rules.context_unavailable.enabled |
-| `lint.rules.context_unavailable.severity` | `-` | lint | lint.rules.context_unavailable.severity |
-| `lint.rules.custom.enabled` | `-` | lint | lint.rules.custom.enabled |
-| `lint.rules.custom.severity` | `-` | lint | lint.rules.custom.severity |
-| `lint.rules.debug_access.enabled` | `-` | lint | lint.rules.debug_access.enabled |
-| `lint.rules.debug_access.severity` | `-` | lint | lint.rules.debug_access.severity |
-| `lint.rules.dependabot_cooldown.enabled` | `-` | lint | lint.rules.dependabot_cooldown.enabled |
-| `lint.rules.dependabot_cooldown.severity` | `-` | lint | lint.rules.dependabot_cooldown.severity |
-| `lint.rules.dependabot_exec.enabled` | `-` | lint | lint.rules.dependabot_exec.enabled |
-| `lint.rules.dependabot_exec.severity` | `-` | lint | lint.rules.dependabot_exec.severity |
-| `lint.rules.deprecated_runner_syntax.enabled` | `-` | lint | lint.rules.deprecated_runner_syntax.enabled |
-| `lint.rules.deprecated_runner_syntax.severity` | `-` | lint | lint.rules.deprecated_runner_syntax.severity |
-| `lint.rules.duplicate_step_id.enabled` | `-` | lint | lint.rules.duplicate_step_id.enabled |
-| `lint.rules.duplicate_step_id.severity` | `-` | lint | lint.rules.duplicate_step_id.severity |
-| `lint.rules.dynamic_vars.enabled` | `-` | lint | lint.rules.dynamic_vars.enabled |
-| `lint.rules.dynamic_vars.severity` | `-` | lint | lint.rules.dynamic_vars.severity |
-| `lint.rules.env_file_write.enabled` | `-` | lint | lint.rules.env_file_write.enabled |
-| `lint.rules.env_file_write.severity` | `-` | lint | lint.rules.env_file_write.severity |
-| `lint.rules.escalation_pair.enabled` | `-` | lint | lint.rules.escalation_pair.enabled |
-| `lint.rules.escalation_pair.severity` | `-` | lint | lint.rules.escalation_pair.severity |
-| `lint.rules.evil_merge.enabled` | `-` | lint | lint.rules.evil_merge.enabled |
-| `lint.rules.evil_merge.severity` | `-` | lint | lint.rules.evil_merge.severity |
-| `lint.rules.executed_sha.enabled` | `-` | lint | lint.rules.executed_sha.enabled |
-| `lint.rules.executed_sha.severity` | `-` | lint | lint.rules.executed_sha.severity |
-| `lint.rules.false_green.enabled` | `-` | lint | lint.rules.false_green.enabled |
-| `lint.rules.false_green.severity` | `-` | lint | lint.rules.false_green.severity |
-| `lint.rules.forbidden_action.enabled` | `-` | lint | lint.rules.forbidden_action.enabled |
-| `lint.rules.forbidden_action.severity` | `-` | lint | lint.rules.forbidden_action.severity |
-| `lint.rules.fork_artifact.enabled` | `-` | lint | lint.rules.fork_artifact.enabled |
-| `lint.rules.fork_artifact.severity` | `-` | lint | lint.rules.fork_artifact.severity |
-| `lint.rules.fork_code_with_secrets.enabled` | `-` | lint | lint.rules.fork_code_with_secrets.enabled |
-| `lint.rules.fork_code_with_secrets.severity` | `-` | lint | lint.rules.fork_code_with_secrets.severity |
-| `lint.rules.fresh_action.enabled` | `-` | lint | lint.rules.fresh_action.enabled |
-| `lint.rules.fresh_action.severity` | `-` | lint | lint.rules.fresh_action.severity |
-| `lint.rules.github_app_scope.enabled` | `-` | lint | lint.rules.github_app_scope.enabled |
-| `lint.rules.github_app_scope.severity` | `-` | lint | lint.rules.github_app_scope.severity |
-| `lint.rules.hidden_unicode.enabled` | `-` | lint | lint.rules.hidden_unicode.enabled |
-| `lint.rules.hidden_unicode.severity` | `-` | lint | lint.rules.hidden_unicode.severity |
-| `lint.rules.image_index_digest.enabled` | `-` | lint | lint.rules.image_index_digest.enabled |
-| `lint.rules.image_index_digest.severity` | `-` | lint | lint.rules.image_index_digest.severity |
-| `lint.rules.image_registry.enabled` | `-` | lint | lint.rules.image_registry.enabled |
-| `lint.rules.image_registry.severity` | `-` | lint | lint.rules.image_registry.severity |
-| `lint.rules.image_stale_digest.enabled` | `-` | lint | lint.rules.image_stale_digest.enabled |
-| `lint.rules.image_stale_digest.severity` | `-` | lint | lint.rules.image_stale_digest.severity |
-| `lint.rules.impostor_commit.enabled` | `-` | lint | lint.rules.impostor_commit.enabled |
-| `lint.rules.impostor_commit.severity` | `-` | lint | lint.rules.impostor_commit.severity |
-| `lint.rules.injection.enabled` | `-` | lint | lint.rules.injection.enabled |
-| `lint.rules.injection.severity` | `-` | lint | lint.rules.injection.severity |
-| `lint.rules.input_injection.enabled` | `-` | lint | lint.rules.input_injection.enabled |
-| `lint.rules.input_injection.severity` | `-` | lint | lint.rules.input_injection.severity |
-| `lint.rules.invalid_cron.enabled` | `-` | lint | lint.rules.invalid_cron.enabled |
-| `lint.rules.invalid_cron.severity` | `-` | lint | lint.rules.invalid_cron.severity |
-| `lint.rules.invalid_glob.enabled` | `-` | lint | lint.rules.invalid_glob.enabled |
-| `lint.rules.invalid_glob.severity` | `-` | lint | lint.rules.invalid_glob.severity |
-| `lint.rules.invalid_matrix.enabled` | `-` | lint | lint.rules.invalid_matrix.enabled |
-| `lint.rules.invalid_matrix.severity` | `-` | lint | lint.rules.invalid_matrix.severity |
-| `lint.rules.lockfile_integrity.enabled` | `-` | lint | lint.rules.lockfile_integrity.enabled |
-| `lint.rules.lockfile_integrity.severity` | `-` | lint | lint.rules.lockfile_integrity.severity |
-| `lint.rules.masked_failure.enabled` | `-` | lint | lint.rules.masked_failure.enabled |
-| `lint.rules.masked_failure.severity` | `-` | lint | lint.rules.masked_failure.severity |
-| `lint.rules.missing_action.enabled` | `-` | lint | lint.rules.missing_action.enabled |
-| `lint.rules.missing_action.severity` | `-` | lint | lint.rules.missing_action.severity |
-| `lint.rules.moving_pr_ref.enabled` | `-` | lint | lint.rules.moving_pr_ref.enabled |
-| `lint.rules.moving_pr_ref.severity` | `-` | lint | lint.rules.moving_pr_ref.severity |
-| `lint.rules.moving_tag.enabled` | `-` | lint | lint.rules.moving_tag.enabled |
-| `lint.rules.moving_tag.severity` | `-` | lint | lint.rules.moving_tag.severity |
-| `lint.rules.mutable_ref_moved.enabled` | `-` | lint | lint.rules.mutable_ref_moved.enabled |
-| `lint.rules.mutable_ref_moved.severity` | `-` | lint | lint.rules.mutable_ref_moved.severity |
-| `lint.rules.mutable_remote_code.enabled` | `-` | lint | lint.rules.mutable_remote_code.enabled |
-| `lint.rules.mutable_remote_code.severity` | `-` | lint | lint.rules.mutable_remote_code.severity |
-| `lint.rules.no_actions_updates.enabled` | `-` | lint | lint.rules.no_actions_updates.enabled |
-| `lint.rules.no_actions_updates.severity` | `-` | lint | lint.rules.no_actions_updates.severity |
-| `lint.rules.no_concurrency.enabled` | `-` | lint | lint.rules.no_concurrency.enabled |
-| `lint.rules.no_concurrency.severity` | `-` | lint | lint.rules.no_concurrency.severity |
-| `lint.rules.no_timeout.enabled` | `-` | lint | lint.rules.no_timeout.enabled |
-| `lint.rules.no_timeout.severity` | `-` | lint | lint.rules.no_timeout.severity |
-| `lint.rules.obfuscated_code.enabled` | `-` | lint | lint.rules.obfuscated_code.enabled |
-| `lint.rules.obfuscated_code.severity` | `-` | lint | lint.rules.obfuscated_code.severity |
-| `lint.rules.oidc_exchange.enabled` | `-` | lint | lint.rules.oidc_exchange.enabled |
-| `lint.rules.oidc_exchange.severity` | `-` | lint | lint.rules.oidc_exchange.severity |
-| `lint.rules.oidc_identity.enabled` | `-` | lint | lint.rules.oidc_identity.enabled |
-| `lint.rules.oidc_identity.severity` | `-` | lint | lint.rules.oidc_identity.severity |
-| `lint.rules.oidc_subject.enabled` | `-` | lint | lint.rules.oidc_subject.enabled |
-| `lint.rules.oidc_subject.severity` | `-` | lint | lint.rules.oidc_subject.severity |
-| `lint.rules.oidc_untrusted_action.enabled` | `-` | lint | lint.rules.oidc_untrusted_action.enabled |
-| `lint.rules.oidc_untrusted_action.severity` | `-` | lint | lint.rules.oidc_untrusted_action.severity |
-| `lint.rules.outdated_action.enabled` | `-` | lint | lint.rules.outdated_action.enabled |
-| `lint.rules.outdated_action.severity` | `-` | lint | lint.rules.outdated_action.severity |
-| `lint.rules.own_action_main.enabled` | `-` | lint | lint.rules.own_action_main.enabled |
-| `lint.rules.own_action_main.severity` | `-` | lint | lint.rules.own_action_main.severity |
-| `lint.rules.package_cooldown.enabled` | `-` | lint | lint.rules.package_cooldown.enabled |
-| `lint.rules.package_cooldown.severity` | `-` | lint | lint.rules.package_cooldown.severity |
-| `lint.rules.package_lifecycle.enabled` | `-` | lint | lint.rules.package_lifecycle.enabled |
-| `lint.rules.package_lifecycle.severity` | `-` | lint | lint.rules.package_lifecycle.severity |
-| `lint.rules.package_registry.enabled` | `-` | lint | lint.rules.package_registry.enabled |
-| `lint.rules.package_registry.severity` | `-` | lint | lint.rules.package_registry.severity |
-| `lint.rules.permissions.enabled` | `-` | lint | lint.rules.permissions.enabled |
-| `lint.rules.permissions.severity` | `-` | lint | lint.rules.permissions.severity |
-| `lint.rules.permissions_top.enabled` | `-` | lint | lint.rules.permissions_top.enabled |
-| `lint.rules.permissions_top.severity` | `-` | lint | lint.rules.permissions_top.severity |
-| `lint.rules.phone_home_action.enabled` | `-` | lint | lint.rules.phone_home_action.enabled |
-| `lint.rules.phone_home_action.severity` | `-` | lint | lint.rules.phone_home_action.severity |
-| `lint.rules.pipe_to_shell.enabled` | `-` | lint | lint.rules.pipe_to_shell.enabled |
-| `lint.rules.pipe_to_shell.severity` | `-` | lint | lint.rules.pipe_to_shell.severity |
-| `lint.rules.pr_target.enabled` | `-` | lint | lint.rules.pr_target.enabled |
-| `lint.rules.pr_target.severity` | `-` | lint | lint.rules.pr_target.severity |
-| `lint.rules.privilege_escalation.enabled` | `-` | lint | lint.rules.privilege_escalation.enabled |
-| `lint.rules.privilege_escalation.severity` | `-` | lint | lint.rules.privilege_escalation.severity |
-| `lint.rules.publish_job.enabled` | `-` | lint | lint.rules.publish_job.enabled |
-| `lint.rules.publish_job.severity` | `-` | lint | lint.rules.publish_job.severity |
-| `lint.rules.ref_version_mismatch.enabled` | `-` | lint | lint.rules.ref_version_mismatch.enabled |
-| `lint.rules.ref_version_mismatch.severity` | `-` | lint | lint.rules.ref_version_mismatch.severity |
-| `lint.rules.repo_jacking.enabled` | `-` | lint | lint.rules.repo_jacking.enabled |
-| `lint.rules.repo_jacking.severity` | `-` | lint | lint.rules.repo_jacking.severity |
-| `lint.rules.reusable_call.enabled` | `-` | lint | lint.rules.reusable_call.enabled |
-| `lint.rules.reusable_call.severity` | `-` | lint | lint.rules.reusable_call.severity |
-| `lint.rules.secret_build_arg.enabled` | `-` | lint | lint.rules.secret_build_arg.enabled |
-| `lint.rules.secret_build_arg.severity` | `-` | lint | lint.rules.secret_build_arg.severity |
-| `lint.rules.secret_egress.enabled` | `-` | lint | lint.rules.secret_egress.enabled |
-| `lint.rules.secret_egress.severity` | `-` | lint | lint.rules.secret_egress.severity |
-| `lint.rules.secret_in_command.enabled` | `-` | lint | lint.rules.secret_in_command.enabled |
-| `lint.rules.secret_in_command.severity` | `-` | lint | lint.rules.secret_in_command.severity |
-| `lint.rules.secrets_in_clear.enabled` | `-` | lint | lint.rules.secrets_in_clear.enabled |
-| `lint.rules.secrets_in_clear.severity` | `-` | lint | lint.rules.secrets_in_clear.severity |
-| `lint.rules.secrets_inherit.enabled` | `-` | lint | lint.rules.secrets_inherit.enabled |
-| `lint.rules.secrets_inherit.severity` | `-` | lint | lint.rules.secrets_inherit.severity |
-| `lint.rules.self_hosted_fork.enabled` | `-` | lint | lint.rules.self_hosted_fork.enabled |
-| `lint.rules.self_hosted_fork.severity` | `-` | lint | lint.rules.self_hosted_fork.severity |
-| `lint.rules.self_repository.enabled` | `-` | lint | lint.rules.self_repository.enabled |
-| `lint.rules.self_repository.severity` | `-` | lint | lint.rules.self_repository.severity |
-| `lint.rules.sha_without_version.enabled` | `-` | lint | lint.rules.sha_without_version.enabled |
-| `lint.rules.sha_without_version.severity` | `-` | lint | lint.rules.sha_without_version.severity |
-| `lint.rules.shellcheck.enabled` | `-` | lint | lint.rules.shellcheck.enabled |
-| `lint.rules.shellcheck.severity` | `-` | lint | lint.rules.shellcheck.severity |
-| `lint.rules.static_cloud_key.enabled` | `-` | lint | lint.rules.static_cloud_key.enabled |
-| `lint.rules.static_cloud_key.severity` | `-` | lint | lint.rules.static_cloud_key.severity |
-| `lint.rules.static_publish_credential.enabled` | `-` | lint | lint.rules.static_publish_credential.enabled |
-| `lint.rules.static_publish_credential.severity` | `-` | lint | lint.rules.static_publish_credential.severity |
-| `lint.rules.sts_policy.enabled` | `-` | lint | lint.rules.sts_policy.enabled |
-| `lint.rules.sts_policy.severity` | `-` | lint | lint.rules.sts_policy.severity |
-| `lint.rules.tag_pin.enabled` | `-` | lint | lint.rules.tag_pin.enabled |
-| `lint.rules.tag_pin.severity` | `-` | lint | lint.rules.tag_pin.severity |
-| `lint.rules.tainted_output.enabled` | `-` | lint | lint.rules.tainted_output.enabled |
-| `lint.rules.tainted_output.severity` | `-` | lint | lint.rules.tainted_output.severity |
-| `lint.rules.typosquat_action.enabled` | `-` | lint | lint.rules.typosquat_action.enabled |
-| `lint.rules.typosquat_action.severity` | `-` | lint | lint.rules.typosquat_action.severity |
-| `lint.rules.undeclared_reference.enabled` | `-` | lint | lint.rules.undeclared_reference.enabled |
-| `lint.rules.undeclared_reference.severity` | `-` | lint | lint.rules.undeclared_reference.severity |
-| `lint.rules.unknown_function.enabled` | `-` | lint | lint.rules.unknown_function.enabled |
-| `lint.rules.unknown_function.severity` | `-` | lint | lint.rules.unknown_function.severity |
-| `lint.rules.unknown_key.enabled` | `-` | lint | lint.rules.unknown_key.enabled |
-| `lint.rules.unknown_key.severity` | `-` | lint | lint.rules.unknown_key.severity |
-| `lint.rules.unknown_needs.enabled` | `-` | lint | lint.rules.unknown_needs.enabled |
-| `lint.rules.unknown_needs.severity` | `-` | lint | lint.rules.unknown_needs.severity |
-| `lint.rules.unknown_step_ref.enabled` | `-` | lint | lint.rules.unknown_step_ref.enabled |
-| `lint.rules.unknown_step_ref.severity` | `-` | lint | lint.rules.unknown_step_ref.severity |
-| `lint.rules.unknown_with.enabled` | `-` | lint | lint.rules.unknown_with.enabled |
-| `lint.rules.unknown_with.severity` | `-` | lint | lint.rules.unknown_with.severity |
-| `lint.rules.unlocked_install.enabled` | `-` | lint | lint.rules.unlocked_install.enabled |
-| `lint.rules.unlocked_install.severity` | `-` | lint | lint.rules.unlocked_install.severity |
-| `lint.rules.unmasked_secret.enabled` | `-` | lint | lint.rules.unmasked_secret.enabled |
-| `lint.rules.unmasked_secret.severity` | `-` | lint | lint.rules.unmasked_secret.severity |
-| `lint.rules.unnamed_definition.enabled` | `-` | lint | lint.rules.unnamed_definition.enabled |
-| `lint.rules.unnamed_definition.severity` | `-` | lint | lint.rules.unnamed_definition.severity |
-| `lint.rules.unpinned_image.enabled` | `-` | lint | lint.rules.unpinned_image.enabled |
-| `lint.rules.unpinned_image.severity` | `-` | lint | lint.rules.unpinned_image.severity |
-| `lint.rules.unpinned_uses.enabled` | `-` | lint | lint.rules.unpinned_uses.enabled |
-| `lint.rules.unpinned_uses.severity` | `-` | lint | lint.rules.unpinned_uses.severity |
-| `lint.rules.unreachable_job.enabled` | `-` | lint | lint.rules.unreachable_job.enabled |
-| `lint.rules.unreachable_job.severity` | `-` | lint | lint.rules.unreachable_job.severity |
-| `lint.rules.unresolved_action.enabled` | `-` | lint | lint.rules.unresolved_action.enabled |
-| `lint.rules.unresolved_action.severity` | `-` | lint | lint.rules.unresolved_action.severity |
-| `lint.rules.unsafe_pr_checkout.enabled` | `-` | lint | lint.rules.unsafe_pr_checkout.enabled |
-| `lint.rules.unsafe_pr_checkout.severity` | `-` | lint | lint.rules.unsafe_pr_checkout.severity |
-| `lint.rules.unsigned_release.enabled` | `-` | lint | lint.rules.unsigned_release.enabled |
-| `lint.rules.unsigned_release.severity` | `-` | lint | lint.rules.unsigned_release.severity |
-| `lint.rules.versioned_binary.enabled` | `-` | lint | lint.rules.versioned_binary.enabled |
-| `lint.rules.versioned_binary.severity` | `-` | lint | lint.rules.versioned_binary.severity |
-| `lint.rules.with_injection.enabled` | `-` | lint | lint.rules.with_injection.enabled |
-| `lint.rules.with_injection.severity` | `-` | lint | lint.rules.with_injection.severity |
-| `lint.rules.workflow_lockfile.enabled` | `-` | lint | lint.rules.workflow_lockfile.enabled |
-| `lint.rules.workflow_lockfile.severity` | `-` | lint | lint.rules.workflow_lockfile.severity |
-| `lint.rules.workflow_owners.enabled` | `-` | lint | lint.rules.workflow_owners.enabled |
-| `lint.rules.workflow_owners.severity` | `-` | lint | lint.rules.workflow_owners.severity |
-| `lint.rules.write_unused.enabled` | `-` | lint | lint.rules.write_unused.enabled |
-| `lint.rules.write_unused.severity` | `-` | lint | lint.rules.write_unused.severity |
-| `lint.rules.zizmor.enabled` | `-` | lint | lint.rules.zizmor.enabled |
-| `lint.rules.zizmor.severity` | `-` | lint | lint.rules.zizmor.severity |
-| `lint.scripts.enabled` (secure) | `-` | lint | Also read the scripts |
-| `lint.simulate.enabled` | `-` | lint | Simulate the if: of outsiders |
-| `lint.source` | `-` | lint | Where the workflow files are read |
-| `lint.sparse.max_repos_per_tick` | `-` | lint | Sparse clones per cycle |
-| `lint.sparse.refresh_seconds` | `-` | lint | Refresh a sparse clone after |
-| `lint.strict_config.enabled` (secure) | `-` | lint | Strict check of the linter settings |
-| `lint.tag_required` | `-` | lint | Actions that must be named by tag |
-| `lint.unpinned_own` | `-` | lint | Own actions that are not pinned |
+| `lint.actions.allowed` | `[]` | lint | Allowed actions |
+| `lint.actions.forbidden` | `[]` | lint | Forbidden actions |
+| `lint.actions_table.enabled` (secure) | `false` | lint | Your table of retired actions |
+| `lint.allowed_binaries` | `[]` | lint | Binaries that are allowed in a repository |
+| `lint.allowed_registries` | `[]` | lint | Image registries that are allowed |
+| `lint.anonymous_public` (secure) | `false` | lint | Read public repositories without any credential |
+| `lint.api.max_calls_per_tick` | `20` | lint | API calls per cycle for workflow files |
+| `lint.api.max_files_per_repo` | `40` | lint | Workflow files read per repository |
+| `lint.api.refresh_seconds` | `21600` | lint | Read a repository again after |
+| `lint.branches.enabled` | `false` | lint | Also read the other branches |
+| `lint.branches.max` | `5` | lint | Branches to read |
+| `lint.cloud_trust_owners` | `[]` | lint | Owners you trust in jobs with a cloud identity |
+| `lint.compromised_actions` | `[]` | lint | Compromised actions of your own list |
+| `lint.enabled` | `true` | lint | Linter on |
+| `lint.evaluate.enabled` | `false` | lint | Evaluate expressions and matrices |
+| `lint.exposure.enabled` | `false` | lint | Say who can start each workflow |
+| `lint.ignore` | `[]` | lint | Ignored findings |
+| `lint.immutable_release_ok` | `false` | lint | A tag of an immutable release counts as pinned |
+| `lint.in_report` | `true` | lint | Warn in the report |
+| `lint.ledger_file` | `""` | lint | File that remembers the commits of tags and branches |
+| `lint.local_actions.enabled` | `false` | lint | Also lint your composite actions |
+| `lint.lock_max_age_days` | `90` | lint | Days a workflow lockfile may be old |
+| `lint.maintenance.inactive` | `false` | lint | Also report actions without activity |
+| `lint.maintenance.inactive_years` | `2` | lint | Years without activity |
+| `lint.maintenance.max_calls_per_tick` | `10` | lint | Reads of actions per scan |
+| `lint.maintenance.refresh_seconds` | `604800` | lint | Ask about an action again after |
+| `lint.moving_tags` | `[]` | lint | Tags that move |
+| `lint.online.cooldown_days` | `14` | lint | Days a new action version should wait |
+| `lint.online.max_calls` | `40` | lint | Calls per run of the rules that ask GitHub |
+| `lint.own_owners` | `[]` | lint | Accounts whose actions are your own |
+| `lint.phone_home_actions` | `[]` | lint | Actions of your own that call home |
+| `lint.phone_home_allowed` | `[]` | lint | Actions whose destination you accept |
+| `lint.phone_home_mirrors` | `[]` | lint | Copies of actions whose tags move |
+| `lint.policy.enabled` (secure) | `false` | lint | Policy file of the linter |
+| `lint.refresh_seconds` | `3600` | lint | Scan every |
+| `lint.rules.action_metadata.enabled` | `false` | lint | lint.rules.action_metadata.enabled |
+| `lint.rules.action_metadata.severity` | `"warn"` | lint | lint.rules.action_metadata.severity |
+| `lint.rules.actionlint.enabled` | `false` | lint | lint.rules.actionlint.enabled |
+| `lint.rules.actionlint.severity` | `"warn"` | lint | lint.rules.actionlint.severity |
+| `lint.rules.adhoc_install.enabled` | `false` | lint | lint.rules.adhoc_install.enabled |
+| `lint.rules.adhoc_install.severity` | `"info"` | lint | lint.rules.adhoc_install.severity |
+| `lint.rules.advisory_action.enabled` | `false` | lint | lint.rules.advisory_action.enabled |
+| `lint.rules.advisory_action.severity` | `"bad"` | lint | lint.rules.advisory_action.severity |
+| `lint.rules.agent_surface.enabled` | `false` | lint | lint.rules.agent_surface.enabled |
+| `lint.rules.agent_surface.severity` | `"warn"` | lint | lint.rules.agent_surface.severity |
+| `lint.rules.app_key_in_pr.enabled` | `false` | lint | lint.rules.app_key_in_pr.enabled |
+| `lint.rules.app_key_in_pr.severity` | `"warn"` | lint | lint.rules.app_key_in_pr.severity |
+| `lint.rules.archived_action.enabled` | `false` | lint | lint.rules.archived_action.enabled |
+| `lint.rules.artifact_retention.enabled` | `false` | lint | lint.rules.artifact_retention.enabled |
+| `lint.rules.artifact_retention.severity` | `"info"` | lint | lint.rules.artifact_retention.severity |
+| `lint.rules.attack_path.enabled` | `false` | lint | lint.rules.attack_path.enabled |
+| `lint.rules.attack_path.severity` | `"bad"` | lint | lint.rules.attack_path.severity |
+| `lint.rules.bot_automerge.enabled` | `false` | lint | lint.rules.bot_automerge.enabled |
+| `lint.rules.bot_automerge.severity` | `"warn"` | lint | lint.rules.bot_automerge.severity |
+| `lint.rules.bot_condition.enabled` | `false` | lint | lint.rules.bot_condition.enabled |
+| `lint.rules.bot_condition.severity` | `"warn"` | lint | lint.rules.bot_condition.severity |
+| `lint.rules.broad_trigger.enabled` | `false` | lint | lint.rules.broad_trigger.enabled |
+| `lint.rules.broad_trigger.severity` | `"info"` | lint | lint.rules.broad_trigger.severity |
+| `lint.rules.build_of_fork_code.enabled` | `false` | lint | lint.rules.build_of_fork_code.enabled |
+| `lint.rules.build_of_fork_code.severity` | `"bad"` | lint | lint.rules.build_of_fork_code.severity |
+| `lint.rules.cache_poisoning.enabled` | `false` | lint | lint.rules.cache_poisoning.enabled |
+| `lint.rules.cache_poisoning.severity` | `"warn"` | lint | lint.rules.cache_poisoning.severity |
+| `lint.rules.cache_write_privileged.enabled` | `false` | lint | lint.rules.cache_write_privileged.enabled |
+| `lint.rules.cache_write_privileged.severity` | `"warn"` | lint | lint.rules.cache_write_privileged.severity |
+| `lint.rules.checkout_credentials.enabled` | `false` | lint | lint.rules.checkout_credentials.enabled |
+| `lint.rules.checkout_credentials.severity` | `"info"` | lint | lint.rules.checkout_credentials.severity |
+| `lint.rules.composite_action.enabled` | `false` | lint | lint.rules.composite_action.enabled |
+| `lint.rules.composite_action.severity` | `"warn"` | lint | lint.rules.composite_action.severity |
+| `lint.rules.compromised_action.enabled` | `false` | lint | lint.rules.compromised_action.enabled |
+| `lint.rules.compromised_action.severity` | `"bad"` | lint | lint.rules.compromised_action.severity |
+| `lint.rules.container_input_name.enabled` | `false` | lint | lint.rules.container_input_name.enabled |
+| `lint.rules.container_input_name.severity` | `"warn"` | lint | lint.rules.container_input_name.severity |
+| `lint.rules.context_dump.enabled` | `false` | lint | lint.rules.context_dump.enabled |
+| `lint.rules.context_dump.severity` | `"bad"` | lint | lint.rules.context_dump.severity |
+| `lint.rules.context_unavailable.enabled` | `false` | lint | lint.rules.context_unavailable.enabled |
+| `lint.rules.context_unavailable.severity` | `"warn"` | lint | lint.rules.context_unavailable.severity |
+| `lint.rules.custom.enabled` | `false` | lint | lint.rules.custom.enabled |
+| `lint.rules.custom.severity` | `"info"` | lint | lint.rules.custom.severity |
+| `lint.rules.debug_access.enabled` | `false` | lint | lint.rules.debug_access.enabled |
+| `lint.rules.debug_access.severity` | `"bad"` | lint | lint.rules.debug_access.severity |
+| `lint.rules.dependabot_cooldown.enabled` | `false` | lint | lint.rules.dependabot_cooldown.enabled |
+| `lint.rules.dependabot_cooldown.severity` | `"info"` | lint | lint.rules.dependabot_cooldown.severity |
+| `lint.rules.dependabot_exec.enabled` | `false` | lint | lint.rules.dependabot_exec.enabled |
+| `lint.rules.dependabot_exec.severity` | `"warn"` | lint | lint.rules.dependabot_exec.severity |
+| `lint.rules.deprecated_runner_syntax.enabled` | `false` | lint | lint.rules.deprecated_runner_syntax.enabled |
+| `lint.rules.deprecated_runner_syntax.severity` | `"warn"` | lint | lint.rules.deprecated_runner_syntax.severity |
+| `lint.rules.duplicate_step_id.enabled` | `false` | lint | lint.rules.duplicate_step_id.enabled |
+| `lint.rules.duplicate_step_id.severity` | `"warn"` | lint | lint.rules.duplicate_step_id.severity |
+| `lint.rules.dynamic_vars.enabled` | `false` | lint | lint.rules.dynamic_vars.enabled |
+| `lint.rules.dynamic_vars.severity` | `"warn"` | lint | lint.rules.dynamic_vars.severity |
+| `lint.rules.env_file_write.enabled` | `false` | lint | lint.rules.env_file_write.enabled |
+| `lint.rules.env_file_write.severity` | `"warn"` | lint | lint.rules.env_file_write.severity |
+| `lint.rules.escalation_pair.enabled` | `false` | lint | lint.rules.escalation_pair.enabled |
+| `lint.rules.escalation_pair.severity` | `"bad"` | lint | lint.rules.escalation_pair.severity |
+| `lint.rules.evil_merge.enabled` | `false` | lint | lint.rules.evil_merge.enabled |
+| `lint.rules.evil_merge.severity` | `"warn"` | lint | lint.rules.evil_merge.severity |
+| `lint.rules.executed_sha.enabled` | `false` | lint | lint.rules.executed_sha.enabled |
+| `lint.rules.executed_sha.severity` | `"info"` | lint | lint.rules.executed_sha.severity |
+| `lint.rules.false_green.enabled` | `false` | lint | lint.rules.false_green.enabled |
+| `lint.rules.false_green.severity` | `"info"` | lint | lint.rules.false_green.severity |
+| `lint.rules.forbidden_action.enabled` | `false` | lint | lint.rules.forbidden_action.enabled |
+| `lint.rules.forbidden_action.severity` | `"warn"` | lint | lint.rules.forbidden_action.severity |
+| `lint.rules.fork_artifact.enabled` | `false` | lint | lint.rules.fork_artifact.enabled |
+| `lint.rules.fork_artifact.severity` | `"warn"` | lint | lint.rules.fork_artifact.severity |
+| `lint.rules.fork_code_with_secrets.enabled` | `false` | lint | lint.rules.fork_code_with_secrets.enabled |
+| `lint.rules.fork_code_with_secrets.severity` | `"bad"` | lint | lint.rules.fork_code_with_secrets.severity |
+| `lint.rules.fresh_action.enabled` | `false` | lint | lint.rules.fresh_action.enabled |
+| `lint.rules.fresh_action.severity` | `"info"` | lint | lint.rules.fresh_action.severity |
+| `lint.rules.github_app_scope.enabled` | `false` | lint | lint.rules.github_app_scope.enabled |
+| `lint.rules.github_app_scope.severity` | `"warn"` | lint | lint.rules.github_app_scope.severity |
+| `lint.rules.hidden_unicode.enabled` | `false` | lint | lint.rules.hidden_unicode.enabled |
+| `lint.rules.hidden_unicode.severity` | `"bad"` | lint | lint.rules.hidden_unicode.severity |
+| `lint.rules.image_index_digest.enabled` | `false` | lint | lint.rules.image_index_digest.enabled |
+| `lint.rules.image_index_digest.severity` | `"info"` | lint | lint.rules.image_index_digest.severity |
+| `lint.rules.image_registry.enabled` | `false` | lint | lint.rules.image_registry.enabled |
+| `lint.rules.image_registry.severity` | `"warn"` | lint | lint.rules.image_registry.severity |
+| `lint.rules.image_stale_digest.enabled` | `false` | lint | lint.rules.image_stale_digest.enabled |
+| `lint.rules.image_stale_digest.severity` | `"warn"` | lint | lint.rules.image_stale_digest.severity |
+| `lint.rules.impostor_commit.enabled` | `false` | lint | lint.rules.impostor_commit.enabled |
+| `lint.rules.impostor_commit.severity` | `"bad"` | lint | lint.rules.impostor_commit.severity |
+| `lint.rules.injection.enabled` | `true` | lint | lint.rules.injection.enabled |
+| `lint.rules.injection.severity` | `"warn"` | lint | lint.rules.injection.severity |
+| `lint.rules.input_injection.enabled` | `false` | lint | lint.rules.input_injection.enabled |
+| `lint.rules.input_injection.severity` | `"warn"` | lint | lint.rules.input_injection.severity |
+| `lint.rules.invalid_cron.enabled` | `false` | lint | lint.rules.invalid_cron.enabled |
+| `lint.rules.invalid_cron.severity` | `"warn"` | lint | lint.rules.invalid_cron.severity |
+| `lint.rules.invalid_glob.enabled` | `false` | lint | lint.rules.invalid_glob.enabled |
+| `lint.rules.invalid_glob.severity` | `"warn"` | lint | lint.rules.invalid_glob.severity |
+| `lint.rules.invalid_matrix.enabled` | `false` | lint | lint.rules.invalid_matrix.enabled |
+| `lint.rules.invalid_matrix.severity` | `"warn"` | lint | lint.rules.invalid_matrix.severity |
+| `lint.rules.lockfile_integrity.enabled` | `false` | lint | lint.rules.lockfile_integrity.enabled |
+| `lint.rules.lockfile_integrity.severity` | `"warn"` | lint | lint.rules.lockfile_integrity.severity |
+| `lint.rules.masked_failure.enabled` | `false` | lint | lint.rules.masked_failure.enabled |
+| `lint.rules.masked_failure.severity` | `"info"` | lint | lint.rules.masked_failure.severity |
+| `lint.rules.missing_action.enabled` | `false` | lint | lint.rules.missing_action.enabled |
+| `lint.rules.missing_action.severity` | `"warn"` | lint | lint.rules.missing_action.severity |
+| `lint.rules.moving_pr_ref.enabled` | `false` | lint | lint.rules.moving_pr_ref.enabled |
+| `lint.rules.moving_pr_ref.severity` | `"warn"` | lint | lint.rules.moving_pr_ref.severity |
+| `lint.rules.moving_tag.enabled` | `false` | lint | lint.rules.moving_tag.enabled |
+| `lint.rules.moving_tag.severity` | `"warn"` | lint | lint.rules.moving_tag.severity |
+| `lint.rules.mutable_ref_moved.enabled` | `false` | lint | lint.rules.mutable_ref_moved.enabled |
+| `lint.rules.mutable_ref_moved.severity` | `"bad"` | lint | lint.rules.mutable_ref_moved.severity |
+| `lint.rules.mutable_remote_code.enabled` | `false` | lint | lint.rules.mutable_remote_code.enabled |
+| `lint.rules.mutable_remote_code.severity` | `"warn"` | lint | lint.rules.mutable_remote_code.severity |
+| `lint.rules.no_actions_updates.enabled` | `false` | lint | lint.rules.no_actions_updates.enabled |
+| `lint.rules.no_actions_updates.severity` | `"info"` | lint | lint.rules.no_actions_updates.severity |
+| `lint.rules.no_concurrency.enabled` | `false` | lint | lint.rules.no_concurrency.enabled |
+| `lint.rules.no_concurrency.severity` | `"info"` | lint | lint.rules.no_concurrency.severity |
+| `lint.rules.no_timeout.enabled` | `false` | lint | lint.rules.no_timeout.enabled |
+| `lint.rules.no_timeout.severity` | `"warn"` | lint | lint.rules.no_timeout.severity |
+| `lint.rules.obfuscated_code.enabled` | `false` | lint | lint.rules.obfuscated_code.enabled |
+| `lint.rules.obfuscated_code.severity` | `"bad"` | lint | lint.rules.obfuscated_code.severity |
+| `lint.rules.oidc_exchange.enabled` | `false` | lint | lint.rules.oidc_exchange.enabled |
+| `lint.rules.oidc_exchange.severity` | `"warn"` | lint | lint.rules.oidc_exchange.severity |
+| `lint.rules.oidc_identity.enabled` | `false` | lint | lint.rules.oidc_identity.enabled |
+| `lint.rules.oidc_identity.severity` | `"warn"` | lint | lint.rules.oidc_identity.severity |
+| `lint.rules.oidc_subject.enabled` | `false` | lint | lint.rules.oidc_subject.enabled |
+| `lint.rules.oidc_subject.severity` | `"warn"` | lint | lint.rules.oidc_subject.severity |
+| `lint.rules.oidc_untrusted_action.enabled` | `false` | lint | lint.rules.oidc_untrusted_action.enabled |
+| `lint.rules.oidc_untrusted_action.severity` | `"warn"` | lint | lint.rules.oidc_untrusted_action.severity |
+| `lint.rules.outdated_action.enabled` | `false` | lint | lint.rules.outdated_action.enabled |
+| `lint.rules.outdated_action.severity` | `"info"` | lint | lint.rules.outdated_action.severity |
+| `lint.rules.own_action_main.enabled` | `false` | lint | lint.rules.own_action_main.enabled |
+| `lint.rules.own_action_main.severity` | `"info"` | lint | lint.rules.own_action_main.severity |
+| `lint.rules.package_cooldown.enabled` | `false` | lint | lint.rules.package_cooldown.enabled |
+| `lint.rules.package_cooldown.severity` | `"info"` | lint | lint.rules.package_cooldown.severity |
+| `lint.rules.package_lifecycle.enabled` | `false` | lint | lint.rules.package_lifecycle.enabled |
+| `lint.rules.package_lifecycle.severity` | `"info"` | lint | lint.rules.package_lifecycle.severity |
+| `lint.rules.package_registry.enabled` | `false` | lint | lint.rules.package_registry.enabled |
+| `lint.rules.package_registry.severity` | `"warn"` | lint | lint.rules.package_registry.severity |
+| `lint.rules.permissions.enabled` | `true` | lint | lint.rules.permissions.enabled |
+| `lint.rules.permissions.severity` | `"warn"` | lint | lint.rules.permissions.severity |
+| `lint.rules.permissions_top.enabled` | `false` | lint | lint.rules.permissions_top.enabled |
+| `lint.rules.permissions_top.severity` | `"info"` | lint | lint.rules.permissions_top.severity |
+| `lint.rules.phone_home_action.enabled` | `false` | lint | lint.rules.phone_home_action.enabled |
+| `lint.rules.phone_home_action.severity` | `"info"` | lint | lint.rules.phone_home_action.severity |
+| `lint.rules.pipe_to_shell.enabled` | `false` | lint | lint.rules.pipe_to_shell.enabled |
+| `lint.rules.pipe_to_shell.severity` | `"warn"` | lint | lint.rules.pipe_to_shell.severity |
+| `lint.rules.pr_target.enabled` | `true` | lint | lint.rules.pr_target.enabled |
+| `lint.rules.pr_target.severity` | `"bad"` | lint | lint.rules.pr_target.severity |
+| `lint.rules.privilege_escalation.enabled` | `false` | lint | lint.rules.privilege_escalation.enabled |
+| `lint.rules.privilege_escalation.severity` | `"warn"` | lint | lint.rules.privilege_escalation.severity |
+| `lint.rules.publish_job.enabled` | `false` | lint | lint.rules.publish_job.enabled |
+| `lint.rules.publish_job.severity` | `"warn"` | lint | lint.rules.publish_job.severity |
+| `lint.rules.ref_version_mismatch.enabled` | `false` | lint | lint.rules.ref_version_mismatch.enabled |
+| `lint.rules.ref_version_mismatch.severity` | `"warn"` | lint | lint.rules.ref_version_mismatch.severity |
+| `lint.rules.repo_jacking.enabled` | `false` | lint | lint.rules.repo_jacking.enabled |
+| `lint.rules.repo_jacking.severity` | `"bad"` | lint | lint.rules.repo_jacking.severity |
+| `lint.rules.reusable_call.enabled` | `false` | lint | lint.rules.reusable_call.enabled |
+| `lint.rules.reusable_call.severity` | `"warn"` | lint | lint.rules.reusable_call.severity |
+| `lint.rules.secret_build_arg.enabled` | `false` | lint | lint.rules.secret_build_arg.enabled |
+| `lint.rules.secret_build_arg.severity` | `"warn"` | lint | lint.rules.secret_build_arg.severity |
+| `lint.rules.secret_egress.enabled` | `false` | lint | lint.rules.secret_egress.enabled |
+| `lint.rules.secret_egress.severity` | `"bad"` | lint | lint.rules.secret_egress.severity |
+| `lint.rules.secret_in_command.enabled` | `false` | lint | lint.rules.secret_in_command.enabled |
+| `lint.rules.secret_in_command.severity` | `"warn"` | lint | lint.rules.secret_in_command.severity |
+| `lint.rules.secrets_in_clear.enabled` | `true` | lint | lint.rules.secrets_in_clear.enabled |
+| `lint.rules.secrets_in_clear.severity` | `"bad"` | lint | lint.rules.secrets_in_clear.severity |
+| `lint.rules.secrets_inherit.enabled` | `false` | lint | lint.rules.secrets_inherit.enabled |
+| `lint.rules.secrets_inherit.severity` | `"warn"` | lint | lint.rules.secrets_inherit.severity |
+| `lint.rules.self_hosted_fork.enabled` | `false` | lint | lint.rules.self_hosted_fork.enabled |
+| `lint.rules.self_hosted_fork.severity` | `"bad"` | lint | lint.rules.self_hosted_fork.severity |
+| `lint.rules.self_repository.enabled` | `false` | lint | lint.rules.self_repository.enabled |
+| `lint.rules.self_repository.severity` | `"info"` | lint | lint.rules.self_repository.severity |
+| `lint.rules.sha_without_version.enabled` | `false` | lint | lint.rules.sha_without_version.enabled |
+| `lint.rules.sha_without_version.severity` | `"info"` | lint | lint.rules.sha_without_version.severity |
+| `lint.rules.shellcheck.enabled` | `false` | lint | lint.rules.shellcheck.enabled |
+| `lint.rules.shellcheck.severity` | `"warn"` | lint | lint.rules.shellcheck.severity |
+| `lint.rules.static_cloud_key.enabled` | `false` | lint | lint.rules.static_cloud_key.enabled |
+| `lint.rules.static_cloud_key.severity` | `"warn"` | lint | lint.rules.static_cloud_key.severity |
+| `lint.rules.static_publish_credential.enabled` | `false` | lint | lint.rules.static_publish_credential.enabled |
+| `lint.rules.static_publish_credential.severity` | `"warn"` | lint | lint.rules.static_publish_credential.severity |
+| `lint.rules.sts_policy.enabled` | `false` | lint | lint.rules.sts_policy.enabled |
+| `lint.rules.sts_policy.severity` | `"warn"` | lint | lint.rules.sts_policy.severity |
+| `lint.rules.tag_pin.enabled` | `false` | lint | lint.rules.tag_pin.enabled |
+| `lint.rules.tag_pin.severity` | `"info"` | lint | lint.rules.tag_pin.severity |
+| `lint.rules.tainted_output.enabled` | `false` | lint | lint.rules.tainted_output.enabled |
+| `lint.rules.tainted_output.severity` | `"warn"` | lint | lint.rules.tainted_output.severity |
+| `lint.rules.typosquat_action.enabled` | `false` | lint | lint.rules.typosquat_action.enabled |
+| `lint.rules.typosquat_action.severity` | `"bad"` | lint | lint.rules.typosquat_action.severity |
+| `lint.rules.undeclared_reference.enabled` | `false` | lint | lint.rules.undeclared_reference.enabled |
+| `lint.rules.undeclared_reference.severity` | `"warn"` | lint | lint.rules.undeclared_reference.severity |
+| `lint.rules.unknown_function.enabled` | `false` | lint | lint.rules.unknown_function.enabled |
+| `lint.rules.unknown_function.severity` | `"warn"` | lint | lint.rules.unknown_function.severity |
+| `lint.rules.unknown_key.enabled` | `false` | lint | lint.rules.unknown_key.enabled |
+| `lint.rules.unknown_key.severity` | `"warn"` | lint | lint.rules.unknown_key.severity |
+| `lint.rules.unknown_needs.enabled` | `false` | lint | lint.rules.unknown_needs.enabled |
+| `lint.rules.unknown_needs.severity` | `"warn"` | lint | lint.rules.unknown_needs.severity |
+| `lint.rules.unknown_step_ref.enabled` | `false` | lint | lint.rules.unknown_step_ref.enabled |
+| `lint.rules.unknown_step_ref.severity` | `"warn"` | lint | lint.rules.unknown_step_ref.severity |
+| `lint.rules.unknown_with.enabled` | `false` | lint | lint.rules.unknown_with.enabled |
+| `lint.rules.unknown_with.severity` | `"warn"` | lint | lint.rules.unknown_with.severity |
+| `lint.rules.unlocked_install.enabled` | `false` | lint | lint.rules.unlocked_install.enabled |
+| `lint.rules.unlocked_install.severity` | `"warn"` | lint | lint.rules.unlocked_install.severity |
+| `lint.rules.unmasked_secret.enabled` | `false` | lint | lint.rules.unmasked_secret.enabled |
+| `lint.rules.unmasked_secret.severity` | `"warn"` | lint | lint.rules.unmasked_secret.severity |
+| `lint.rules.unnamed_definition.enabled` | `false` | lint | lint.rules.unnamed_definition.enabled |
+| `lint.rules.unnamed_definition.severity` | `"info"` | lint | lint.rules.unnamed_definition.severity |
+| `lint.rules.unpinned_image.enabled` | `false` | lint | lint.rules.unpinned_image.enabled |
+| `lint.rules.unpinned_image.severity` | `"warn"` | lint | lint.rules.unpinned_image.severity |
+| `lint.rules.unpinned_uses.enabled` | `true` | lint | lint.rules.unpinned_uses.enabled |
+| `lint.rules.unpinned_uses.severity` | `"warn"` | lint | lint.rules.unpinned_uses.severity |
+| `lint.rules.unreachable_job.enabled` | `false` | lint | lint.rules.unreachable_job.enabled |
+| `lint.rules.unreachable_job.severity` | `"info"` | lint | lint.rules.unreachable_job.severity |
+| `lint.rules.unresolved_action.enabled` | `false` | lint | lint.rules.unresolved_action.enabled |
+| `lint.rules.unresolved_action.severity` | `"warn"` | lint | lint.rules.unresolved_action.severity |
+| `lint.rules.unsafe_pr_checkout.enabled` | `false` | lint | lint.rules.unsafe_pr_checkout.enabled |
+| `lint.rules.unsafe_pr_checkout.severity` | `"bad"` | lint | lint.rules.unsafe_pr_checkout.severity |
+| `lint.rules.unsigned_release.enabled` | `false` | lint | lint.rules.unsigned_release.enabled |
+| `lint.rules.unsigned_release.severity` | `"info"` | lint | lint.rules.unsigned_release.severity |
+| `lint.rules.versioned_binary.enabled` | `false` | lint | lint.rules.versioned_binary.enabled |
+| `lint.rules.versioned_binary.severity` | `"warn"` | lint | lint.rules.versioned_binary.severity |
+| `lint.rules.with_injection.enabled` | `false` | lint | lint.rules.with_injection.enabled |
+| `lint.rules.with_injection.severity` | `"warn"` | lint | lint.rules.with_injection.severity |
+| `lint.rules.workflow_lockfile.enabled` | `false` | lint | lint.rules.workflow_lockfile.enabled |
+| `lint.rules.workflow_lockfile.severity` | `"warn"` | lint | lint.rules.workflow_lockfile.severity |
+| `lint.rules.workflow_owners.enabled` | `false` | lint | lint.rules.workflow_owners.enabled |
+| `lint.rules.workflow_owners.severity` | `"info"` | lint | lint.rules.workflow_owners.severity |
+| `lint.rules.write_unused.enabled` | `false` | lint | lint.rules.write_unused.enabled |
+| `lint.rules.write_unused.severity` | `"info"` | lint | lint.rules.write_unused.severity |
+| `lint.rules.zizmor.enabled` | `false` | lint | lint.rules.zizmor.enabled |
+| `lint.rules.zizmor.severity` | `"warn"` | lint | lint.rules.zizmor.severity |
+| `lint.scripts.enabled` (secure) | `false` | lint | Also read the scripts |
+| `lint.simulate.enabled` | `false` | lint | Simulate the if: of outsiders |
+| `lint.source` | `"clone"` | lint | Where the workflow files are read |
+| `lint.sparse.max_repos_per_tick` | `2` | lint | Sparse clones per cycle |
+| `lint.sparse.refresh_seconds` | `21600` | lint | Refresh a sparse clone after |
+| `lint.strict_config.enabled` (secure) | `false` | lint | Strict check of the linter settings |
+| `lint.tag_required` | `[]` | lint | Actions that must be named by tag |
+| `lint.unpinned_own` | `"same"` | lint | Own actions that are not pinned |
 | `listen.allowed_hosts` (secure) | `[]` | advanced | Names the page may be opened with |
 | `listen.allowed_networks` (secure) | `[]` | advanced | Addresses allowed to reach the monitor |
 | `listen.host` (secure) | `"127.0.0.1"` | advanced | Address to listen on |
@@ -742,81 +742,81 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `mirror.max_mb` | `500` | advanced | Size ceiling |
 | `mirror.max_per_cycle` | `3` | advanced | Artifacts per cycle |
 | `mode` | `"full"` | general | Mode |
-| `modes.auto_low` | `-` | quota | Low mode by itself |
-| `modes.auto_low_enter` | `-` | quota | Calls left to enter Low |
-| `modes.auto_low_exit` | `-` | quota | Calls left to leave Low |
+| `modes.auto_low` | `true` | quota | Low mode by itself |
+| `modes.auto_low_enter` | `1000` | quota | Calls left to enter Low |
+| `modes.auto_low_exit` | `2500` | quota | Calls left to leave Low |
 | `modes.default_minutes` | `60` | quota | Minutes of a temporary mode |
-| `modes.fast.cold_refresh_seconds` | `-` | quota | Fast: seconds between readings of the rest |
-| `modes.fast.hot_hours` | `-` | quota | Fast: hours a repository stays hot |
-| `modes.fast.refresh_seconds` | `-` | quota | Fast: seconds between readings of hot repositories |
-| `modes.fast.runs_per_repo` | `-` | quota | Fast: runs read per repository |
+| `modes.fast.cold_refresh_seconds` | `300` | quota | Fast: seconds between readings of the rest |
+| `modes.fast.hot_hours` | `6` | quota | Fast: hours a repository stays hot |
+| `modes.fast.refresh_seconds` | `30` | quota | Fast: seconds between readings of hot repositories |
+| `modes.fast.runs_per_repo` | `30` | quota | Fast: runs read per repository |
 | `modes.idle_minutes` | `0` | quota | Minutes without viewers before going cold |
-| `modes.low.cold_refresh_seconds` | `-` | quota | Low: seconds between readings of the rest |
-| `modes.low.hot_hours` | `-` | quota | Low: hours a repository stays hot |
-| `modes.low.refresh_seconds` | `-` | quota | Low: seconds between readings of hot repositories |
-| `modes.low.runs_per_repo` | `-` | quota | Low: runs read per repository |
+| `modes.low.cold_refresh_seconds` | `1800` | quota | Low: seconds between readings of the rest |
+| `modes.low.hot_hours` | `2` | quota | Low: hours a repository stays hot |
+| `modes.low.refresh_seconds` | `240` | quota | Low: seconds between readings of hot repositories |
+| `modes.low.runs_per_repo` | `10` | quota | Low: runs read per repository |
 | `modes.start` | `"normal"` | quota | Mode at start |
-| `modes.turbo.cold_refresh_seconds` | `-` | quota | Turbo: seconds between readings of the rest |
-| `modes.turbo.hot_hours` | `-` | quota | Turbo: hours a repository stays hot |
-| `modes.turbo.refresh_seconds` | `-` | quota | Turbo: seconds between readings of hot repositories |
-| `modes.turbo.runs_per_repo` | `-` | quota | Turbo: runs read per repository |
+| `modes.turbo.cold_refresh_seconds` | `90` | quota | Turbo: seconds between readings of the rest |
+| `modes.turbo.hot_hours` | `12` | quota | Turbo: hours a repository stays hot |
+| `modes.turbo.refresh_seconds` | `15` | quota | Turbo: seconds between readings of hot repositories |
+| `modes.turbo.runs_per_repo` | `50` | quota | Turbo: runs read per repository |
 | `network.etag` | `true` | quota | Conditional reads (ETag) |
 | `network.graphql_batch` | `20` | quota | Repositories per GraphQL batch |
 | `network.graphql_checks` | `true` | quota | Read quiet repositories through GraphQL (own allowance) |
 | `network.use_proxy` (secure) | `false` | notify | Use the proxy of the environment for notifications |
-| `notify.allow_private_targets` (secure) | `-` | notify | Allow private destinations |
-| `notify.channels.apprise.enabled` (secure) | `-` | notify | notify.channels.apprise.enabled |
-| `notify.channels.apprise.urls_env` | `-` | notify | notify.channels.apprise.urls_env |
-| `notify.channels.discord.enabled` | `-` | notify | notify.channels.discord.enabled |
-| `notify.channels.discord.url_env` | `-` | notify | notify.channels.discord.url_env |
-| `notify.channels.email.enabled` (secure) | `-` | notify | notify.channels.email.enabled |
-| `notify.channels.email.host` (secure) | `-` | notify | notify.channels.email.host |
-| `notify.channels.email.port` (secure) | `-` | notify | notify.channels.email.port |
-| `notify.channels.email.sender` (secure) | `-` | notify | notify.channels.email.sender |
-| `notify.channels.http_local.enabled` | `-` | notify | notify.channels.http_local.enabled |
-| `notify.channels.http_local.url` | `-` | notify | notify.channels.http_local.url |
-| `notify.channels.matrix.enabled` | `-` | notify | notify.channels.matrix.enabled |
-| `notify.channels.matrix.homeserver` | `-` | notify | notify.channels.matrix.homeserver |
-| `notify.channels.matrix.room` | `-` | notify | notify.channels.matrix.room |
-| `notify.channels.matrix.token_env` | `-` | notify | notify.channels.matrix.token_env |
-| `notify.channels.mqtt.enabled` | `-` | notify | notify.channels.mqtt.enabled |
-| `notify.channels.mqtt.host` | `-` | notify | notify.channels.mqtt.host |
-| `notify.channels.mqtt.port` | `-` | notify | notify.channels.mqtt.port |
-| `notify.channels.mqtt.topic` | `-` | notify | notify.channels.mqtt.topic |
-| `notify.channels.ntfy.enabled` (secure) | `-` | notify | notify.channels.ntfy.enabled |
-| `notify.channels.ntfy.server` (secure) | `-` | notify | notify.channels.ntfy.server |
-| `notify.channels.slack.enabled` | `-` | notify | notify.channels.slack.enabled |
-| `notify.channels.slack.url_env` | `-` | notify | notify.channels.slack.url_env |
-| `notify.channels.teams.enabled` (secure) | `-` | notify | notify.channels.teams.enabled |
-| `notify.channels.telegram.chat_id` | `-` | notify | notify.channels.telegram.chat_id |
-| `notify.channels.telegram.enabled` | `-` | notify | notify.channels.telegram.enabled |
-| `notify.channels.telegram.token_env` | `-` | notify | notify.channels.telegram.token_env |
-| `notify.dedupe_hours` | `-` | notify | Hours a notification is remembered |
-| `notify.dedupe_ledger` | `-` | notify | Do not repeat a notification |
-| `notify.digest.max_items` | `-` | notify | Alerts kept for a digest |
-| `notify.enabled` (secure) | `-` | notify | Notifications on |
-| `notify.events` | `-` | notify | Events that notify |
-| `notify.max_event_age_hours` | `-` | notify | Do not notify events older than (hours, 0 = off) |
-| `notify.max_per_hour` | `-` | notify | Messages per hour |
-| `notify.users.enabled` (secure) | `-` | notify | Notifications for each user |
-| `notify.users.max_per_hour` | `-` | notify | Messages per user per hour |
+| `notify.allow_private_targets` (secure) | `false` | notify | Allow private destinations |
+| `notify.channels.apprise.enabled` (secure) | `false` | notify | notify.channels.apprise.enabled |
+| `notify.channels.apprise.urls_env` | `""` | notify | notify.channels.apprise.urls_env |
+| `notify.channels.discord.enabled` | `false` | notify | notify.channels.discord.enabled |
+| `notify.channels.discord.url_env` | `""` | notify | notify.channels.discord.url_env |
+| `notify.channels.email.enabled` (secure) | `false` | notify | notify.channels.email.enabled |
+| `notify.channels.email.host` (secure) | `"127.0.0.1"` | notify | notify.channels.email.host |
+| `notify.channels.email.port` (secure) | `25` | notify | notify.channels.email.port |
+| `notify.channels.email.sender` (secure) | `"monitor@localhost"` | notify | notify.channels.email.sender |
+| `notify.channels.http_local.enabled` | `false` | notify | notify.channels.http_local.enabled |
+| `notify.channels.http_local.url` | `""` | notify | notify.channels.http_local.url |
+| `notify.channels.matrix.enabled` | `false` | notify | notify.channels.matrix.enabled |
+| `notify.channels.matrix.homeserver` | `""` | notify | notify.channels.matrix.homeserver |
+| `notify.channels.matrix.room` | `""` | notify | notify.channels.matrix.room |
+| `notify.channels.matrix.token_env` | `""` | notify | notify.channels.matrix.token_env |
+| `notify.channels.mqtt.enabled` | `false` | notify | notify.channels.mqtt.enabled |
+| `notify.channels.mqtt.host` | `"127.0.0.1"` | notify | notify.channels.mqtt.host |
+| `notify.channels.mqtt.port` | `1883` | notify | notify.channels.mqtt.port |
+| `notify.channels.mqtt.topic` | `"ghamon/events"` | notify | notify.channels.mqtt.topic |
+| `notify.channels.ntfy.enabled` (secure) | `false` | notify | notify.channels.ntfy.enabled |
+| `notify.channels.ntfy.server` (secure) | `"https://ntfy.sh"` | notify | notify.channels.ntfy.server |
+| `notify.channels.slack.enabled` | `false` | notify | notify.channels.slack.enabled |
+| `notify.channels.slack.url_env` | `""` | notify | notify.channels.slack.url_env |
+| `notify.channels.teams.enabled` (secure) | `false` | notify | notify.channels.teams.enabled |
+| `notify.channels.telegram.chat_id` | `""` | notify | notify.channels.telegram.chat_id |
+| `notify.channels.telegram.enabled` | `false` | notify | notify.channels.telegram.enabled |
+| `notify.channels.telegram.token_env` | `""` | notify | notify.channels.telegram.token_env |
+| `notify.dedupe_hours` | `24` | notify | Hours a notification is remembered |
+| `notify.dedupe_ledger` | `false` | notify | Do not repeat a notification |
+| `notify.digest.max_items` | `50` | notify | Alerts kept for a digest |
+| `notify.enabled` (secure) | `false` | notify | Notifications on |
+| `notify.events` | `["red_new", "stuck_new", "pending_sign", "offline", "credential_blind"]` | notify | Events that notify |
+| `notify.max_event_age_hours` | `0` | notify | Do not notify events older than (hours, 0 = off) |
+| `notify.max_per_hour` | `20` | notify | Messages per hour |
+| `notify.users.enabled` (secure) | `false` | notify | Notifications for each user |
+| `notify.users.max_per_hour` | `10` | notify | Messages per user per hour |
 | `open_browser` | `true` | basic | Open the browser at start |
-| `ops.backup.compress_level` | `-` | paths | Compression level |
-| `ops.backup.dir` | `-` | paths | Folder of the copies |
-| `ops.backup.enabled` (secure) | `-` | paths | Make a backup on a schedule |
-| `ops.backup.encrypt` (secure) | `-` | paths | Seal the copies with a key |
-| `ops.backup.include_config` (secure) | `-` | paths | Include the settings (without secrets) |
-| `ops.backup.interval_hours` | `-` | paths | Make a copy every |
-| `ops.backup.keep` | `-` | paths | Copies to keep |
-| `ops.backup.key_env` (secure) | `-` | paths | Variable that holds the key |
-| `ops.doctor.backup_max_age_days` | `-` | paths | Warn when the last copy is older than |
-| `ops.doctor.min_free_mb` | `-` | paths | Warn when the free disk is below |
-| `ops.doctor.sqlite_check` | `-` | paths | Integrity check of SQLite |
-| `ops.doctor.sqlite_timeout_s` | `-` | paths | Time limit of that check |
-| `ops.doctor.strict_exit` | `-` | paths | Warnings make the doctor exit 3 |
-| `ops.doctor.webhook_min_length` | `-` | paths | Shortest webhook secret accepted |
-| `ops.purge.enabled` (secure) | `-` | paths | Allow "purge now" |
-| `ops.purge.require_backup_hours` (secure) | `-` | paths | Require a good copy newer than |
+| `ops.backup.compress_level` | `6` | paths | Compression level |
+| `ops.backup.dir` | `"backups"` | paths | Folder of the copies |
+| `ops.backup.enabled` (secure) | `false` | paths | Make a backup on a schedule |
+| `ops.backup.encrypt` (secure) | `false` | paths | Seal the copies with a key |
+| `ops.backup.include_config` (secure) | `true` | paths | Include the settings (without secrets) |
+| `ops.backup.interval_hours` | `24` | paths | Make a copy every |
+| `ops.backup.keep` | `7` | paths | Copies to keep |
+| `ops.backup.key_env` (secure) | `""` | paths | Variable that holds the key |
+| `ops.doctor.backup_max_age_days` | `8` | paths | Warn when the last copy is older than |
+| `ops.doctor.min_free_mb` | `500` | paths | Warn when the free disk is below |
+| `ops.doctor.sqlite_check` | `"quick"` | paths | Integrity check of SQLite |
+| `ops.doctor.sqlite_timeout_s` | `20` | paths | Time limit of that check |
+| `ops.doctor.strict_exit` | `false` | paths | Warnings make the doctor exit 3 |
+| `ops.doctor.webhook_min_length` | `16` | paths | Shortest webhook secret accepted |
+| `ops.purge.enabled` (secure) | `false` | paths | Allow "purge now" |
+| `ops.purge.require_backup_hours` (secure) | `24` | paths | Require a good copy newer than |
 | `ops.verify_release.fetch` (secure) | `false` | basic | Let the release check download the release |
 | `organizations.discover` | `false` | advanced | List the organisations of the login |
 | `otlp.cicd_conventions` | `false` | advanced | Names and attributes of the CI/CD conventions |
@@ -824,13 +824,13 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `otlp.endpoint` (secure) | `""` | advanced | OTLP collector address |
 | `otlp.interval_seconds` | `60` | advanced | Seconds between exports |
 | `otlp.job_spans` | `false` | advanced | One span per job |
-| `outputs.dashboard.enabled` (secure) | `-` | outputs | Document for the status dashboard |
-| `outputs.json.enabled` (secure) | `-` | outputs | Grafana JSON source |
-| `outputs.prometheus.enabled` (secure) | `-` | outputs | Prometheus: /metrics |
-| `outputs.prometheus.histogram_max_series` | `-` | outputs | Prometheus: most series per histogram |
-| `outputs.prometheus.histograms` | `-` | outputs | Prometheus: histograms of jobs |
-| `outputs.prometheus.per_repo` | `-` | outputs | Prometheus: series per repository |
-| `outputs.prometheus.per_runner` | `-` | outputs | Prometheus: figures of each self-hosted runner |
+| `outputs.dashboard.enabled` (secure) | `false` | outputs | Document for the status dashboard |
+| `outputs.json.enabled` (secure) | `false` | outputs | Grafana JSON source |
+| `outputs.prometheus.enabled` (secure) | `false` | outputs | Prometheus: /metrics |
+| `outputs.prometheus.histogram_max_series` | `200` | outputs | Prometheus: most series per histogram |
+| `outputs.prometheus.histograms` | `false` | outputs | Prometheus: histograms of jobs |
+| `outputs.prometheus.per_repo` | `true` | outputs | Prometheus: series per repository |
+| `outputs.prometheus.per_runner` | `false` | outputs | Prometheus: figures of each self-hosted runner |
 | `pagination.collab_pages` | `3` | polling | Pages of issues and pull requests per repository |
 | `pagination.cursor_pages` | `3` | polling | Pages followed by cursor (alerts) |
 | `pagination.job_pages` | `2` | polling | Pages of jobs per run |
@@ -877,16 +877,16 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `posture.stored_max_days` | `365` | posture | Age limit of stored secrets |
 | `posture.types` | `[]` | posture | Kinds of project |
 | `posture.upstream` | `false` | posture | Look at the original of forks |
-| `productivity.enabled` | `-` | analytics | Time saved (estimate) |
-| `productivity.saving_percent` | `-` | analytics | Assumed saving when nothing was timed |
-| `productivity.team_hours_per_week` | `-` | analytics | Hours worked in a week (team) |
-| `productivity.triage_minutes_after` | `-` | analytics | Minutes to find the cause with the monitor |
-| `productivity.triage_minutes_before` | `-` | analytics | Minutes to find the cause without the monitor |
-| `productivity.watch_minutes_after` | `-` | analytics | Minutes each time with the monitor (watching) |
-| `productivity.watch_minutes_before` | `-` | analytics | Minutes each time without the monitor (watching) |
-| `productivity.watch_times_per_week` | `-` | analytics | Times a week you looked at CI by hand |
-| `productivity.window_days` | `-` | analytics | Days of failures counted |
-| `profiles_file` | `-` | paths | Batch profiles file |
+| `productivity.enabled` | `false` | analytics | Time saved (estimate) |
+| `productivity.saving_percent` | `90` | analytics | Assumed saving when nothing was timed |
+| `productivity.team_hours_per_week` | `0` | analytics | Hours worked in a week (team) |
+| `productivity.triage_minutes_after` | `-1` | analytics | Minutes to find the cause with the monitor |
+| `productivity.triage_minutes_before` | `0` | analytics | Minutes to find the cause without the monitor |
+| `productivity.watch_minutes_after` | `-1` | analytics | Minutes each time with the monitor (watching) |
+| `productivity.watch_minutes_before` | `0` | analytics | Minutes each time without the monitor (watching) |
+| `productivity.watch_times_per_week` | `0` | analytics | Times a week you looked at CI by hand |
+| `productivity.window_days` | `7` | analytics | Days of failures counted |
+| `profiles_file` | `"profiles.example.json"` | paths | Batch profiles file |
 | `pwa.enabled` | `false` | general | Installable app (PWA) |
 | `pwa.refresh_on_return` | `true` | general | Refresh when the app returns |
 | `quota.alert_percent` | `90` | basic | Alert at this share of the included minutes |
@@ -896,15 +896,15 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `quota.failover` | `false` | quota | When an allowance runs out, read with another source |
 | `quota.failover_max_age_minutes` | `60` | quota | Oldest copy that may be shown |
 | `quota.warn_percent` | `75` | basic | Warn at this share of the included minutes |
-| `readpool.prefer.discovery` | `-` | quota | readpool.prefer.discovery |
-| `readpool.prefer.history` | `-` | quota | readpool.prefer.history |
-| `readpool.prefer.issues` | `-` | quota | readpool.prefer.issues |
-| `readpool.prefer.other` | `-` | quota | readpool.prefer.other |
-| `readpool.prefer.runs` | `-` | quota | readpool.prefer.runs |
-| `readpool.prefer.security` | `-` | quota | readpool.prefer.security |
-| `readpool.reserve.app` | `-` | quota | readpool.reserve.app |
-| `readpool.reserve.extra` | `-` | quota | readpool.reserve.extra |
-| `readpool.reserve.user` | `-` | quota | readpool.reserve.user |
+| `readpool.prefer.discovery` | `"auto"` | quota | readpool.prefer.discovery |
+| `readpool.prefer.history` | `"auto"` | quota | readpool.prefer.history |
+| `readpool.prefer.issues` | `"auto"` | quota | readpool.prefer.issues |
+| `readpool.prefer.other` | `"auto"` | quota | readpool.prefer.other |
+| `readpool.prefer.runs` | `"auto"` | quota | readpool.prefer.runs |
+| `readpool.prefer.security` | `"auto"` | quota | readpool.prefer.security |
+| `readpool.reserve.app` | `0` | quota | readpool.reserve.app |
+| `readpool.reserve.extra` | `0` | quota | readpool.reserve.extra |
+| `readpool.reserve.user` | `0` | quota | readpool.reserve.user |
 | `refresh.share_by_workflow` | `false` | polling | Share one read of a workflow between callers |
 | `refresh.share_seconds` | `20` | polling | Seconds a shared read stays valid |
 | `refresh_seconds` | `120` | polling | Refresh of hot repositories |
@@ -916,11 +916,11 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `report_export.pdf_path` | `"auto"` | outputs | Way of making the PDF |
 | `report_export.txt` | `true` | outputs | TXT marked |
 | `report_history_days` | `30` | general | Days of report history kept |
-| `report_schedule.cron` | `-` | sentinel | Schedule (cron) |
-| `report_schedule.enabled` | `-` | sentinel | Reports on |
-| `report_schedule.formats` | `-` | sentinel | Formats |
-| `report_schedule.keep` | `-` | sentinel | Reports kept |
-| `report_schedule.top` | `-` | sentinel | Rows in each list |
+| `report_schedule.cron` | `"0 8 * * 1"` | sentinel | Schedule (cron) |
+| `report_schedule.enabled` | `false` | sentinel | Reports on |
+| `report_schedule.formats` | `"both"` | sentinel | Formats |
+| `report_schedule.keep` | `12` | sentinel | Reports kept |
+| `report_schedule.top` | `10` | sentinel | Rows in each list |
 | `reports.max_calls_per_cycle` | `4` | sentinel | Most calls of the optional reports in a cycle |
 | `reports.queue.enabled` (secure) | `false` | sentinel | Report on the wait for a runner |
 | `reports.release_view.enabled` | `false` | sentinel | Show which releases are ready or blocked |
@@ -928,17 +928,17 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `reports.workflow_hygiene.enabled` (secure) | `false` | sentinel | Report on workflow files |
 | `repos` | `"all"` | general | Repositories |
 | `retention.ai_log_days` (secure) | `0` | compliance | Days of the record of prompts |
-| `retention.analytics_days` | `-` | paths | Keep analytics history for |
+| `retention.analytics_days` | `180` | paths | Keep analytics history for |
 | `retention.audit_days` (secure) | `0` | compliance | Days of the log of actions |
 | `retention.backups_days` (secure) | `0` | compliance | Days of the copies |
-| `retention.enabled` (secure) | `-` | paths | Purge old events and analytics |
-| `retention.events_days` | `-` | paths | Keep events for |
-| `retention.events_max_kb` | `-` | paths | Largest size of the feed file |
-| `retention.interval_hours` | `-` | paths | Purge every |
+| `retention.enabled` (secure) | `true` | paths | Purge old events and analytics |
+| `retention.events_days` | `90` | paths | Keep events for |
+| `retention.events_max_kb` | `512` | paths | Largest size of the feed file |
+| `retention.interval_hours` | `24` | paths | Purge every |
 | `retention.legal_hold` (secure) | `false` | compliance | Legal hold |
-| `retention.mode` (secure) | `-` | paths | What to do with old events |
+| `retention.mode` (secure) | `"archive"` | paths | What to do with old events |
 | `retention.reports_days` (secure) | `0` | compliance | Days of the report files |
-| `retention.warn_events_mb` | `-` | paths | Warn when the events are bigger than |
+| `retention.warn_events_mb` | `20` | paths | Warn when the events are bigger than |
 | `runners.enabled` | `false` | advanced | Watch self-hosted runners |
 | `runners.group_by` | `"none"` | advanced | Group the runners by |
 | `runners.model.alert_level` | `"warning"` | advanced | Level of those alerts |
@@ -966,35 +966,35 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `savings.webhook_full_minutes` | `360` | quota | Full read at least every |
 | `savings.webhook_live_per_repo` | `false` | quota | Webhook alive for each repository |
 | `savings.webhook_window_minutes` | `60` | quota | The webhook counts as alive for |
-| `score.alert.drop_points` | `-` | sentinel | Drop that raises the alert |
-| `score.alert.enabled` | `-` | sentinel | Alert on a drop |
-| `score.alert.notify_external` (secure) | `-` | sentinel | Notify outside the panel |
-| `score.calibrating_hours` | `-` | sentinel | Calibration time |
-| `score.enabled` | `-` | sentinel | Score on |
-| `score.grades.A` | `-` | sentinel | Least score for A |
-| `score.grades.B` | `-` | sentinel | Least score for B |
-| `score.grades.C` | `-` | sentinel | Least score for C |
-| `score.grades.D` | `-` | sentinel | Least score for D |
-| `score.limits.collaboration.bad` | `-` | sentinel | Collaboration: value for 0 |
-| `score.limits.collaboration.good` | `-` | sentinel | Collaboration: value for 100 |
-| `score.limits.recovery.bad` | `-` | sentinel | Recovery: value for 0 |
-| `score.limits.recovery.good` | `-` | sentinel | Recovery: value for 100 |
-| `score.limits.reliability.bad` | `-` | sentinel | Reliability: value for 0 |
-| `score.limits.reliability.good` | `-` | sentinel | Reliability: value for 100 |
-| `score.limits.security.bad` | `-` | sentinel | Security: value for 0 |
-| `score.limits.security.good` | `-` | sentinel | Security: value for 100 |
-| `score.limits.speed.bad` | `-` | sentinel | Speed: value for 0 |
-| `score.limits.speed.good` | `-` | sentinel | Speed: value for 100 |
-| `score.min_coverage` | `-` | sentinel | Least coverage for a score |
-| `score.min_runs` | `-` | sentinel | Least finished runs |
-| `score.source` | `-` | sentinel | Runs the score reads |
-| `score.trend_flat` | `-` | sentinel | Flat trend below |
-| `score.weights.collaboration` | `-` | sentinel | Weight: collaboration |
-| `score.weights.recovery` | `-` | sentinel | Weight: recovery |
-| `score.weights.reliability` | `-` | sentinel | Weight: reliability |
-| `score.weights.security` | `-` | sentinel | Weight: security |
-| `score.weights.speed` | `-` | sentinel | Weight: speed |
-| `score.window_days` | `-` | sentinel | Score window |
+| `score.alert.drop_points` | `10` | sentinel | Drop that raises the alert |
+| `score.alert.enabled` | `true` | sentinel | Alert on a drop |
+| `score.alert.notify_external` (secure) | `false` | sentinel | Notify outside the panel |
+| `score.calibrating_hours` | `24` | sentinel | Calibration time |
+| `score.enabled` | `true` | sentinel | Score on |
+| `score.grades.A` | `90` | sentinel | Least score for A |
+| `score.grades.B` | `80` | sentinel | Least score for B |
+| `score.grades.C` | `70` | sentinel | Least score for C |
+| `score.grades.D` | `55` | sentinel | Least score for D |
+| `score.limits.collaboration.bad` | `1209600` | sentinel | Collaboration: value for 0 |
+| `score.limits.collaboration.good` | `172800` | sentinel | Collaboration: value for 100 |
+| `score.limits.recovery.bad` | `86400` | sentinel | Recovery: value for 0 |
+| `score.limits.recovery.good` | `1800` | sentinel | Recovery: value for 100 |
+| `score.limits.reliability.bad` | `0.5` | sentinel | Reliability: value for 0 |
+| `score.limits.reliability.good` | `0.98` | sentinel | Reliability: value for 100 |
+| `score.limits.security.bad` | `100` | sentinel | Security: value for 0 |
+| `score.limits.security.good` | `0` | sentinel | Security: value for 100 |
+| `score.limits.speed.bad` | `3600` | sentinel | Speed: value for 0 |
+| `score.limits.speed.good` | `600` | sentinel | Speed: value for 100 |
+| `score.min_coverage` | `0.5` | sentinel | Least coverage for a score |
+| `score.min_runs` | `20` | sentinel | Least finished runs |
+| `score.source` | `"ledger"` | sentinel | Runs the score reads |
+| `score.trend_flat` | `2` | sentinel | Flat trend below |
+| `score.weights.collaboration` | `15` | sentinel | Weight: collaboration |
+| `score.weights.recovery` | `15` | sentinel | Weight: recovery |
+| `score.weights.reliability` | `30` | sentinel | Weight: reliability |
+| `score.weights.security` | `25` | sentinel | Weight: security |
+| `score.weights.speed` | `15` | sentinel | Weight: speed |
+| `score.window_days` | `7` | sentinel | Score window |
 | `screens.alert_hold_seconds` | `30` | general | Seconds on the screen of a new red |
 | `screens.blink` | `true` | general | Blink failures |
 | `screens.blink_calm_minutes` | `30` | general | Minutes until a failure stops blinking |
@@ -1058,210 +1058,210 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `selfwatch.rss_warn_mb` | `1024` | paths | Warn when its memory is above |
 | `selfwatch.swallowed_warns` | `false` | paths | Failures swallowed on purpose make the monitor degraded |
 | `selfwatch.threads_warn` | `400` | paths | Warn when it runs more threads than |
-| `sentinel.a2_full_sample_unknown` | `-` | sentinel | Unknown when sample is full |
-| `sentinel.a2_resolve_batch_min` | `-` | sentinel | A2 lookups in one request from |
-| `sentinel.a2_resolve_batch_pages` | `-` | sentinel | A2 pages per repository |
-| `sentinel.a2_resolve_max_calls_per_tick` | `-` | sentinel | A2 lookups per cycle |
-| `sentinel.a2_resolve_ttl_seconds` | `-` | sentinel | A2 answers kept |
-| `sentinel.alerts_cold_seconds` | `-` | sentinel | Alerts of cold repositories |
-| `sentinel.alerts_hot_seconds` | `-` | sentinel | Alerts of hot repositories |
-| `sentinel.audit_files.reconciliation` | `-` | sentinel | Reconciliation files |
-| `sentinel.audit_files.rounds` | `-` | sentinel | Rounds files |
-| `sentinel.audit_files.rounds_extra` | `-` | sentinel | Extra rounds files |
-| `sentinel.bots_apart` | `-` | sentinel | Count bots apart from people |
-| `sentinel.budget_per_hour` | `-` | sentinel | API calls per hour |
-| `sentinel.candidate_days` | `-` | sentinel | Days of a release candidate |
-| `sentinel.candidate_min_entries` | `-` | sentinel | Entries to be a candidate |
-| `sentinel.ci_red_audit_copy` | `-` | paths | Copy ci_red.json to the audit folder |
-| `sentinel.ci_red_file` | `-` | paths | File for ci_red.json |
-| `sentinel.deadline_s` | `-` | sentinel | Time ceiling per reading pass |
-| `sentinel.dependency_bots` | `-` | sentinel | Accounts that update dependencies |
+| `sentinel.a2_full_sample_unknown` | `true` | sentinel | Unknown when sample is full |
+| `sentinel.a2_resolve_batch_min` | `2` | sentinel | A2 lookups in one request from |
+| `sentinel.a2_resolve_batch_pages` | `1` | sentinel | A2 pages per repository |
+| `sentinel.a2_resolve_max_calls_per_tick` | `4` | sentinel | A2 lookups per cycle |
+| `sentinel.a2_resolve_ttl_seconds` | `3600` | sentinel | A2 answers kept |
+| `sentinel.alerts_cold_seconds` | `3600` | sentinel | Alerts of cold repositories |
+| `sentinel.alerts_hot_seconds` | `900` | sentinel | Alerts of hot repositories |
+| `sentinel.audit_files.reconciliation` | `"RECONCILIATION_TOTAL_*.txt"` | sentinel | Reconciliation files |
+| `sentinel.audit_files.rounds` | `"ROUNDS_MAP_2*.txt"` | sentinel | Rounds files |
+| `sentinel.audit_files.rounds_extra` | `"ROUNDS_MAP_EXTRA_*.txt"` | sentinel | Extra rounds files |
+| `sentinel.bots_apart` | `false` | sentinel | Count bots apart from people |
+| `sentinel.budget_per_hour` | `600` | sentinel | API calls per hour |
+| `sentinel.candidate_days` | `2` | sentinel | Days of a release candidate |
+| `sentinel.candidate_min_entries` | `5` | sentinel | Entries to be a candidate |
+| `sentinel.ci_red_audit_copy` | `false` | paths | Copy ci_red.json to the audit folder |
+| `sentinel.ci_red_file` | `""` | paths | File for ci_red.json |
+| `sentinel.deadline_s` | `30` | sentinel | Time ceiling per reading pass |
+| `sentinel.dependency_bots` | `["dependabot", "renovate"]` | sentinel | Accounts that update dependencies |
 | `sentinel.enabled` | `true` | sentinel | Sentinel on |
-| `sentinel.hot_hours` | `-` | sentinel | Hot period |
-| `sentinel.hygiene.community_fallback` | `-` | sentinel | Count the community profile and the .github repository |
-| `sentinel.hygiene.exclude` | `-` | sentinel | Repositories or checks left out |
-| `sentinel.hygiene.ruleset_mode` | `-` | sentinel | Branch protection check |
-| `sentinel.hygiene.ruleset_names` | `-` | sentinel | Ruleset names |
-| `sentinel.hygiene.skip` | `-` | sentinel | Hygiene checks to leave out |
-| `sentinel.hygiene_flawed_seconds` | `-` | sentinel | Read again a repository with a finding after |
-| `sentinel.hygiene_seconds` | `-` | sentinel | Hygiene checks |
-| `sentinel.max_calls_per_tick` | `-` | sentinel | API calls per cycle |
-| `sentinel.min_rate_remaining` | `-` | sentinel | Sentinel pauses below |
-| `sentinel.minutes_budget` | `-` | sentinel | Ceiling per ecosystem |
-| `sentinel.minutes_budget_period` | `-` | sentinel | Period |
-| `sentinel.pending_sign_hours` | `-` | sentinel | Pending signature after |
-| `sentinel.readiness.enabled` | `-` | readiness | Readiness on |
-| `sentinel.readiness.health.weights.alert` | `-` | readiness | sentinel.readiness.health.weights.alert |
-| `sentinel.readiness.health.weights.high_alert` | `-` | readiness | sentinel.readiness.health.weights.high_alert |
-| `sentinel.readiness.health.weights.hygiene` | `-` | readiness | sentinel.readiness.health.weights.hygiene |
-| `sentinel.readiness.health.weights.red` | `-` | readiness | sentinel.readiness.health.weights.red |
-| `sentinel.readiness.health.weights.secret` | `-` | readiness | sentinel.readiness.health.weights.secret |
-| `sentinel.readiness.health.weights.stale_pr` | `-` | readiness | sentinel.readiness.health.weights.stale_pr |
-| `sentinel.readiness.health.weights.stuck` | `-` | readiness | sentinel.readiness.health.weights.stuck |
-| `sentinel.readiness.health.weights.unsigned` | `-` | readiness | sentinel.readiness.health.weights.unsigned |
-| `sentinel.readiness.min_coverage` | `-` | readiness | Least coverage for a score |
-| `sentinel.readiness.pins.max_depth` | `-` | readiness | Search depth |
-| `sentinel.readiness.pins.refresh_seconds` | `-` | readiness | Pins reading |
-| `sentinel.readiness.pins.sources` | `-` | readiness | Pin sources |
-| `sentinel.readiness.warn_below` | `-` | readiness | Warn below this score |
-| `sentinel.recheck_min_seconds` | `-` | sentinel | Least time between two readings of the same repository |
-| `sentinel.recheck_on_change` | `-` | sentinel | Read again at once after a push |
-| `sentinel.refresh_seconds` | `-` | sentinel | Sentinel cycle |
-| `sentinel.require_verified_signature` (secure) | `-` | sentinel | Verified signature |
-| `sentinel.required_files` | `-` | sentinel | Required files |
-| `sentinel.schedule_countdown_after_days` | `-` | sentinel | Countdown of scheduled workflows after (days without a push) |
-| `sentinel.skip_candidate_prefixes` | `-` | sentinel | Prefixes without release |
-| `sentinel.stale_pr_days` | `-` | sentinel | A PR is stale after |
-| `sentinel.surface.budget_share` | `-` | surface | Share of the budget for A10 |
-| `sentinel.surface.checks.artifacts.enabled` | `-` | surface | sentinel.surface.checks.artifacts.enabled |
-| `sentinel.surface.checks.artifacts.max_mb` | `-` | surface | sentinel.surface.checks.artifacts.max_mb |
-| `sentinel.surface.checks.artifacts.retention_days` | `-` | surface | sentinel.surface.checks.artifacts.retention_days |
-| `sentinel.surface.checks.attestation.enabled` | `-` | surface | sentinel.surface.checks.attestation.enabled |
-| `sentinel.surface.checks.attestation.max_per_tick` | `-` | surface | sentinel.surface.checks.attestation.max_per_tick |
-| `sentinel.surface.checks.broad_permissions.enabled` | `-` | surface | sentinel.surface.checks.broad_permissions.enabled |
-| `sentinel.surface.checks.commit_state.enabled` | `-` | surface | sentinel.surface.checks.commit_state.enabled |
-| `sentinel.surface.checks.commit_state.include_other_apps` | `-` | surface | Count the checks of other apps |
-| `sentinel.surface.checks.commit_state.include_pr_heads` | `-` | surface | Read the open pull requests |
-| `sentinel.surface.checks.commit_state.include_statuses` | `-` | surface | Count the commit statuses |
-| `sentinel.surface.checks.commit_state.pr_heads_max` | `-` | surface | Pull requests to look at |
-| `sentinel.surface.checks.coverage.enabled` | `-` | surface | sentinel.surface.checks.coverage.enabled |
-| `sentinel.surface.checks.dead_schedule.days` | `-` | surface | sentinel.surface.checks.dead_schedule.days |
-| `sentinel.surface.checks.dead_schedule.enabled` | `-` | surface | sentinel.surface.checks.dead_schedule.enabled |
-| `sentinel.surface.checks.dependabot_priority.enabled` | `-` | surface | sentinel.surface.checks.dependabot_priority.enabled |
-| `sentinel.surface.checks.drafts.days` | `-` | surface | sentinel.surface.checks.drafts.days |
-| `sentinel.surface.checks.drafts.enabled` | `-` | surface | sentinel.surface.checks.drafts.enabled |
-| `sentinel.surface.checks.issue_close.enabled` | `-` | surface | sentinel.surface.checks.issue_close.enabled |
-| `sentinel.surface.checks.matrix_os.enabled` | `-` | surface | sentinel.surface.checks.matrix_os.enabled |
-| `sentinel.surface.checks.matrix_os.max_per_tick` | `-` | surface | sentinel.surface.checks.matrix_os.max_per_tick |
-| `sentinel.surface.checks.maturity.enabled` | `-` | surface | sentinel.surface.checks.maturity.enabled |
-| `sentinel.surface.checks.merge_queue.enabled` | `-` | surface | sentinel.surface.checks.merge_queue.enabled |
-| `sentinel.surface.checks.milestones.enabled` | `-` | surface | sentinel.surface.checks.milestones.enabled |
-| `sentinel.surface.checks.packages.enabled` | `-` | surface | sentinel.surface.checks.packages.enabled |
-| `sentinel.surface.checks.parity.enabled` | `-` | surface | sentinel.surface.checks.parity.enabled |
-| `sentinel.surface.checks.pr_human.days` | `-` | surface | sentinel.surface.checks.pr_human.days |
-| `sentinel.surface.checks.pr_human.enabled` | `-` | surface | sentinel.surface.checks.pr_human.enabled |
-| `sentinel.surface.checks.pr_target.enabled` | `-` | surface | sentinel.surface.checks.pr_target.enabled |
-| `sentinel.surface.checks.pr_workflow_touch.enabled` | `-` | surface | sentinel.surface.checks.pr_workflow_touch.enabled |
-| `sentinel.surface.checks.release_assets.allow_empty` | `-` | surface | Allow releases without files |
-| `sentinel.surface.checks.release_assets.enabled` | `-` | surface | sentinel.surface.checks.release_assets.enabled |
-| `sentinel.surface.checks.release_assets.recent_days` | `-` | surface | sentinel.surface.checks.release_assets.recent_days |
-| `sentinel.surface.checks.release_assets.require_sha256` | `-` | surface | Require a checksum file |
-| `sentinel.surface.checks.release_assets.require_signature` | `-` | surface | Require a signature file |
-| `sentinel.surface.checks.required_checks.enabled` | `-` | surface | sentinel.surface.checks.required_checks.enabled |
-| `sentinel.surface.checks.secret_resolved.enabled` | `-` | surface | sentinel.surface.checks.secret_resolved.enabled |
-| `sentinel.surface.checks.security_aged.days` | `-` | surface | sentinel.surface.checks.security_aged.days |
-| `sentinel.surface.checks.security_aged.enabled` | `-` | surface | sentinel.surface.checks.security_aged.enabled |
-| `sentinel.surface.checks.stuck_concurrency.enabled` | `-` | surface | sentinel.surface.checks.stuck_concurrency.enabled |
-| `sentinel.surface.checks.stuck_concurrency.minutes` | `-` | surface | sentinel.surface.checks.stuck_concurrency.minutes |
-| `sentinel.surface.checks.tag_vs_version.enabled` | `-` | surface | sentinel.surface.checks.tag_vs_version.enabled |
-| `sentinel.surface.checks.tag_vs_version.prefixes` | `-` | surface | Prefixes of the tags |
-| `sentinel.surface.checks.tag_vs_version.prerelease_ok` | `-` | surface | Betas of the same version are the same version |
-| `sentinel.surface.checks.unpinned_uses.enabled` | `-` | surface | sentinel.surface.checks.unpinned_uses.enabled |
-| `sentinel.surface.checks.workflows_disabled.enabled` | `-` | surface | sentinel.surface.checks.workflows_disabled.enabled |
-| `sentinel.surface.enabled` | `-` | surface | Surface checks on |
-| `sentinel.surface.local_seconds` | `-` | surface | Surface read of the clones |
-| `sentinel.surface.max_repos_per_tick` | `-` | surface | Repositories per surface cycle |
-| `sentinel.surface.min_rate_factor` | `-` | surface | Allowance factor to start A10 |
-| `sentinel.surface.refresh_seconds` | `-` | surface | Surface read of GitHub |
-| `sentinel.trend_green_pct` | `-` | sentinel | Line of green workflows |
-| `sentinel.trend_health` | `-` | sentinel | Line of the health |
-| `sentinel.trend_quota_pct` | `-` | sentinel | Line of the API quota used |
-| `sentinel.trend_workflow_marks` | `-` | sentinel | Mark the days a workflow file changed |
-| `sentinel.trend_workflow_marks_days` | `-` | sentinel | Days back to look for workflow changes |
-| `sentinel.trend_workflow_marks_hours` | `-` | sentinel | Hours before a repository is asked again for workflow changes |
-| `sentinel.trend_workflow_marks_per_tick` | `-` | sentinel | Repositories asked per round for workflow changes |
-| `sentinel.workers` | `-` | sentinel | Sentinel parallel requests |
-| `sentinels.collab.deadline_s` | `-` | sentinel | Time ceiling per round |
-| `sentinels.collab.enabled` | `-` | sentinel | Collab sentinel on |
-| `sentinels.collab.max_repos_per_tick` | `-` | sentinel | Repositories per round |
-| `sentinels.collab.min_rate_remaining` | `-` | sentinel | Collab allowance floor |
-| `sentinels.collab.refresh_seconds` | `-` | sentinel | Collab cycle |
-| `sentinels.collab.repos` | `-` | sentinel | Collab repositories |
-| `sentinels.collab.rules.external_days` | `-` | sentinel | Days before a person from outside is chased |
-| `sentinels.collab.rules.ignore_labels` | `-` | sentinel | Ignored labels |
-| `sentinels.collab.rules.issue_critical_labels` | `-` | sentinel | Critical labels |
-| `sentinels.collab.rules.issue_stale_days` | `-` | sentinel | Days without activity (issue) |
-| `sentinels.collab.rules.pr_conflict_days` | `-` | sentinel | Days with conflicts |
-| `sentinels.collab.rules.pr_draft_max_days` | `-` | sentinel | Days of a draft |
-| `sentinels.collab.rules.pr_review_pending_days` | `-` | sentinel | Days waiting for review |
-| `sentinels.collab.rules.team_members` | `-` | sentinel | People who are part of the team |
-| `sentinels.collab.rules.watch_external_comments` | `-` | sentinel | Watch outsiders |
-| `sentinels.collab.search_api` | `-` | sentinel | Read issues and pull requests with the Search API |
-| `sentinels.delivery.changelog_paths` | `-` | sentinel | CHANGELOG files |
-| `sentinels.delivery.deadline_s` | `-` | sentinel | Time ceiling per round |
-| `sentinels.delivery.enabled` | `-` | sentinel | Delivery sentinel on |
-| `sentinels.delivery.expected_assets` | `-` | sentinel | Expected release files |
-| `sentinels.delivery.max_calls_per_tick` | `-` | sentinel | Calls per round |
-| `sentinels.delivery.max_repos_per_tick` | `-` | sentinel | Repositories per round |
-| `sentinels.delivery.min_rate_remaining` | `-` | sentinel | Allowance kept free |
-| `sentinels.delivery.refresh_seconds` | `-` | sentinel | Delivery cycle |
-| `sentinels.delivery.repos` | `-` | sentinel | Repositories watched for delivery |
-| `sentinels.delivery.signals.assets_missing.enabled` | `-` | sentinel | Release without its files |
-| `sentinels.delivery.signals.assets_missing.level` | `-` | sentinel | Release without its files: level |
-| `sentinels.delivery.signals.ecosystem_drift.enabled` | `-` | sentinel | Behind a shared contract |
-| `sentinels.delivery.signals.ecosystem_drift.level` | `-` | sentinel | Behind a shared contract: level |
-| `sentinels.delivery.signals.release_without_notes.enabled` | `-` | sentinel | Release without notes |
-| `sentinels.delivery.signals.release_without_notes.level` | `-` | sentinel | Release without notes: level |
-| `sentinels.delivery.signals.tag_without_release.enabled` | `-` | sentinel | Tag without a release |
-| `sentinels.delivery.signals.tag_without_release.level` | `-` | sentinel | Tag without a release: level |
-| `sentinels.delivery.signals.unreleased_pending.enabled` | `-` | sentinel | Unreleased entries waiting |
-| `sentinels.delivery.signals.unreleased_pending.level` | `-` | sentinel | Unreleased entries waiting: level |
-| `sentinels.delivery.signals.version_mismatch.enabled` | `-` | sentinel | Versions that disagree |
-| `sentinels.delivery.signals.version_mismatch.level` | `-` | sentinel | Versions that disagree: level |
-| `sentinels.delivery.unreleased_days` | `-` | sentinel | Days before unreleased entries count |
-| `sentinels.delivery.unreleased_min_entries` | `-` | sentinel | Least entries under Unreleased |
-| `sentinels.delivery.version_files` | `-` | sentinel | Version files |
-| `sentinels.security.deadline_s` | `-` | sentinel | Time ceiling per round |
-| `sentinels.security.enabled` | `-` | sentinel | Security sentinel on |
-| `sentinels.security.max_repos_per_tick` | `-` | sentinel | Repositories per round |
-| `sentinels.security.min_rate_remaining` | `-` | sentinel | Allowance kept free |
-| `sentinels.security.open_alert_calls_per_hour` | `-` | sentinel | Reads of open alerts per hour |
-| `sentinels.security.open_alert_recheck_seconds` | `-` | sentinel | Read open alerts again after |
-| `sentinels.security.penalty.branch` | `-` | sentinel | Penalty: unprotected branch |
-| `sentinels.security.penalty.codeowners` | `-` | sentinel | Penalty: missing CODEOWNERS |
-| `sentinels.security.penalty.critical` | `-` | sentinel | Penalty: critical alert |
-| `sentinels.security.penalty.high` | `-` | sentinel | Penalty: high alert |
-| `sentinels.security.penalty.low` | `-` | sentinel | Penalty: low alert |
-| `sentinels.security.penalty.medium` | `-` | sentinel | Penalty: medium alert |
-| `sentinels.security.penalty.runs_deleted` | `-` | sentinel | Penalty: deleted runs |
-| `sentinels.security.penalty.workflow` | `-` | sentinel | Penalty: workflows with write permission |
-| `sentinels.security.plan_na` | `-` | sentinel | Count what the plan lacks as N/A |
-| `sentinels.security.refresh_seconds` | `-` | sentinel | Security cycle |
-| `sentinels.security.repos` | `-` | sentinel | Repositories watched for security |
-| `sentinels.security.signals.branch.enabled` | `-` | sentinel | Branch protection |
-| `sentinels.security.signals.branch.require` | `-` | sentinel | Rules the branch must have |
-| `sentinels.security.signals.code_scanning.by_tool` | `-` | sentinel | Code scanning by tool |
-| `sentinels.security.signals.code_scanning.enabled` | `-` | sentinel | Code scanning alerts |
-| `sentinels.security.signals.code_scanning.min_severity` | `-` | sentinel | Code scanning: least severity |
-| `sentinels.security.signals.codeowners.enabled` | `-` | sentinel | CODEOWNERS file |
-| `sentinels.security.signals.dependabot.enabled` | `-` | sentinel | Dependabot alerts |
-| `sentinels.security.signals.dependabot.min_severity` | `-` | sentinel | Dependabot: least severity |
-| `sentinels.security.signals.runs_deleted.check_window_days` | `-` | sentinel | Days a run is watched |
-| `sentinels.security.signals.runs_deleted.enabled` | `-` | sentinel | Runs deleted after being seen |
-| `sentinels.security.signals.runs_deleted.max_checks` | `-` | sentinel | Requests per repository |
-| `sentinels.security.signals.secret.enabled` | `-` | sentinel | Secret scanning alerts |
-| `sentinels.security.signals.workflow.enabled` | `-` | sentinel | Workflow permissions |
-| `sentinels.supply.deadline_s` | `-` | sentinel | Time ceiling per round |
-| `sentinels.supply.enabled` | `-` | sentinel | Supply chain sentinel on |
-| `sentinels.supply.ignore` | `-` | sentinel | Workflow findings to ignore |
-| `sentinels.supply.ignore_uses` | `-` | sentinel | Actions that cannot be judged |
-| `sentinels.supply.incremental` | `-` | sentinel | Lint only what changed |
-| `sentinels.supply.max_calls_per_tick` | `-` | sentinel | Calls per round |
-| `sentinels.supply.max_files_per_repo` | `-` | sentinel | Workflow files per repository |
-| `sentinels.supply.max_repos_per_tick` | `-` | sentinel | Repositories per round |
-| `sentinels.supply.min_rate_remaining` | `-` | sentinel | Allowance kept free |
-| `sentinels.supply.refresh_seconds` | `-` | sentinel | Supply chain cycle |
-| `sentinels.supply.repos` | `-` | sentinel | Repositories watched for supply chain |
-| `sentinels.supply.signals.mutable_ref.enabled` | `-` | sentinel | Actions on a moving branch |
-| `sentinels.supply.signals.mutable_ref.level` | `-` | sentinel | Actions on a moving branch: level |
-| `sentinels.supply.signals.permissions_missing.enabled` | `-` | sentinel | Workflow without permissions |
-| `sentinels.supply.signals.permissions_missing.level` | `-` | sentinel | Workflow without permissions: level |
-| `sentinels.supply.signals.permissions_wide.enabled` | `-` | sentinel | Workflow with write-all |
-| `sentinels.supply.signals.permissions_wide.level` | `-` | sentinel | Workflow with write-all: level |
-| `sentinels.supply.signals.pr_target_checkout.enabled` | `-` | sentinel | pull_request_target with checkout |
-| `sentinels.supply.signals.pr_target_checkout.level` | `-` | sentinel | pull_request_target with checkout: level |
-| `sentinels.supply.signals.unpinned.enabled` | `-` | sentinel | Actions not pinned to a commit |
-| `sentinels.supply.signals.unpinned.level` | `-` | sentinel | Actions not pinned to a commit: level |
+| `sentinel.hot_hours` | `3` | sentinel | Hot period |
+| `sentinel.hygiene.community_fallback` | `false` | sentinel | Count the community profile and the .github repository |
+| `sentinel.hygiene.exclude` | `[]` | sentinel | Repositories or checks left out |
+| `sentinel.hygiene.ruleset_mode` | `"effective"` | sentinel | Branch protection check |
+| `sentinel.hygiene.ruleset_names` | `["protect-main"]` | sentinel | Ruleset names |
+| `sentinel.hygiene.skip` | `[]` | sentinel | Hygiene checks to leave out |
+| `sentinel.hygiene_flawed_seconds` | `1800` | sentinel | Read again a repository with a finding after |
+| `sentinel.hygiene_seconds` | `21600` | sentinel | Hygiene checks |
+| `sentinel.max_calls_per_tick` | `70` | sentinel | API calls per cycle |
+| `sentinel.min_rate_remaining` | `800` | sentinel | Sentinel pauses below |
+| `sentinel.minutes_budget` | `{}` | sentinel | Ceiling per ecosystem |
+| `sentinel.minutes_budget_period` | `"7d"` | sentinel | Period |
+| `sentinel.pending_sign_hours` | `24` | sentinel | Pending signature after |
+| `sentinel.readiness.enabled` | `true` | readiness | Readiness on |
+| `sentinel.readiness.health.weights.alert` | `2` | readiness | sentinel.readiness.health.weights.alert |
+| `sentinel.readiness.health.weights.high_alert` | `8` | readiness | sentinel.readiness.health.weights.high_alert |
+| `sentinel.readiness.health.weights.hygiene` | `1` | readiness | sentinel.readiness.health.weights.hygiene |
+| `sentinel.readiness.health.weights.red` | `15` | readiness | sentinel.readiness.health.weights.red |
+| `sentinel.readiness.health.weights.secret` | `25` | readiness | sentinel.readiness.health.weights.secret |
+| `sentinel.readiness.health.weights.stale_pr` | `2` | readiness | sentinel.readiness.health.weights.stale_pr |
+| `sentinel.readiness.health.weights.stuck` | `10` | readiness | sentinel.readiness.health.weights.stuck |
+| `sentinel.readiness.health.weights.unsigned` | `3` | readiness | sentinel.readiness.health.weights.unsigned |
+| `sentinel.readiness.min_coverage` | `0.5` | readiness | Least coverage for a score |
+| `sentinel.readiness.pins.max_depth` | `5` | readiness | Search depth |
+| `sentinel.readiness.pins.refresh_seconds` | `600` | readiness | Pins reading |
+| `sentinel.readiness.pins.sources` | `[]` | readiness | Pin sources |
+| `sentinel.readiness.warn_below` | `70` | readiness | Warn below this score |
+| `sentinel.recheck_min_seconds` | `120` | sentinel | Least time between two readings of the same repository |
+| `sentinel.recheck_on_change` | `true` | sentinel | Read again at once after a push |
+| `sentinel.refresh_seconds` | `900` | sentinel | Sentinel cycle |
+| `sentinel.require_verified_signature` (secure) | `true` | sentinel | Verified signature |
+| `sentinel.required_files` | `[["README.md"], ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-APACHE", "LICENSE-MIT", "COPYING"], ["CHANGELOG.md"], ["SECURITY.md"]]` | sentinel | Required files |
+| `sentinel.schedule_countdown_after_days` | `45` | sentinel | Countdown of scheduled workflows after (days without a push) |
+| `sentinel.skip_candidate_prefixes` | `[]` | sentinel | Prefixes without release |
+| `sentinel.stale_pr_days` | `7` | sentinel | A PR is stale after |
+| `sentinel.surface.budget_share` | `0.5` | surface | Share of the budget for A10 |
+| `sentinel.surface.checks.artifacts.enabled` | `true` | surface | sentinel.surface.checks.artifacts.enabled |
+| `sentinel.surface.checks.artifacts.max_mb` | `500` | surface | sentinel.surface.checks.artifacts.max_mb |
+| `sentinel.surface.checks.artifacts.retention_days` | `30` | surface | sentinel.surface.checks.artifacts.retention_days |
+| `sentinel.surface.checks.attestation.enabled` | `true` | surface | sentinel.surface.checks.attestation.enabled |
+| `sentinel.surface.checks.attestation.max_per_tick` | `3` | surface | sentinel.surface.checks.attestation.max_per_tick |
+| `sentinel.surface.checks.broad_permissions.enabled` | `true` | surface | sentinel.surface.checks.broad_permissions.enabled |
+| `sentinel.surface.checks.commit_state.enabled` | `false` | surface | sentinel.surface.checks.commit_state.enabled |
+| `sentinel.surface.checks.commit_state.include_other_apps` | `true` | surface | Count the checks of other apps |
+| `sentinel.surface.checks.commit_state.include_pr_heads` | `false` | surface | Read the open pull requests |
+| `sentinel.surface.checks.commit_state.include_statuses` | `false` | surface | Count the commit statuses |
+| `sentinel.surface.checks.commit_state.pr_heads_max` | `5` | surface | Pull requests to look at |
+| `sentinel.surface.checks.coverage.enabled` | `true` | surface | sentinel.surface.checks.coverage.enabled |
+| `sentinel.surface.checks.dead_schedule.days` | `14` | surface | sentinel.surface.checks.dead_schedule.days |
+| `sentinel.surface.checks.dead_schedule.enabled` | `true` | surface | sentinel.surface.checks.dead_schedule.enabled |
+| `sentinel.surface.checks.dependabot_priority.enabled` | `true` | surface | sentinel.surface.checks.dependabot_priority.enabled |
+| `sentinel.surface.checks.drafts.days` | `14` | surface | sentinel.surface.checks.drafts.days |
+| `sentinel.surface.checks.drafts.enabled` | `true` | surface | sentinel.surface.checks.drafts.enabled |
+| `sentinel.surface.checks.issue_close.enabled` | `true` | surface | sentinel.surface.checks.issue_close.enabled |
+| `sentinel.surface.checks.matrix_os.enabled` | `true` | surface | sentinel.surface.checks.matrix_os.enabled |
+| `sentinel.surface.checks.matrix_os.max_per_tick` | `4` | surface | sentinel.surface.checks.matrix_os.max_per_tick |
+| `sentinel.surface.checks.maturity.enabled` | `true` | surface | sentinel.surface.checks.maturity.enabled |
+| `sentinel.surface.checks.merge_queue.enabled` | `true` | surface | sentinel.surface.checks.merge_queue.enabled |
+| `sentinel.surface.checks.milestones.enabled` | `true` | surface | sentinel.surface.checks.milestones.enabled |
+| `sentinel.surface.checks.packages.enabled` | `true` | surface | sentinel.surface.checks.packages.enabled |
+| `sentinel.surface.checks.parity.enabled` | `true` | surface | sentinel.surface.checks.parity.enabled |
+| `sentinel.surface.checks.pr_human.days` | `7` | surface | sentinel.surface.checks.pr_human.days |
+| `sentinel.surface.checks.pr_human.enabled` | `true` | surface | sentinel.surface.checks.pr_human.enabled |
+| `sentinel.surface.checks.pr_target.enabled` | `true` | surface | sentinel.surface.checks.pr_target.enabled |
+| `sentinel.surface.checks.pr_workflow_touch.enabled` | `true` | surface | sentinel.surface.checks.pr_workflow_touch.enabled |
+| `sentinel.surface.checks.release_assets.allow_empty` | `false` | surface | Allow releases without files |
+| `sentinel.surface.checks.release_assets.enabled` | `true` | surface | sentinel.surface.checks.release_assets.enabled |
+| `sentinel.surface.checks.release_assets.recent_days` | `30` | surface | sentinel.surface.checks.release_assets.recent_days |
+| `sentinel.surface.checks.release_assets.require_sha256` | `true` | surface | Require a checksum file |
+| `sentinel.surface.checks.release_assets.require_signature` | `true` | surface | Require a signature file |
+| `sentinel.surface.checks.required_checks.enabled` | `true` | surface | sentinel.surface.checks.required_checks.enabled |
+| `sentinel.surface.checks.secret_resolved.enabled` | `true` | surface | sentinel.surface.checks.secret_resolved.enabled |
+| `sentinel.surface.checks.security_aged.days` | `30` | surface | sentinel.surface.checks.security_aged.days |
+| `sentinel.surface.checks.security_aged.enabled` | `true` | surface | sentinel.surface.checks.security_aged.enabled |
+| `sentinel.surface.checks.stuck_concurrency.enabled` | `true` | surface | sentinel.surface.checks.stuck_concurrency.enabled |
+| `sentinel.surface.checks.stuck_concurrency.minutes` | `60` | surface | sentinel.surface.checks.stuck_concurrency.minutes |
+| `sentinel.surface.checks.tag_vs_version.enabled` | `true` | surface | sentinel.surface.checks.tag_vs_version.enabled |
+| `sentinel.surface.checks.tag_vs_version.prefixes` | `[]` | surface | Prefixes of the tags |
+| `sentinel.surface.checks.tag_vs_version.prerelease_ok` | `false` | surface | Betas of the same version are the same version |
+| `sentinel.surface.checks.unpinned_uses.enabled` | `true` | surface | sentinel.surface.checks.unpinned_uses.enabled |
+| `sentinel.surface.checks.workflows_disabled.enabled` | `true` | surface | sentinel.surface.checks.workflows_disabled.enabled |
+| `sentinel.surface.enabled` | `true` | surface | Surface checks on |
+| `sentinel.surface.local_seconds` | `3600` | surface | Surface read of the clones |
+| `sentinel.surface.max_repos_per_tick` | `6` | surface | Repositories per surface cycle |
+| `sentinel.surface.min_rate_factor` | `2.0` | surface | Allowance factor to start A10 |
+| `sentinel.surface.refresh_seconds` | `86400` | surface | Surface read of GitHub |
+| `sentinel.trend_green_pct` | `90` | sentinel | Line of green workflows |
+| `sentinel.trend_health` | `70` | sentinel | Line of the health |
+| `sentinel.trend_quota_pct` | `80` | sentinel | Line of the API quota used |
+| `sentinel.trend_workflow_marks` | `false` | sentinel | Mark the days a workflow file changed |
+| `sentinel.trend_workflow_marks_days` | `14` | sentinel | Days back to look for workflow changes |
+| `sentinel.trend_workflow_marks_hours` | `24` | sentinel | Hours before a repository is asked again for workflow changes |
+| `sentinel.trend_workflow_marks_per_tick` | `4` | sentinel | Repositories asked per round for workflow changes |
+| `sentinel.workers` | `8` | sentinel | Sentinel parallel requests |
+| `sentinels.collab.deadline_s` | `30` | sentinel | Time ceiling per round |
+| `sentinels.collab.enabled` | `false` | sentinel | Collab sentinel on |
+| `sentinels.collab.max_repos_per_tick` | `10` | sentinel | Repositories per round |
+| `sentinels.collab.min_rate_remaining` | `1000` | sentinel | Collab allowance floor |
+| `sentinels.collab.refresh_seconds` | `600` | sentinel | Collab cycle |
+| `sentinels.collab.repos` | `"all"` | sentinel | Collab repositories |
+| `sentinels.collab.rules.external_days` | `1` | sentinel | Days before a person from outside is chased |
+| `sentinels.collab.rules.ignore_labels` | `["monitor:ignore"]` | sentinel | Ignored labels |
+| `sentinels.collab.rules.issue_critical_labels` | `["security", "critical"]` | sentinel | Critical labels |
+| `sentinels.collab.rules.issue_stale_days` | `14` | sentinel | Days without activity (issue) |
+| `sentinels.collab.rules.pr_conflict_days` | `7` | sentinel | Days with conflicts |
+| `sentinels.collab.rules.pr_draft_max_days` | `30` | sentinel | Days of a draft |
+| `sentinels.collab.rules.pr_review_pending_days` | `3` | sentinel | Days waiting for review |
+| `sentinels.collab.rules.team_members` | `[]` | sentinel | People who are part of the team |
+| `sentinels.collab.rules.watch_external_comments` | `false` | sentinel | Watch outsiders |
+| `sentinels.collab.search_api` | `false` | sentinel | Read issues and pull requests with the Search API |
+| `sentinels.delivery.changelog_paths` | `["CHANGELOG.md"]` | sentinel | CHANGELOG files |
+| `sentinels.delivery.deadline_s` | `30` | sentinel | Time ceiling per round |
+| `sentinels.delivery.enabled` | `false` | sentinel | Delivery sentinel on |
+| `sentinels.delivery.expected_assets` | `[]` | sentinel | Expected release files |
+| `sentinels.delivery.max_calls_per_tick` | `60` | sentinel | Calls per round |
+| `sentinels.delivery.max_repos_per_tick` | `10` | sentinel | Repositories per round |
+| `sentinels.delivery.min_rate_remaining` | `1000` | sentinel | Allowance kept free |
+| `sentinels.delivery.refresh_seconds` | `3600` | sentinel | Delivery cycle |
+| `sentinels.delivery.repos` | `"all"` | sentinel | Repositories watched for delivery |
+| `sentinels.delivery.signals.assets_missing.enabled` | `true` | sentinel | Release without its files |
+| `sentinels.delivery.signals.assets_missing.level` | `"warning"` | sentinel | Release without its files: level |
+| `sentinels.delivery.signals.ecosystem_drift.enabled` | `true` | sentinel | Behind a shared contract |
+| `sentinels.delivery.signals.ecosystem_drift.level` | `"info"` | sentinel | Behind a shared contract: level |
+| `sentinels.delivery.signals.release_without_notes.enabled` | `true` | sentinel | Release without notes |
+| `sentinels.delivery.signals.release_without_notes.level` | `"info"` | sentinel | Release without notes: level |
+| `sentinels.delivery.signals.tag_without_release.enabled` | `true` | sentinel | Tag without a release |
+| `sentinels.delivery.signals.tag_without_release.level` | `"warning"` | sentinel | Tag without a release: level |
+| `sentinels.delivery.signals.unreleased_pending.enabled` | `true` | sentinel | Unreleased entries waiting |
+| `sentinels.delivery.signals.unreleased_pending.level` | `"info"` | sentinel | Unreleased entries waiting: level |
+| `sentinels.delivery.signals.version_mismatch.enabled` | `true` | sentinel | Versions that disagree |
+| `sentinels.delivery.signals.version_mismatch.level` | `"warning"` | sentinel | Versions that disagree: level |
+| `sentinels.delivery.unreleased_days` | `14` | sentinel | Days before unreleased entries count |
+| `sentinels.delivery.unreleased_min_entries` | `1` | sentinel | Least entries under Unreleased |
+| `sentinels.delivery.version_files` | `[]` | sentinel | Version files |
+| `sentinels.security.deadline_s` | `30` | sentinel | Time ceiling per round |
+| `sentinels.security.enabled` | `false` | sentinel | Security sentinel on |
+| `sentinels.security.max_repos_per_tick` | `5` | sentinel | Repositories per round |
+| `sentinels.security.min_rate_remaining` | `1500` | sentinel | Allowance kept free |
+| `sentinels.security.open_alert_calls_per_hour` | `30` | sentinel | Reads of open alerts per hour |
+| `sentinels.security.open_alert_recheck_seconds` | `3600` | sentinel | Read open alerts again after |
+| `sentinels.security.penalty.branch` | `5` | sentinel | Penalty: unprotected branch |
+| `sentinels.security.penalty.codeowners` | `1` | sentinel | Penalty: missing CODEOWNERS |
+| `sentinels.security.penalty.critical` | `25` | sentinel | Penalty: critical alert |
+| `sentinels.security.penalty.high` | `10` | sentinel | Penalty: high alert |
+| `sentinels.security.penalty.low` | `1` | sentinel | Penalty: low alert |
+| `sentinels.security.penalty.medium` | `3` | sentinel | Penalty: medium alert |
+| `sentinels.security.penalty.runs_deleted` | `10` | sentinel | Penalty: deleted runs |
+| `sentinels.security.penalty.workflow` | `3` | sentinel | Penalty: workflows with write permission |
+| `sentinels.security.plan_na` | `true` | sentinel | Count what the plan lacks as N/A |
+| `sentinels.security.refresh_seconds` | `1800` | sentinel | Security cycle |
+| `sentinels.security.repos` | `"all"` | sentinel | Repositories watched for security |
+| `sentinels.security.signals.branch.enabled` | `true` | sentinel | Branch protection |
+| `sentinels.security.signals.branch.require` | `[]` | sentinel | Rules the branch must have |
+| `sentinels.security.signals.code_scanning.by_tool` | `false` | sentinel | Code scanning by tool |
+| `sentinels.security.signals.code_scanning.enabled` | `true` | sentinel | Code scanning alerts |
+| `sentinels.security.signals.code_scanning.min_severity` | `"high"` | sentinel | Code scanning: least severity |
+| `sentinels.security.signals.codeowners.enabled` | `false` | sentinel | CODEOWNERS file |
+| `sentinels.security.signals.dependabot.enabled` | `true` | sentinel | Dependabot alerts |
+| `sentinels.security.signals.dependabot.min_severity` | `"high"` | sentinel | Dependabot: least severity |
+| `sentinels.security.signals.runs_deleted.check_window_days` | `14` | sentinel | Days a run is watched |
+| `sentinels.security.signals.runs_deleted.enabled` | `false` | sentinel | Runs deleted after being seen |
+| `sentinels.security.signals.runs_deleted.max_checks` | `50` | sentinel | Requests per repository |
+| `sentinels.security.signals.secret.enabled` | `true` | sentinel | Secret scanning alerts |
+| `sentinels.security.signals.workflow.enabled` | `true` | sentinel | Workflow permissions |
+| `sentinels.supply.deadline_s` | `30` | sentinel | Time ceiling per round |
+| `sentinels.supply.enabled` | `false` | sentinel | Supply chain sentinel on |
+| `sentinels.supply.ignore` | `[]` | sentinel | Workflow findings to ignore |
+| `sentinels.supply.ignore_uses` | `[]` | sentinel | Actions that cannot be judged |
+| `sentinels.supply.incremental` | `false` | sentinel | Lint only what changed |
+| `sentinels.supply.max_calls_per_tick` | `60` | sentinel | Calls per round |
+| `sentinels.supply.max_files_per_repo` | `40` | sentinel | Workflow files per repository |
+| `sentinels.supply.max_repos_per_tick` | `10` | sentinel | Repositories per round |
+| `sentinels.supply.min_rate_remaining` | `1000` | sentinel | Allowance kept free |
+| `sentinels.supply.refresh_seconds` | `3600` | sentinel | Supply chain cycle |
+| `sentinels.supply.repos` | `"all"` | sentinel | Repositories watched for supply chain |
+| `sentinels.supply.signals.mutable_ref.enabled` | `true` | sentinel | Actions on a moving branch |
+| `sentinels.supply.signals.mutable_ref.level` | `"warning"` | sentinel | Actions on a moving branch: level |
+| `sentinels.supply.signals.permissions_missing.enabled` | `true` | sentinel | Workflow without permissions |
+| `sentinels.supply.signals.permissions_missing.level` | `"warning"` | sentinel | Workflow without permissions: level |
+| `sentinels.supply.signals.permissions_wide.enabled` | `true` | sentinel | Workflow with write-all |
+| `sentinels.supply.signals.permissions_wide.level` | `"warning"` | sentinel | Workflow with write-all: level |
+| `sentinels.supply.signals.pr_target_checkout.enabled` | `true` | sentinel | pull_request_target with checkout |
+| `sentinels.supply.signals.pr_target_checkout.level` | `"error"` | sentinel | pull_request_target with checkout: level |
+| `sentinels.supply.signals.unpinned.enabled` | `true` | sentinel | Actions not pinned to a commit |
+| `sentinels.supply.signals.unpinned.level` | `"warning"` | sentinel | Actions not pinned to a commit: level |
 | `session_guard` (secure) | `true` | basic | One-use token for changes |
 | `show_unclassified` | `true` | general | Show unclassified repositories |
 | `siem.queue_max` | `500` | outputs | Events waiting for a SIEM |
@@ -1293,7 +1293,7 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `sources.multi_owner` (secure) | `false` | extci | Accounts of more than one owner |
 | `startup.resume_max_age_hours` | `12` | basic | Show the last picture after a restart (hours) |
 | `stuck_minutes` | `120` | polling | A build is stuck after |
-| `targets_file` | `-` | paths | Build targets file |
+| `targets_file` | `"targets.example.json"` | paths | Build targets file |
 | `teamwork.auto_rerun` (secure) | `false` | teamwork | Re-run once by itself after an infrastructure failure |
 | `teamwork.bot_authors` | `["dependabot[bot]", "renovate[bot]"]` | teamwork | Bot accounts of dependency updates |
 | `teamwork.bot_branches` | `["dependabot/*", "renovate/*"]` | teamwork | Branch patterns of dependency updates |
@@ -1312,14 +1312,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `teamwork.repos_per_cycle` | `3` | teamwork | Repositories read per cycle |
 | `teamwork.runner_hooks` (secure) | `false` | teamwork | Accept events of self-hosted runner hooks |
 | `teamwork.stuck_hours` | `6` | teamwork | Hours running before proposing a forced cancel |
-| `tools_dir` | `-` | paths | Folder of the local signing tools |
+| `tools_dir` | `""` | paths | Folder of the local signing tools |
 | `traffic.enabled` (secure) | `false` | traffic | Keep a history of downloads and traffic |
 | `traffic.keep_days` | `400` | traffic | Days to keep |
 | `traffic.repos` | `[]` | traffic | Repositories to follow |
 | `traffic.repos_per_cycle` | `2` | traffic | Repositories per cycle |
 | `traffic.views_clones` | `true` | traffic | Visits and clones too |
-| `tui.refresh_seconds` | `-` | console | Refresh |
-| `tui.theme` | `-` | console | Colours |
+| `tui.refresh_seconds` | `5` | console | Refresh |
+| `tui.theme` | `"dark"` | console | Colours |
 | `ui.about_org_logo` | `false` | general | Organization logo in About |
 | `ui.alerts_sort` | `"server"` | general | Order of the alerts |
 | `ui.compact` | `"auto"` | general | Compact view |
@@ -1350,14 +1350,14 @@ Generated from the code: every key of the Settings page with its default. `secur
 | `watchdog_minutes` | `10` | polling | Restart a stuck refresh after |
 | `webhook.clock_skew_s` | `300` | webhook | Clock skew allowed |
 | `webhook.enabled` (secure) | `false` | webhook | Receiver on |
-| `webhook.live_events_keep` | `-` | webhook | Events kept |
+| `webhook.live_events_keep` | `100` | webhook | Events kept |
 | `webhook.max_bad_per_minute` | `120` | webhook | Requests with a bad signature per address |
 | `webhook.max_body_kb` | `1024` | webhook | Largest body accepted |
 | `webhook.max_per_minute` | `30` | webhook | Events accepted per repository |
 | `webhook.max_verified_per_minute` | `120` | webhook | Requests with a good signature per address |
 | `webhook.persist_deliveries` | `true` | webhook | Remember deliveries after a restart |
 | `webhook.queue_max` | `500` | webhook | Events waiting to be applied |
-| `webhook.record_events` | `-` | webhook | Keep events |
+| `webhook.record_events` | `true` | webhook | Keep events |
 | `webhook.redeliver.enabled` (secure) | `false` | webhook | Ask GitHub to send again what never arrived |
 | `webhook.redeliver.hooks` (secure) | `[]` | webhook | Webhooks to look at |
 | `webhook.redeliver.interval_minutes` | `60` | webhook | Minutes between looks |
