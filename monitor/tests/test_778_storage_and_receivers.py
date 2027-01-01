@@ -11,6 +11,7 @@ import threading
 import unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "src"))
@@ -78,15 +79,16 @@ class Receivers(unittest.TestCase):
 
         def post(request, _private):
             calls.append(request.full_url)
-            if "loki" in request.full_url:
+            if urlsplit(request.full_url).hostname == "loki.example.org":
                 raise OSError("down")
             return b""
 
         siem.enqueue(config, [{"kind": "red_new", "repo": "demo"}])
         siem.flush(config, post=post)
         siem.flush(config, post=post)
-        self.assertEqual(sum("http.example.org" in url for url in calls), 1)
-        self.assertEqual(sum("loki" in url for url in calls), 2)
+        hosts = [urlsplit(url).hostname for url in calls]
+        self.assertEqual(hosts.count("http.example.org"), 1)
+        self.assertEqual(hosts.count("loki.example.org"), 2)
         self.assertEqual(len(siem.QUEUE), 1)
 
     def test_two_flushes_at_once_send_each_row_once(self):
