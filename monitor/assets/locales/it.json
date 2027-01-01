@@ -1488,6 +1488,7 @@
  "cli.proposals_reason_same": "la seconda conferma deve venire da chi ha dato la prima",
  "cli.proposals_reason_wait": "troppo presto: attendi prima della seconda conferma (ai.actions.second_wait_seconds)",
  "cli.proposals_reason_needs_second": "Registrato. Serve l'approvazione di una seconda persona. Nulla è stato eseguito.",
+ "cli.proposals_reason_observer": "questa copia è un osservatore: solo il monitor scrittore esegue le azioni",
  "cli.bad_shape": "Il monitor ha risposto con dati in una forma che questo comando non capisce (stessa versione?).",
  "cli.bad_url": "L'indirizzo non è valido: usa http://host:porta o https://host:porta.",
  "cli.briefs_action": "briefs: index, show o all",

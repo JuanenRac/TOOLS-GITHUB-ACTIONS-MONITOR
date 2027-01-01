@@ -1488,6 +1488,7 @@
  "cli.proposals_reason_same": "2回目の確認は、1回目と同じ人が行う必要があります",
  "cli.proposals_reason_wait": "早すぎます。2回目の確認まで待ってください（ai.actions.second_wait_seconds）",
  "cli.proposals_reason_needs_second": "記録しました。2人目の承認が必要です。何も実行していません。",
+ "cli.proposals_reason_observer": "このコピーはオブザーバーです。操作を実行するのは書き込み担当のモニターだけです",
  "cli.bad_shape": "モニターの応答のデータ形式をこのコマンドは理解できません (同じバージョンですか?)。",
  "cli.bad_url": "アドレスが正しくありません。http://ホスト:ポート または https://ホスト:ポート を使ってください。",
  "cli.briefs_action": "briefs: index、show、all のいずれか",

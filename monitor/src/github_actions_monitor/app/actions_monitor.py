@@ -5451,7 +5451,7 @@ def quota_payload():
     _every, done, private = cost_inputs(data)
     rate = data.get("rate") or {}
     reader = None if DEMO["on"] else (lambda endpoint: gh_read(endpoint, retries=0))
-    info = quota.summary(config, done, data.get("active") or [], private, reader, toolconfig.github_owner(config), rate.get("limit"), costs={k: v for k, v in RUN_COSTS.items() if v})
+    info = quota.summary(config, done, data.get("active") or [], private, reader, toolconfig.github_owner(config), rate.get("limit"), costs={k: v for k, v in RUN_COSTS.items() if v}, public=set(VISIBILITY["known"]) - set(PRIVATE))
     from github_actions_monitor.data_pipeline import quotawatch
     info["accounts"] = quota_buckets.view(trend=quotawatch.trend())      # the allowance by account (source) and bucket, with the tightest one (the chip of the header)
     report = change_cost_report(config)
@@ -5688,7 +5688,9 @@ def handle_action_post(path, request, who="", team_off=False):
         from github_actions_monitor.sentinels import ai_models, sentinel_ai
         return ai_models.handle_post(path, request, sentinel_ai.ai_config(config), ai_store())
     if path == "/api/ai/actions/confirm":
-        from github_actions_monitor.integrations import ai_actions
+        from github_actions_monitor.integrations import ai_actions, ghactions
+        if ghactions.writer_state(config)[0] != "writer":      # an observer copy writes nothing: two monitors would do the action twice
+            return {"ok": False, "reason": "observer"}
         return ai_actions.ACTIONS.run(request.get("id"), request.get("command"), config, people=1 if team_off else ai_people(config))
     if path == "/api/ai/actions/review":     # approve or reject a proposal; the person with a session counts, never the name the request claims
         from github_actions_monitor.integrations import ai_actions

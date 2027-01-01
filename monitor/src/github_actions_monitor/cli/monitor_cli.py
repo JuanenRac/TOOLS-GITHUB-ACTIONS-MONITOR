@@ -461,7 +461,7 @@ def cmd_proposals(ctx):
     return {"action": action, "id": row["id"], "ok": ok, "reason": reason}, [line], EXIT_OK if ok else EXIT_DEGRADED
 
 
-PROPOSAL_REASONS = ("off", "unknown", "expired", "mismatch", "rejected", "not_approved", "locked", "rate", "failed", "decided", "bad_decision", "confirm", "who", "creator", "twice", "alone", "same", "wait")
+PROPOSAL_REASONS = ("off", "unknown", "expired", "mismatch", "rejected", "not_approved", "locked", "rate", "failed", "decided", "bad_decision", "confirm", "who", "creator", "twice", "alone", "same", "wait", "observer")
 
 
 def _signed(number):

@@ -1488,6 +1488,7 @@
  "cli.proposals_reason_same": "the second confirmation must come from the person who gave the first",
  "cli.proposals_reason_wait": "too soon: wait before the second confirmation (ai.actions.second_wait_seconds)",
  "cli.proposals_reason_needs_second": "Recorded. A second person must approve it. Nothing ran.",
+ "cli.proposals_reason_observer": "this copy is an observer: only the writer monitor runs actions",
  "cli.bad_shape": "The monitor answered with data in a shape this command does not understand (is it the same version?).",
  "cli.bad_url": "The address is not valid: use http://host:port or https://host:port.",
  "cli.briefs_action": "briefs: index, show or all",

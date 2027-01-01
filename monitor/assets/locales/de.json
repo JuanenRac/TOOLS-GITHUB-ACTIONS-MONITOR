@@ -1488,6 +1488,7 @@
  "cli.proposals_reason_same": "die zweite Bestätigung muss von der Person der ersten kommen",
  "cli.proposals_reason_wait": "zu früh: vor der zweiten Bestätigung warten (ai.actions.second_wait_seconds)",
  "cli.proposals_reason_needs_second": "Erfasst. Eine zweite Person muss genehmigen. Nichts lief.",
+ "cli.proposals_reason_observer": "diese Kopie ist nur Beobachter: nur der schreibende Monitor führt Aktionen aus",
  "cli.bad_shape": "Der Monitor hat mit Daten in einer Form geantwortet, die dieser Befehl nicht versteht (dieselbe Version?).",
  "cli.bad_url": "Die Adresse ist ungültig: Nutzen Sie http://host:port oder https://host:port.",
  "cli.briefs_action": "briefs: index, show oder all",
