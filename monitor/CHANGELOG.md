@@ -11,6 +11,11 @@ when this file and `tool_version.py` disagree.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The differences of a long log reach the model**: lines such as `Diff in` and `Expected:`, with the lines that follow them, were lost when a failed log did not fit; they are now sent with the lines that say what went wrong.
+- **"Explain" keeps the cause when the log is cut**: the lines that name a cause are kept before lines that only look like errors, and a model that takes less text now loses the end of the log first, not those lines.
+
 ## [2.2.8]
 
 ### Fixed

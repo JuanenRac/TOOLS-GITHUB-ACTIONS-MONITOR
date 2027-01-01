@@ -148,14 +148,15 @@ def hide_terms(text, terms):
 def sanitize_text(text, max_chars, keep="tail", terms=(), patterns=()):
     """Removes control characters and secrets, neutralises our delimiters and cuts to max_chars. The secrets go through the ONE cleaner of the product (security/redactor.py, the same as the feed
     for the AIs); the short list below is only a second pass over what that one leaves."""
+    from github_actions_monitor.integrations import ai_excerpt      # here and not at the top: the excerpt uses the cleaner of the alerts, which uses this module
     text = CONTROL.sub("", str(text if text is not None else "").replace("\r\n", "\n").replace("\r", "\n"))
-    text = text[-(max_chars * 3 + 2000):] if keep == "tail" else text[:max_chars * 3 + 2000]      # a long log is cut BEFORE cleaning (the cleaner is not made for megabytes); the final cut comes after it
+    text = ai_excerpt.shrink(text, max_chars * 3 + 2000) if keep == "tail" else text[:max_chars * 3 + 2000]      # a long log is cut BEFORE cleaning (the cleaner is not made for megabytes); the final cut comes after it
     text = glob_patterns.hide(hide_terms(_redact(text), terms), patterns)
     for pattern in SECRET_PATTERNS:
         text = pattern.sub(lambda m: m.group(0) if pattern is SECRET_PATTERNS[-1] and is_name(m.group(0)) else "[REDACTED]", text)
     text = text.replace("<<<", "< < <").replace(">>>", "> > >")
     if len(text) > max_chars:
-        text = ("..." + text[-max_chars:]) if keep == "tail" else (text[:max_chars] + "...")
+        text = ai_excerpt.shrink(text, max_chars) if keep == "tail" else (text[:max_chars] + "...")
     return text
 
 
