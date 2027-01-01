@@ -80,7 +80,7 @@ Without a command the page opens. The commands answer once (add `--json` for a d
 | `--sha256` | expected SHA-256 of the zip |
 | `--dry-run` | only show the plan |
 | `--apply` | migrate: write the result |
-| `--yes` | do not ask for confirmation |
+| `--yes` | do not ask for confirmation; with `--json` nothing is asked, so `apply` and `rollback` need it |
 | `--json` | the answer as one JSON document |
 | `--keep-old-defaults` | write the old default of every setting you never set, so the behaviour does not change |
 | `--adopt-new-defaults` | also move the settings that still hold the old default to the new one |

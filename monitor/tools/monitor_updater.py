@@ -98,7 +98,7 @@ USER_RULES = (
     ("logs", r"actions_monitor_log\.txt|ai_actions_log\.jsonl|github_actions_log\.jsonl|auth_audit\.jsonl|ai_prompts\.jsonl|loop\.log"),
     ("data", r"etag_cache\.json|events_monitor\.jsonl|events_state\.json|eventos_monitor\.jsonl|eventos_estado\.json|analytics_history\.json|sentinel_cache\.json|sentinel_history\.json|"
             r"sentinel_ai_cache\.json|collab_state\.json|security_state\.json|supply_state\.json|delivery_state\.json|alert_mutes\.json|failures\.jsonl|update_check\.json|welcome_state\.json|orgs_state\.json|degraded\.json|targets\.candidates\.json|"
-            r"devices\.json|audit_export_state\.json|compliance_state\.json|storage\.sqlite3|org_logo\.(?:png|jpg|webp|svg|tmp)|access_token|credential|accounts|state|secrets|_global|_no_workspace|update_history\.jsonl"),
+            r"devices\.json|audit_export_state\.json|compliance_state\.json|storage\.sqlite3(?:-wal|-shm|-journal)?|org_logo\.(?:png|jpg|webp|svg|tmp)|access_token|credential|accounts|state|secrets|_global|_no_workspace|update_history\.jsonl"),
 )
 _USER_RE = tuple((kind, re.compile(r"^(?:" + body + r")\Z")) for kind, body in USER_RULES)
 _VARIANT = re.compile(r"_(lite|demo)(?=\.|$)")
@@ -1751,6 +1751,12 @@ class Updater:
 
     # --- apply
     def apply(self, target=None, options=None, confirm=None):
+        try:      # whatever the way out, what was downloaded to plan or to apply does not stay on the disk
+            return self._apply(target, options, confirm)
+        finally:
+            self.cleanup()
+
+    def _apply(self, target, options, confirm):
         opts = dict(options or {})
         report = {"ok": False, "code": OK, "installed": None, "target": None, "backup": None, "steps": [], "dry_run": bool(opts.get("dry_run")), "rolled_back": False, "error": None, "plan": None}
         try:
@@ -1788,7 +1794,22 @@ class Updater:
         if (opts.get("handover") or opts.get("systemd_unit")) and not self.handover_wait(opts):
             report.update(code=BLOCKED, error=tr("c.running", port=next((s["port"] for s in self.detect()["running"].values() if s.get("open") and s.get("ours")), 0)))
             return report
-        return self._execute(plan, opts, report)
+        try:
+            report = self._execute(plan, opts, report)
+        except (UpdaterError, OSError, http.client.HTTPException, zipfile.BadZipFile, ValueError) as error:      # the second download is cut, the disk is full
+            report.update(ok=False, code=getattr(error, "code", FETCH_FAILED), error=str(error)[:200] or type(error).__name__)
+        # the monitor that was stopped for an update that never began (no copy made, nothing changed) comes back; not while another update holds the lock
+        if not report["ok"] and report["backup"] is None and (opts.get("handover") or opts.get("systemd_unit")) and self.lock_state() is None:
+            self._bring_back(plan, opts, report)
+        return report
+
+    def _bring_back(self, plan, opts, report):
+        """Starts the version that is on the disk again. A failure to start is part of the report: silence would read as a monitor that is running."""
+        try:
+            self._start(plan, read_tool_version(self.root), {"steps": {}}, {"proc": None}, dict(opts, start_timeout=60))
+        except Exception as error:      # noqa: BLE001
+            report.update(ok=False, start_error=str(error)[:200])
+            report["error"] = ((report.get("error") or "") + " " + str(error))[:400].strip()
 
     def handover_wait(self, opts):
         """Waits (up to handover_timeout seconds, 90 by default) until no monitor of this installation answers: the monitor that asked for the update stops itself right after it started this process."""
@@ -2322,27 +2343,43 @@ class Updater:
             self._write_journal(journal)
 
     def _go_back_locked(self, report, entry, restore_data, confirm, handover, systemd_unit):
+        stopping = bool(handover or systemd_unit)
+        if systemd_unit:      # the unit must be the one of this installation: a wrong name would stop somebody else's service
+            foreign = unit_foreign(systemd_unit, self.root)
+            if foreign:
+                report.update(code=BLOCKED, error=tr("c.systemd_foreign", unit=systemd_unit, where=foreign))
+                return report
+        if not stopping:
+            busy = self._running_ours()
+            if busy is not None:
+                report.update(code=BLOCKED, error=tr("c.running", port=busy))
+                return report
+        if confirm is not None and not confirm(entry):      # asked BEFORE anything is stopped: "no" leaves the monitor running
+            report.update(code=NOT_CONFIRMED, error="not confirmed")
+            if handover:      # the monitor that started this process has stopped itself
+                self._restart_after(report, entry["to"], None)
+            return report
         if systemd_unit:
             code, why = systemctl_user("stop", systemd_unit)
             if code != 0:
                 report.update(code=BLOCKED, error=tr("c.systemd_stop", unit=systemd_unit, why=why or "?"))
                 return report
-        if handover or systemd_unit:
+        if stopping:
             self.handover_wait({})
-        inst = self.detect()
-        for edition, state in inst["running"].items():
-            if state.get("open") and state.get("ours"):
-                report.update(code=BLOCKED, error=tr("c.running", port=state["port"]))
+            busy = self._running_ours()
+            if busy is not None:
+                report.update(code=BLOCKED, error=tr("c.running", port=busy))
+                if systemd_unit:
+                    self._restart_after(report, entry["to"], systemd_unit)
                 return report
-        if confirm is not None and not confirm(entry):
-            report.update(code=NOT_CONFIRMED, error="not confirmed")
-            return report
         bk = self.backups / entry["backup"]
         folders = self.folders()
         if entry.get("interrupted") and not entry["copied"]:
             self._close_journal(bk, "abandoned")
             self._history({"result": "abandoned", "from": entry["from"], "to": entry["to"], "backup": entry["backup"]}, folders)
             report.update(ok=True, to=entry["from"], backup=str(bk), data=False, abandoned=True)
+            if stopping:
+                self._restart_after(report, entry["from"], systemd_unit)
             return report
         if restore_data is None:
             registry = load_registry(None, self.root)
@@ -2357,18 +2394,29 @@ class Updater:
             report.update(ok=False, code=ROLLBACK_FAILED, reason="back_failed", error=message, backup=str(bk))
             with contextlib.suppress(BaseException):
                 self._history({"result": "rollback_failed", "from": entry["to"], "to": entry["from"], "backup": entry["backup"], "error": message}, folders)
-            if handover or systemd_unit:
-                with contextlib.suppress(BaseException):      # the installation is what it was (a copy that fails its check moves nothing): the monitor comes back in the version that is installed
-                    self._start({"editions": self.detect(probing=False)["editions"]}, entry["to"], {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})
+            if stopping:      # the installation is what it was (a copy that fails its check moves nothing): the monitor comes back in the version that is installed
+                self._restart_after(report, entry["to"], systemd_unit)
             return report
         self._history({"result": "manual_rollback", "from": entry["to"], "to": entry["from"], "undid": entry["backup"], "backup": entry["backup"]}, folders)
         if entry.get("interrupted"):
             self._close_journal(bk, "rolled_back")
         report.update(ok=True, to=entry["from"], backup=str(bk), data=restore_data, left_behind=restored["left_behind"])
-        if handover or systemd_unit:
-            with contextlib.suppress(BaseException):      # the monitor that was stopped for the return comes back in the version that was restored
-                self._start({"editions": self.detect(probing=False)["editions"]}, entry["from"], {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})
+        if stopping:      # the monitor that was stopped for the return comes back in the version that was restored
+            self._restart_after(report, entry["from"], systemd_unit)
         return report
+
+    def _running_ours(self):
+        """The port a monitor of this installation answers on, or None."""
+        return next((state["port"] for state in self.detect()["running"].values() if state.get("open") and state.get("ours")), None)
+
+    def _restart_after(self, report, version, systemd_unit):
+        """Starts the monitor again after a way back; when it does not start the report says it instead of "ok"."""
+        try:
+            self._start({"editions": self.detect(probing=False)["editions"]}, version, {"steps": {}}, {"proc": None}, {"start_timeout": 60, "systemd_unit": systemd_unit})
+        except Exception as error:      # noqa: BLE001
+            if report.get("ok"):
+                report.update(ok=False, code=ROLLBACK_FAILED, reason="not_started")
+            report["error"] = ((report.get("error") or "") + " " + str(error))[:400].strip()
 
     # --- the configuration alone (containers, volumes)
     def migrate_only(self, frm, to, config_paths, policy="conservative", apply=False, registry=None):
@@ -3134,11 +3182,12 @@ def main(argv=None, out=None, inp=input):
         if command == "plan":
             plan = updater.plan(args.to, options_of(args))
             say(json.dumps(plan, indent=1, default=str) if args.json else render_plan(plan))
+            updater.cleanup()
             return BLOCKED if plan["blocked"] else OK
         if command == "apply":
             def confirm(plan):
-                if args.yes or args.json:
-                    return True
+                if args.yes or args.json:      # with --json there is nobody to ask: only --yes confirms
+                    return bool(args.yes)
                 say(render_plan(plan))
                 return inp(tr("p.confirm")).strip().lower() in ("yes", "y", "si", "sí", "ja", "oui", "sì", "sim", "是", "はい")
             status = StatusFile(args.status_file, "apply") if args.status_file else None

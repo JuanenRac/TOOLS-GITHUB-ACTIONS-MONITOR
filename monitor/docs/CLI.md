@@ -61,7 +61,7 @@ Times written for people (the `Last read` line, the silences, the log, the repor
 | 1 | wrong use of the command (also `--lite` with a command that needs the complete edition) |
 | 2 | the monitor cannot be reached |
 | 3 | the monitor refuses this client, or the GitHub login of the account failed or expired (a credential problem, not an exhausted allowance) |
-| 4 | the monitor answers but is degraded: offline, allowance exhausted, no data yet, an endpoint it does not have, or an answer that is not JSON |
+| 4 | the monitor answers but is degraded: offline, allowance exhausted, no data yet, an endpoint it does not have, or an answer that is not JSON; `status`, `health`, `metrics` and `alerts --fail-on` also when the data are older than 30 minutes |
 | 5 | `alerts --fail-on LEVEL` found an open alert of that level or worse (a silenced alert does not count) |
 | 6 | `watch --exit-on-change` saw a change (only when that flag is given); see [CLI_OPERATOR.md](CLI_OPERATOR.md) |
 

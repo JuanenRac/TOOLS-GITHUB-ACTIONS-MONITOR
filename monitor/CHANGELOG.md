@@ -15,6 +15,17 @@ when this file and `tool_version.py` disagree.
 
 - **The differences of a long log reach the model**: lines such as `Diff in` and `Expected:`, with the lines that follow them, were lost when a failed log did not fit; they are now sent with the lines that say what went wrong.
 - **"Explain" keeps the cause when the log is cut**: the lines that name a cause are kept before lines that only look like errors, and a model that takes less text now loses the end of the log first, not those lines.
+- **An older run never replaces a newer one**: a batched read that brought less than what the monitor already held could take a workflow back to an earlier run; the newer one now stays.
+- **Reads and writes say what they could not do**: a report, an issue search or a run list that fails is reported per repository instead of reading as empty; `--discover` no longer overwrites your settings (nor a damaged file), and Docker Compose passes `MONITOR_ACCOUNTS`.
+- **Alerts tell the truth**: an expected red is matched by its own identity, a startup failure counts as a real failure, panels that could not be read are kept, MCP answers say how old their data is (`state`, `age_seconds`, `stale`) and the alerts feed covers every account.
+- **No silent losses**: a linter that crashes is not a clean file, batch files are refused where only programs may run, webhook redelivery reads every page, and the read limit of a slow cycle grows back.
+- **Old data is not shown as current**: command line checks end with exit code 4 when the data are old, the public status names public repositories only, and fleet, advisor and proposals say when they were read or that they do not know.
+- **Protections fail closed**: a setting written wrong keeps the safety switches, a notice that failed is sent again, and an unreadable repository or a foreign git folder is never taken as fine; each sentinel keeps what it could not read.
+- **Nothing lost on the way out**: the artifact mirror retries what did not fit, receivers of events do not get a row twice or lose a refused one, the SQLite backend holds every part, a migration never overwrites what changed in the target (`--force` to replace it), and a kiosk hides private names in any writing.
+- **The terminal view does not turn silence into green**: it keeps the last picture and says since when the monitor has not answered, asks it for its edition, and a proxy no longer hides a running monitor.
+- **Billed minutes are counted as the plan counts them** (Windows and macOS weighed, free public repositories left out); AI actions are refused by an observer copy and their hourly limit and lock survive a restart.
+- **The page**: it keeps drawing while a field has the focus, a wall screen announces a failure once, a filtered alert list says how many it hides, and a part that cannot be read says since when.
+- **Updates never leave the monitor stopped**: a failed download restarts the installed version, the way back asks before stopping anything, `apply --json` needs `--yes`, and planning leaves no download behind.
 
 ## [2.2.8]
 

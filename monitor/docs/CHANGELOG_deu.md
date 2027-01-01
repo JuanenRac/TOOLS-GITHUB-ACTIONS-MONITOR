@@ -13,6 +13,17 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 - **Die Unterschiede in einem langen Log erreichen das Modell**: Zeilen wie `Diff in` und `Expected:` gingen samt den folgenden Zeilen verloren, wenn ein Fehlerlog nicht passte; sie werden jetzt mit den Zeilen gesendet, die sagen, was schiefging.
 - **„Erklären“ behält die Ursache beim Kürzen**: Zeilen, die eine Ursache nennen, haben Vorrang vor Zeilen, die nur nach Fehlern aussehen, und ein Modell mit weniger Platz verliert zuerst das Ende des Logs, nicht diese Zeilen.
+- **Ein älterer Lauf ersetzt nie einen neueren**: ein gebündelter Abruf, der weniger brachte als schon vorhanden war, konnte einen Workflow auf einen früheren Lauf zurücksetzen; der neuere bleibt jetzt.
+- **Lese- und Schreibvorgänge sagen, was nicht gelang**: ein fehlgeschlagener Bericht, eine Issue-Suche oder eine Laufliste wird je Repository gemeldet statt als leer gelesen; `--discover` überschreibt Ihre Einstellungen (auch eine beschädigte Datei) nicht mehr, und Docker Compose reicht `MONITOR_ACCOUNTS` durch.
+- **Warnungen sagen die Wahrheit**: ein erwartetes Rot wird an seiner eigenen Kennung erkannt, ein Startfehler zählt als echter Fehler, nicht lesbare Bereiche bleiben erhalten, MCP-Antworten nennen das Alter ihrer Daten (`state`, `age_seconds`, `stale`) und der Warnungskanal umfasst alle Konten.
+- **Keine stillen Verluste**: ein abgestürzter Linter ist keine saubere Datei, Stapeldateien werden abgelehnt, wo nur Programme laufen dürfen, die erneute Webhook-Zustellung liest alle Seiten, und das Leselimit eines langsamen Zyklus wächst wieder.
+- **Alte Daten gelten nicht als aktuell**: Prüfungen auf der Kommandozeile enden bei alten Daten mit Code 4, der öffentliche Status nennt nur öffentliche Repositorys, und Flotte, Berater und Vorschläge sagen, wann gelesen wurde oder dass sie es nicht wissen.
+- **Schutzmaßnahmen bleiben im Zweifel geschlossen**: eine falsch geschriebene Einstellung behält die Sicherheitsschalter, eine fehlgeschlagene Meldung wird erneut gesendet, und ein unlesbares Repository oder ein fremder Git-Ordner gilt nie als in Ordnung; jeder Wächter behält, was er nicht lesen konnte.
+- **Nichts geht auf dem Weg hinaus verloren**: der Artefaktspiegel wiederholt, was nicht passte, Ereignisempfänger bekommen keine Zeile doppelt und verlieren keine abgelehnte, das SQLite-Backend enthält alle Teile, eine Migration überschreibt nie Geändertes im Ziel (`--force` zum Ersetzen), und ein Kiosk verbirgt private Namen in jeder Schrift.
+- **Die Terminalansicht macht aus Schweigen kein Grün**: sie behält den letzten Stand und sagt, seit wann der Monitor nicht antwortet, fragt ihn nach seiner Edition, und ein Proxy verbirgt keinen laufenden Monitor mehr.
+- **Abgerechnete Minuten zählen wie im Tarif** (Windows und macOS gewichtet, freie öffentliche Repositorys ausgenommen); eine Beobachterkopie lehnt KI-Aktionen ab, und deren Stundenlimit und Sperre überstehen einen Neustart.
+- **Die Seite**: sie zeichnet weiter, auch wenn ein Feld den Fokus hat, ein Wandbildschirm meldet einen Fehler einmal, eine gefilterte Warnungsliste sagt, wie viele sie verbirgt, und ein nicht lesbarer Teil sagt seit wann.
+- **Updates lassen den Monitor nie angehalten zurück**: ein fehlgeschlagener Download startet die installierte Version neu, der Rückweg fragt, bevor er etwas anhält, `apply --json` braucht `--yes`, und das Planen hinterlässt keine Downloads.
 
 ## [2.2.8]
 

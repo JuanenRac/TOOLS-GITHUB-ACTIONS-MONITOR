@@ -13,6 +13,17 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 - **Las diferencias de un registro largo llegan al modelo**: las líneas como `Diff in` y `Expected:`, con las que las siguen, se perdían cuando un registro fallido no cabía; ahora se envían con las líneas que dicen qué falló.
 - **«Explicar» conserva la causa al recortar el registro**: las líneas que nombran una causa se conservan antes que las que solo parecen errores, y un modelo que admite menos texto pierde primero el final del registro, no esas líneas.
+- **Una ejecución antigua nunca sustituye a una más nueva**: una lectura agrupada que traía menos de lo que ya se tenía podía devolver un flujo a una ejecución anterior; ahora se queda la más nueva.
+- **Las lecturas y escrituras dicen lo que no pudieron hacer**: un informe, una búsqueda de incidencias o una lista de ejecuciones que falla se indica por repositorio en vez de leerse como vacía; `--discover` ya no pisa tus ajustes (ni un fichero dañado) y Docker Compose pasa `MONITOR_ACCOUNTS`.
+- **Las alertas dicen la verdad**: un rojo esperado se reconoce por su propia identidad, un fallo de arranque cuenta como fallo real, los paneles que no se pudieron leer se conservan, las respuestas MCP dicen la antigüedad de sus datos (`state`, `age_seconds`, `stale`) y el canal de alertas cubre todas las cuentas.
+- **Sin pérdidas silenciosas**: un analizador que se rompe no es un fichero limpio, los ficheros por lotes se rechazan donde solo pueden ir programas, el reenvío de webhooks lee todas las páginas y el límite de lecturas de un ciclo lento vuelve a crecer.
+- **Los datos viejos no se muestran como actuales**: las comprobaciones de línea de comandos acaban con el código 4 cuando los datos son viejos, el estado público solo nombra repositorios públicos, y flota, asesor y propuestas dicen cuándo se leyeron o que no lo saben.
+- **Las protecciones fallan en cerrado**: un ajuste mal escrito conserva los interruptores de seguridad, un aviso fallido se vuelve a enviar, y un repositorio ilegible o una carpeta git ajena nunca se dan por buenos; cada centinela conserva lo que no pudo leer.
+- **Nada se pierde al salir**: el espejo de artefactos reintenta lo que no cupo, los receptores de eventos no reciben una fila dos veces ni pierden una rechazada, el almacenamiento SQLite recoge todas las partes, una migración nunca pisa lo cambiado en el destino (`--force` para sustituirlo) y un quiosco oculta los nombres privados en cualquier escritura.
+- **La vista de terminal no convierte el silencio en verde**: conserva la última imagen y dice desde cuándo el monitor no contesta, le pregunta su edición, y un proxy ya no oculta un monitor en marcha.
+- **Los minutos facturados se cuentan como los cuenta el plan** (Windows y macOS ponderados, sin los repositorios públicos gratuitos); una copia observadora rechaza las acciones de la IA, y su límite por hora y su bloqueo sobreviven a un reinicio.
+- **La página**: sigue pintando aunque un campo tenga el foco, una pantalla de pared anuncia cada fallo una vez, una lista de alertas filtrada dice cuántas oculta y una parte que no se puede leer dice desde cuándo.
+- **Una actualización nunca deja el monitor parado**: una descarga fallida vuelve a arrancar la versión instalada, la vuelta atrás pregunta antes de parar nada, `apply --json` necesita `--yes` y planear no deja descargas en disco.
 
 ## [2.2.8]
 

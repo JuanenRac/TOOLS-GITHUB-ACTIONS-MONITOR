@@ -61,7 +61,7 @@ Für Menschen geschriebene Zeiten (die Zeile `Last read`, die Stummschaltungen, 
 | 1 | falsche Verwendung des Befehls (auch `--lite` mit einem Befehl, der die vollständige Ausgabe braucht) |
 | 2 | der Monitor ist nicht erreichbar |
 | 3 | der Monitor weist diesen Client ab, oder die GitHub-Anmeldung des Kontos ist fehlgeschlagen oder abgelaufen (ein Zugangsdatenproblem, kein erschöpftes Kontingent) |
-| 4 | der Monitor antwortet, ist aber eingeschränkt: offline, Kontingent erschöpft, noch keine Daten, ein Endpunkt, den er nicht hat, oder eine Antwort, die kein JSON ist |
+| 4 | der Monitor antwortet, ist aber eingeschränkt: offline, Kontingent erschöpft, noch keine Daten, ein Endpunkt, den er nicht hat, oder eine Antwort, die kein JSON ist; bei `status`, `health`, `metrics` und `alerts --fail-on` auch, wenn die Daten älter als 30 Minuten sind |
 | 5 | `alerts --fail-on STUFE` hat einen offenen Alarm dieser Stufe oder schlimmer gefunden (ein stummgeschalteter zählt nicht) |
 | 6 | `watch --exit-on-change` hat eine Änderung gesehen (nur wenn diese Option gegeben ist); siehe [CLI_OPERATOR_deu.md](CLI_OPERATOR_deu.md) |
 

@@ -80,7 +80,7 @@
 | `--sha256` | zip 预期的 SHA-256 |
 | `--dry-run` | 只显示计划 |
 | `--apply` | migrate：写入结果 |
-| `--yes` | 不要求确认 |
+| `--yes` | 不要求确认；使用 `--json` 时不会询问，因此 `apply` 和 `rollback` 需要它 |
 | `--json` | 以一份 JSON 文档作答 |
 | `--keep-old-defaults` | 为您从未设置过的每个设置写入旧默认值，使行为保持不变 |
 | `--adopt-new-defaults` | 同时把仍为旧默认值的设置改为新默认值 |
