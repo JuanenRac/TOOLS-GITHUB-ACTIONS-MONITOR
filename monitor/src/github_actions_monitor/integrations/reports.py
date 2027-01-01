@@ -145,6 +145,11 @@ def _next(kind, repos, now):
     return None
 
 
+def _absent(error):
+    text = str(error).lower()
+    return "404" in text or "not found" in text
+
+
 def cycle(config, owner, repos, runs, read, now=None, stop=None):
     """Reads what the enabled reports need, within `reports.max_calls_per_cycle` calls. `read(endpoint)` answers the JSON of a read of the API (or raises). Returns the calls made. Never raises."""
     cfg = settings(config)
@@ -173,10 +178,11 @@ def cycle(config, owner, repos, runs, read, now=None, stop=None):
                     release = read(f"repos/{owner}/{repo}/releases/latest")
                     names = [a.get("name") for a in (release.get("assets") or []) if isinstance(a, dict)]
                     result = {"at": now, "tag": str(release.get("tag_name") or "")[:60], **asset_class(names)}
-                except Exception:   # noqa: BLE001 - a repository without a release is "none", not a failure
-                    result = {"at": now, "tag": "", "sbom": False, "checksums": False, "signature": False}
-                with LOCK:
-                    STATE["supply"][repo] = result
+                except Exception as error:   # noqa: BLE001 - a repository without a release is "none"; a cut or a quota says nothing
+                    result = {"at": now, "tag": "", "sbom": False, "checksums": False, "signature": False} if _absent(error) else None
+                if result:
+                    with LOCK:
+                        STATE["supply"][repo] = result
         if cfg["workflow_hygiene"] and repos and spent < budget and not stop():
             repo = _next("hygiene", repos, now)
             if repo:
@@ -184,8 +190,8 @@ def cycle(config, owner, repos, runs, read, now=None, stop=None):
                 findings, files = [], 0
                 try:
                     listing = read(f"repos/{owner}/{repo}/contents/.github/workflows")
-                except Exception:   # noqa: BLE001 - no workflows folder
-                    listing = []
+                except Exception as error:   # noqa: BLE001 - no workflows folder; any other failure keeps what was known
+                    listing = [] if _absent(error) else None
                 for item in listing if isinstance(listing, list) else []:
                     name = str(item.get("name") or "") if isinstance(item, dict) else ""
                     if not FILE_RE.match(name) or spent >= budget:
@@ -196,7 +202,8 @@ def cycle(config, owner, repos, runs, read, now=None, stop=None):
                     text = base64.b64decode(str(body.get("content") or "")).decode("utf-8", "replace") if body.get("encoding") == "base64" else ""
                     findings += [dict(f, file=name) for f in hygiene_findings(text, name)]
                 with LOCK:
-                    STATE["hygiene"][repo] = {"at": now, "files": files, "findings": findings[:60]}
+                    if listing is not None:
+                        STATE["hygiene"][repo] = {"at": now, "files": files, "findings": findings[:60]}
     except Exception as error:   # noqa: BLE001 - a report that cannot be read never stops the cycle
         degraded.note("reports.cycle", error)
     return spent

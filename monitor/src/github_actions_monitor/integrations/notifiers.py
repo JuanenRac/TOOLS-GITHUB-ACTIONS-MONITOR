@@ -15,6 +15,7 @@ Rules, all tested: a secret (token, webhook URL) is read from the environment at
 the variable is configured); a notification is only a message with a link: it never re-runs, cancels or writes anything on GitHub; every channel has its own switch; the whole thing is
 off until `notify.enabled` is true; a send that fails is ignored (and counted) so it can never stop the monitor; at most `max_per_hour` messages leave the computer.
 """
+import http.client
 import json
 import os
 import re
@@ -167,7 +168,7 @@ def send_channel(name, cfg, event, opener=None, connect=None, allow_private=Fals
     record = {"kind": event.get("kind"), "repo": event.get("repo"), "text": event.get("text"), "url": event.get("url")}
     try:
         if name == "telegram":
-            _post(f"https://api.telegram.org/bot{secret(cfg['token_env'])}/sendMessage", {"chat_id": cfg["chat_id"], "text": text, "disable_web_page_preview": True}, opener=opener)
+            _post(f"https://api.telegram.org/bot{secret(cfg['token_env']).strip()}/sendMessage", {"chat_id": cfg["chat_id"], "text": text, "disable_web_page_preview": True}, opener=opener)
         elif name == "discord":
             _post(secret(cfg["url_env"]), {"content": text[:1900], "allowed_mentions": {"parse": []}}, opener=opener)      # the text can hold the title of an issue of a stranger: it mentions nobody
         elif name == "slack":
@@ -191,6 +192,8 @@ def send_channel(name, cfg, event, opener=None, connect=None, allow_private=Fals
         elif name == "apprise":
             return apprise_send(cfg, text, event)
         return {"channel": name, "ok": True, "reason": ""}
+    except http.client.HTTPException:      # InvalidURL carries the whole address, token included: a fixed reason
+        return {"channel": name, "ok": False, "reason": "bad_value"}
     except (OSError, urllib.error.URLError, ValueError) as error:
         return {"channel": name, "ok": False, "reason": netguard.reason_of(error)}
 
@@ -311,6 +314,8 @@ def notify(config, event, opener=None, connect=None, now=None):
     ready = [(n, c) for n, c in live if not check_channel(n, c, allow)]
     granted = reserve(cfg["max_per_hour"], len(ready), now)      # max_per_hour counts MESSAGES: one unit for each channel that gets the event
     results = [send_channel(n, c, event, opener, connect, allow, cfg["use_proxy"]) for n, c in ready[:granted]]
+    if not any(r["ok"] for r in results):
+        notify_dedupe.forget(config, event)
     with _lock:
         STATS["sent"] += sum(1 for r in results if r["ok"])
         STATS["failed"] += sum(1 for r in results if not r["ok"]) + len(broken)

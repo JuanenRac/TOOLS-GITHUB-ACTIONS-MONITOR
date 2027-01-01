@@ -64,10 +64,13 @@ def git(root, *args, timeout=60, **extra):
     program = find("git", [root])
     if program is None:
         raise FileNotFoundError("git")
-    fixed = [("core.fsmonitor", "false"), ("core.hooksPath", os.devnull), ("core.untrackedCache", "false"), ("core.pager", "cat")]
+    fixed = [("core.fsmonitor", "false"), ("core.hooksPath", os.devnull), ("core.untrackedCache", "false"), ("core.pager", "cat"),
+             ("log.showSignature", "false"), ("gpg.program", "false"), ("gpg.openpgp.program", "false"), ("gpg.ssh.program", "false"), ("gpg.x509.program", "false"),
+             ("core.sshCommand", "false"), ("protocol.allow", "never")]
     env = dict(os.environ)
     env[NO_CURRENT_FOLDER] = "1"
-    for key in ("GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS"):
+    env["GIT_NO_LAZY_FETCH"] = "1"      # a partial clone must not go and fetch (its remote chooses the program)
+    for key in ("GIT_EXTERNAL_DIFF", "GIT_CONFIG_PARAMETERS", "GIT_SSH", "GIT_SSH_COMMAND"):
         env.pop(key, None)
     # reading the configuration starts nothing; what the folder itself defines as a program is then emptied
     words = []

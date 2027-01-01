@@ -99,32 +99,30 @@ def ai_config(config):
     if merged["provider"] not in PROVIDERS:
         merged["provider"] = "none"
     merged["catalog"] = dict(AI_DEFAULTS["catalog"], **{k: v for k, v in (value.get("catalog") if isinstance(value, dict) and isinstance(value.get("catalog"), dict) else {}).items() if k in AI_DEFAULTS["catalog"]})
-    try:
-        merged["daily_limit"] = max(0, int(merged["daily_limit"]))
-        merged["max_input_chars"] = max(500, min(20000, int(merged["max_input_chars"])))
-        merged["max_output_chars"] = max(200, min(8000, int(merged["max_output_chars"])))
-        merged["timeout_seconds"] = max(5, min(300, int(merged["timeout_seconds"])))
-        merged["skill_max_chars"] = max(300, min(12000, int(merged["skill_max_chars"])))
-        merged["skill"] = merged["skill"] is True
-        merged["answer_first"] = merged["answer_first"] is True
-        merged["allow_private_targets"] = merged["allow_private_targets"] is True
-        allowed = merged["fallback_cloud_allowed"]
-        merged["fallback_cloud_allowed"] = [str(x).strip()[:60] for x in allowed if isinstance(x, str) and x.strip()][:20] if isinstance(allowed, list) else []
-        merged["fallback"] = merged["fallback"] if isinstance(merged["fallback"], (str, list)) else ""
-        merged["tasks"] = merged["tasks"] if isinstance(merged["tasks"], dict) else {}
-        merged["airgapped"] = merged["airgapped"] is True or (config or {}).get("airgapped") is True or os.environ.get("MONITOR_AIRGAPPED", "").strip().lower() in ("1", "true", "yes")
-        hosts = merged["airgap_hosts"]
-        merged["airgap_hosts"] = [str(x).strip().lower()[:100] for x in hosts if isinstance(x, str) and x.strip()][:50] if isinstance(hosts, list) else []
-        redact = merged["redact"] if isinstance(merged["redact"], dict) else {}
-        terms = redact.get("extra_terms")
-        merged["redact"] = {"extra_terms": list(dict.fromkeys(t.strip() for t in terms if isinstance(t, str) and 2 <= len(t.strip()) <= 80))[:50] if isinstance(terms, list) else [],
-                            "extra_patterns": glob_patterns.clean_list(redact.get("extra_patterns"))}
-        from github_actions_monitor.integrations import ai_prompt_log
-        merged["prompt_log"] = ai_prompt_log.settings({"prompt_log": merged["prompt_log"]})
-        network = (config or {}).get("network")
-        merged["use_proxy"] = isinstance(network, dict) and network.get("use_proxy") is True      # network.use_proxy (off by default): the proxies of the environment, only for a provider that is not on this computer
-    except (TypeError, ValueError):
-        merged["daily_limit"], merged["max_input_chars"] = AI_DEFAULTS["daily_limit"], AI_DEFAULTS["max_input_chars"]
+    for key, low, high in (("daily_limit", 0, None), ("max_input_chars", 500, 20000), ("max_output_chars", 200, 8000), ("timeout_seconds", 5, 300), ("skill_max_chars", 300, 12000)):
+        try:
+            value = max(low, int(merged[key]))
+            merged[key] = value if high is None else min(high, value)
+        except (TypeError, ValueError, OverflowError):
+            merged[key] = AI_DEFAULTS[key]      # a figure written wrong never skips the switches below
+    merged["skill"] = merged["skill"] is True
+    merged["answer_first"] = merged["answer_first"] is True
+    merged["allow_private_targets"] = merged["allow_private_targets"] is True
+    allowed = merged["fallback_cloud_allowed"]
+    merged["fallback_cloud_allowed"] = [str(x).strip()[:60] for x in allowed if isinstance(x, str) and x.strip()][:20] if isinstance(allowed, list) else []
+    merged["fallback"] = merged["fallback"] if isinstance(merged["fallback"], (str, list)) else ""
+    merged["tasks"] = merged["tasks"] if isinstance(merged["tasks"], dict) else {}
+    merged["airgapped"] = merged["airgapped"] is True or (config or {}).get("airgapped") is True or os.environ.get("MONITOR_AIRGAPPED", "").strip().lower() in ("1", "true", "yes")
+    hosts = merged["airgap_hosts"]
+    merged["airgap_hosts"] = [str(x).strip().lower()[:100] for x in hosts if isinstance(x, str) and x.strip()][:50] if isinstance(hosts, list) else []
+    redact = merged["redact"] if isinstance(merged["redact"], dict) else {}
+    terms = redact.get("extra_terms")
+    merged["redact"] = {"extra_terms": list(dict.fromkeys(t.strip() for t in terms if isinstance(t, str) and 2 <= len(t.strip()) <= 80))[:50] if isinstance(terms, list) else [],
+                        "extra_patterns": glob_patterns.clean_list(redact.get("extra_patterns"))}
+    from github_actions_monitor.integrations import ai_prompt_log
+    merged["prompt_log"] = ai_prompt_log.settings({"prompt_log": merged["prompt_log"]})
+    network = (config or {}).get("network")
+    merged["use_proxy"] = isinstance(network, dict) and network.get("use_proxy") is True      # network.use_proxy (off by default): the proxies of the environment, only for a provider that is not on this computer
     for key, cast, low, high in (("fallback_max_attempts", int, 1, 5), ("fallback_after_seconds", int, 0, 300), ("model_daily_limit", int, 0, 500),
                                  ("cost_limit_daily", float, 0.0, 100000.0), ("model_cost_limit_daily", float, 0.0, 100000.0)):      # each one on its own: a wrong value goes back to its default
         try:
