@@ -1105,6 +1105,7 @@ def compute_snapshot(inp):
     s = {
         "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "enabled": True, "loading": inp.get("loading", ""),
         "cache_age_seconds": inp.get("cache_age"), "reduced": reduced, "language": i18n.language(), "repos": len(repos), "ecosystems": {r: eco.get(r, "other") for r in repos},
+        "public": sorted(r for r in repos if ((data.get("repo_meta") or {}).get(r) or {}).get("private") is False),
         "rate": rate, "min_rate": cfg["min_rate_remaining"], "errors": errors, "ai": inp.get("ai"),
         "a1": {"stuck": stuck, "issues": issues, "congestion": jam, "stuck_minutes": data.get("stuck_minutes"), "ghosts": list(data.get("ghosts") or [])[:200],
                "ghost_days": ((data.get("figures") or {}).get("ghost_days"))},

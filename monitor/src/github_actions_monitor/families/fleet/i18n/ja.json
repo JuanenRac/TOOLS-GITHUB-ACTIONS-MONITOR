@@ -18,5 +18,6 @@
  "ui.fleet.state_red": "失敗",
  "ui.fleet.state_running": "実行中",
  "ui.fleet.state_ok": "正常",
- "ui.fleet.state_unknown": "不明"
+ "ui.fleet.state_unknown": "不明",
+ "ui.fleet.read_at": "GitHub から読み取り: {when}"
 }

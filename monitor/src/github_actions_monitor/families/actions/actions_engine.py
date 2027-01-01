@@ -213,6 +213,16 @@ def auto_rerun(config, owner, runs, run_gh, now=None, account=""):
     return tried
 
 
+def fresh_for_proposals(view, repos, pulls, cfg, now):
+    """(runs, pulls, policy, workflows) young enough to propose an action on: the runs of a cycle of the last hour and the repositories read within one refresh interval (and one hour more). A reading that
+    stopped must not keep proposing to close or cancel what may have changed."""
+    limit = cfg["refresh_hours"] * 3600 + 3600
+    young = [e for e in repos.values() if now - e.get("at", 0) <= limit]
+    runs_ok = now - view.get("at", 0) <= 3600
+    return ((view.get("all_runs") or []) if runs_ok else [], [p for p in pulls if now - p["read_at"] <= limit], (view.get("policy") or []) if runs_ok else [],
+            [w for e in young for w in e.get("workflows", [])])
+
+
 def report(config, account="", now=None):
     from github_actions_monitor.data_pipeline import run_dismiss
     cfg = settings(config)
@@ -220,15 +230,15 @@ def report(config, account="", now=None):
     data = load(account)
     view = data["runs_view"]
     repos = data["repos"]
-    pulls = [p for entry in repos.values() for p in entry.get("pulls", [])]
+    pulls = [dict(p, read_at=entry.get("at", 0)) for entry in repos.values() for p in entry.get("pulls", [])]
     workflows = [w for entry in repos.values() for w in entry.get("workflows", [])]
-    ageing = [w for entry in repos.values() for w in entry.get("ageing", [])] if cfg["keep_alive_days"] else []
+    ageing = [dict(w, read_at=entry.get("at", 0)) for entry in repos.values() for w in entry.get("ageing", [])] if cfg["keep_alive_days"] else []
     unread = [{"repo": name, "part": part, "reason": why} for name, entry in sorted(repos.items()) for part, why in (entry.get("unread") or {}).items()]
     vulnerable = sorted((e["vulnerable"] for e in repos.values() if e.get("vulnerable")), key=lambda v: (-v["critical"], -(v["oldest_days"] or 0), v["repo"]))
     return {"ok": True, "enabled": cfg["enabled"] is True, "waiting": view.get("waiting") or {"person": [], "machine": []}, "lanes": view.get("lanes") or [], "dismissed": run_dismiss.rows(now),
             "pulls": sorted(pulls, key=lambda p: (not p["bot"], p["group"], p["repo"], p["number"] or 0)), "vulnerable": vulnerable, "unread": unread,
             "not_read_yet": view.get("repos_waiting") or [], "dismissals": [d for e in repos.values() for d in e.get("dismissals", [])], "workflows": workflows, "ageing": ageing,
-            "proposals": views.proposals(view.get("all_runs") or [], pulls, view.get("policy") or [], workflows, cfg, now, ageing),
+            "proposals": views.proposals(*fresh_for_proposals(view, repos, pulls, cfg, now), cfg, now, [w for w in ageing if now - w.get("read_at", now) <= cfg["refresh_hours"] * 3600 + 3600]),
             "auto_reruns": [dict(v, run=int(k)) for k, v in data["rerun"].items() if k.isdigit()][-30:], "runner_events": data["hooks"][-50:]}
 
 

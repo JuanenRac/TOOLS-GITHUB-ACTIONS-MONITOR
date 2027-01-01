@@ -31,22 +31,31 @@ def _report(request):
 def _cli(ctx):
     from github_actions_monitor import i18n
     from github_actions_monitor.app import toolconfig
+    from github_actions_monitor.util import tzdisplay
     engine = _engine()
     config = toolconfig.raw_config()
+    account = _account() or str(getattr(ctx.get("args"), "account", "") or "")      # a command is another program: it has no account of its own
     if ctx["action"] == "matrix":
         from github_actions_monitor.families.posture import posture_catalogue as catalogue
         rows = catalogue.matrix()
         return {"ok": True, "permissions": rows}, [f"{r['permission']}: {', '.join(r['checks'])}" for r in rows], 0
+    read = 0
     if ctx["action"] == "check":      # one read of one repository, now
         repo = ctx["args"].repo_name
         if repo:
-            engine.refresh(dict(config, posture=dict(engine.settings(config), enabled=True, refresh_hours=0, org_checks=False)), toolconfig.github_owner(config), [repo], partial=True)
-    out = engine.report(config, _account())
+            read = engine.refresh(dict(config, posture=dict(engine.settings(config), enabled=True, refresh_hours=0, org_checks=False)), toolconfig.github_owner(config), [repo], partial=True, account=account)
+    out = engine.report(config, account)
     if ctx["action"] == "report":
         return {"ok": True, "compliance": out["compliance"], "trend": out["trend"]}, engine.markdown(out), 0
-    if ctx["action"] == "check" and ctx["args"].repo_name:
-        out["repos"] = [r for r in out["repos"] if r["repo"] == ctx["args"].repo_name]
+    asked = ctx["args"].repo_name if ctx["action"] == "check" else ""
+    if asked:
+        out["repos"] = [r for r in out["repos"] if r["repo"] == asked]
+    known = [r for r in out["repos"] if r["at"]]
+    if (asked and not read) or (not asked and not known and not out["org"]["kind"]):      # not read now (offline, allowance) or never: that is not "no findings"
+        lines = [i18n.t("cli.posture.unread")] + engine.text_lines(out)
+        return dict(out, ok=False), lines, 4
     lines = engine.text_lines(out) or [i18n.t("cli.posture.none")]
+    lines += [i18n.t("cli.posture.read_at", repo=r["repo"], when=tzdisplay.stamp(r["at"])) for r in known]
     worst = 1 if any(f["level"] == "error" for r in out["repos"] for f in r["findings"]) or any(f["level"] == "error" for f in out["org"]["findings"]) else 0
     return out, lines, worst
 

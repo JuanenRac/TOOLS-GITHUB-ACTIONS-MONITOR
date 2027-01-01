@@ -94,6 +94,8 @@
  "cli.posture.help": "Postura de repositorios y organización, solo lectura: status, matrix, check --repo-name NOMBRE.",
  "cli.posture.help_repo": "El repositorio que leer ahora (posture check).",
  "cli.posture.none": "Aún no hay hallazgos guardados.",
+ "cli.posture.unread": "SIN LEER: no hay ninguna lectura de la postura guardada o no se pudo hacer ahora (¿está posture.enabled activado, es la cuenta correcta, hay red y cupo?).",
+ "cli.posture.read_at": "{repo}: leído {when}",
  "ui.posture.c.org_pat_broad": "Un token personal puede escribir de forma amplia en la organización",
  "ui.posture.c.original_weak": "Al original de un fork le falta lo básico de seguridad",
  "cfg.f.posture.upstream": "Mirar el original de los forks",

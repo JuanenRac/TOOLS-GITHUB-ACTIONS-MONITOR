@@ -30,6 +30,7 @@
  "ui.advisor.state_daily_cost_limit": "已达到今日上限（ai.advisor.daily_cost_limit）。",
  "ui.advisor.state_share": "已达到今日上限（ai.advisor.share_percent）。",
  "ui.advisor.today": "未解决的失败运行：{open}。24 小时内新增 {fresh}，修复 {fixed}。现在需要处理：{now}；可稍后：{later}。",
+ "ui.advisor.today_unknown": "失败的运行: 未知 (告警源 ai_alerts.enabled 已关闭或尚未写入)。现在需要处理: {now}；可以稍后: {later}。",
  "ui.advisor.digest": "用 AI 总结今天",
  "ui.advisor.digest_of": "{day} 摘要",
  "ui.advisor.stats": "今日：{calls}/{max} 次调用，估算费用 {cost}/{maxcost}",

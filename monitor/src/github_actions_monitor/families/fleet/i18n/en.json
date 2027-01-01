@@ -18,5 +18,6 @@
  "ui.fleet.state_red": "red",
  "ui.fleet.state_running": "running",
  "ui.fleet.state_ok": "ok",
- "ui.fleet.state_unknown": "unknown"
+ "ui.fleet.state_unknown": "unknown",
+ "ui.fleet.read_at": "Read from GitHub: {when}"
 }

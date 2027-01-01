@@ -30,6 +30,7 @@
  "ui.advisor.state_daily_cost_limit": "Die Tagesgrenze ist erreicht (ai.advisor.daily_cost_limit).",
  "ui.advisor.state_share": "Die Tagesgrenze ist erreicht (ai.advisor.share_percent).",
  "ui.advisor.today": "Offene rote Läufe: {open}. In 24 Stunden: {fresh} neu, {fixed} behoben. Jetzt nötig: {now}; kann warten: {later}.",
+ "ui.advisor.today_unknown": "Rote Läufe: unbekannt (der Alarm-Feed, ai_alerts.enabled, ist aus oder hat noch nicht geschrieben). Braucht dich jetzt: {now}; kann warten: {later}.",
  "ui.advisor.digest": "Tag mit der KI zusammenfassen",
  "ui.advisor.digest_of": "Zusammenfassung vom {day}",
  "ui.advisor.stats": "Heute: {calls} von {max} Aufrufen, geschätzte Kosten {cost} von {maxcost}",

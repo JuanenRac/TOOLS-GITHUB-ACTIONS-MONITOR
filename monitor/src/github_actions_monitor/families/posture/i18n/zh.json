@@ -94,6 +94,8 @@
  "cli.posture.help": "安全态势(只读):status、matrix、check --repo-name 名称。",
  "cli.posture.help_repo": "要立即读取的仓库(posture check)。",
  "cli.posture.none": "尚无保存的发现项。",
+ "cli.posture.unread": "未读取: 没有保存的安全态势读取结果，或现在无法读取 (posture.enabled 是否开启、账户是否正确、网络和配额是否可用?)。",
+ "cli.posture.read_at": "{repo}: 读取于 {when}",
  "ui.posture.c.org_pat_broad": "个人访问令牌可在组织内大范围写入",
  "ui.posture.c.original_weak": "分叉的原仓库缺少基本安全措施",
  "cfg.f.posture.upstream": "查看分叉的原仓库",

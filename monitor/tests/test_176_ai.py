@@ -259,7 +259,7 @@ class Stream(Folder):
         gen, _ = self.frames(config, offset=0, only_real=True)
         next(gen)
         secret = "ghp_" + "b" * 30
-        ai_alerts.update(config, [row("real"), dict(row("flaky", conclusion="startup_failure")), dict(row("leak"), url="https://x/runs/9?t=" + secret)], now=NOW + 5)
+        ai_alerts.update(config, [row("real"), dict(row("flaky", conclusion="timed_out")), dict(row("leak"), url="https://x/runs/9?t=" + secret)], now=NOW + 5)
         text = "".join(list(gen))
         self.assertIn('"repo": "real"', text)
         self.assertNotIn('"repo": "flaky"', text, "only_real leaves the transient ones out")

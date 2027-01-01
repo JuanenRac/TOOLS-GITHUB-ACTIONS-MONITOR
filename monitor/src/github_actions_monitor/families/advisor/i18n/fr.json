@@ -30,6 +30,7 @@
  "ui.advisor.state_daily_cost_limit": "Le plafond du jour est atteint (ai.advisor.daily_cost_limit).",
  "ui.advisor.state_share": "Le plafond du jour est atteint (ai.advisor.share_percent).",
  "ui.advisor.today": "Exécutions en échec ouvertes : {open}. En 24 heures : {fresh} nouvelles, {fixed} corrigées. À traiter : {now} ; peut attendre : {later}.",
+ "ui.advisor.today_unknown": "Exécutions en rouge : inconnu (le flux d'alertes, ai_alerts.enabled, est désactivé ou n'a encore rien écrit). À traiter maintenant : {now} ; peut attendre : {later}.",
  "ui.advisor.digest": "Résumer la journée avec l'IA",
  "ui.advisor.digest_of": "Résumé du {day}",
  "ui.advisor.stats": "Aujourd'hui : {calls} appels sur {max}, coût estimé {cost} sur {maxcost}",

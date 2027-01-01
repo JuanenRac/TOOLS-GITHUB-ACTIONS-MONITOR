@@ -159,6 +159,9 @@ def check_org(get, owner, cfg, entry, now):
         raise
     groups = set(ORG_GROUPS) - _switched_off(cfg)
     findings, unread = read_groups(get, f"orgs/{owner}", ORG_GROUPS, ctx, groups)
+    for name in unread:      # the same rule as for a repository
+        have = {(f["check"], f["item"]) for f in findings}
+        findings.extend(f for f in entry.get("findings", []) if catalogue.CHECKS.get(f["check"], ("", "", ""))[2] == name and (f["check"], f["item"]) not in have)
     checked = sorted(groups - set(unread))
     entry.update(at=now, kind="organization", findings=_filtered(findings, cfg, "standard"), unread=unread, checked=checked, evaluated=_evaluated(cfg, "standard", checked))
     return entry

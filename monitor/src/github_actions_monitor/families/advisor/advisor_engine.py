@@ -318,13 +318,14 @@ def vote(config, ident, useful, reset=False):
 def facts_of_day(config, groups, now=None):
     """What happened, what needs a person and what can wait, by rules only."""
     now = time.time() if now is None else now
-    rows = ai_alerts.alerts(config) if ai_alerts.settings(config)["enabled"] else []
+    known = ai_alerts.settings(config)["enabled"] and ai_alerts.brief_info(config)["updated"] is not None      # the reds come from the feed of the alerts
+    rows = ai_alerts.alerts(config) if known else []
     live = [a for a in rows if a.get("conclusion") != "panel"]
     opened = [a for a in live if a["class"] == "real" and a["status"] != "passed" and (a.get("first_seen") or 0) >= now - 86400]
     closed = [a for a in live if a["status"] == "passed" and (a.get("last_checked") or a.get("first_seen") or 0) >= now - 86400]
     name = lambda a: f"{a['repo']} / {a['workflow']}"      # noqa: E731
     brief = lambda g: {"id": g["id"], "panel": g["panel"], "kind": g["kind"], "count": g["count"], "repos": g["repos"][:5], "example": (g["findings"] or [{}])[0].get("text", "")[:160]}      # noqa: E731
-    return {"new_red": [name(a) for a in opened][:10], "fixed": [name(a) for a in closed][:10], "open_red": sum(1 for a in live if a["class"] == "real" and a["state"] == "open"),
+    return {"known": known, "new_red": [name(a) for a in opened][:10], "fixed": [name(a) for a in closed][:10], "open_red": sum(1 for a in live if a["class"] == "real" and a["state"] == "open") if known else None,
             "needs_you": [brief(g) for g in groups if g["severity"] == "now"][:8], "can_wait": sum(1 for g in groups if g["severity"] != "now")}
 
 
@@ -339,7 +340,7 @@ def _digest_data(facts):
 def make_digest(config, groups=None, now=None):
     cfg = settings(config)
     facts = facts_of_day(config, groups if groups is not None else current(config), now)
-    why = blocked(config, cfg, load(), "digest")
+    why = blocked(config, cfg, load(), "digest") or ("" if facts["known"] else "no_alert_data")
     if why:
         return False, why
     answer = _call(config, _digest_data(facts), "digest", "Answer in at most 8 short lines, plain text. Name repositories. Do not invent anything that is not in the data.")

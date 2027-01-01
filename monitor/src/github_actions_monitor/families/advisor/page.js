@@ -52,7 +52,7 @@
     const err=el("p","","adv-err mut");err.setAttribute("role","status");box.appendChild(err);
     if(!only){
       const t=j.today||{},d=j.digest||{};
-      box.appendChild(el("p",T("ui.advisor.today",{open:t.open_red||0,fresh:(t.new_red||[]).length,fixed:(t.fixed||[]).length,now:(t.needs_you||[]).length,later:t.can_wait||0})));
+      box.appendChild(el("p",t.known===false?T("ui.advisor.today_unknown",{now:(t.needs_you||[]).length,later:t.can_wait||0}):T("ui.advisor.today",{open:t.open_red||0,fresh:(t.new_red||[]).length,fixed:(t.fixed||[]).length,now:(t.needs_you||[]).length,later:t.can_wait||0})));
       if(d.text){box.appendChild(el("b",T("ui.advisor.digest_of",{day:d.day})));const p=el("p",d.text,"adv-digest");box.appendChild(p)}
       box.appendChild(button(T("ui.advisor.digest"),()=>send("/api/advisor/digest",{})));
       box.appendChild(el("p",T("ui.advisor.stats",{calls:j.calls,max:j.daily_limit,cost:(+j.cost).toFixed(4),maxcost:j.daily_cost_limit}),"mut"));

@@ -14,6 +14,8 @@
     const body=FAM.panel("fleet","fleet-columns","ui.fleet.title");
     if(!body)return;
     body.textContent="";
+    const old=!j.at||Date.now()/1000-j.at>1800;
+    body.append(el("p",(old?"⚠ ":"")+T("ui.fleet.read_at",{when:j.at?new Date(j.at*1000).toLocaleString():"?"})));
     const groups=el("ul");
     j.groups.forEach(g=>{
       const li=el("li"),a=el("a",g.key);a.href="/g/"+encodeURIComponent(g.slug||g.key);a.target="_blank";a.rel="noopener";
