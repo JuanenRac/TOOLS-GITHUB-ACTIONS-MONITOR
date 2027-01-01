@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -51,7 +52,7 @@ class Fake(BaseHTTPRequestHandler):
 
 
 def data(**extra):
-    base = {"repos": ["a", "b"], "figures": {"active": 1, "queued": 0, "fail24": 2, "ok24": 9, "red": 1}, "rate": {"remaining": 4000, "limit": 5000, "reset": "2026-01-01T00:00:00Z"}, "updated": "2026-01-01T00:00:00Z",
+    base = {"repos": ["a", "b"], "figures": {"active": 1, "queued": 0, "fail24": 2, "ok24": 9, "red": 1}, "rate": {"remaining": 4000, "limit": 5000, "reset": "2026-01-01T00:00:00Z"}, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "offline": {"offline": False}, "paused_quota": False}
     base.update(extra)
     return {"data": base, "error": None}

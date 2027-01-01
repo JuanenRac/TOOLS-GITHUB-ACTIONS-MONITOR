@@ -40,6 +40,8 @@ class Api:
                 raise RuntimeError(error)
         repo = endpoint.split("/")[2]
         files = self.repos[repo]
+        if endpoint.count("/") == 2:
+            return {"name": repo}      # the repository itself is there
         tail = endpoint.split("/contents/.github/workflows", 1)[1]
         if tail == "":
             if not files:

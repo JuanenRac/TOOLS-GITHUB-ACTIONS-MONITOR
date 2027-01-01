@@ -61,7 +61,7 @@ As horas escritas para as pessoas (a linha `Last read`, os silêncios, o registo
 | 1 | uso incorreto do comando (também `--lite` com um comando que precisa da edição completa) |
 | 2 | o monitor não está acessível |
 | 3 | o monitor recusa este cliente, ou o acesso GitHub da conta falhou ou caducou (um problema de credencial, não uma quota esgotada) |
-| 4 | o monitor responde mas está degradado: sem ligação, quota esgotada, ainda sem dados, um endpoint que não tem, ou uma resposta que não é JSON; em `status`, `health`, `metrics` e `alerts --fail-on` também quando os dados têm mais de 30 minutos |
+| 4 | o monitor responde mas está degradado: sem ligação, quota esgotada, ainda sem dados, um endpoint que não tem, ou uma resposta que não é JSON; em `status`, `health`, `metrics` e `alerts --fail-on` também quando os dados têm mais de 30 minutos (ou mais do que três ciclos de atualização do monitor, se for mais longo) |
 | 5 | `alerts --fail-on NÍVEL` encontrou um alerta aberto desse nível ou pior (um silenciado não conta) |
 | 6 | `watch --exit-on-change` viu uma alteração (só quando essa opção é dada); veja [CLI_OPERATOR_por.md](CLI_OPERATOR_por.md) |
 

@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 import threading
+import time
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "src"))
@@ -134,7 +135,7 @@ class Server(unittest.TestCase):
         base.ANSWERS.clear()
         base.SEEN.clear()
         base.ANSWERS["/api/health"] = {"ok": True, "version": "2.1.5", "uptime_seconds": 10, "lite": False, "account": "acme", "code_stale": False}
-        base.ANSWERS["/api/data"] = {"data": {"repos": ["widgets"], "figures": {"active": 1, "queued": 0, "fail24": 0, "ok24": 9, "red": 0}, "rate": {"remaining": 4000, "limit": 5000}, "updated": "2026-01-05T12:00:00Z", "offline": {}}}
+        base.ANSWERS["/api/data"] = {"data": {"repos": ["widgets"], "figures": {"active": 1, "queued": 0, "fail24": 0, "ok24": 9, "red": 0}, "rate": {"remaining": 4000, "limit": 5000}, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "offline": {}}}
 
     def operator(self, *argv):
         with mock.patch.object(cli, "_config", return_value={}):

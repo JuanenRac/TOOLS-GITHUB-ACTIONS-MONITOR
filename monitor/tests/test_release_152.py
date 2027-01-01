@@ -153,7 +153,7 @@ class DashboardContract(unittest.TestCase):
     def test_the_public_export_never_carries_the_signing_side(self):
         public = json.dumps(export_status.public_status(SNAP))
         self.assertFalse(export_status.contains_sensitive(public))
-        self.assertEqual(set(export_status.public_status(SNAP)), {"schema", "generated", "tool_version", "complete", "red_repos", "red"})
+        self.assertEqual(set(export_status.public_status(SNAP)), {"schema", "generated", "tool_version", "complete", "red_repos", "red", "not_named"})
 
     def test_an_incomplete_snapshot_is_marked_so_the_dashboard_keeps_its_last_picture(self):
         self.assertIs(ci_red.build(dict(SNAP, loading="3/10"))["complete"], False)

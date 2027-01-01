@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -27,7 +28,7 @@ from github_actions_monitor.cli import branchwatch, doctor, monitor_cli as cli, 
 
 
 def data(**extra):
-    document = {"repos": ["widgets"], "figures": {"active": 1, "queued": 0, "fail24": 0, "ok24": 9, "red": 0}, "rate": {"remaining": 4000, "limit": 5000}, "updated": "2026-01-05T12:00:00Z", "offline": {"offline": False}}
+    document = {"repos": ["widgets"], "figures": {"active": 1, "queued": 0, "fail24": 0, "ok24": 9, "red": 0}, "rate": {"remaining": 4000, "limit": 5000}, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "offline": {"offline": False}}
     document.update(extra)
     return {"data": document}
 

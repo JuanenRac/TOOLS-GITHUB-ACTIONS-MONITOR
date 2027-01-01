@@ -284,7 +284,7 @@ def operator_status_code(code):
     return EXIT_OPERATOR_ATTENTION if code == EXIT_DEGRADED else EXIT_OPERATOR_DOWN
 
 
-STALE_AFTER = 1800      # seconds: a monitor whose last reading of GitHub is older than this is not "all right"
+STALE_AFTER = 1800      # seconds: a monitor whose last reading of GitHub is older than this (or than three of its own cycles, if longer) is not "all right"
 
 
 def data_age(data, now=None):
@@ -298,7 +298,11 @@ def data_age(data, now=None):
 
 def stale_age(data):
     age = data_age(data)
-    return age if age is not None and age > STALE_AFTER else None
+    try:
+        pace = 3 * int(data.get("refresh_seconds") or 0) + 60
+    except (TypeError, ValueError):
+        pace = 0
+    return age if age is not None and age > max(STALE_AFTER, pace) else None
 
 
 def cmd_status(ctx):
@@ -343,6 +347,7 @@ def cmd_status(ctx):
         code = EXIT_DEGRADED
     if stale_age(data) is not None:
         attention.append("stale")
+        payload["data_age_seconds"] = data_age(data)
         lines.append(i18n.t("cli.status_stale", minutes=stale_age(data) // 60))
         code = code if code == EXIT_AUTH else EXIT_DEGRADED
     if payload["error"]:
@@ -1217,9 +1222,8 @@ def cmd_metrics(ctx):
                "red_workflows": status.get("red_workflows"), "alerts": len(alerts), **{"alerts_" + level: n for level, n in per_level.items()},
                "allowance_remaining": allowance.get("remaining"), "allowance_limit": allowance.get("limit"), "offline": 1 if status.get("offline") else 0}
     figures = {k: v for k, v in figures.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
-    age = data_age({"updated": status.get("updated")})
-    if age is not None and age > STALE_AFTER:
-        figures["data_age_seconds"] = age
+    if status.get("data_age_seconds") is not None:      # only when `status` calls the figures old
+        figures["data_age_seconds"] = status["data_age_seconds"]
     if "red_workflows" not in figures:      # not known is not zero
         figures["red_workflows_unknown"] = 1
         code = code if code != EXIT_OK else EXIT_DEGRADED

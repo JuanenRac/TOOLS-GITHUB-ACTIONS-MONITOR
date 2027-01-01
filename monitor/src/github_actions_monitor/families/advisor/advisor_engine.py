@@ -331,7 +331,8 @@ def facts_of_day(config, groups, now=None):
 
 def _digest_data(facts):
     lines = ["Question: Write the summary of the day of the continuous integration of one account: what happened, what needs a person today (first the most important) and what can wait.", "",
-             f"red runs open: {facts['open_red']}", "new red in 24 h: " + (", ".join(facts["new_red"]) or "none"), "fixed in 24 h: " + (", ".join(facts["fixed"]) or "none"), "needs a person now:"]
+             f"red runs open: {facts['open_red'] if facts['known'] else 'not known'}", "new red in 24 h: " + (", ".join(facts["new_red"]) or ("none" if facts["known"] else "not known")),
+             "fixed in 24 h: " + (", ".join(facts["fixed"]) or ("none" if facts["known"] else "not known")), "needs a person now:"]
     lines += [f"- {g['panel']} {g['kind']}: {g['count']} finding(s): {', '.join(g['repos'])}. For example: {g['example']}" for g in facts["needs_you"]] or ["- nothing"]
     lines.append(f"other groups that can wait: {facts['can_wait']}")
     return "\n".join(lines)
@@ -340,7 +341,7 @@ def _digest_data(facts):
 def make_digest(config, groups=None, now=None):
     cfg = settings(config)
     facts = facts_of_day(config, groups if groups is not None else current(config), now)
-    why = blocked(config, cfg, load(), "digest") or ("" if facts["known"] else "no_alert_data")
+    why = blocked(config, cfg, load(), "digest") or ("no_alert_data" if ai_alerts.settings(config)["enabled"] and not facts["known"] else "")
     if why:
         return False, why
     answer = _call(config, _digest_data(facts), "digest", "Answer in at most 8 short lines, plain text. Name repositories. Do not invent anything that is not in the data.")
