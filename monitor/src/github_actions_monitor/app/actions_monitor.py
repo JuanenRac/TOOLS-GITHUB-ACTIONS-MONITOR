@@ -2392,6 +2392,15 @@ def panel_list(lang=None):
     return sentinel_panels.panels(snapshot, lambda key, **values: i18n.tl(code, key, **values), analytics=ANALYTICS.get("summary"), collab=collab_alerts, owner=toolconfig.github_owner())
 
 
+def panels_loading():
+    """The sentinel is on and still reading for the first time: its empty list of panels says nothing yet."""
+    sentinel = SENTINEL.get("obj")
+    if LITE["on"] or sentinel is None:
+        return False
+    snapshot = sentinel_picture(sentinel)
+    return not snapshot or snapshot.get("loading") == "starting"
+
+
 # The POST routes that the monitor accepts only from the computer it runs on (guard + this_computer): from the network they answer 403 `local_only`. The handler reads these two lists and the generated
 # references of the skills for the AIs (tools/make_skill_refs.py) read the same ones, so the table an AI reads cannot disagree with the code.
 AI_MODEL_POST = ("/api/ai/models/refresh", "/api/ai/models/test", "/api/ai/models/data", "/api/ai/doctor")      # the list of models of the provider, the test of one model, the table of data, the doctor
@@ -2605,6 +2614,7 @@ def _feed_alerts(config, data, diagnose=True):
         except Exception as error:   # noqa: BLE001 - the panels never stop the feed of the red workflows
             degraded.note("ai_alerts.panels", error)
             panels = None
+        unread = panels is None or panels_loading()
         extra, sections = None, ""
         try:
             from github_actions_monitor.data_pipeline import signals
@@ -2612,13 +2622,14 @@ def _feed_alerts(config, data, diagnose=True):
             extra, sections = signals.extra_alert_rows(doc), signals.brief_sections(doc)
         except Exception as error:   # noqa: BLE001 - the signals never stop the feed of the red workflows
             degraded.note("ai_alerts.panels", error)
+            unread = True
         try:
             from github_actions_monitor.integrations import lessons
             sections = (sections or "") + lessons.brief_section(config)      # the lessons that apply now travel in the brief an AI reads
         except Exception as error:   # noqa: BLE001 - the lessons never stop the feed
             degraded.note("lessons.apply", error)
         red = red_rows(data)      # once: each reading builds a whole picture of the sentinel
-        result = ai_alerts.update(config, red, runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra,
+        result = ai_alerts.update(config, red, runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra, keep_panels=unread,
                                   status=f"running, cycle complete ({len(data.get('repos') or [])} repositories read)")
     try:      # --demo writes nothing: no book and no ai/LESSONS.md in the folder it runs from
         from github_actions_monitor.integrations import lessons
@@ -3762,6 +3773,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if request.get("action") != "add":
             self.json_reply({"ok": False, "error": "action"}, 400)
             return
+        expected_red.configure(toolconfig.raw_config())
         entry, why = expected_red.add(request.get("repo"), request.get("workflow"), request.get("reason"), request.get("owner"), request.get("days"), cfg["max_days"])
         audit_log.note(f"{request.get('repo')}:{request.get('workflow')}"[:120])
         self.json_reply({"ok": entry is not None, "error": why, "entry": entry}, 200 if entry else 400)

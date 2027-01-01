@@ -27,7 +27,7 @@ MAX_ENTRIES = 100
 CODE = "ci.expected_red_expired"
 _LOCK = threading.RLock()
 _SEEN = {"mtime": None, "entries": []}
-_CONFIG = {"enabled": False, "max_days": 30}
+_CONFIG = {"enabled": False, "max_days": 30, "owner": ""}      # owner: the watched account (lower case), to tell a run that carries the name alone
 
 
 def settings(config):
@@ -40,6 +40,9 @@ def settings(config):
 def configure(config):
     """Called with the configuration at every cycle (redrule.configure): the hook of redrule only looks at entries while the switch is on."""
     _CONFIG.update(settings(config))
+    if _CONFIG["enabled"]:
+        from github_actions_monitor.app import toolconfig
+        _CONFIG["owner"] = toolconfig.github_owner(config or {}).lower()
 
 
 def _path():
@@ -78,8 +81,17 @@ def entry_id(repo, workflow):
     return hashlib.sha256(f"{repo}\n{workflow}".encode("utf-8")).hexdigest()[:10]
 
 
+def _same_repo(marked, repo):
+    """A mark names "owner/name"; a run of the watched account carries the name alone."""
+    marked, repo = marked.lower(), str(repo or "").lower()
+    if marked == repo:
+        return True
+    owner, _, name = marked.rpartition("/")
+    return "/" not in repo and name == repo and _CONFIG["owner"] in ("", owner)
+
+
 def _matches(entry, repo, workflow):
-    if entry["repo"].lower() != str(repo or "").lower():
+    if not _same_repo(entry["repo"], repo):
         return False
     wanted = entry["workflow"].lower()
     return wanted == "*" or wanted == str(workflow or "").lower() or wanted == str(workflow or "").lower().rsplit("/", 1)[-1]
@@ -107,6 +119,8 @@ def add(repo, workflow, reason, owner, days, max_days, now=None):
     """Marks a workflow. Returns (entry, "") or (None, reason of the refusal): bad_repo, bad_workflow, no_reason, no_owner, full. The days are brought into 1..max_days."""
     now = time.time() if now is None else now
     repo, workflow, reason, owner = _clean(repo, 140), _clean(workflow, 120), _clean(reason, 200), _clean(owner, 40)
+    if "/" not in repo and repo and _CONFIG["owner"]:
+        repo = f"{_CONFIG['owner']}/{repo}"      # the form suggests names without owner: they are of the watched account
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}", repo):
         return None, "bad_repo"
     if not (workflow == "*" or (re.fullmatch(r"[A-Za-z0-9_. /()-]{1,120}", workflow) and ".." not in workflow)):
