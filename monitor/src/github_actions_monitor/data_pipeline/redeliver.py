@@ -29,6 +29,8 @@ MAX_ASKS = 8
 HOOK_RE = re.compile(r"^(repo:[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}|org:[A-Za-z0-9-]{1,39})#([0-9]{1,12})\Z")
 GUID_RE = re.compile(r"^[A-Za-z0-9-]{8,64}\Z")
 MAX_STATE = 2000
+MAX_PAGES = 10      # pages of 100 deliveries looked at in one run
+NEXT_RE = re.compile(r'<(https://api\.github\.com/[^>\s]+)>;\s*rel="next"')
 
 
 def _int(value, low, high, default):
@@ -135,6 +137,33 @@ class Recovery:
             while len(self.state) > MAX_STATE:
                 self.state.pop(next(iter(self.state)))
 
+    def deliveries(self, base, run_gh, since):
+        """(the deliveries of a hook back to `since`, following the `next` link, up to MAX_PAGES pages; what went wrong or "")."""
+        items, url = [], f"{base}/deliveries?per_page=100"
+        for _page in range(MAX_PAGES):
+            code, out, err = run_gh(["api", "-i", url])
+            if code != 0:
+                return items, (err or out or "gh failed").strip()
+            head, body = out, ""
+            if out.startswith("HTTP/"):      # -i puts the headers first, then an empty line
+                parts = re.split(r"\r?\n\r?\n", out, maxsplit=1)
+                head, body = parts[0], parts[1] if len(parts) > 1 else ""
+            else:
+                head, body = "", out
+            try:
+                page = json.loads(body)
+                if not isinstance(page, list):
+                    raise ValueError
+            except ValueError:
+                return items, "the list of deliveries could not be read"
+            items += page
+            found = NEXT_RE.search(head)
+            oldest = _stamp(page[-1].get("delivered_at")) if page and isinstance(page[-1], dict) else None
+            if not found or (oldest is not None and oldest < since):
+                return items, ""
+            url = found.group(1)
+        return items, f"more than {MAX_PAGES} pages of deliveries: the oldest were not looked at"
+
     def run(self, config, run_gh, now=None, force=False):
         """One look at every named hook. `run_gh(args)` = (code, stdout, stderr). Returns how many deliveries were asked for again. Never raises: a failure is counted."""
         now = time.time() if now is None else now
@@ -153,16 +182,13 @@ class Recovery:
             if asked >= cfg["max_per_run"]:
                 break
             base = base_of(hook)
-            code, out, err = run_gh(["api", f"{base}/deliveries?per_page=100"])
-            if code != 0:
+            items, problem = self.deliveries(base, run_gh, now - cfg["max_age_hours"] * 3600)
+            if problem:
                 with self.lock:
                     self.stats["errors"] += 1
-                    self.stats["last_error"] = (err or out or "gh failed").strip()[:120]
+                    self.stats["last_error"] = problem[:120]
+            if not items:
                 continue
-            try:
-                items = json.loads(out)
-            except ValueError:
-                items = []
             for guid, ident in sorted(lost(items, now, cfg["max_age_hours"]), key=lambda row: self.state.get(row[0], {}).get("asks", 0)):      # what was never asked for goes first, newest first
                 if asked >= cfg["max_per_run"]:
                     break

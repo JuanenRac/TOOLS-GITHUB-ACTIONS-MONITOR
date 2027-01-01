@@ -1113,7 +1113,7 @@ def compute_snapshot(inp):
                "unchecked": a2_unchecked(runs_by_repo), "full_sample": a2_full_sample(runs_by_repo, caps),
                "reusable_out": reusable_out[:200], "orphans": workflow_scope.orphans(perms, inp.get("scans"), scope.get("orphans") is True),
                "inconclusive": a2_repos, "inconclusive_workflows": a2_labels(a2_details), "inconclusive_details": a2_details},
-        "a3": {"rows": rows, "codeql_total": sum(t["codeql"] or 0 for t in totals.values()), "dependabot_total": sum(t["dependabot"] or 0 for t in totals.values()),
+        "a3": {"rows": rows, "clean": sorted(r for r in totals if r in alerts and not any(per_repo[r])), "codeql_total": sum(t["codeql"] or 0 for t in totals.values()), "dependabot_total": sum(t["dependabot"] or 0 for t in totals.values()),
                "dependency_alerts_off": sorted(r for r, i in info.items() if i.get("vuln_enabled") is False),
                "secret_total": sum(t["secret"] or 0 for t in totals.values()), "secret_repos": [r for r, t in sorted(totals.items()) if t["secret"]],
                "high_repos": [r for r, t in sorted(totals.items()) if sev_high(t["sev"])], "severity": sev_total, "severity_all": trend_day.severities(totals),

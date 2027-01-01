@@ -46,7 +46,10 @@ def _run(command, text=None):
         with tempfile.TemporaryDirectory(prefix="monitor-lint-", ignore_cleanup_errors=True) as empty:      # an empty folder: no configuration of the repository is found there
             done = subprocess.run(command, input=None if text is None else text.encode("utf-8"), capture_output=True, timeout=TIMEOUT_S, creationflags=NO_WINDOW, cwd=empty,
                                   env=safe_programs.child_environment())
-        return json.loads(done.stdout.decode("utf-8", errors="replace") or "[]")
+        said = done.stdout.decode("utf-8", errors="replace").strip()
+        if not said and done.returncode != 0:
+            return None      # it failed and wrote nothing: that is not "no findings"
+        return json.loads(said or "[]")
     except (OSError, ValueError, subprocess.SubprocessError, RecursionError):
         return None
 
