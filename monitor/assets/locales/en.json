@@ -2248,6 +2248,7 @@
  "parte.incomplete_errors": "errors while reading",
  "parte.incomplete_loading": "still loading",
  "parte.incomplete_reduced": "no local workspace",
+ "parte.incomplete_unread": "repositories not read: {n}",
  "parte.issue_close": "{n} issue(s) could be closed because their CI is green again (suggestion only, nothing is closed): {list}.",
  "parte.issues": "{n} open build-failed/build-stuck issues: {repos}.",
  "parte.lint": "Workflow lint: {n} finding(s) in {repos} repo(s) ({bad} serious, {warn} warnings): {list}.",
@@ -5963,5 +5964,6 @@
   "cfg.f.score.limits.security.good": "Security: value for 100",
   "cfg.h.score.limits.security.good": "The value at which this part of the score is 100 (penalty points).",
   "cfg.f.score.limits.security.bad": "Security: value for 0",
-  "cfg.h.score.limits.security.bad": "The value at which this part of the score is 0 (penalty points); it must differ from the other one."
+  "cfg.h.score.limits.security.bad": "The value at which this part of the score is 0 (penalty points); it must differ from the other one.",
+ "alerts.sentinel_failed": "The sentinel {name} failed: its alerts are not in this list."
 }

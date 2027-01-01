@@ -170,7 +170,7 @@ def panels(snapshot, t, analytics=None, collab=None, owner=""):
         if key == "collab":
             rows, summary = _collab(collab, owner, t)
             level = "bad" if any(r["level"] == "bad" for r in rows) else ("warn" if rows else ("ok" if collab is not None else "unknown"))
-            out.append({"id": key, "title": t("ui.collab_title"), "level": level, "summary": _text(summary), "rows": rows[:MAX_ROWS]})
+            out.append(_panel(key, t("ui.collab_title"), level, summary, rows))
             continue
         build, data = builders[key]
         rows, summary = build(data or {}, owner, t) if key not in ("a12", "a13") else build(data, owner, t)
@@ -187,8 +187,19 @@ def panels(snapshot, t, analytics=None, collab=None, owner=""):
             level = (data or {}).get("level") or "unknown"
             if key == "a2" and not rows and not (data or {}).get("workflows_checked"):
                 level = "unknown"
-        out.append({"id": key, "title": t(f"ui.{key}_title"), "level": level, "summary": _text(summary), "rows": rows[:MAX_ROWS]})
+        out.append(_panel(key, t(f"ui.{key}_title"), level, summary, rows))
     return out
+
+
+def _panel(key, title, level, summary, rows):
+    """The panel with its MAX_ROWS worst rows; the others travel in `rest` (the alerts are made from all of them) and are counted in `more`."""
+    rank = {"bad": 0, "warn": 1}
+    if len(rows) > MAX_ROWS:
+        rows = sorted(rows, key=lambda r: rank.get(r["level"], 2))
+    panel = {"id": key, "title": title, "level": level, "summary": _text(summary), "rows": rows[:MAX_ROWS]}
+    if len(rows) > MAX_ROWS:
+        panel.update(rest=rows[MAX_ROWS:], more=len(rows) - MAX_ROWS)
+    return panel
 
 
 def alert_rows(panel_list):
@@ -197,7 +208,8 @@ def alert_rows(panel_list):
     for panel in panel_list:
         if panel["level"] not in ("bad", "warn") or panel["id"] == "a2":      # A2 is the red workflows: they are already alerts of their own
             continue
-        rows = _one_per_repo(panel["rows"]) if panel["id"] == "a3" else _together(panel["rows"]) if panel["id"] == "a12" else panel["rows"]
+        every = panel["rows"] + panel.get("rest", [])
+        rows = _one_per_repo(every) if panel["id"] == "a3" else _together(every) if panel["id"] == "a12" else every
         for row in rows:
             if _only_informs(panel["id"], row):
                 continue
@@ -245,6 +257,10 @@ def brief_section(panel_list):
         name = title if str(title).startswith(ident + " ") else f"{ident} {title}"      # the title of a panel already carries its number ("A2 · Red CI"): it was written twice
         lines.append(f"- {name}: {panel['level']}" + (f" - {panel['summary']}" if panel["summary"] else ""))
         if panel["level"] in ("bad", "warn"):
-            for row in panel["rows"][:12]:
+            rank = {"bad": 0, "warn": 1}
+            for row in sorted(panel["rows"], key=lambda r: rank.get(r["level"], 2))[:12]:
                 lines.append(f"  - [{row['level']}] {row['repo']}: {row['text']}" + (f" {row['url']}" if row["url"] else ""))
+            left = max(0, len(panel["rows"]) - 12) + panel.get("more", 0)
+            if left:
+                lines.append(f"  - and {left} more (see the panel)")
     return "\n".join(lines) + "\n"

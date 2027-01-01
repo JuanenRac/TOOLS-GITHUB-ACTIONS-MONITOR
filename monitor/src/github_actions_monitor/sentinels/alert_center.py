@@ -240,6 +240,7 @@ def collect(registry, now=None, extra=()):
     if registry is not None:
         try:
             alerts = list(registry.alerts())
+            complete = not getattr(registry, "failed", None)      # a sentinel that did not answer has not solved anything
         except Exception:       # noqa: BLE001 - the list is for reading; one broken sentinel must not blank the tab
             alerts, complete = [], False
     plugins = sys.modules.get("github_actions_monitor.plugins.plugin_host")      # only once the plugins have run (never in the lite edition, never while they are off)

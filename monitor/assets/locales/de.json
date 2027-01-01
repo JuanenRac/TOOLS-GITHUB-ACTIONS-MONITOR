@@ -2248,6 +2248,7 @@
  "parte.incomplete_errors": "Fehler beim Lesen",
  "parte.incomplete_loading": "lädt noch",
  "parte.incomplete_reduced": "kein lokaler Workspace",
+ "parte.incomplete_unread": "nicht gelesene Repositorys: {n}",
  "parte.issue_close": "{n} Issue(s) könnten geschlossen werden, weil ihre CI wieder grün ist (nur ein Vorschlag, nichts wird geschlossen): {list}.",
  "parte.issues": "{n} offene Issues build-failed/build-stuck: {repos}.",
  "parte.lint": "Workflow-Lint: {n} Fund(e) in {repos} Repo(s) ({bad} schwer, {warn} Warnungen): {list}.",
@@ -5963,5 +5964,6 @@
   "cfg.f.score.limits.security.good": "Sicherheit: Wert für 100",
   "cfg.h.score.limits.security.good": "Der Wert, bei dem dieser Teil der Bewertung 100 ist (Abzugspunkte).",
   "cfg.f.score.limits.security.bad": "Sicherheit: Wert für 0",
-  "cfg.h.score.limits.security.bad": "Der Wert, bei dem dieser Teil 0 ist (Abzugspunkte); er muss sich vom anderen unterscheiden."
+  "cfg.h.score.limits.security.bad": "Der Wert, bei dem dieser Teil 0 ist (Abzugspunkte); er muss sich vom anderen unterscheiden.",
+ "alerts.sentinel_failed": "Der Wächter {name} ist fehlgeschlagen: Seine Warnungen fehlen in dieser Liste."
 }

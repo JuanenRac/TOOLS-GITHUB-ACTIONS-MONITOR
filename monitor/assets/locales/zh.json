@@ -2248,6 +2248,7 @@
  "parte.incomplete_errors": "读取时出错",
  "parte.incomplete_loading": "仍在加载",
  "parte.incomplete_reduced": "没有本地工作区",
+ "parte.incomplete_unread": "未读取的仓库: {n}",
  "parte.issue_close": "有 {n} 个 issue 因 CI 恢复绿色而可以关闭(仅为建议,不会关闭任何内容):{list}。",
  "parte.issues": "有 {n} 个未关闭的 build-failed/build-stuck issue：{repos}。",
  "parte.lint": "工作流检查:{repos} 个仓库中有 {n} 项发现(严重 {bad},警告 {warn}):{list}。",
@@ -5963,5 +5964,6 @@
   "cfg.f.score.limits.security.good": "安全：得 100 分的值",
   "cfg.h.score.limits.security.good": "该部分得 100 分时的值（扣分）。",
   "cfg.f.score.limits.security.bad": "安全：得 0 分的值",
-  "cfg.h.score.limits.security.bad": "该部分得 0 分时的值（扣分）；必须与另一个不同。"
+  "cfg.h.score.limits.security.bad": "该部分得 0 分时的值（扣分）；必须与另一个不同。",
+ "alerts.sentinel_failed": "哨兵 {name} 出错: 它的告警不在此列表中。"
 }

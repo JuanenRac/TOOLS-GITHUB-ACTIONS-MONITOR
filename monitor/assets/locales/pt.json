@@ -2248,6 +2248,7 @@
  "parte.incomplete_errors": "erros ao ler",
  "parte.incomplete_loading": "ainda a carregar",
  "parte.incomplete_reduced": "sem workspace local",
+ "parte.incomplete_unread": "repositórios por ler: {n}",
  "parte.issue_close": "{n} issue(s) podem ser fechados porque a CI voltou a verde (apenas sugestão, nada é fechado): {list}.",
  "parte.issues": "{n} issues build-failed/build-stuck abertas: {repos}.",
  "parte.lint": "Lint dos workflows: {n} deteção(ões) em {repos} repo(s) ({bad} graves, {warn} avisos): {list}.",
@@ -5963,5 +5964,6 @@
   "cfg.f.score.limits.security.good": "Segurança: valor para 100",
   "cfg.h.score.limits.security.good": "O valor com que esta parte da pontuação vale 100 (pontos de penalização).",
   "cfg.f.score.limits.security.bad": "Segurança: valor para 0",
-  "cfg.h.score.limits.security.bad": "O valor com que esta parte vale 0 (pontos de penalização); tem de ser diferente do outro."
+  "cfg.h.score.limits.security.bad": "O valor com que esta parte vale 0 (pontos de penalização); tem de ser diferente do outro.",
+ "alerts.sentinel_failed": "A sentinela {name} falhou: os seus alertas não estão nesta lista."
 }

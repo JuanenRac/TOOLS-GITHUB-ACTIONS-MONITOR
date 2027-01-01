@@ -2248,6 +2248,7 @@
  "parte.incomplete_errors": "読み取り中のエラー",
  "parte.incomplete_loading": "読み込み中",
  "parte.incomplete_reduced": "ローカルのワークスペースがありません",
+ "parte.incomplete_unread": "未読のリポジトリ: {n}",
  "parte.issue_close": "CI が緑に戻ったため {n} 件の issue を閉じられます(提案のみで、何も閉じません): {list}。",
  "parte.issues": "未解決の build-failed/build-stuck issue が {n} 件: {repos}。",
  "parte.lint": "ワークフロー Lint:{repos} リポジトリで {n} 件の指摘(重大 {bad}、警告 {warn}):{list}。",
@@ -5963,5 +5964,6 @@
   "cfg.f.score.limits.security.good": "セキュリティ: 100 点の値",
   "cfg.h.score.limits.security.good": "この部分が 100 点になる値です（減点）。",
   "cfg.f.score.limits.security.bad": "セキュリティ: 0 点の値",
-  "cfg.h.score.limits.security.bad": "この部分が 0 点になる値です（減点）。もう一方と異なる必要があります。"
+  "cfg.h.score.limits.security.bad": "この部分が 0 点になる値です（減点）。もう一方と異なる必要があります。",
+ "alerts.sentinel_failed": "センチネル {name} が失敗しました。そのアラートはこの一覧に含まれていません。"
 }

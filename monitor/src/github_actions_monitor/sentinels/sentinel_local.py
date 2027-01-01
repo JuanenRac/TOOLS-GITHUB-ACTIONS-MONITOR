@@ -542,6 +542,8 @@ def excluded_checks(hyg, repo, private):
 def is_denied(error):
     """True when GitHub refused the question because of the permissions of the token (or because the thing is not visible to it): the answer will not change on a retry."""
     text = str(error).lower()
+    if "rate limit" in text:
+        return False      # it will answer later
     return any(k in text for k in ("403", "404", "forbidden", "must have admin", "not found", "resource not accessible"))
 
 
@@ -967,6 +969,9 @@ def build_parte(s):
         why.append(t("parte.incomplete_reduced"))
     if s["errors"]:
         why.append(t("parte.incomplete_errors"))
+    unread = len(s["a2"].get("unchecked") or []) or max(0, int(s.get("repos") or 0) - int(s["a3"].get("alerts_checked", s.get("repos") or 0)))
+    if not s["loading"] and unread:
+        why.append(t("parte.incomplete_unread", n=unread or "?"))
     if why:
         lines.insert(0, {"level": "warn", "code": "incomplete", "text": t("parte.incomplete", why=", ".join(why))})
     pending = s["a5"]["pending_sign"]
@@ -1587,14 +1592,18 @@ class Sentinel:
             text = str(error).lower()
             if "no analysis found" in text:
                 res["codeql"] = []
-            elif any(k in text for k in ("not enabled", "advanced security", "404", "403")):
+            elif "rate limit" not in text and any(k in text for k in ("not enabled", "advanced security", "404", "403")):
                 res["codeql"], res["note"] = None, "codeql_off"
             else:
                 res["codeql"], res["note"], failed = old.get("codeql"), "error: " + str(error)[:80], True
         try:
             res["secret"] = len(self._gh("api", f"repos/{toolconfig.github_owner()}/{repo}/secret-scanning/alerts?state=open&per_page=100&hide_secret=true", retries=1) or [])
-        except Exception:
-            res["secret"], failed = old.get("secret"), True
+        except Exception as error:
+            text = str(error).lower()
+            if "rate limit" not in text and ("404" in text or "secret scanning is disabled" in text or "not enabled" in text):
+                res["secret"] = None      # the feature does not exist for this repository: asked again at the normal pace, not every five minutes
+            else:
+                res["secret"], failed = old.get("secret"), True
         if failed:      # what is shown is the old figure: it keeps the time of the reading that gave it (it never looks fresh) and the repository is asked again in five minutes
             res["read_at"] = old.get("read_at") or old.get("at")
             interval = self.cfg["alerts_hot_seconds"] if self._hot(repo) else self.cfg["alerts_cold_seconds"]
