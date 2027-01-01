@@ -5915,6 +5915,8 @@
   "cfg.f.sentinels.security.open_alert_calls_per_hour": "每小时重新读取未关闭告警的次数",
   "cfg.h.sentinels.security.open_alert_calls_per_hour": "次数。每小时用于重新读取未关闭告警的最大请求数（未变化的响应不消耗配额）。0 表示关闭。",
   "ui.cfg_b_score_limits": "评分界限",
+ "ui.unread_since": "自 {time} 起未能读取：显示的是最后一次读取的内容。",
+ "ui.unread_never": "此部分尚未能读取。",
   "cfg.f.modes.start": "启动时的模式",
   "cfg.h.modes.start": "监视器启动时的刷新模式。",
   "cfg.f.modes.default_minutes": "临时模式的分钟数",

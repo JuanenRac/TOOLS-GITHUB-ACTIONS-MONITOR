@@ -1925,7 +1925,16 @@ var ALERTS=null;const ALF={s:QS.get("sentinel")||store.get("am-al-s")||"",l:"",c
 const SENT_FETCH_MS=20000,SENT_ROUND_MS=120000;var ALERTS_BUSY=0,DIFF_BUSY=0,SENT_BUSY=0;
 async function fetchJ(url,ms){const ctl=typeof AbortController==="function"?new AbortController():null,to=ctl?setTimeout(()=>ctl.abort(),ms):0;try{const r=await fetch(url,{cache:"no-store",signal:ctl?ctl.signal:undefined});return{ok:r.ok,json:await r.json()}}finally{clearTimeout(to)}}
 function roundFree(busy){return !busy||nowMs()-busy>SENT_ROUND_MS}
-async function alertsTick(){if(LITE)return;if(!roundFree(ALERTS_BUSY))return;ALERTS_BUSY=nowMs();try{const r=await fetchJ("/api/alerts?"+qlang(),SENT_FETCH_MS);if(r.ok)ALERTS=r.json}catch(e){}finally{ALERTS_BUSY=0}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
+/* a part that cannot be read keeps what it last drew and says since when: an old or an empty list never passes for today's */
+const PART_READ={};
+function partRead(name,tabs,ok){
+  if(ok)PART_READ[name]=nowMs();
+  tabs.forEach(t=>{const host=$("t-"+t);if(!host)return;let note=host.querySelector('[data-unread="'+name+'"]');
+    if(ok){if(note)note.remove();return}
+    if(!note){note=document.createElement("p");note.className="mut";note.dataset.unread=name;note.setAttribute("role","status");host.prepend(note)}
+    note.textContent=PART_READ[name]?T("ui.unread_since",{time:new Date(PART_READ[name]).toLocaleTimeString()}):T("ui.unread_never")});
+}
+async function alertsTick(){if(LITE)return;if(!roundFree(ALERTS_BUSY))return;ALERTS_BUSY=nowMs();try{const r=await fetchJ("/api/alerts?"+qlang(),SENT_FETCH_MS);if(r.ok)ALERTS=r.json;partRead("alerts",["al"],r.ok)}catch(e){partRead("alerts",["al"],false)}finally{ALERTS_BUSY=0}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
 /* the assistant (assistant.py): a panel of fixed questions, drawn only when ai.assistant.enabled answers; it reads, never acts, and always shows its sources and what it sent */
 var ASST=null;
 async function assistantTick(){
@@ -2219,16 +2228,16 @@ async function sentTick(){alertsTick();
   if(!roundFree(SENT_BUSY))return;SENT_BUSY=nowMs();
   /* the Sentinel answers from what it holds, but a slow one must not leave the tab empty: the tab says it is loading, draws every part as soon as it arrives and says when it asked again */
   if(!SENT)try{$("s-stamp").textContent=T("ui.sent_wait")}catch(e){}
-  const part=async(url,set)=>{try{set(await fetchJ(url+"?"+qlang(),SENT_FETCH_MS))}catch(e){}};
+  const part=async(url,tab,set)=>{try{const r=await fetchJ(url+"?"+qlang(),SENT_FETCH_MS);set(r);partRead(tab,[tab],r.ok)}catch(e){partRead(tab,[tab],false)}};
   try{
-    try{const r=await fetchJ("/api/analytics",SENT_FETCH_MS);if(r.ok)ANA=r.json}catch(e){}
+    try{const r=await fetchJ("/api/analytics",SENT_FETCH_MS);if(r.ok)ANA=r.json;partRead("analytics",["charts","strend"],r.ok)}catch(e){partRead("analytics",["charts","strend"],false)}
     try{const r=await fetchJ("/api/sentinel?"+qlang(),SENT_FETCH_MS);SENT_ERR=r.json.error||null;if(r.json.data)SENT=r.json.data}
     catch(e){SENT_ERR=e&&e.name==="AbortError"?T("ui.sent_slow",{s:SENT_FETCH_MS/1000,n:15}):T("ui.err_sentinel_down",{msg:e})}
     try{renderSent()}catch(e){}
-    await part("/api/sentinel/collab",r=>{if(r&&r.ok)COLLAB=r.json.data||null});
-    await part("/api/sentinel/security",r=>{if(r&&r.ok)SECUR=r.json.data||null});
-    await part("/api/sentinel/delivery",r=>{if(r&&r.ok)SDEL=r.json.data||null});
-    await part("/api/sentinel/supply",r=>{if(r&&r.ok)SSUP=r.json.data||null});
+    await part("/api/sentinel/collab","scol",r=>{if(r&&r.ok)COLLAB=r.json.data||null});
+    await part("/api/sentinel/security","ssec",r=>{if(r&&r.ok)SECUR=r.json.data||null});
+    await part("/api/sentinel/delivery","sdel",r=>{if(r&&r.ok)SDEL=r.json.data||null});
+    await part("/api/sentinel/supply","ssup",r=>{if(r&&r.ok)SSUP=r.json.data||null});
     try{renderSent()}catch(e){SENT_ERR=T("ui.err_sentinel_draw",{msg:e.message});const b=$("s-err");b.style.display="block";b.textContent=T("ui.s_warn")+SENT_ERR}
   }finally{SENT_BUSY=0}
 }

@@ -5915,6 +5915,8 @@
   "cfg.f.sentinels.security.open_alert_calls_per_hour": "Riletture di avvisi aperti all'ora",
   "cfg.h.sentinels.security.open_alert_calls_per_hour": "Chiamate. Il massimo di richieste all'ora per rileggere gli avvisi aperti (le risposte invariate non consumano quota). 0 = disattivato.",
   "ui.cfg_b_score_limits": "Limiti del punteggio",
+ "ui.unread_since": "Non letto dalle {time}: è mostrata l'ultima lettura.",
+ "ui.unread_never": "Questa parte non è ancora stata letta.",
   "cfg.f.modes.start": "Modalità all'avvio",
   "cfg.h.modes.start": "La modalità di aggiornamento con cui parte il monitor.",
   "cfg.f.modes.default_minutes": "Minuti di una modalità temporanea",

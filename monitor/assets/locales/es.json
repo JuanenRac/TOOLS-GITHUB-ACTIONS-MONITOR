@@ -5915,6 +5915,8 @@
   "cfg.f.sentinels.security.open_alert_calls_per_hour": "Relecturas de alertas abiertas por hora",
   "cfg.h.sentinels.security.open_alert_calls_per_hour": "Llamadas. El máximo de peticiones por hora gastadas en releer alertas abiertas (las respuestas sin cambios no gastan cuota). 0 = apagado.",
   "ui.cfg_b_score_limits": "Límites de la puntuación",
+ "ui.unread_since": "Sin leer desde las {time}: se muestra lo último leído.",
+ "ui.unread_never": "Esta parte todavía no se ha podido leer.",
   "cfg.f.modes.start": "Modo al arrancar",
   "cfg.h.modes.start": "El modo de refresco con el que arranca el monitor.",
   "cfg.f.modes.default_minutes": "Minutos de un modo temporal",

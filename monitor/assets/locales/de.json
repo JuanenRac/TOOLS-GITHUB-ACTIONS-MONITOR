@@ -5915,6 +5915,8 @@
   "cfg.f.sentinels.security.open_alert_calls_per_hour": "Erneute Lesungen offener Warnungen pro Stunde",
   "cfg.h.sentinels.security.open_alert_calls_per_hour": "Aufrufe. Höchstzahl der Anfragen pro Stunde für das erneute Lesen offener Warnungen (unveränderte Antworten verbrauchen kein Kontingent). 0 = aus.",
   "ui.cfg_b_score_limits": "Grenzwerte der Bewertung",
+ "ui.unread_since": "Seit {time} nicht gelesen: angezeigt wird der letzte gelesene Stand.",
+ "ui.unread_never": "Dieser Teil konnte noch nicht gelesen werden.",
   "cfg.f.modes.start": "Modus beim Start",
   "cfg.h.modes.start": "Der Aktualisierungsmodus beim Start des Monitors.",
   "cfg.f.modes.default_minutes": "Minuten eines befristeten Modus",

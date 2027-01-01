@@ -5915,6 +5915,8 @@
   "cfg.f.sentinels.security.open_alert_calls_per_hour": "Reads of open alerts per hour",
   "cfg.h.sentinels.security.open_alert_calls_per_hour": "Calls. The most requests an hour spent on reading open alerts again (answers that did not change use no allowance). 0 = off.",
   "ui.cfg_b_score_limits": "Score limits",
+ "ui.unread_since": "Not read since {time}: what is shown is the last that was read.",
+ "ui.unread_never": "This part could not be read yet.",
   "cfg.f.modes.start": "Mode at start",
   "cfg.h.modes.start": "The refresh mode the monitor starts in.",
   "cfg.f.modes.default_minutes": "Minutes of a temporary mode",

@@ -5915,6 +5915,8 @@
   "cfg.f.sentinels.security.open_alert_calls_per_hour": "未解決アラート再読込の 1 時間あたりの上限",
   "cfg.h.sentinels.security.open_alert_calls_per_hour": "回数。未解決アラートの再読込に使う 1 時間あたりの最大リクエスト数 (変化のない応答は割り当てを消費しません)。0 はオフ。",
   "ui.cfg_b_score_limits": "スコアの基準値",
+ "ui.unread_since": "{time} 以降読み取れていません。表示は最後に読み取った内容です。",
+ "ui.unread_never": "この部分はまだ読み取れていません。",
   "cfg.f.modes.start": "起動時のモード",
   "cfg.h.modes.start": "モニター起動時の更新モードです。",
   "cfg.f.modes.default_minutes": "一時モードの時間（分）",
