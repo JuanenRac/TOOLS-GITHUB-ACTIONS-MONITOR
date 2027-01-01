@@ -1141,14 +1141,19 @@ def refresh_runs(repos, config, progress=None):
         elif hot:
             todo.append((repo, config["cold_runs_per_repo"] if lite else tuned(config, "runs_per_repo")))
         elif not only_hot and now - entry["at"] > tuned(config, "cold_refresh_seconds"):
+            if now - entry.get("rest_at", 0) < rest_every(config):      # only then may the batch of GraphQL (last commit of the branch only) stand for the full read
+                batchable = True
+            else:
+                batchable = False
             if spare_by_webhook(entry, config, now, repo):      # savings.webhook_first (off by default): the slow turn passes with no call
                 continue
             slow.append((repo, entry))
+            if batchable:
+                cold_due.add(repo)
     if slow:
         for repo, spared in zip([r for r, _e in slow], spare_by_feed(slow, config, now)):      # savings.feeds (off by default): the newest commit from a source that costs no allowance
             if not spared:
                 todo.append((repo, config["cold_runs_per_repo"]))
-                cold_due.add(repo)
     done = 0
     RATE_BLOCK["unread"] = 0
     if time.time() < RATE_BLOCK["until"]:      # the allowance is still used up: nothing is asked until it renews (the old picture stays)
@@ -1161,12 +1166,10 @@ def refresh_runs(repos, config, progress=None):
     if batched:
         BUDGET.record(1)
         for repo, runs in batched.items():
-            named = {redrule.workflow_key(r) for r in runs}
             held = (RUN_CACHE.get(repo) or {}).get("runs") or []
-            kept = [r for r in held if redrule.workflow_key(r) not in named]      # the batch only sees the last commit of the branch: what it does not name (a cron, a workflow with a path filter) is kept
-            merged = list(runs) + kept
+            merged = merge_batch(held, runs)
             keep_sample_full(repo, held, merged, config)
-            note_read(repo, merged, None)
+            note_read(repo, merged, None, full=False)
         todo = [item for item in todo if item[0] not in batched]
     limit = sampling.settings(config)["api_budget_per_hour"]
     probing = sampling.settings(config)["default_branch_probe"]
@@ -1253,6 +1256,24 @@ def spare_by_feed(slow, config, now):
         return list(pool.map(one, slow))
 
 
+GRAPHQL_REST_TURNS = 6      # every sixth slow turn of a cold repository is a REST read of its runs, whatever GraphQL answers (2 hours with the values of the template)
+
+
+def rest_every(config):
+    return GRAPHQL_REST_TURNS * tuned(config, "cold_refresh_seconds")
+
+
+def merge_batch(held, runs):
+    """The runs of a GraphQL batch together with the ones already held. The batch only sees the last commit of the branch: what it does not name (a cron, a workflow with a path filter) is kept, and so
+    is a held run that is newer (a greater id) than everything the batch names for its workflow: a read never takes a workflow back to an older run."""
+    newest = {}
+    for run in runs:
+        key = redrule.workflow_key(run)
+        newest[key] = max(newest.get(key, 0), run.get("id") or 0)
+    newer = [r for r in held if redrule.workflow_key(r) in newest and (r.get("id") or 0) > newest[redrule.workflow_key(r)]]
+    return newer + list(runs) + [r for r in held if redrule.workflow_key(r) not in newest]
+
+
 def graphql_cold(config, repos):
     """network.graphql_checks (off by default): the cold repositories that are due are read with batches of GraphQL (its own allowance) instead of one REST call each. {repo: runs} for the ones
     the batches answered; the others (and everything when the switch is off, a batch fails or the answer is not understood) are read through REST in the same cycle."""
@@ -1282,13 +1303,15 @@ def keep_newer_state(old_runs, runs):
     return out
 
 
-def note_read(repo, runs, error):
+def note_read(repo, runs, error, full=True):
     """Stores the result of one read of a repository. A passing failure (a TLS hiccup, a 5xx, a cut) keeps the last runs, is read again in the next cycle and is shown as an error only
     after resilience.TRANSIENT_CYCLES cycles in a row; any other error is shown at once (the old runs stay)."""
     entry = RUN_CACHE.get(repo)
     if not error:
         runs = keep_newer_state((entry or {}).get("runs"), runs)
-        RUN_CACHE[repo] = {"runs": runs, "at": time.time(), "full_at": time.time(), "error": None, "fails": 0, "head": HEADS_PENDING.pop(repo, "") or (entry or {}).get("head", "")}
+        rest_at = time.time() if full else (entry or {}).get("rest_at", 0)
+        RUN_CACHE[repo] = {"runs": runs, "at": time.time(), "full_at": time.time() if full else (entry or {}).get("full_at", 0), "rest_at": rest_at, "error": None, "fails": 0,
+                           "head": HEADS_PENDING.pop(repo, "") or (entry or {}).get("head", "")}
         return
     fails = (entry or {}).get("fails", 0) + 1
     retry_at = time.time() + resilience.retry_delay(fails)      # a repository that keeps failing is left alone for a while instead of being read in every cycle

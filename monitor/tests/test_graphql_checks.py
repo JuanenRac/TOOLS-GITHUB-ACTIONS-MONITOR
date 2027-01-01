@@ -3,6 +3,7 @@
 """Reading the workflows of cold repositories through GraphQL (network.graphql_checks, ON by default after its measure): the query, the reading of the answer, the batches, the fall back to REST and the
 accounting. GitHub is simulated: no network, no `gh`."""
 import json
+import time
 import sys
 import unittest
 from pathlib import Path
@@ -110,9 +111,10 @@ class InTheCycle(unittest.TestCase):
         self.graph.append(args[3])
         return {"data": {"r0": repo_node(suite("FAILURE", run_id=5)), "r1": None, "rateLimit": {"cost": 1, "remaining": 4999}}}
 
-    def prime(self):
-        am.RUN_CACHE["cold-a"] = {"runs": [], "at": 0.0, "error": None, "fails": 0}
-        am.RUN_CACHE["cold-b"] = {"runs": [], "at": 0.0, "error": None, "fails": 0}
+    def prime(self, rest_at=None):
+        read = time.time() if rest_at is None else rest_at      # read through REST a moment ago, so the batch may stand for this turn
+        am.RUN_CACHE["cold-a"] = {"runs": [], "at": 0.0, "rest_at": read, "error": None, "fails": 0}
+        am.RUN_CACHE["cold-b"] = {"runs": [], "at": 0.0, "rest_at": read, "error": None, "fails": 0}
         am.RUN_CACHE["hot-c"] = {"runs": [{"repo": "hot-c", "id": 1, "status": "in_progress", "conclusion": None}], "at": 0.0, "error": None, "fails": 0}
 
     def test_cold_repositories_go_in_a_batch_the_hot_one_and_the_unanswered_go_by_rest(self):
@@ -142,6 +144,32 @@ class InTheCycle(unittest.TestCase):
             am.refresh_runs(["cold-a", "cold-b", "hot-c"], self.config)
         self.assertEqual(sorted(self.rest), ["cold-a", "cold-b", "hot-c"])
         self.assertEqual(gc.STATS["errors"], 1)
+
+    def test_a_batch_never_takes_a_workflow_back_to_an_older_run(self):
+        self.prime()
+        newer = gc._runs("cold-a", repo_node(suite("SUCCESS", run_id=9)))[0]
+        am.RUN_CACHE["cold-a"]["runs"] = [newer]
+
+        def older(*args, **kwargs):
+            return {"data": {"r0": repo_node(suite("FAILURE", run_id=5)), "r1": None, "rateLimit": {"cost": 1, "remaining": 4999}}}
+        with mock.patch.object(am, "gh", older):
+            am.refresh_runs(["cold-a", "cold-b", "hot-c"], self.config)
+        self.assertEqual(am.RUN_CACHE["cold-a"]["runs"][0]["id"], 9)
+        self.assertEqual(am.RUN_CACHE["cold-a"]["runs"][0]["conclusion"], "success")
+
+    def test_the_batch_does_not_replace_the_periodic_rest_read(self):
+        self.prime(rest_at=time.time() - am.rest_every(self.config) - 1)
+        with mock.patch.object(am, "gh", self.gh):
+            am.refresh_runs(["cold-a", "cold-b", "hot-c"], self.config)
+        self.assertEqual(self.graph, [])
+        self.assertEqual(sorted(self.rest), ["cold-a", "cold-b", "hot-c"])
+
+    def test_a_batch_read_does_not_count_as_a_rest_read(self):
+        self.prime()
+        read = am.RUN_CACHE["cold-a"]["rest_at"]
+        with mock.patch.object(am, "gh", self.gh):
+            am.refresh_runs(["cold-a", "cold-b", "hot-c"], self.config)
+        self.assertEqual(am.RUN_CACHE["cold-a"]["rest_at"], read)
 
 
 class Shown(unittest.TestCase):
