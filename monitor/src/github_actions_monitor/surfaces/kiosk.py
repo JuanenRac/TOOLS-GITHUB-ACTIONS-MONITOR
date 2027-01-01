@@ -98,16 +98,24 @@ def redact(picture, names):
         return text
     doc = json.loads(text)
     _blank(doc, names)
-    text = json.dumps(doc)
     swaps = {}
     for repo in hidden:
         swaps[repo] = names.name(repo)
         short = repo.rsplit("/", 1)[-1]
         if len(short) >= 3:
             swaps.setdefault(short, names.name(repo))
-    for old in sorted(swaps, key=len, reverse=True):
-        text = re.sub(r"(?<![\w.-])" + re.escape(json.dumps(old)[1:-1]) + r"(?![\w.-])", lambda _m, new=swaps[old]: new, text)
-    return text
+    # only letters that a repository name can hold make it part of a longer word: a Chinese letter or a typographic quote next to it does not
+    pattern = re.compile(r"(?<![A-Za-z0-9_.-])(" + "|".join(re.escape(old) for old in sorted(swaps, key=len, reverse=True)) + r")(?![A-Za-z0-9_-]|\.[A-Za-z0-9])")
+    return json.dumps(_each_text(doc, lambda value: pattern.sub(lambda found: swaps[found.group(1)], value)))
+
+
+def _each_text(value, change):
+    """`value` with `change` applied to every text and key of it."""
+    if isinstance(value, dict):
+        return {change(k) if isinstance(k, str) else k: _each_text(v, change) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_each_text(v, change) for v in value]
+    return change(value) if isinstance(value, str) else value
 
 
 class Hider(viewer_privacy.Hider):
@@ -139,13 +147,25 @@ class Hider(viewer_privacy.Hider):
         except (ValueError, UnicodeDecodeError):
             return self.filter_text(raw)
         _blank(doc, self.screen)
-        return self.scrub_text(json.dumps(doc)).encode("utf-8")
+        return json.dumps(_each_text(doc, self.scrub_text)).encode("utf-8")
 
     def names_request(self, path):
         return False      # a kiosk asks for what it shows: nothing is refused, only renamed
 
     def frame(self, text):
-        return self.scrub_text(text)
+        if not isinstance(text, str):
+            return self.scrub_text(text)
+        out = []
+        for line in text.split("\n"):
+            if line.startswith("data: "):
+                try:
+                    line = "data: " + json.dumps(_each_text(json.loads(line[6:]), self.scrub_text))
+                except ValueError:
+                    line = self.scrub_text(line)
+            else:
+                line = self.scrub_text(line)
+            out.append(line)
+        return "\n".join(out)
 
 
 #: the routes that are left alone: the text the monitor writes itself (the help, the skills), where a repository whose short name is a common word must not rename it; the data of the page, which names

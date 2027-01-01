@@ -158,6 +158,16 @@ def save_text(path, text):
         raise OSError(str(error)) from error
 
 
+def stored_events(path):
+    """The events of the feed of `path` (oldest first) when it is kept in a storage, else None: the caller reads its file."""
+    if routed(path) is None:
+        return None
+    try:
+        return _BOUND["storage"].load_events(_BOUND["account"], limit=None)
+    except Exception as error:
+        raise OSError(str(error)) from error
+
+
 def append_events(path, events):
     """Appends the events (dicts with their `at`) to the feed of `path`. Routed: one transaction of the storage. Otherwise False: the caller writes its file as before."""
     if routed(path) is None:

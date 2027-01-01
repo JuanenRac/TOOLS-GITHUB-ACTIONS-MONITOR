@@ -300,12 +300,13 @@ def read_events(path, sentinel="", since="", limit=200):
     """The latest events of the events file (newest first), filtered by sentinel and by a start time (`since`, ISO text). Nothing is read from GitHub; a damaged line is skipped."""
     rows = []
     try:
-        lines = Path(path).read_text(encoding="utf-8").splitlines()[-2000:]
+        stored = state_io.stored_events(path)
+        lines = Path(path).read_text(encoding="utf-8").splitlines()[-2000:] if stored is None else stored[-2000:]
     except OSError:
         return rows
     for line in reversed(lines):
         try:
-            event = json.loads(line)
+            event = line if isinstance(line, dict) else json.loads(line)
         except ValueError:
             continue
         if not isinstance(event, dict):

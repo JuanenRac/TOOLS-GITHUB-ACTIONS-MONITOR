@@ -138,6 +138,7 @@ def _texts(value, limit=200):
 
 #: settings that are changed in the file only and never from the page (they run a program, hold a trust anchor, or are a free map or list): each one with the check of its shape
 FILE_ONLY = {
+    "storage": lambda value: isinstance(value, dict),      # docs/STORAGE.md: {"backend", "path"}, read at start only
     "sentinel.notify_command": _texts,
     "sentinel.signature_pubkeys": lambda v: isinstance(v, dict) and all(isinstance(x, str) and re.fullmatch(r"[0-9a-fA-F]{64}", x) for x in v.values()),
     "sentinel.surface.checks.release_assets.required": lambda v: isinstance(v, dict) and all(_texts(x, 20) for x in v.values()),

@@ -664,7 +664,12 @@ def cmd_toolbox(ctx):
             notify_dedupe.reset()
             return {"ok": True, "cleared": True}, [i18n.t("cli.toolbox_ledger_cleared")], EXIT_OK
         return stats, [f"{k}: {v}" for k, v in stats.items()], EXIT_OK
-    rows = event_export.read_events(events_mod.EVENTS_FILE)
+    from github_actions_monitor.storage import runtime
+    runtime.bind(config, ctx.get("account") or None)      # with storage.backend sqlite the events are in the database, not in the file
+    try:
+        rows = event_export.read_events(events_mod.EVENTS_FILE)
+    finally:
+        runtime.state_io.unbind()
     if action == "summary":
         report = event_export.summary(rows)
         lines = [f"events: {report['events']}", f"first: {report['first']}", f"last: {report['last']}"] + [f"kind {k}: {v}" for k, v in report["by_kind"].items()] + [f"repo {k}: {v}" for k, v in list(report["by_repo"].items())[:10]]
