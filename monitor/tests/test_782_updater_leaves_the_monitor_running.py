@@ -35,6 +35,13 @@ class Stopped(Base):
         self.assertEqual((report["ok"], report["code"]), (False, mu.FETCH_FAILED))
         self.assertEqual(self.started, ["2.0.1"])
 
+    def test_a_network_cut_while_planning_for_the_page_starts_the_monitor_again(self):
+        with mock.patch.object(self.up, "handover_wait", return_value=True), mock.patch.object(self.up, "_start", self.start), \
+                mock.patch.object(self.up, "plan", side_effect=OSError("network cut")):
+            report = self.up.apply("2.0.8", {"handover": True})
+        self.assertFalse(report["ok"])
+        self.assertEqual(self.started, ["2.0.1"])
+
     def test_planning_and_a_dry_run_leave_no_download_behind(self):
         self.up.apply("2.0.8", {"dry_run": True})
         self.assertEqual([p for name in ("_staging", "downloads") for p in (self.up.backups / name).rglob("*") if p.is_file()], [])

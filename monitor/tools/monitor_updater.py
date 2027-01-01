@@ -1751,13 +1751,19 @@ class Updater:
 
     # --- apply
     def apply(self, target=None, options=None, confirm=None):
+        opts = dict(options or {})
         try:      # whatever the way out, what was downloaded to plan or to apply does not stay on the disk
-            return self._apply(target, options, confirm)
+            report = self._apply(target, opts, confirm)
         finally:
             self.cleanup()
+        # The monitor that was stopped for an update that never began (no copy made, nothing changed) comes back: the one the page stops as soon as it has started this process (handover), or the
+        # unit stopped here. Not while another update holds the lock, nor while a monitor of this installation still answers.
+        if (not report["ok"] and report["backup"] is None and not opts.get("dry_run") and (opts.get("handover") or opts.get("_stopped"))
+                and self.lock_state() is None and self.handover_wait(opts)):
+            self._bring_back(opts, report)
+        return report
 
-    def _apply(self, target, options, confirm):
-        opts = dict(options or {})
+    def _apply(self, target, opts, confirm):
         report = {"ok": False, "code": OK, "installed": None, "target": None, "backup": None, "steps": [], "dry_run": bool(opts.get("dry_run")), "rolled_back": False, "error": None, "plan": None}
         try:
             plan = self.plan(target, opts)
@@ -1791,6 +1797,7 @@ class Updater:
             if code != 0:
                 report.update(code=BLOCKED, error=tr("c.systemd_stop", unit=opts["systemd_unit"], why=why or "?"))
                 return report
+            opts["_stopped"] = True
         if (opts.get("handover") or opts.get("systemd_unit")) and not self.handover_wait(opts):
             report.update(code=BLOCKED, error=tr("c.running", port=next((s["port"] for s in self.detect()["running"].values() if s.get("open") and s.get("ours")), 0)))
             return report
@@ -1798,15 +1805,12 @@ class Updater:
             report = self._execute(plan, opts, report)
         except (UpdaterError, OSError, http.client.HTTPException, zipfile.BadZipFile, ValueError) as error:      # the second download is cut, the disk is full
             report.update(ok=False, code=getattr(error, "code", FETCH_FAILED), error=str(error)[:200] or type(error).__name__)
-        # the monitor that was stopped for an update that never began (no copy made, nothing changed) comes back; not while another update holds the lock
-        if not report["ok"] and report["backup"] is None and (opts.get("handover") or opts.get("systemd_unit")) and self.lock_state() is None:
-            self._bring_back(plan, opts, report)
         return report
 
-    def _bring_back(self, plan, opts, report):
+    def _bring_back(self, opts, report):
         """Starts the version that is on the disk again. A failure to start is part of the report: silence would read as a monitor that is running."""
         try:
-            self._start(plan, read_tool_version(self.root), {"steps": {}}, {"proc": None}, dict(opts, start_timeout=60))
+            self._start(report["plan"] or {"editions": self.detect(probing=False)["editions"]}, read_tool_version(self.root), {"steps": {}}, {"proc": None}, dict(opts, start_timeout=60))
         except Exception as error:      # noqa: BLE001
             report.update(ok=False, start_error=str(error)[:200])
             report["error"] = ((report.get("error") or "") + " " + str(error))[:400].strip()

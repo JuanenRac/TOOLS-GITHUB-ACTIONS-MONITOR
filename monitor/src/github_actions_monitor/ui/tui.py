@@ -15,8 +15,6 @@ import json
 import os
 import sys
 import time
-import urllib.request
-from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.util import platform_compat  # noqa: E402

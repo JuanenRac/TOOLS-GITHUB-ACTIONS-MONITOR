@@ -22,12 +22,12 @@ alert a little sooner, and it pauses while the allowance is below `min_rate_rema
 (`collab_state.json`, next to the monitor) keeps the open alerts so that a restart announces nothing again; the events of the first look at a repository are not written (only the changes after it).
 """
 import json
-import os
+import os      # noqa: F401
 import re
 import threading
 import time
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path      # noqa: F401
 
 from github_actions_monitor.data_pipeline import etagcache
 from github_actions_monitor.data_pipeline import events
@@ -35,7 +35,7 @@ from github_actions_monitor.data_pipeline import paging
 from github_actions_monitor import i18n
 from github_actions_monitor.sentinels import sentinel_base
 from github_actions_monitor.app import toolconfig
-from github_actions_monitor.security import private_io
+from github_actions_monitor.security import private_io      # noqa: F401
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths

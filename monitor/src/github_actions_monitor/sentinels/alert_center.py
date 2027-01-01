@@ -10,14 +10,14 @@ default, at most `MAX_HOURS`) and it lapses by itself. A silence of one alert ca
 at once when that value changes (a new comment, a push), or at the usual end of the hours, whichever comes first. What was silenced stays in a short history, so it is visible who muted what and until when. Nothing here reads GitHub.
 """
 import json
-import os
+import os      # noqa: F401 - the tests patch os.replace through this module
 import threading
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from github_actions_monitor.data_pipeline import alertflow
-from github_actions_monitor.security import private_io
+from github_actions_monitor.security import private_io      # noqa: F401
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths

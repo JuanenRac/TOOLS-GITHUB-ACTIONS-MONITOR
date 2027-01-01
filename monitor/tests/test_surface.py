@@ -419,6 +419,7 @@ class Exports(unittest.TestCase):
     def snap(self):
         s = snapshot()
         s["a2"]["red"] = [{"repo": "R", "workflow": "CI", "conclusion": "failure", "since": "t", "streak": 2, "url": "https://github.com/JuanenRac/R/actions/runs/1"}]
+        s["public"] = ["R"]      # only a repository read as public is named
         s["a5"]["sign_queue"] = [{"name": "R", "repo": "R", "ecosystem": "armor", "hours": 30.0, "step": "sign", "signature_kind": "none", "signature_verified": "unknown",
                                   "attestation": True, "last_build_at": "t", "run_id": 7, "url": "u", "command": "py -3 tool R --run 7"}]
         return s

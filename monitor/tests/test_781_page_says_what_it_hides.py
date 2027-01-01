@@ -3,7 +3,6 @@
 """The page keeps drawing while a field has the focus, a wall announces a failure once, and a filtered list of alerts never reads "all clear"."""
 import sys
 import unittest
-from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
