@@ -328,13 +328,23 @@ def settings_md():
     from github_actions_monitor.app import actions_monitor, settings_api
     i18n.set_language("en")
 
+    # the same sources, in the same order, as the Settings page (settings_api.describe): the example file, the outputs, the part that declares the setting; then the code
+    example = json.loads((MON / "assets" / "examples" / "actions_monitor.example.json").read_text(encoding="utf-8"))
+
     def default(key):
-        node = actions_monitor.DEFAULTS
-        for part in key.split("."):
-            if not isinstance(node, dict) or part not in node:
-                return "-"
-            node = node[part]
-        return json.dumps(node)
+        from github_actions_monitor import families
+        missing = object()
+
+        def walk(tree, path):
+            for part in path.split("."):
+                if not isinstance(tree, dict) or part not in tree:
+                    return missing
+                tree = tree[part]
+            return tree
+        found = [walk(example, key), walk(actions_monitor.DEFAULTS, key), walk(settings_api.OUTPUT_DEFAULTS, key[len("outputs."):]) if key.startswith("outputs.") else missing,
+                 families.default_of(key, missing), (example.get("_available_settings") or {}).get(key, missing)]
+        value = next((v for v in found if v is not missing and v is not None), missing)
+        return "-" if value is missing else json.dumps(value, ensure_ascii=False)
     lines = ["# Settings", "", "Generated from the code: every key of the Settings page with its default. `secure` marks a switch that widens what leaves the computer or what may be done. Change them in the page, or with `POST /api/settings`.", "",
              "| key | default | tab | label |", "| --- | --- | --- | --- |"]
     for key in sorted(settings_api.FIELDS):

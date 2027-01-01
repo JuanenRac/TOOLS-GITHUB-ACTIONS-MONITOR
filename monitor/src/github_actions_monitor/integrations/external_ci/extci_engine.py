@@ -111,17 +111,22 @@ def _use_proxy(config):
     return isinstance(config.get("network"), dict) and config["network"].get("use_proxy") is True
 
 
-def verdicts(runs):
-    """(red items, number of workflows with a verdict) with the same rule as for Actions: the last completed run of each workflow on its branch."""
+def verdicts(runs, branches=None, held=()):
+    """(red items, number of workflows with a verdict) with the same rule as for Actions: the last completed run of each workflow on its branch. `branches` remembers that branch and `held` are the red
+    items of the last reading: one whose branch has no build in this sample is kept (not looking is not fixing)."""
     out, judged = [], 0
+    branches = {} if branches is None else branches
     groups = {}
     for item in runs:
         groups.setdefault(item["name"], []).append(item)
     for name, found in groups.items():
         branch = redrule.guess_default_branch(found)
+        if branch not in ("main", "master"):
+            branch = branches.get(name, branch)
         done = sorted(redrule.completed_runs([r for r in found if r["conclusion"] != "unknown"], branch), key=lambda r: r["started"], reverse=True)
         if not done:
             continue
+        branches[name] = branch
         judged += 1
         if done[0]["conclusion"] not in redrule.BAD:
             continue
@@ -131,6 +136,8 @@ def verdicts(runs):
                 break
             streak += 1
         out.append({"workflow": name, "run": done[0], "streak": streak, "total": len(done), "failed": sum(1 for r in done if r["conclusion"] in redrule.BAD)})
+    seen = {name for name, found in groups.items() if any(r["branch"] == branches.get(name) and r["conclusion"] != "unknown" for r in found)}
+    out += [item for item in held if item["workflow"] not in seen]
     return out, judged
 
 
@@ -188,7 +195,7 @@ def refresh(config, now=None, opener=None, jitter=random.random):
         try:
             try:
                 reader, runs, missing = read(source, cfg, _use_proxy(config), opener, entry["reader_cache"])
-                reds, judged = verdicts(runs)
+                reds, judged = verdicts(runs, entry.setdefault("branches", {}), entry.get("held", []))
             except Failed:
                 raise
             except Exception as error:   # noqa: BLE001 - one source never stops the reading of the others
@@ -201,6 +208,7 @@ def refresh(config, now=None, opener=None, jitter=random.random):
             entry["next"] = now + every * (min(8, 2 ** (over + 1)) if over >= 0 else 1)      # the circuit of this source: it waits longer, never shorter than the interval
             continue
         with LOCK:
+            entry["held"] = reds
             entry.update(failures=0, last_ok=now, reason="", runs=runs, judged=judged, missing=missing, next=now + every * (1 + 0.1 * jitter()), reds=[row_of(source, item) for item in reds])
         if cfg["logs"]["enabled"]:
             _logs(reader, source, entry, reds, cfg, now)

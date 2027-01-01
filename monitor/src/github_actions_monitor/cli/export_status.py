@@ -38,15 +38,21 @@ FIELDS = ("name", "repo", "ecosystem", "hours", "step", "signature_kind", "signa
 def public_status(snapshot):
     """The non-sensitive part of the snapshot: red workflows only."""
     eco = snapshot.get("ecosystems") or {}
+    a2 = snapshot.get("a2") or {}
+    public = set(snapshot.get("public") or [])      # a repository whose visibility is not known is not named
     rows = [{"repo": r.get("repo"), "ecosystem": eco.get(r.get("repo"), "other"), "workflow": r.get("workflow"), "conclusion": r.get("conclusion"),
-             "since": r.get("since"), "streak": r.get("streak"), "url": r.get("url")} for r in (snapshot.get("a2") or {}).get("red") or []]
-    return {"schema": 1, "generated": snapshot.get("generated"), "tool_version": TOOL_VERSION, "complete": not snapshot.get("loading"),
-            "red_repos": len({r["repo"] for r in rows}), "red": rows}
+             "since": r.get("since"), "streak": r.get("streak"), "url": r.get("url")} for r in a2.get("red") or [] if r.get("repo") in public]
+    return {"schema": 1, "generated": snapshot.get("generated"), "tool_version": TOOL_VERSION, "complete": not snapshot.get("loading") and a2.get("level") != "unknown",
+            "red_repos": len({r["repo"] for r in rows}), "red": rows, "not_named": sum(1 for r in a2.get("red") or [] if r.get("repo") not in public)}
 
 
 def public_markdown(status):
     lines = [TEXT["md_title"], ""]
-    lines += [f"- {r['repo']} · {r['workflow']} ({r['conclusion']}, {i18n.t('exp.streak')} {r['streak']})" for r in status["red"]] or [TEXT["md_none"]]
+    lines += [f"- {r['repo']} · {r['workflow']} ({r['conclusion']}, {i18n.t('exp.streak')} {r['streak']})" for r in status["red"]]
+    if status.get("not_named"):
+        lines.append(i18n.t("exp.md_not_named", n=status["not_named"]))
+    elif not status["red"]:
+        lines.append(TEXT["md_none"] if status.get("complete", True) else i18n.t("exp.md_unknown"))
     return "\n".join(lines) + "\n"
 
 
@@ -58,7 +64,7 @@ def allowed_directory(text):
 
 def write_public_status(snapshot, directory):
     """Returns the list of files written, or [] when refused / no data. Never raises for a path problem."""
-    if not snapshot or snapshot.get("loading") or snapshot.get("enabled") is False:
+    if not snapshot or snapshot.get("loading") or snapshot.get("enabled") is False or "a2" not in snapshot:      # red CI not read: nothing to publish
         return []
     folder = allowed_directory(directory)
     if folder is None:

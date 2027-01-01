@@ -1322,7 +1322,7 @@ class AlertsForAIs(unittest.TestCase):
         self.assertEqual(ai_alerts.classify("failure", "HTTP 504 Gateway Timeout")[0], "transient")
         self.assertEqual(ai_alerts.classify("failure", "CodeQL download failed")[0], "transient")
         self.assertEqual(ai_alerts.classify("failure", "API rate limit exceeded")[0], "transient")
-        self.assertEqual(ai_alerts.classify("startup_failure")[0], "transient")
+        self.assertEqual(ai_alerts.classify("startup_failure")[0], "real")
         self.assertEqual(ai_alerts.classify("failure", "AssertionError: 3 != 4")[0], "real")
         self.assertEqual(ai_alerts.classify("failure", "boom happened", patterns=["boom"])[0], "transient")
         self.assertEqual(ai_alerts.classify("failure", "x", patterns=["(unclosed"])[0], "real", "a broken rule is ignored")
@@ -1387,7 +1387,7 @@ class AlertsForAIs(unittest.TestCase):
     def test_the_ci_red_file_carries_an_optional_ai_hint(self):
         from github_actions_monitor.data_pipeline import ci_red
         document = ci_red.build({"generated": "x", "loading": False, "a2": {"red": [self.ROW, dict(self.ROW, repo="r2", conclusion="startup_failure")]}, "a5": {}})
-        self.assertEqual({r: v["red"][0]["ai_hint"]["class"] for r, v in document["repos"].items()}, {"r1": "real", "r2": "transient"})
+        self.assertEqual({r: v["red"][0]["ai_hint"]["class"] for r, v in document["repos"].items()}, {"r1": "real", "r2": "real"})
         self.assertGreaterEqual(document["schema"], 2)
 
     def test_the_mcp_server_is_read_only_and_cleans_every_answer(self):

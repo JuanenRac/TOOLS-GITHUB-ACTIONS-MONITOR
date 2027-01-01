@@ -15,6 +15,7 @@ li{border-radius:1vmin;padding:1.5vmin;border:2px solid #30363d;font-size:max(12
 li.red{border-color:#f85149;background:#3c1618}
 li.running{border-color:#d29922}
 li.ok{border-color:#238636}
+ul.old li{border-color:#30363d;background:none;opacity:.55}
 </style>
 </head>
 <body>
@@ -29,11 +30,13 @@ async function draw(){
     const r=await fetch("/api/fleet/group?slug="+encodeURIComponent(slug),{cache:"no-store"});
     const j=await r.json();
     if(!j.ok){title.textContent=slug+" ?";list.textContent="";return}
-    title.textContent=MARK[j.state]+" "+j.key+" - "+j.red+" / "+j.repos;
+    const old=!j.at||Date.now()/1000-j.at>1800;      /* data of more than half an hour ago are not shown as green */
+    title.textContent=(old?"⚠":MARK[j.state])+" "+j.key+" - "+j.red+" / "+j.repos+" - "+(j.at?new Date(j.at*1000).toLocaleString():"?");
+    list.className=old?"old":"";
     document.title=j.key+" - GitHub Actions Monitor";
     list.textContent="";
     j.rows.forEach(row=>{const li=document.createElement("li");li.className=row.state;li.textContent=MARK[row.state]+" "+row.repo;list.append(li)});
-  }catch(e){title.textContent="⚠ "+slug}
+  }catch(e){title.textContent="⚠ "+slug;list.className="old"}
 }
 draw();setInterval(draw,30000);
 </script>

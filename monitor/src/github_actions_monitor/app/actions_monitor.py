@@ -329,6 +329,22 @@ def usable_blocks(found):
     return clean
 
 
+def save_discovered(names):
+    """--discover: writes the list of repositories into the file the person wrote, and nothing else of the defaults. A file that cannot be read or is not an object is left as it is (ValueError); a copy of
+    the file as it was is kept next to it (`.bak`)."""
+    try:
+        before = CONFIG_FILE.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        before = ""
+    written = json.loads(before) if before else {}
+    if not isinstance(written, dict):
+        raise ValueError("not a JSON object")
+    if before:
+        private_io.write_private(CONFIG_FILE.with_name(CONFIG_FILE.name + ".bak"), before)
+    written["repos"] = names
+    private_io.write_private(CONFIG_FILE, json.dumps(written, ensure_ascii=False, indent=2) + "\n")
+
+
 def load_config():
     config = dict(DEFAULTS)
     try:
@@ -917,11 +933,24 @@ def group_runs_by_repo(runs, repos):
     return grouped
 
 
+def refused_for_this_repository(message):
+    """True for a 403 that is not about the login: a read that every account may do (`rate_limit`) still answers. A 401, or a 403 of that read too, is the credential."""
+    if "403" not in message or "401" in message or "Bad credentials" in message:
+        return False
+    try:
+        gh("api", "rate_limit", retries=0)
+    except Exception:      # noqa: BLE001 - the common read is refused too, or cannot be made: treat it as the login, as before
+        return False
+    return True
+
+
 def fetch_runs(repo, per_page):
     try:
         data = gh_read(f"repos/{toolconfig.github_owner()}/{repo}/actions/runs?per_page={per_page}")
-    except AuthError:
-        raise
+    except AuthError as error:
+        if not refused_for_this_repository(str(error)):
+            raise
+        return [], str(error)      # a restricted repository, an organisation that wants single sign-on: the other repositories go on being read
     except Exception as error:  # a repo without Actions or a network problem must not stop the page
         LINK.record(str(error))
         return [], str(error)
@@ -1141,14 +1170,19 @@ def refresh_runs(repos, config, progress=None):
         elif hot:
             todo.append((repo, config["cold_runs_per_repo"] if lite else tuned(config, "runs_per_repo")))
         elif not only_hot and now - entry["at"] > tuned(config, "cold_refresh_seconds"):
+            if now - entry.get("rest_at", 0) < rest_every(config):      # only then may the batch of GraphQL (last commit of the branch only) stand for the full read
+                batchable = True
+            else:
+                batchable = False
             if spare_by_webhook(entry, config, now, repo):      # savings.webhook_first (off by default): the slow turn passes with no call
                 continue
             slow.append((repo, entry))
+            if batchable:
+                cold_due.add(repo)
     if slow:
         for repo, spared in zip([r for r, _e in slow], spare_by_feed(slow, config, now)):      # savings.feeds (off by default): the newest commit from a source that costs no allowance
             if not spared:
                 todo.append((repo, config["cold_runs_per_repo"]))
-                cold_due.add(repo)
     done = 0
     RATE_BLOCK["unread"] = 0
     if time.time() < RATE_BLOCK["until"]:      # the allowance is still used up: nothing is asked until it renews (the old picture stays)
@@ -1161,12 +1195,10 @@ def refresh_runs(repos, config, progress=None):
     if batched:
         BUDGET.record(1)
         for repo, runs in batched.items():
-            named = {redrule.workflow_key(r) for r in runs}
             held = (RUN_CACHE.get(repo) or {}).get("runs") or []
-            kept = [r for r in held if redrule.workflow_key(r) not in named]      # the batch only sees the last commit of the branch: what it does not name (a cron, a workflow with a path filter) is kept
-            merged = list(runs) + kept
+            merged = merge_batch(held, runs)
             keep_sample_full(repo, held, merged, config)
-            note_read(repo, merged, None)
+            note_read(repo, merged, None, full=False)
         todo = [item for item in todo if item[0] not in batched]
     limit = sampling.settings(config)["api_budget_per_hour"]
     probing = sampling.settings(config)["default_branch_probe"]
@@ -1253,6 +1285,24 @@ def spare_by_feed(slow, config, now):
         return list(pool.map(one, slow))
 
 
+GRAPHQL_REST_TURNS = 6      # every sixth slow turn of a cold repository is a REST read of its runs, whatever GraphQL answers (2 hours with the values of the template)
+
+
+def rest_every(config):
+    return GRAPHQL_REST_TURNS * tuned(config, "cold_refresh_seconds")
+
+
+def merge_batch(held, runs):
+    """The runs of a GraphQL batch together with the ones already held. The batch only sees the last commit of the branch: what it does not name (a cron, a workflow with a path filter) is kept, and so
+    is a held run that is newer (a greater id) than everything the batch names for its workflow: a read never takes a workflow back to an older run."""
+    newest = {}
+    for run in runs:
+        key = redrule.workflow_key(run)
+        newest[key] = max(newest.get(key, 0), run.get("id") or 0)
+    newer = [r for r in held if redrule.workflow_key(r) in newest and (r.get("id") or 0) > newest[redrule.workflow_key(r)]]
+    return newer + list(runs) + [r for r in held if redrule.workflow_key(r) not in newest]
+
+
 def graphql_cold(config, repos):
     """network.graphql_checks (off by default): the cold repositories that are due are read with batches of GraphQL (its own allowance) instead of one REST call each. {repo: runs} for the ones
     the batches answered; the others (and everything when the switch is off, a batch fails or the answer is not understood) are read through REST in the same cycle."""
@@ -1282,13 +1332,15 @@ def keep_newer_state(old_runs, runs):
     return out
 
 
-def note_read(repo, runs, error):
+def note_read(repo, runs, error, full=True):
     """Stores the result of one read of a repository. A passing failure (a TLS hiccup, a 5xx, a cut) keeps the last runs, is read again in the next cycle and is shown as an error only
     after resilience.TRANSIENT_CYCLES cycles in a row; any other error is shown at once (the old runs stay)."""
     entry = RUN_CACHE.get(repo)
     if not error:
         runs = keep_newer_state((entry or {}).get("runs"), runs)
-        RUN_CACHE[repo] = {"runs": runs, "at": time.time(), "full_at": time.time(), "error": None, "fails": 0, "head": HEADS_PENDING.pop(repo, "") or (entry or {}).get("head", "")}
+        rest_at = time.time() if full else (entry or {}).get("rest_at", 0)
+        RUN_CACHE[repo] = {"runs": runs, "at": time.time(), "full_at": time.time() if full else (entry or {}).get("full_at", 0), "rest_at": rest_at, "error": None, "fails": 0,
+                           "head": HEADS_PENDING.pop(repo, "") or (entry or {}).get("head", "")}
         return
     fails = (entry or {}).get("fails", 0) + 1
     retry_at = time.time() + resilience.retry_delay(fails)      # a repository that keeps failing is left alone for a while instead of being read in every cycle
@@ -1342,25 +1394,32 @@ def _run_jobs_info(repo, run_id):
     return jobs, page["seen"], (page["total"] if page["cut"] else None)
 
 
-def repo_issues(repo):
-    try:
-        data = gh("api", f"repos/{toolconfig.github_owner()}/{repo}/issues?state=open&per_page=50", retries=1) or []
-    except AuthError:
-        raise
-    except Exception:
-        return []
+ISSUE_LABELS = ("build-failed", "build-stuck")
+ISSUE_PAGES = 10      # of 100 issues each: what the search of GitHub gives at most
+
+
+def open_issues(repos, workers=0):
+    """The open issues labelled build-failed or build-stuck in the watched repositories: one search for the whole account (a comma between labels means either), page by page. It raises when a page
+    cannot be read, so that the caller keeps what it had instead of showing "none". `workers` is not used any more."""
+    if time.time() < RATE_BLOCK["until"]:
+        raise RuntimeError("the allowance is used up")
+    owner = toolconfig.github_owner()
+    wanted = {str(r).lower(): r for r in repos}
     items = []
-    for issue in data:
-        labels = [label["name"] for label in issue.get("labels", [])]
-        if "pull_request" not in issue and ("build-failed" in labels or "build-stuck" in labels):
-            items.append({"repo": repo, "number": issue["number"], "title": issue["title"], "created": issue["created_at"],
-                          "labels": labels, "url": issue["html_url"]})
-    return items
-
-
-def open_issues(repos, workers):
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        return [item for part in pool.map(repo_issues, repos) for item in part]
+    for page in range(1, ISSUE_PAGES + 1):
+        BUDGET.record(1)
+        answer = gh("api", f"search/issues?q=user:{owner}+is:issue+is:open+label:{','.join(ISSUE_LABELS)}&per_page=100&page={page}", retries=1)
+        if not isinstance(answer, dict) or not isinstance(answer.get("items"), list):
+            raise RuntimeError("the search of the issues was not understood")
+        for issue in answer["items"]:
+            repo = wanted.get(str(issue.get("repository_url") or "").rstrip("/").rsplit("/", 1)[-1].lower())
+            labels = [label["name"] for label in issue.get("labels", [])]
+            if repo and "pull_request" not in issue and any(label in labels for label in ISSUE_LABELS):
+                items.append({"repo": repo, "number": issue["number"], "title": issue["title"], "created": issue["created_at"], "labels": labels, "url": issue["html_url"]})
+        if len(answer["items"]) < 100:
+            break
+    order = {r: i for i, r in enumerate(repos)}
+    return sorted(items, key=lambda item: order[item["repo"]])
 
 
 PHANTOMS = set()      # (repo, run id) already confirmed as lost by GitHub: not asked again
@@ -2333,6 +2392,15 @@ def panel_list(lang=None):
     return sentinel_panels.panels(snapshot, lambda key, **values: i18n.tl(code, key, **values), analytics=ANALYTICS.get("summary"), collab=collab_alerts, owner=toolconfig.github_owner())
 
 
+def panels_loading():
+    """The sentinel is on and still reading for the first time: its empty list of panels says nothing yet."""
+    sentinel = SENTINEL.get("obj")
+    if LITE["on"] or sentinel is None:
+        return False
+    snapshot = sentinel_picture(sentinel)
+    return not snapshot or snapshot.get("loading") == "starting"
+
+
 # The POST routes that the monitor accepts only from the computer it runs on (guard + this_computer): from the network they answer 403 `local_only`. The handler reads these two lists and the generated
 # references of the skills for the AIs (tools/make_skill_refs.py) read the same ones, so the table an AI reads cannot disagree with the code.
 AI_MODEL_POST = ("/api/ai/models/refresh", "/api/ai/models/test", "/api/ai/models/data", "/api/ai/doctor")      # the list of models of the provider, the test of one model, the table of data, the doctor
@@ -2546,6 +2614,7 @@ def _feed_alerts(config, data, diagnose=True):
         except Exception as error:   # noqa: BLE001 - the panels never stop the feed of the red workflows
             degraded.note("ai_alerts.panels", error)
             panels = None
+        unread = panels is None or panels_loading()
         extra, sections = None, ""
         try:
             from github_actions_monitor.data_pipeline import signals
@@ -2553,13 +2622,14 @@ def _feed_alerts(config, data, diagnose=True):
             extra, sections = signals.extra_alert_rows(doc), signals.brief_sections(doc)
         except Exception as error:   # noqa: BLE001 - the signals never stop the feed of the red workflows
             degraded.note("ai_alerts.panels", error)
+            unread = True
         try:
             from github_actions_monitor.integrations import lessons
             sections = (sections or "") + lessons.brief_section(config)      # the lessons that apply now travel in the brief an AI reads
         except Exception as error:   # noqa: BLE001 - the lessons never stop the feed
             degraded.note("lessons.apply", error)
         red = red_rows(data)      # once: each reading builds a whole picture of the sentinel
-        result = ai_alerts.update(config, red, runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra,
+        result = ai_alerts.update(config, red, runner=ai_alerts.gh_runner if diagnose else None, owner=toolconfig.github_owner(config), panels=panels, sections=sections, extra_rows=extra, keep_panels=unread,
                                   status=f"running, cycle complete ({len(data.get('repos') or [])} repositories read)")
     try:      # --demo writes nothing: no book and no ai/LESSONS.md in the folder it runs from
         from github_actions_monitor.integrations import lessons
@@ -3703,6 +3773,7 @@ class Handler(exclusive.RequestDeadline, BaseHTTPRequestHandler):
         if request.get("action") != "add":
             self.json_reply({"ok": False, "error": "action"}, 400)
             return
+        expected_red.configure(toolconfig.raw_config())
         entry, why = expected_red.add(request.get("repo"), request.get("workflow"), request.get("reason"), request.get("owner"), request.get("days"), cfg["max_days"])
         audit_log.note(f"{request.get('repo')}:{request.get('workflow')}"[:120])
         self.json_reply({"ok": entry is not None, "error": why, "entry": entry}, 200 if entry else 400)
@@ -5380,7 +5451,7 @@ def quota_payload():
     _every, done, private = cost_inputs(data)
     rate = data.get("rate") or {}
     reader = None if DEMO["on"] else (lambda endpoint: gh_read(endpoint, retries=0))
-    info = quota.summary(config, done, data.get("active") or [], private, reader, toolconfig.github_owner(config), rate.get("limit"), costs={k: v for k, v in RUN_COSTS.items() if v})
+    info = quota.summary(config, done, data.get("active") or [], private, reader, toolconfig.github_owner(config), rate.get("limit"), costs={k: v for k, v in RUN_COSTS.items() if v}, public=set(VISIBILITY["known"]) - set(PRIVATE))
     from github_actions_monitor.data_pipeline import quotawatch
     info["accounts"] = quota_buckets.view(trend=quotawatch.trend())      # the allowance by account (source) and bucket, with the tightest one (the chip of the header)
     report = change_cost_report(config)
@@ -5617,7 +5688,9 @@ def handle_action_post(path, request, who="", team_off=False):
         from github_actions_monitor.sentinels import ai_models, sentinel_ai
         return ai_models.handle_post(path, request, sentinel_ai.ai_config(config), ai_store())
     if path == "/api/ai/actions/confirm":
-        from github_actions_monitor.integrations import ai_actions
+        from github_actions_monitor.integrations import ai_actions, ghactions
+        if ghactions.writer_state(config)[0] != "writer":      # an observer copy writes nothing: two monitors would do the action twice
+            return {"ok": False, "reason": "observer"}
         return ai_actions.ACTIONS.run(request.get("id"), request.get("command"), config, people=1 if team_off else ai_people(config))
     if path == "/api/ai/actions/review":     # approve or reject a proposal; the person with a session counts, never the name the request claims
         from github_actions_monitor.integrations import ai_actions
@@ -5816,8 +5889,7 @@ def handle_advanced_post(path, request, who=""):
         if LITE["on"]:
             return {"ok": False, "status": "lite"}
         from github_actions_monitor.reporting import report_service
-        snapshot, alerts, team = report_gather()
-        done = report_service.run(config, report_account(), snapshot, alerts, team)
+        done = report_service.run(config, report_account(), *report_gather())
         return {"ok": True, "files": done["files"], "at": done["at"]}
     if path == "/api/report-files/summary":      # the summary of the next report: the drafts, the text a person approved, or its removal (admin, from this computer); Complete only
         if LITE["on"]:
@@ -6251,9 +6323,11 @@ def main():
         return 1
     if args.discover:
         names = watched_repos(config, force=True)
-        saved = dict(config)
-        saved["repos"] = names
-        private_io.write_private(CONFIG_FILE, json.dumps(saved, indent=2))
+        try:
+            save_discovered(names)
+        except (OSError, ValueError) as error:
+            print(i18n.t("mon.config_unreadable", error=error))
+            return 1
         print(i18n.t("mon.discovered", n=len(names), file=CONFIG_FILE.name))
         return 0
     using_example = toolconfig.catalog_in_example(config)

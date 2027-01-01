@@ -129,7 +129,26 @@ def request_for(sink, rows, secret="", now=None):
 def _post(request, allow_private):
     from github_actions_monitor.security import netguard
     with netguard.open_url(request, timeout=10, allow_private=allow_private, follow_redirects=False) as answer:
-        return answer.status
+        return answer.read(1048576)
+
+
+def rejected_rows(kind, body):
+    """The positions of the rows an Elasticsearch `_bulk` or a BigQuery insert refused while answering 200."""
+    if kind not in ("elasticsearch", "bigquery") or not isinstance(body, (bytes, str)) or not body:
+        return set()
+    try:
+        answer = json.loads(body)
+        if kind == "bigquery":
+            return {int(e["index"]) for e in answer.get("insertErrors") or []}
+        if answer.get("errors") is not True:
+            return set()
+        return {n for n, item in enumerate(answer.get("items") or []) if any(isinstance(v, dict) and (v.get("error") or int(v.get("status") or 0) >= 300) for v in item.values())}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
+FLUSH = threading.Lock()
+TAKEN = {}      # id(queued row) -> the receivers that took it
 
 
 def enqueue(config, events):
@@ -153,33 +172,53 @@ def enqueue(config, events):
 
 
 def flush(config, post=_post, env=None):
-    """Sends the queue to every enabled sink (each one gets the events it wants). A failed send is noted in STATUS and the events stay queued for the next flush. Returns the number of sends made."""
+    """Sends the queue to every enabled sink: each one gets the events it wants and has not taken yet. A failed send is noted in STATUS and its events wait for the next flush; an event that a
+    receiver wanted and never took before it grew too old is counted as dropped. Returns the number of sends made."""
     env = os.environ if env is None else env
     cfg = settings(config)
     sends = 0
-    with LOCK:
-        rows = list(QUEUE)
-    if not rows:
-        return 0
-    delivered_all = True
-    for sink in (s for s in cfg["sinks"] if s["enabled"]):
-        mine = [r for r in rows if wanted(sink, {"level": r.get("level"), "repo": r.get("repo"), "at": r.get("at")})]
-        if not mine:
-            continue
-        secret = (env.get(sink["token_env"]) or "") if sink["token_env"] else ""
-        url, headers, body = request_for(sink, mine, secret)
-        try:
-            post(urllib.request.Request(url, data=body, headers=headers, method="POST"), sink["allow_private"])
-            STATUS["sent"] += len(mine)
-            sends += 1
-        except Exception as error:   # noqa: BLE001 - a receiver that is down never stops the monitor
-            delivered_all = False
-            STATUS["failed"] += 1
-            message = type(error).__name__ + ": " + str(error)[:120]
-            STATUS["last_error"] = message.replace(secret, "***") if secret else message
-    if delivered_all:
+    with FLUSH:      # two flushes at once would send the same rows twice
         with LOCK:
-            del QUEUE[:len(rows)]
+            rows = list(QUEUE)
+        if not rows:
+            return 0
+        sinks = [s for s in cfg["sinks"] if s["enabled"]]
+        for sink in sinks:
+            key = (sink["type"], sink["url"])
+            mine = [r for r in rows if wanted(sink, {"level": r.get("level"), "repo": r.get("repo"), "at": r.get("at")}) and key not in TAKEN.get(id(r), ())]
+            if not mine:
+                continue
+            secret = (env.get(sink["token_env"]) or "") if sink["token_env"] else ""
+            url, headers, body = request_for(sink, mine, secret)
+            try:
+                refused = rejected_rows(sink["type"], post(urllib.request.Request(url, data=body, headers=headers, method="POST"), sink["allow_private"]))
+            except Exception as error:   # noqa: BLE001 - a receiver that is down never stops the monitor
+                STATUS["failed"] += 1
+                message = type(error).__name__ + ": " + str(error)[:120]
+                STATUS["last_error"] = message.replace(secret, "***") if secret else message
+                continue
+            sends += 1
+            for number, row in enumerate(mine):
+                if number not in refused:
+                    TAKEN.setdefault(id(row), set()).add(key)
+                    STATUS["sent"] += 1
+            if refused:
+                STATUS["failed"] += 1
+                STATUS["last_error"] = f"{sink['type']}: {len(refused)} row(s) refused by the receiver"
+        done = []
+        for row in rows:
+            owed = [s for s in sinks if wanted(s, {"level": row.get("level"), "repo": row.get("repo")}) and (s["type"], s["url"]) not in TAKEN.get(id(row), ())]
+            if any(wanted(s, {"level": row.get("level"), "repo": row.get("repo"), "at": row.get("at")}) for s in owed):
+                continue
+            if owed:
+                STATUS["dropped"] += 1
+            done.append(row)
+        with LOCK:
+            QUEUE[:] = [r for r in QUEUE if all(r is not d for d in done)]
+        for row in done:
+            TAKEN.pop(id(row), None)
+        for gone in set(TAKEN) - {id(r) for r in rows}:
+            TAKEN.pop(gone, None)
     return sends
 
 

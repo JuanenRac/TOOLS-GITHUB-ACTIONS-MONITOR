@@ -272,7 +272,10 @@ class WhatAnAIReads(Folders, unittest.TestCase):
         self.assertIn("# Before you push", text)
         self.assertIn("red now in demo", text)
         self.assertIn("(open)", text)
-        self.assertIn("Nothing open", lessons.pre_push_brief({"ai_alerts": {"enabled": True, "folder": str(Path(self.tmp.name) / "empty")}}))
+        empty = {"ai_alerts": {"enabled": True, "folder": str(Path(self.tmp.name) / "empty")}}
+        self.assertIn("NOT KNOWN", lessons.pre_push_brief(empty))      # never written is not "nothing open"
+        ai_alerts.update(empty, [], now=NOW)
+        self.assertIn("Nothing open", lessons.pre_push_brief(empty))
 
     def test_what_applies_now_is_what_is_open_or_repeated(self):
         ai_alerts.update(self.config, [{"repo": "demo", "workflow": "ci.yml", "conclusion": "failure", "since": None, "url": "https://github.com/o/demo/actions/runs/9", "streak": 1}], now=NOW)

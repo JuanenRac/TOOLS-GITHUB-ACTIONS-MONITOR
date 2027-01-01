@@ -18,5 +18,6 @@
  "ui.fleet.state_red": "失败",
  "ui.fleet.state_running": "运行中",
  "ui.fleet.state_ok": "正常",
- "ui.fleet.state_unknown": "未知"
+ "ui.fleet.state_unknown": "未知",
+ "ui.fleet.read_at": "从 GitHub 读取: {when}"
 }

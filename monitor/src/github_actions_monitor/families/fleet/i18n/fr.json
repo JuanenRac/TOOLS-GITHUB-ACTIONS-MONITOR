@@ -18,5 +18,6 @@
  "ui.fleet.state_red": "rouge",
  "ui.fleet.state_running": "en cours",
  "ui.fleet.state_ok": "ok",
- "ui.fleet.state_unknown": "inconnu"
+ "ui.fleet.state_unknown": "inconnu",
+ "ui.fleet.read_at": "Lu sur GitHub : {when}"
 }

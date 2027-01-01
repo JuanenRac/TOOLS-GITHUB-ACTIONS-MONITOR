@@ -1925,7 +1925,16 @@ var ALERTS=null;const ALF={s:QS.get("sentinel")||store.get("am-al-s")||"",l:"",c
 const SENT_FETCH_MS=20000,SENT_ROUND_MS=120000;var ALERTS_BUSY=0,DIFF_BUSY=0,SENT_BUSY=0;
 async function fetchJ(url,ms){const ctl=typeof AbortController==="function"?new AbortController():null,to=ctl?setTimeout(()=>ctl.abort(),ms):0;try{const r=await fetch(url,{cache:"no-store",signal:ctl?ctl.signal:undefined});return{ok:r.ok,json:await r.json()}}finally{clearTimeout(to)}}
 function roundFree(busy){return !busy||nowMs()-busy>SENT_ROUND_MS}
-async function alertsTick(){if(LITE)return;if(!roundFree(ALERTS_BUSY))return;ALERTS_BUSY=nowMs();try{const r=await fetchJ("/api/alerts?"+qlang(),SENT_FETCH_MS);if(r.ok)ALERTS=r.json}catch(e){}finally{ALERTS_BUSY=0}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
+/* a part that cannot be read keeps what it last drew and says since when: an old or an empty list never passes for today's */
+const PART_READ={};
+function partRead(name,tabs,ok){
+  if(ok)PART_READ[name]=nowMs();
+  tabs.forEach(t=>{const host=$("t-"+t);if(!host)return;let note=host.querySelector('[data-unread="'+name+'"]');
+    if(ok){if(note)note.remove();return}
+    if(!note){note=document.createElement("p");note.className="mut";note.dataset.unread=name;note.setAttribute("role","status");host.prepend(note)}
+    note.textContent=PART_READ[name]?T("ui.unread_since",{time:new Date(PART_READ[name]).toLocaleTimeString()}):T("ui.unread_never")});
+}
+async function alertsTick(){if(LITE)return;if(!roundFree(ALERTS_BUSY))return;ALERTS_BUSY=nowMs();try{const r=await fetchJ("/api/alerts?"+qlang(),SENT_FETCH_MS);if(r.ok)ALERTS=r.json;partRead("alerts",["al"],r.ok)}catch(e){partRead("alerts",["al"],false)}finally{ALERTS_BUSY=0}try{renderAlerts()}catch(e){}try{soundAlerts(ALERTS)}catch(e){}try{assistantTick()}catch(e){}lessonsTick()}
 /* the assistant (assistant.py): a panel of fixed questions, drawn only when ai.assistant.enabled answers; it reads, never acts, and always shows its sources and what it sent */
 var ASST=null;
 async function assistantTick(){
@@ -2006,7 +2015,8 @@ function renderAlerts(){
   $("al-count").textContent=T("ui.al_count",{n:open,m:sm.muted||0});
   const dot=$("d-al");if(dot){const bad=(A.alerts||[]).filter(a=>!a.muted_until&&a.level==="error").length;dot.hidden=!bad;dot.textContent=bad}
   const url=a=>safeUrl((a.details||{}).url);
-  box.innerHTML=rows.length?rows.map(a=>`<div class="alrow ${a.muted_until?"muted":""}"><span class="origin ${esc(a.sentinel)}">${esc(T("ui.al_o_"+a.sentinel)===("ui.al_o_"+a.sentinel)?a.sentinel:T("ui.al_o_"+a.sentinel))}</span><span class="chip ${a.level==="error"?"bad":a.level==="info"?"":"warn"}" title="${esc(a.code)}">${esc(LVN(a.level==="error"?"bad":a.level==="warning"?"warn":"info"))}</span><span class="tt"><b class="rl" data-repo-open="${esc(a.repo||"")}">${esc(a.repo||"")}</b> ${esc(a.title)}${+((a.details||{}).streak)>1?` <span class="chip" title="${esc(T("ui.th_streak"))}">×${+a.details.streak}</span>`:""}${(a.details||{}).class?` <span class="chip" title="${esc(T("ui.al_class"))}">${esc(T("ui.cls_"+a.details.class))}</span>`:""} <span class="mut">${esc(a.created_at?ago(a.created_at):"")}</span>${url(a)!=="#"?` <a href="${esc(url(a))}" target="_blank" rel="noopener">${esc(T("ui.a_open"))}</a>`:""}${a.muted_until?` <span class="chip">${esc(T(onChange(a)?"ui.al_muted_change":"ui.al_muted_until",{time:dtime(a.muted_until)}))}</span>`:""}</span><span class="acts">${fsRun(a)?`<button type="button" data-fs="${esc(fsRun(a))}" data-repo="${esc(a.repo||"")}">${esc(T("ui.fs_button"))}</button>`:""}${a.muted_until?`<button type="button" data-un="alert" data-v="${esc(a.id)}">${esc(T("ui.al_unmute"))}</button>`:`<button type="button" data-m="alert" data-v="${esc(a.id)}" title="${esc(T("ui.al_mute_alert_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_alert",{h:A.mute_hours}))}</button>${(a.details||{}).updated?`<button type="button" data-mc="alert" data-v="${esc(a.id)}" title="${esc(T("ui.al_mute_change_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_change"))}</button>`:""}<button type="button" data-m="code" data-v="${esc(a.code)}" title="${esc(T("ui.al_mute_code_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_code"))}</button><button type="button" data-m="sentinel" data-v="${esc(a.sentinel)}" title="${esc(T("ui.al_mute_sent_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_sent"))}</button>`}</span></div>`).join(""):`<span style="color:var(--ok)">${esc(T("ui.al_none"))}</span>`;
+  box.innerHTML=rows.length?rows.map(a=>`<div class="alrow ${a.muted_until?"muted":""}"><span class="origin ${esc(a.sentinel)}">${esc(T("ui.al_o_"+a.sentinel)===("ui.al_o_"+a.sentinel)?a.sentinel:T("ui.al_o_"+a.sentinel))}</span><span class="chip ${a.level==="error"?"bad":a.level==="info"?"":"warn"}" title="${esc(a.code)}">${esc(LVN(a.level==="error"?"bad":a.level==="warning"?"warn":"info"))}</span><span class="tt"><b class="rl" data-repo-open="${esc(a.repo||"")}">${esc(a.repo||"")}</b> ${esc(a.title)}${+((a.details||{}).streak)>1?` <span class="chip" title="${esc(T("ui.th_streak"))}">×${+a.details.streak}</span>`:""}${(a.details||{}).class?` <span class="chip" title="${esc(T("ui.al_class"))}">${esc(T("ui.cls_"+a.details.class))}</span>`:""} <span class="mut">${esc(a.created_at?ago(a.created_at):"")}</span>${url(a)!=="#"?` <a href="${esc(url(a))}" target="_blank" rel="noopener">${esc(T("ui.a_open"))}</a>`:""}${a.muted_until?` <span class="chip">${esc(T(onChange(a)?"ui.al_muted_change":"ui.al_muted_until",{time:dtime(a.muted_until)}))}</span>`:""}</span><span class="acts">${fsRun(a)?`<button type="button" data-fs="${esc(fsRun(a))}" data-repo="${esc(a.repo||"")}">${esc(T("ui.fs_button"))}</button>`:""}${a.muted_until?`<button type="button" data-un="alert" data-v="${esc(a.id)}">${esc(T("ui.al_unmute"))}</button>`:`<button type="button" data-m="alert" data-v="${esc(a.id)}" title="${esc(T("ui.al_mute_alert_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_alert",{h:A.mute_hours}))}</button>${(a.details||{}).updated?`<button type="button" data-mc="alert" data-v="${esc(a.id)}" title="${esc(T("ui.al_mute_change_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_change"))}</button>`:""}<button type="button" data-m="code" data-v="${esc(a.code)}" title="${esc(T("ui.al_mute_code_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_code"))}</button><button type="button" data-m="sentinel" data-v="${esc(a.sentinel)}" title="${esc(T("ui.al_mute_sent_t",{h:A.mute_hours}))}">${esc(T("ui.al_mute_sent"))}</button>`}</span></div>`).join(""):open?`<span class="mut" role="status">${esc(T("ui.al_hidden",{n:open}))}</span> <button type="button" data-unfilter>${esc(T("ui.al_show_all"))}</button>`:`<span style="color:var(--ok)">${esc(T("ui.al_none"))}</span>`;
+  box.querySelectorAll("button[data-unfilter]").forEach(b=>b.addEventListener("click",()=>{ALF.s=ALF.l=ALF.c="";store.set("am-al-s","");renderAlerts()}));
   box.querySelectorAll("button[data-fs]").forEach(b=>b.addEventListener("click",()=>fsOpen(b)));
   box.querySelectorAll("button[data-m]").forEach(b=>b.addEventListener("click",()=>alertMute(b.dataset.m,b.dataset.v,true)));
   box.querySelectorAll("button[data-mc]").forEach(b=>b.addEventListener("click",()=>alertMute(b.dataset.mc,b.dataset.v,true,true)));
@@ -2218,16 +2228,16 @@ async function sentTick(){alertsTick();
   if(!roundFree(SENT_BUSY))return;SENT_BUSY=nowMs();
   /* the Sentinel answers from what it holds, but a slow one must not leave the tab empty: the tab says it is loading, draws every part as soon as it arrives and says when it asked again */
   if(!SENT)try{$("s-stamp").textContent=T("ui.sent_wait")}catch(e){}
-  const part=async(url,set)=>{try{set(await fetchJ(url+"?"+qlang(),SENT_FETCH_MS))}catch(e){}};
+  const part=async(url,tab,set)=>{try{const r=await fetchJ(url+"?"+qlang(),SENT_FETCH_MS);set(r);partRead(tab,[tab],r.ok)}catch(e){partRead(tab,[tab],false)}};
   try{
-    try{const r=await fetchJ("/api/analytics",SENT_FETCH_MS);if(r.ok)ANA=r.json}catch(e){}
+    try{const r=await fetchJ("/api/analytics",SENT_FETCH_MS);if(r.ok)ANA=r.json;partRead("analytics",["charts","strend"],r.ok)}catch(e){partRead("analytics",["charts","strend"],false)}
     try{const r=await fetchJ("/api/sentinel?"+qlang(),SENT_FETCH_MS);SENT_ERR=r.json.error||null;if(r.json.data)SENT=r.json.data}
     catch(e){SENT_ERR=e&&e.name==="AbortError"?T("ui.sent_slow",{s:SENT_FETCH_MS/1000,n:15}):T("ui.err_sentinel_down",{msg:e})}
     try{renderSent()}catch(e){}
-    await part("/api/sentinel/collab",r=>{if(r&&r.ok)COLLAB=r.json.data||null});
-    await part("/api/sentinel/security",r=>{if(r&&r.ok)SECUR=r.json.data||null});
-    await part("/api/sentinel/delivery",r=>{if(r&&r.ok)SDEL=r.json.data||null});
-    await part("/api/sentinel/supply",r=>{if(r&&r.ok)SSUP=r.json.data||null});
+    await part("/api/sentinel/collab","scol",r=>{if(r&&r.ok)COLLAB=r.json.data||null});
+    await part("/api/sentinel/security","ssec",r=>{if(r&&r.ok)SECUR=r.json.data||null});
+    await part("/api/sentinel/delivery","sdel",r=>{if(r&&r.ok)SDEL=r.json.data||null});
+    await part("/api/sentinel/supply","ssup",r=>{if(r&&r.ok)SSUP=r.json.data||null});
     try{renderSent()}catch(e){SENT_ERR=T("ui.err_sentinel_draw",{msg:e.message});const b=$("s-err");b.style.display="block";b.textContent=T("ui.s_warn")+SENT_ERR}
   }finally{SENT_BUSY=0}
 }

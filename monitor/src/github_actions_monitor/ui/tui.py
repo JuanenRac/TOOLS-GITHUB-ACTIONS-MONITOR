@@ -15,8 +15,6 @@ import json
 import os
 import sys
 import time
-import urllib.request
-from pathlib import Path
 
 from github_actions_monitor import i18n  # noqa: E402
 from github_actions_monitor.util import platform_compat  # noqa: E402
@@ -42,10 +40,22 @@ def default_port(lite=False):
 LITE_PORT = 8766
 
 
-def fetch(port, timeout=6, lite=False):
-    """(monitor data, sentinel snapshot) read from the local monitor; either may be None. The lite edition (--lite, or its port) has no sentinel: that endpoint is not asked for."""
+def health(port, timeout=6):
+    """What the monitor says about itself on /api/health (edition, loaded, offline), or None when it does not answer."""
+    try:
+        with netguard.local_open(f"http://127.0.0.1:{port}/api/health", timeout=timeout) as answer:
+            body = json.load(answer)
+    except (OSError, ValueError):
+        return None
+    body = body.get("data", body) if isinstance(body, dict) else None
+    return body if isinstance(body, dict) else None
+
+
+def fetch(port, timeout=6, lite=None):
+    """(monitor data, sentinel snapshot) read from the local monitor; either may be None. The lite edition has no sentinel: that endpoint is not asked for. With `lite` None (the edition is not
+    known) the port of the lite edition decides."""
     out = []
-    for path in ("/api/data",) if (lite or port == LITE_PORT) else ("/api/data", "/api/sentinel"):
+    for path in ("/api/data",) if (lite or (lite is None and port == LITE_PORT)) else ("/api/data", "/api/sentinel"):
         try:
             with netguard.local_open(f"http://127.0.0.1:{port}{path}?lang={i18n.language()}", timeout=timeout) as answer:
                 out.append((json.load(answer) or {}).get("data"))
@@ -58,7 +68,39 @@ def hours(seconds):
     return f"{int(seconds // 60)}m" if seconds < 5400 else f"{seconds / 3600:.1f}h"
 
 
-def build(data, snap, theme="dark", lite=False):
+class Picture:
+    """The last picture the monitor gave. A failed read keeps it and remembers since when there is no answer: silence is never drawn as "nothing red"."""
+
+    def __init__(self, port, lite=False, clock=time.time):
+        self.port, self.asked_lite, self.clock = port, lite, clock
+        self.data = self.snap = None
+        self.lite = bool(lite) or port == LITE_PORT
+        self.silent_since = None
+        self.notes = []
+
+    def refresh(self):
+        said = health(self.port)
+        if said is not None and isinstance(said.get("lite"), bool):
+            self.lite = bool(self.asked_lite) or said["lite"]
+        data, snap = fetch(self.port, lite=self.lite)
+        if data is None:
+            self.silent_since = self.silent_since or self.clock()
+        else:
+            self.silent_since, self.data = None, data
+        if snap is not None:
+            self.snap = snap
+        said = said or {}
+        self.notes = [key for key, on in (("tui.offline", said.get("offline") is True), ("tui.loading", said.get("loaded") is False)) if on]
+        return self
+
+    def answered(self):
+        return self.data is not None or self.snap is not None
+
+    def render(self, theme="dark"):
+        return build(self.data, self.snap, theme, self.lite, silent_since=self.silent_since, notes=self.notes)
+
+
+def build(data, snap, theme="dark", lite=False, silent_since=None, notes=()):
     """The Rich renderable of one picture. Needs rich; pure otherwise (it only reads its arguments)."""
     from rich import box
     from rich.console import Group
@@ -74,6 +116,10 @@ def build(data, snap, theme="dark", lite=False):
     head.append(f"{len(data.get('active') or [])} {t('tui.running')}  ", style=good if data.get("active") else dim)
     head.append(f"{len((snap.get('a2') or {}).get('red') or [])} {t('tui.red')}  ", style=bad if (snap.get("a2") or {}).get("red") else dim)
     head.append(f"{len((snap.get('a5') or {}).get('pending_sign') or [])} {t('tui.unsigned')}", style=warn)
+    for key in notes:
+        head.append(f"   {t(key)}", style=warn)
+    if silent_since is not None:
+        head.append("\n" + t("tui.no_answer", time=time.strftime("%H:%M", time.localtime(silent_since))), style=bad)
     rate = data.get("rate") or {}
     if rate:
         head.append(f"   {t('tui.allowance')} {rate.get('remaining')}/{rate.get('limit')}", style=dim)
@@ -136,20 +182,20 @@ def main(argv=None):
     from rich.console import Console
     from rich.live import Live
     console = Console()
-    data, snap = fetch(args.port, lite=args.lite)
-    if data is None and snap is None:
+    picture = Picture(args.port, lite=args.lite).refresh()
+    if not picture.answered():
         print(i18n.t("lp.not_running", port=args.port))
         return 2
     if args.once:
-        console.print(build(data, snap, args.theme, args.lite or args.port == ports.resolve("lite")))
+        console.print(picture.render(args.theme))
         return 0
     try:
-        with Live(build(data, snap, args.theme, args.lite or args.port == ports.resolve("lite")), console=console, refresh_per_second=2, screen=False) as live:
+        with Live(picture.render(args.theme), console=console, refresh_per_second=2, screen=False) as live:
             while True:
                 time.sleep(max(2, args.refresh))
-                data, snap = fetch(args.port, lite=args.lite)
+                picture.refresh()
                 try:
-                    live.update(build(data, snap, args.theme, args.lite or args.port == ports.resolve("lite")))
+                    live.update(picture.render(args.theme))
                 except Exception:      # a picture that cannot be drawn is skipped: the view goes on with the next answer
                     continue
     except KeyboardInterrupt:

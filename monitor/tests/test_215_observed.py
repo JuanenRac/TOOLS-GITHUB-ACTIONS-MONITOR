@@ -109,12 +109,14 @@ class Wiring(unittest.TestCase):
 
         def read(endpoint, retries=0):
             seen.append(endpoint)
+            if endpoint.endswith("/r"):
+                return {"name": "r"}      # the repository is there: the 404 means it has no workflows
             raise OSError("404 not found")
         with mock.patch.object(am, "gh_read", read):
             self.assertEqual(am.read_runner_workflows({"runners": {"model": {"enabled": True}}}, {}), 0)
             self.assertEqual(seen, [])
-            self.assertEqual(am.read_runner_workflows(ON, {}), 1)
-        self.assertEqual(len(seen), 1)
+            self.assertEqual(am.read_runner_workflows(ON, {}), 2)
+        self.assertEqual(len(seen), 2)
         self.assertIn("/r/contents/.github/workflows", seen[0])
 
     def test_the_cycle_and_the_ui_and_the_setting_are_wired(self):

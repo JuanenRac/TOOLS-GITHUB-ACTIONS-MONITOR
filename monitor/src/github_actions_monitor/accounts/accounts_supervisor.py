@@ -120,6 +120,7 @@ class Child:
             own_group = {"start_new_session": True} if sys.platform != "win32" else {"creationflags": 0x08000000}       # a group of its own, so that stopping it reaches everything it started
             self.proc = subprocess.Popen(self.command, cwd=str(HERE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, env=envguard.for_account_process({auth_http.CHILD_ENV: "1", SUPERVISOR_KEY_ENV: self.key, SUPERVISOR_PID_ENV: str(os.getpid())}, other_secrets=webhook_names(self.id, others=True)), **own_group)
             self.started, self.error = time.time(), ""
+            self.misses, self.last_good = 0, 0.0
         except OSError as error:
             self.proc, self.error = None, str(error)[:120]
 
@@ -147,6 +148,8 @@ class Child:
         return f"http://127.0.0.1:{self.port}{path}"
 
 
+MISSES_BEFORE_RESTART = 3
+SILENT_BEFORE_RESTART = 60      # seconds
 CHILD_KEYS = {}      # port of an account process -> the key the supervisor gave it
 
 
@@ -219,13 +222,20 @@ class Supervisor:
                 parsed = json.loads(body) if status in (200, 503) else None      # 503 = it answers but its refresh cycle is stuck: it is alive, and the deep check of the supervisor says so
             except ValueError:
                 parsed = None
-            child.health = parsed if isinstance(parsed, dict) else None
-            child.unhealthy = status == 503 and child.health is not None
-            if child.health is not None:
+            if isinstance(parsed, dict):
+                child.health, child.unhealthy = parsed, status == 503
                 child.failures, child.error = 0, ""
-            elif now - child.started > 60:          # alive for a minute and still not answering: it is stuck, start it again
+                child.misses, child.last_good = 0, now
+                continue
+            child.misses = getattr(child, "misses", 0) + 1
+            silent = now - max(child.started, getattr(child, "last_good", 0.0))
+            if child.misses < MISSES_BEFORE_RESTART:
+                continue      # one slow check (a loaded computer, coming back from sleep) changes nothing: what it said last stays
+            child.health, child.unhealthy = None, False
+            if silent > SILENT_BEFORE_RESTART:          # several checks and a whole minute without an answer: it is stuck, start it again
                 child.error = "not answering"
                 child.stop()
+                child.misses = 0
                 child.failures += 1
                 child.next_start = now + BACKOFF[min(child.failures - 1, len(BACKOFF) - 1)]
 
@@ -338,9 +348,15 @@ class Supervisor:
                 entry["loaded"] = bool(child.health.get("loaded"))
                 status, body, _ = fetch(child.url("/api/data"), timeout=5)
                 try:
-                    data = (json.loads(body).get("data") or {}) if status == 200 else {}
-                except ValueError:
-                    data = {}
+                    data = json.loads(body).get("data") if status == 200 else None
+                except (ValueError, AttributeError):
+                    data = None
+                if not isinstance(data, dict):      # not read (it did not answer, or the answer was cut): no figure is better than a zero that looks like "all green"
+                    if entry["state"] == "ok":
+                        entry["state"] = "unread"
+                    entry.update({"owner": "", "repos": None, "running": None, "failing": None, "fail24": None, "ok24": None, "done24": None, "rate": {}})
+                    out.append(entry)
+                    continue
                 figures = data.get("figures") or {}
                 entry.update({"owner": data.get("owner") or "", "repos": len(data.get("repos") or []), "running": len(data.get("active") or []), "failing": len(data.get("failing") or []),
                               "fail24": figures.get("fail24", 0), "ok24": figures.get("ok24", 0), "done24": figures.get("done24", 0), "rate": data.get("rate") or {}})

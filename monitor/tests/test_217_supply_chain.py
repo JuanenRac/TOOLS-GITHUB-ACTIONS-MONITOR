@@ -50,6 +50,8 @@ class Fake:
         answer = self.repos.get(repo)
         if isinstance(answer, str):
             raise RuntimeError(answer)
+        if len(parts) == 3:
+            return {"name": repo}      # the repository itself is there
         if answer is None or not answer:
             raise RuntimeError("HTTP 404: Not Found")
         if endpoint.endswith("/workflows"):

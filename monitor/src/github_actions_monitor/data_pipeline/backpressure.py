@@ -45,6 +45,10 @@ def allowed(cfg, last_seconds=None, interval=None):
                 STATE["shed_cycles"] += 1
             elif cap and current < cap:
                 current = min(cap, current + max(1, current // 10))
+            elif not cap:      # no cap set: the limit grows until everything that is wanted fits, and then there is none again
+                current += max(1, current // 10)
+                if current >= STATE["last_wanted"]:
+                    current = None
         elif slow and STATE["last_wanted"]:      # no cap set: the first slow cycle sets one, from what it had to read
             current = max(cfg["min_reads"], STATE["last_wanted"] // 2)
             STATE["shed_cycles"] += 1

@@ -272,6 +272,15 @@ def queue(storage, account_id, user, event, max_items, now=None):
         STATS["queued"] += 1
 
 
+def _give_back(storage, account_id, user, items, max_items):
+    """A digest that nobody received waits for the next time, before what arrived meanwhile (the oldest are dropped past `max_items`)."""
+    with locks.os_lock(_lock_path(account_id), LOCK_WAIT):
+        doc = storage.load_doc(account_id, DOC, {}) or {}
+        mine = doc.setdefault("items", {})
+        mine[user] = (items + (mine.get(user) or []))[-max_items:]
+        storage.save_doc(account_id, DOC, doc)
+
+
 def pending(storage, account_id, user):
     return list(((storage.load_doc(account_id, DOC, {}) or {}).get("items") or {}).get(user, []))
 
@@ -327,16 +336,22 @@ def run_digests(config, storage=None, account_id=None, title="{n} alerts you hav
                 last = (doc.get("last") or {}).get(user, 0)
                 if items and prefs["enabled"] and prefs["digest"] != "off" and record.get("active") is not False and now - last >= DIGEST_SECONDS[prefs["digest"]]:
                     due.append((user, prefs, list(items)))
-            for user, prefs, items in due:      # the items leave the queue before the send: a crash in between loses one digest, it never sends one twice
+            for user, prefs, items in due:      # the items leave the queue before the send (a crash in between never sends them twice); what no channel takes goes back
                 doc["items"][user] = []
                 doc.setdefault("last", {})[user] = int(now)
             if due:
                 storage.save_doc(account_id, DOC, doc)
         for user, prefs, items in due:
-            answers[user] = _send(user, prefs, digest_message(items, title), server, allow, proxy, opener, smtp)
+            try:
+                answers[user] = _send(user, prefs, digest_message(items, title), server, allow, proxy, opener, smtp)
+            except Exception:       # noqa: BLE001 - one user never costs the digests of the others
+                answers[user] = []
             _count(answers[user])
-            with _lock:
-                STATS["digests"] += 1
+            if any(r["ok"] for r in answers[user]):
+                with _lock:
+                    STATS["digests"] += 1
+            else:
+                _give_back(storage, account_id, user, items, cfg["max_items"])
     except Exception:       # noqa: BLE001
         with _lock:
             STATS["failed"] += 1

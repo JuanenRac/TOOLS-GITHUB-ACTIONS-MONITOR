@@ -80,7 +80,7 @@ Ohne Befehl öffnet sich die Seite. Die Befehle antworten einmal (mit `--json` a
 | `--sha256` | erwartetes SHA-256 des Zips |
 | `--dry-run` | nur den Plan zeigen |
 | `--apply` | migrate: das Ergebnis schreiben |
-| `--yes` | nicht nach Bestätigung fragen |
+| `--yes` | nicht nach Bestätigung fragen; mit `--json` wird nichts gefragt, daher brauchen `apply` und `rollback` diese Option |
 | `--json` | die Antwort als ein JSON-Dokument |
 | `--keep-old-defaults` | schreibt den alten Standardwert jeder nie gesetzten Einstellung, damit sich das Verhalten nicht ändert |
 | `--adopt-new-defaults` | setzt auch Einstellungen, die noch den alten Standard haben, auf den neuen |

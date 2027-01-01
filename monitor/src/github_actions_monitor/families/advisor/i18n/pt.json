@@ -30,6 +30,7 @@
  "ui.advisor.state_daily_cost_limit": "O limite de hoje foi atingido (ai.advisor.daily_cost_limit).",
  "ui.advisor.state_share": "O limite de hoje foi atingido (ai.advisor.share_percent).",
  "ui.advisor.today": "Execuções a vermelho abertas: {open}. Em 24 horas: {fresh} novas, {fixed} corrigidas. Precisam de si já: {now}; podem esperar: {later}.",
+ "ui.advisor.today_unknown": "Execuções a vermelho: não se sabe (o canal de alertas, ai_alerts.enabled, está desligado ou ainda não escreveu). Precisa de ti agora: {now}; pode esperar: {later}.",
  "ui.advisor.digest": "Resumir o dia com a IA",
  "ui.advisor.digest_of": "Resumo de {day}",
  "ui.advisor.stats": "Hoje: {calls} de {max} chamadas, custo estimado {cost} de {maxcost}",

@@ -11,7 +11,7 @@ Your files are never changed or deleted. An interrupted run leaves each account 
 
   --accounts-dir  the folder of the accounts (default: data/accounts/ of the product folder, or MONITOR_ACCOUNTS_DIR); with --flat the product folder itself
   --db            ONE shared database (model B). Without it each account gets its own, data/accounts/<id>/storage.sqlite3 (model A, the default)
-  --force         also replace an account whose target has newer events or snapshots than the source (by default such an account is refused and nothing of it is written)
+  --force         also replace an account, and the records of users and sessions, that the target changed since the copy or holds newer (by default they are refused and not written)
   --flat          the installation without an accounts/ folder: one account, "default", with its files in config/, data/ and logs/ of the product folder
 
 After a clean run, set  "storage": {"backend": "sqlite"}  in the configuration of the account (or of the monitor) and restart it.

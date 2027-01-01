@@ -76,8 +76,8 @@ jobs:
           retention-days: 30
 
   coverage:
-    name: Coverage of the tests
-    if: github.event_name != 'pull_request'
+    name: Coverage of the tests      # by hand: ci.yml already runs the whole suite on every push to main
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:

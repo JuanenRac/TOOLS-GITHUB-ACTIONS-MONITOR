@@ -177,7 +177,8 @@ def monitor_on(port, host="127.0.0.1", timeout=1.5):
     context.check_hostname, context.verify_mode = False, ssl.CERT_NONE      # only to read the health route of a monitor with a certificate of its own: no data is sent or trusted
     for scheme in ("http", "https"):
         try:
-            with urllib.request.urlopen(f"{scheme}://{host}:{port}/api/health", timeout=timeout, context=context if scheme == "https" else None) as answer:
+            handlers = [urllib.request.ProxyHandler({})] + ([urllib.request.HTTPSHandler(context=context)] if scheme == "https" else [])      # a call to this computer never goes through a proxy
+            with urllib.request.build_opener(*handlers).open(f"{scheme}://{host}:{port}/api/health", timeout=timeout) as answer:
                 body = json.loads(answer.read(4096).decode("utf-8", "replace"))
         except Exception:       # noqa: BLE001 - not listening, not HTTP, not JSON: not a monitor
             continue

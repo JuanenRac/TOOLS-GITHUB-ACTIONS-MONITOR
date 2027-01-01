@@ -46,7 +46,7 @@ VIA = ("stream", "mcp", "hook", "endpoint")
 ACCOUNT = {"id": ""}      # set by account_child.py: this process is the monitor of ONE account of an installation with several (empty = the single account of the product folder)
 DIAGNOSE_TRIES = 3      # a log that GitHub did not give is asked again at most this many times in all
 LOCK_WAIT = 10.0      # seconds an operation on the state of the feed waits for another one (of this process or of another process that shares the folder)
-TRANSIENT_DEFAULT = [r"\b50[234]\b", r"bad gateway", r"service unavailable", r"gateway time-?out", r"timed? ?out", r"rate limit", r"secondary rate", r"tls", r"connection (?:reset|refused|closed)",
+TRANSIENT_DEFAULT = [r"\b50[234]\b", r"bad gateway", r"service unavailable", r"gateway time-?out", r"timed? ?out", r"rate limit", r"secondary rate", r"(?<![a-z])tls(?![a-z])", r"connection (?:reset|refused|closed)",
                      r"unexpected eof", r"codeql.*download", r"download.*codeql", r"could not resolve host", r"no space left", r"the runner has received a shutdown signal",
                      r"\bhttp(?: error)? ?5\d\d\b", r"\b5\d\d server error", r"internal server error", r"winerror 1005[34]", r"econnreset", r"etimedout", r"connection aborted", r"remote end closed",
                      r"server returned 5\d\d", r"not acquired by a runner"]      # the answer of the server of GitHub (HTTP 5xx) and a cut connection are the platform, not the code
@@ -119,16 +119,17 @@ ASSERTION_RE = re.compile(r"(?i:\bassert|\bexpected\b|\bunit test\b)|\bFAIL(?:ED
 
 def classify(conclusion, text="", patterns=None):
     """('transient' | 'real', cause): an infrastructure conclusion or a known passing message is transient; everything else is a real failure until a log says otherwise."""
-    if patterns is None and text and any(ASSERTION_RE.search(line) for line in text.splitlines()):      # a test that failed says "HTTP 500" or "timed out" about the code it tests
-        patterns = ()
-    for pattern in patterns if patterns is not None else TRANSIENT_DEFAULT:
+    patterns = TRANSIENT_DEFAULT if patterns is None else patterns
+    if text and any(ASSERTION_RE.search(line) for line in text.splitlines()):      # a test that failed says "HTTP 500" or "timed out" about the code it tests
+        patterns = [p for p in patterns if p not in TRANSIENT_DEFAULT]      # a pattern that the person added still counts
+    for pattern in patterns:
         try:
             if text and re.search(pattern, text, re.I):
                 return "transient", f"matches /{pattern}/"
         except re.error:
             continue
     if conclusion == "startup_failure":
-        return "transient", "the run did not start (GitHub or the runner; lint_workflows --startup checks the file)"
+        return "real", "the run did not start (most often an invalid workflow file or an action that is not allowed)"
     if conclusion == "timed_out":
         return "transient", "the run hit its time limit (look at the log: it may be a hang)"
     if conclusion == "action_required":
@@ -173,6 +174,8 @@ def build_alert(row, patterns, text=""):
     streak = int(row.get("streak") or 1)
     severity = "info" if kind == "transient" and streak < 3 else ("high" if streak >= 3 or kind == "real" and row.get("conclusion") == "failure" else "warn")
     action = "re-run once and look again" if kind == "transient" and streak < 3 else "open the log of the run, find the first failing step and fix it"
+    if row.get("conclusion") == "startup_failure" and kind == "real":
+        action = "check the workflow file with lint_workflows --startup; running it again does not repair it"
     return {"id": row_id(row), "account_id": account_id(), "severity": severity, "class": kind, "repo": redact(row["repo"], 200), "workflow": redact(row["workflow"], 200),
             "conclusion": _clean_url(row.get("conclusion")), "since": row.get("since"), "streak": streak, "url": _clean_url(row.get("url")), "cause": redact(cause, 200), "action": action}
 
@@ -437,7 +440,7 @@ def annotate(config, results, now=None):
     return len(written)
 
 
-def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(), only=()):
+def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(), only=(), data_stamp=None):
     """The Markdown an AI reads when it starts: open alerts, the real ones first, within `limit` bytes. An alert that is red because of another one is listed under that one."""
     live = [a for a in alerts if a["state"] != "resolved"]
     left_out = [a for a in live if not wanted(a.get("repo"), skip, only)]
@@ -463,7 +466,7 @@ def brief(alerts, limit, now=None, panels=None, sections="", status="", skip=(),
     suppressed = sum(1 for a in live if a["state"] == "acknowledged")
     head = f"{real} real alert(s) open, {len(live)} in total" + (f", {suppressed} suppressed (acknowledged, still counted)" if suppressed else "") + (f", in {sum(1 for a in roots if a['class'] == 'real' and a['state'] == 'open')} independent group(s)" if followers else "")
     head += f" ({len(left_out)} of other repositories left out by the repository filter)" if left_out else ""
-    lines = ["# CI alerts", "", head + ". Transient ones usually clear by themselves; re-run once before you dig.", f"Updated: {tzdisplay.stamp(stamp)}", f"updated_epoch: {int(stamp)}"] + ([f"Monitor: {status}"] if status else []) + [""]
+    lines = ["# CI alerts", "", head + ". Transient ones usually clear by themselves; re-run once before you dig.", f"Updated: {tzdisplay.stamp(stamp)}", f"updated_epoch: {int(stamp)}", f"data_epoch: {int(stamp if data_stamp is None else data_stamp)}"] + ([f"Monitor: {status}"] if status else []) + [""]
     apart = False
     for a in roots:
         if not apart and not (a["class"] == "real" and a["state"] == "open"):      # what follows is not in the count of the first line: said so, never mixed with the real reds
@@ -534,7 +537,7 @@ class Hook:
 HOOK = Hook()
 
 
-def update(config, red_rows, now=None, texts=None, opener=None, runner=None, owner="", panels=None, sections="", extra_rows=None, status=""):
+def update(config, red_rows, now=None, texts=None, opener=None, runner=None, owner="", panels=None, sections="", extra_rows=None, status="", keep_panels=False):
     """Brings the feed up to date with the red workflows of this cycle. Returns {"opened": [...], "resolved": [...], "alerts": [...]}. Nothing is written when the feed is off.
     With a `runner` (read only calls to `gh`) and `ai_alerts.diagnose.enabled`, a new or changed red run also gets its diagnosis; without a runner the diagnosis already kept is reused."""
     cfg = settings(config)
@@ -573,7 +576,7 @@ def update(config, red_rows, now=None, texts=None, opener=None, runner=None, own
                     degraded.note("ai_alerts.diagnose", error)
     try:
         with locks.os_lock(folder / STATE, LOCK_WAIT):      # read -> change -> write of the state is ONE step for every thread and process that touches this folder (update, ack, status)
-            result = _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, sections, status)
+            result = _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, sections, status, keep_panels)
     except TimeoutError as error:
         degraded.note("ai_alerts.lock", error)      # another process keeps the feed for too long: this refresh is skipped, nothing is lost (the next one brings it up to date)
         return {"opened": [], "resolved": [], "alerts": sorted(_read(folder / STATE, {}).values(), key=lambda a: (a["repo"], a["workflow"]))}
@@ -587,7 +590,7 @@ def update(config, red_rows, now=None, texts=None, opener=None, runner=None, own
     return result
 
 
-def _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, sections, status):
+def _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, sections, status, keep_panels=False):
     state = _read(folder / STATE, {})
     seen, opened, resolved = set(), [], []
     for row in red_rows:
@@ -611,6 +614,8 @@ def _update_locked(cfg, folder, account, red_rows, now, texts, fresh, panels, se
         alert["last_failed"] = alert["last_checked"] = int(now)      # it is red in this reading: the age of the finding is first_failed .. last_failed, and last_checked says it was looked at
         state[alert["id"]] = alert
     for key, old in list(state.items()):
+        if keep_panels and old.get("conclusion") == "panel":
+            continue      # the panels or the signals were not read this time: not seeing an alert is not solving it
         if key not in seen and old.get("state") != "resolved" and (old.get("account_id") or "") == account:      # only the alerts of THIS account: an alert of another account is not in this snapshot and is not closed by its absence
             old["state"], old["resolved_at"], old["last_checked"] = "resolved", int(now), int(now)
             resolved.append(old)
@@ -645,7 +650,12 @@ def monitor_status(config, status, now=None):
         with locks.os_lock(folder / STATE, LOCK_WAIT):
             state = _read(folder / STATE, {})
             alerts = sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
-            _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, None, "", status, cfg["brief_skip_prefixes"], cfg["brief_only_prefixes"]))
+            try:
+                held = re.search(r"^data_epoch: (\d+)$", (folder / BRIEF).read_text(encoding="utf-8"), re.M)
+            except OSError:
+                held = None
+            data_stamp = int(held.group(1)) if held else 0      # 0: nothing was ever read
+            _write(folder / BRIEF, brief(alerts, cfg["brief_max_bytes"], now, None, "", status, cfg["brief_skip_prefixes"], cfg["brief_only_prefixes"], data_stamp=data_stamp))
     except (OSError, TimeoutError):
         return False
     return True
@@ -654,7 +664,7 @@ def monitor_status(config, status, now=None):
 def ack(config, alert_id_, now=None):
     """Marks an open alert as acknowledged (local state only). True when it existed."""
     cfg = settings(config)
-    folder = folder_of(cfg)
+    folder = next((f for f in feeds(cfg) if str(alert_id_) in _read(f / STATE, {})), folder_of(cfg))
     try:
         with locks.os_lock(folder / STATE, LOCK_WAIT):      # the same lock as update(): an acknowledgement is never undone by a refresh that read the state before it
             state = _read(folder / STATE, {})
@@ -675,7 +685,7 @@ STATUS_OF = {"open": "failed", "acknowledged": "suppressed", "resolved": "passed
 def alerts(config, since=0, states=None):
     """The alerts as a list of dicts with the closed list of fields (plus `first_seen`, the age of the finding: `first_failed`, `last_failed`, `last_checked`, and its `status`: failed, suppressed or passed), those changed after `since` (epoch seconds)."""
     cfg = settings(config)
-    state = _read(folder_of(cfg) / STATE, {})
+    state = _states(cfg)
     return redact_data([{**{k: a.get(k) for k in FIELDS + EXTRA}, "first_seen": a.get("first_seen"), "first_failed": a.get("first_failed", a.get("first_seen")), "last_failed": a.get("last_failed"),
                                                                               "last_checked": a.get("last_checked"), "status": STATUS_OF.get(a.get("state"), "failed")} for a in sorted(state.values(), key=lambda a: (a["repo"], a["workflow"]))
                         if (states is None or a.get("state") in states) and max(a.get("first_seen", 0), a.get("resolved_at", 0)) >= since])      # a state file written by an older version is cleaned on the way out
@@ -697,16 +707,47 @@ def read_brief(config):
         return "# CI alerts\n\nNo cycle has finished yet.\n"
 
 
+def feeds(cfg):
+    """The folders a reader of the whole installation has to look at: the one of this process; with several accounts (and no account of its own) those of accounts/<id> when they are the newer ones."""
+    folder = folder_of(cfg)
+    if ACCOUNT["id"] or cfg["folder"].strip():
+        return [folder]
+
+    def stamp(where):
+        try:
+            return (where / STATE).stat().st_mtime
+        except OSError:
+            return 0.0
+    try:
+        accounts = [d for d in sorted((folder / "accounts").iterdir()) if stamp(d)]
+    except OSError:
+        accounts = []
+    return accounts if accounts and max(map(stamp, accounts)) > stamp(folder) else [folder]
+
+
+def _states(cfg):
+    out = {}
+    for folder in feeds(cfg):
+        out.update(_read(folder / STATE, {}))      # the id of an alert carries its account: they never collide
+    return out
+
+
 def brief_info(config, now=None):
     """The brief with how old it is: {"brief", "updated" (epoch), "updated_local", "age_seconds"}. `updated` is None before the first cycle."""
-    path = folder_of(settings(config)) / BRIEF
     now = time.time() if now is None else now
-    try:
-        text = path.read_text(encoding="utf-8")
-        match = re.search(r"^updated_epoch: (\d+)$", text, re.M)
-        stamp = int(match.group(1)) if match else int(path.stat().st_mtime)
-    except OSError:
+    texts, stamps = [], []
+    for folder in feeds(settings(config)):
+        path = folder / BRIEF
+        try:
+            text = path.read_text(encoding="utf-8")
+            match = re.search(r"^data_epoch: (\d+)$", text, re.M) or re.search(r"^updated_epoch: (\d+)$", text, re.M)
+            stamps.append(int(match.group(1)) if match else int(path.stat().st_mtime))
+            texts.append(text)
+        except OSError:
+            continue
+    if not texts:
         return {"brief": read_brief(config), "updated": None, "updated_local": None, "age_seconds": None}
+    text, stamp = "\n".join(texts), min(stamps)      # the oldest data of the accounts
     return {"brief": text, "updated": stamp, "updated_local": tzdisplay.stamp(stamp), "age_seconds": max(0, int(now - stamp))}
 
 

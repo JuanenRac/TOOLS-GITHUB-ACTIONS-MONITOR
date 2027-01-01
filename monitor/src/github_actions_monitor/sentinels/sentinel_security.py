@@ -322,6 +322,8 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
         status, headers, body = etagcache.split_response(out)
         if status == 304 and etag:
             return 304, None, etag
+        if status == 403 and "rate limit" in (body or "").lower():      # a (secondary) limit is not a permission nor a feature that is off
+            raise RuntimeError("HTTP 403: API rate limit")
         if status in (403, 404, 451):
             try:
                 said = json.loads(body) if body.strip() else None
@@ -522,6 +524,15 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                 why[key] = why_of(status, self.last_message)
             return status, body
 
+        def keep_unread(kind, fields):
+            """What could not be read keeps the last answer (never a "fixed"); after UNREAD_KEEP it is dropped without an event."""
+            if not any(f in facts for f in fields):
+                return
+            if now - unread.setdefault(kind, now) >= UNREAD_KEEP:
+                for field in fields:
+                    facts.pop(field, None)
+                silent.add(kind)
+
         status, body = read("repo", f"repos/{owner}/{repo}") if only is None else (0, None)
         if status == 200 and isinstance(body, dict):
             facts["default_branch"] = body.get("default_branch") or "main"
@@ -593,14 +604,17 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                             facts["branch_rules"] = types
                         else:
                             facts.pop("branch_rules", None)
+                elif status == 200:
+                    unread.pop("branch", None)
                 elif status != 304:
-                    facts.pop("branch_protected", None)
+                    keep_unread("branch", ("branch_protected", "branch_rules"))
             if rules["workflow"]["enabled"] and only is None:
                 status, body = read("workflow", f"repos/{owner}/{repo}/actions/permissions/workflow")
                 if status == 200 and isinstance(body, dict):
                     facts["workflow_permissions"] = body.get("default_workflow_permissions")
+                    unread.pop("workflow", None)
                 elif status != 304:
-                    facts.pop("workflow_permissions", None)
+                    keep_unread("workflow", ("workflow_permissions",))
             if only is not None:
                 pass
             elif rules["runs_deleted"]["enabled"]:
@@ -616,14 +630,16 @@ class SentinelSecurity(sentinel_base.BaseSentinel):
                 facts.pop("runs_seen", None)
                 facts.pop("runs_deleted", None)
             if only is None and rules["codeowners"]["enabled"] and (facts.get("codeowners") is not True) and now - mine.get("codeowners_at", 0) >= CODEOWNERS_EVERY:
-                found_file = False
+                found_file, refused = False, False
                 for path in CODEOWNERS_PATHS:
                     status, _body, _tag = self.fetch(f"repos/{owner}/{repo}/contents/{path}")
                     if status == 200:
                         found_file = True
                         break
-                facts["codeowners"] = found_file
-                mine["codeowners_at"] = now
+                    refused = refused or status != 404
+                if found_file or not refused:      # a refusal on the way says nothing about whether the file exists
+                    facts["codeowners"] = found_file
+                    mine["codeowners_at"] = now
         self._commit(repo, facts, etag, unavailable, mine.get("codeowners_at", 0), now, unread, silent, {k: v for k, v in why.items() if k in unavailable}, source_read, None if only is None else mine.get("scanned"))
 
     def _commit(self, repo, facts, etag, unavailable, codeowners_at, now, unread=None, silent=(), why=None, source_read=None, scanned=None):

@@ -118,7 +118,9 @@ class Migration(unittest.TestCase):
         code, _ = run_cli(migrate_storage, ["--from", "sqlite", "--to", "file", "--accounts-dir", str(other), "--apply"])
         self.assertEqual(code, 0)
         back = FileStorage(other, "accounts")
-        self.assertEqual(back.export_account("alpha"), self.files.export_account("alpha"))
+        copied = back.export_account("alpha")
+        copied["docs"].pop(migrate.STAMP, None)      # the note the migration leaves in its target
+        self.assertEqual(copied, self.files.export_account("alpha"))
 
     def test_the_flat_installation(self):
         flat = Path(self.tmp.name) / "flat"

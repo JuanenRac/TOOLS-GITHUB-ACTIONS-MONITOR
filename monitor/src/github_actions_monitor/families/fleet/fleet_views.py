@@ -9,6 +9,7 @@ import xml.sax.saxutils
 
 from github_actions_monitor import families
 from github_actions_monitor.app import toolconfig
+from github_actions_monitor.data_pipeline import redrule
 
 BAD = ("failure", "timed_out", "startup_failure", "action_required")
 ORDER = {"red": 3, "running": 2, "unknown": 1, "ok": 0}
@@ -70,7 +71,14 @@ def role_of(run, table):
 def latest(runs):
     """The newest run of each (repository, workflow), with the state of the newest finished one: {"state", "running", "run"}."""
     out = {}
-    for run in sorted(runs, key=lambda r: str(r.get("started") or "")):
+    per_workflow = {}
+    for run in runs:
+        per_workflow.setdefault((run.get("repo"), run.get("path") or run.get("name")), []).append(run)
+    judged = []
+    for found in per_workflow.values():      # a success of a pull request or of a bot never hides a red default branch, and a broken one never paints it
+        branch = redrule.guess_default_branch(found)
+        judged += [r for r in found if branch is None or (r.get("branch") == branch and not redrule.is_fork_run(r))]
+    for run in sorted(judged, key=lambda r: str(r.get("started") or "")):
         key = (run.get("repo"), run.get("path") or run.get("name"))
         entry = out.setdefault(key, {"state": "unknown", "running": False, "run": run})
         if run.get("status") != "completed":

@@ -51,7 +51,7 @@ def summarize(snapshot):
     reds = {f"{r.get('repo')}|{r.get('workflow')}": {"repo": r.get("repo"), "workflow": r.get("workflow"), "url": r.get("url"), "streak": r.get("streak"), "since": r.get("since"),
                                                      "reusable": r.get("reusable") or [], "sha": r.get("sha"), "branch": r.get("branch"), "file": r.get("file")} for r in a2.get("red") or [] if alertflow.service_allows(r)}      # a workflow of the class "service" is announced only after it failed often enough (alerts.service)
     stuck = {f"{r.get('repo')}|{r.get('name')}": {"repo": r.get("repo"), "name": r.get("name"), "url": r.get("url")} for r in a1.get("stuck") or []}
-    alerts = {}
+    alerts = {repo: [0, 0, 0, 0, 0] for repo in a3.get("clean") or []}
     for row in a3.get("rows") or []:
         alerts[row["repo"]] = [row.get("codeql") or 0, row.get("dependabot") or 0, row.get("secret") or 0,
                                (row.get("sev") or {}).get("critical", 0), (row.get("sev") or {}).get("high", 0)]
@@ -140,7 +140,8 @@ def valid_notify_command(command):
     program = command[0]
     stem = os.path.basename(program.replace("\\", "/")).lower()
     stem = stem.rsplit(".", 1)[0] if stem.rsplit(".", 1)[-1] in ("exe", "bat", "cmd", "com", "sh", "ps1") else stem
-    if not (os.path.isabs(program) or ntpath.isabs(program) or program.startswith("/")) or stem in SHELLS:
+    batch = program.rstrip(". ").lower().endswith((".bat", ".cmd"))      # Windows runs these through cmd.exe, which reads the text of the event as commands
+    if not (os.path.isabs(program) or ntpath.isabs(program) or program.startswith("/")) or stem in SHELLS or batch:
         return None
     if any(" " in x or chr(9) in x or x.lower() in SHELL_FLAGS for x in command[1:]):
         return None

@@ -4,6 +4,7 @@
 import json
 import sys
 import threading
+import time
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -16,7 +17,7 @@ import _testenv  # noqa: F401,E402
 import test_190_cli as base  # noqa: E402
 from github_actions_monitor.cli import monitor_cli  # noqa: E402
 
-DATA = {"data": {"repos": [{}, {}, {}], "figures": {"active": 2, "queued": 1, "fail24": 4, "ok24": 40, "red": 0}, "rate": {"remaining": 4000, "limit": 5000}, "updated": "2026-01-01T00:00:00Z"}}
+DATA = {"data": {"repos": [{}, {}, {}], "figures": {"active": 2, "queued": 1, "fail24": 4, "ok24": 40, "red": 0}, "rate": {"remaining": 4000, "limit": 5000}, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}}
 
 
 class Metrics(unittest.TestCase):
@@ -52,7 +53,7 @@ class Metrics(unittest.TestCase):
         self.assertEqual(list(values)[:2], ["repos", "active"])      # a fixed order
 
     def test_a_figure_that_is_not_known_is_left_out_not_written_as_zero(self):
-        base.ANSWERS["/api/data"] = {"data": {"repos": [], "figures": {}, "rate": {}, "updated": "2026-01-01T00:00:00Z"}}
+        base.ANSWERS["/api/data"] = {"data": {"repos": [], "figures": {}, "rate": {}, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}}
         code, out, _ = self.ask()
         names = [line.split("=")[0] for line in out.splitlines()]
         self.assertNotIn("allowance_remaining", names)

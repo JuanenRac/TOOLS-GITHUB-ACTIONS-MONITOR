@@ -181,8 +181,9 @@ def _more_metrics(out, extra):
         out.add("billing_minutes_total", "Minutes of Actions used this month, from the billing report.", real.get("minutes"))
         included = info.get("included_minutes")
         out.add("billing_minutes_included", "Minutes of Actions the plan includes.", included if isinstance(included, (int, float)) else None)
-        if isinstance(included, (int, float)) and isinstance(real.get("minutes"), (int, float)):
-            out.add("billing_minutes_paid", "Minutes of Actions above the included ones (paid).", round(max(0.0, real["minutes"] - included), 1))
+        counted = real.get("billable_minutes", real.get("minutes"))      # weighed as the included minutes are, without the free public repositories
+        if isinstance(included, (int, float)) and isinstance(counted, (int, float)):
+            out.add("billing_minutes_paid", "Minutes of Actions above the included ones (paid).", round(max(0.0, counted - included), 1))
         for sku, minutes in sorted((real.get("by_sku") or {}).items()):
             out.add("billing_sku_minutes", "Minutes of Actions this month by SKU (type of runner).", minutes, {"sku": sku})
         for product, usd in sorted((real.get("usd") or {}).items()):

@@ -80,7 +80,7 @@ Senza comando si apre la pagina. I comandi rispondono una volta (aggiungi `--jso
 | `--sha256` | SHA-256 atteso dello zip |
 | `--dry-run` | mostrare solo il piano |
 | `--apply` | migrate: scrivere il risultato |
-| `--yes` | non chiedere conferma |
+| `--yes` | non chiedere conferma; con `--json` non viene chiesto nulla, quindi `apply` e `rollback` lo richiedono |
 | `--json` | la risposta come un documento JSON |
 | `--keep-old-defaults` | scrive il vecchio valore predefinito di ogni impostazione mai definita, così il comportamento non cambia |
 | `--adopt-new-defaults` | sposta al nuovo valore anche le impostazioni che hanno ancora il vecchio |

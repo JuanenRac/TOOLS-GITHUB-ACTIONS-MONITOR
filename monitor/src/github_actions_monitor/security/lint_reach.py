@@ -14,6 +14,7 @@ OUTSIDER_EVENTS = ("pull_request_target", "issue_comment", "issues", "workflow_r
 PR_CHECKOUT_RE = re.compile(r"github\.(?:head_ref|event\.pull_request\.head\.(?:sha|ref)|event\.workflow_run\.head_(?:sha|branch))|refs/pull/")
 OUTSIDE_TEXT_RE = re.compile(r"\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body)|event\.head_commit\.message|head_ref|event\.pull_request\.head\.(?:ref|label))\b")
 SECRET_RE = re.compile(r"\bsecrets\.(?!GITHUB_TOKEN\b)([A-Za-z0-9_]{1,100})")
+OWN_RE = re.compile(r"github\.(repository_owner|repository)\s*==\s*'([^']{1,140})'")
 STATUS_RE = re.compile(r"\b(?:always|failure|cancelled)\s*\(")
 
 
@@ -50,12 +51,22 @@ def never_runs(root):
     return out
 
 
+def _named(job):
+    """The repository and the owner that the `if:` of a job names."""
+    condition = job.get("if")
+    out = {}
+    for key, value in OWN_RE.findall(str(condition.value) if condition is not None else ""):
+        out["github." + key] = value
+    return out
+
+
 def gate(job, events):
     """(answer, certainty, events that pass) to "can an outsider start this job?": "open", "closed" or "unknown"."""
     entries = [event for event in events if event in OUTSIDER_EVENTS or event == "pull_request"]
     if not entries:
         return "closed", ASSUMED, []
-    results = {event: lint_expr.condition(job, outsider(event)) for event in entries}
+    own = _named(job)      # `if: github.repository == 'acme/app'` is about the real repository, not about the placeholder
+    results = {event: lint_expr.condition(job, dict(outsider(event), **own)) for event in entries}
     if job.get("environment") is not None:      # an environment may or may not ask for an approval: the file does not say
         return "unknown", UNSURE, [e for e, r in results.items() if r is not False]
     passing = [event for event, result in results.items() if result is True]

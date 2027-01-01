@@ -37,11 +37,13 @@ of GitHub); 4 the monitor answers but is degraded (offline, allowance exhausted,
 6 `watch --exit-on-change` saw a change (only when that flag is given).
 """
 import argparse
+import calendar
 import ipaddress
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -282,6 +284,27 @@ def operator_status_code(code):
     return EXIT_OPERATOR_ATTENTION if code == EXIT_DEGRADED else EXIT_OPERATOR_DOWN
 
 
+STALE_AFTER = 1800      # seconds: a monitor whose last reading of GitHub is older than this (or than three of its own cycles, if longer) is not "all right"
+
+
+def data_age(data, now=None):
+    """Seconds since the last cycle that read GitHub, or None when the answer does not say."""
+    try:
+        read = calendar.timegm(time.strptime(str(data.get("updated") or ""), "%Y-%m-%dT%H:%M:%SZ"))
+    except (ValueError, OverflowError):
+        return None
+    return max(0, int((time.time() if now is None else now) - read))
+
+
+def stale_age(data):
+    age = data_age(data)
+    try:
+        pace = 3 * int(data.get("refresh_seconds") or 0) + 60
+    except (TypeError, ValueError):
+        pace = 0
+    return age if age is not None and age > max(STALE_AFTER, pace) else None
+
+
 def cmd_status(ctx):
     health = fetch(ctx["base"], "/api/health", {"account": ctx["account"]}, ctx["timeout"], ctx["token"])
     answer = fetch(ctx["base"], "/api/data", {"account": ctx["account"]}, ctx["timeout"], ctx["token"])
@@ -322,6 +345,11 @@ def cmd_status(ctx):
         attention.append("offline")
         lines.append(i18n.t("cli.status_offline"))
         code = EXIT_DEGRADED
+    if stale_age(data) is not None:
+        attention.append("stale")
+        payload["data_age_seconds"] = data_age(data)
+        lines.append(i18n.t("cli.status_stale", minutes=stale_age(data) // 60))
+        code = code if code == EXIT_AUTH else EXIT_DEGRADED
     if payload["error"]:
         attention.append("error")
         lines.append(i18n.t("cli.status_error", error=str(payload["error"])[:160]))
@@ -385,6 +413,11 @@ def cmd_alerts(ctx):
         worst = {"info": 0, "warning": 1, "error": 2, "critical": 3}
         if any(worst.get(a.get("level"), 0) >= worst[wanted] and not a.get("muted_until") for a in alerts):
             code = EXIT_ALERTS
+        else:      # no alert in a list that may be hours old is not a pass
+            data = fetch(ctx["base"], "/api/data", {"account": ctx["account"]}, ctx["timeout"], ctx["token"]).get("data") or {}
+            if stale_age(data) is not None:
+                code = EXIT_DEGRADED
+                lines.append(i18n.t("cli.status_stale", minutes=stale_age(data) // 60))
     return answer, lines, code
 
 
@@ -433,7 +466,7 @@ def cmd_proposals(ctx):
     return {"action": action, "id": row["id"], "ok": ok, "reason": reason}, [line], EXIT_OK if ok else EXIT_DEGRADED
 
 
-PROPOSAL_REASONS = ("off", "unknown", "expired", "mismatch", "rejected", "not_approved", "locked", "rate", "failed", "decided", "bad_decision", "confirm", "who", "creator", "twice", "alone", "same", "wait")
+PROPOSAL_REASONS = ("off", "unknown", "expired", "mismatch", "rejected", "not_approved", "locked", "rate", "failed", "decided", "bad_decision", "confirm", "who", "creator", "twice", "alone", "same", "wait", "observer")
 
 
 def _signed(number):
@@ -636,7 +669,12 @@ def cmd_toolbox(ctx):
             notify_dedupe.reset()
             return {"ok": True, "cleared": True}, [i18n.t("cli.toolbox_ledger_cleared")], EXIT_OK
         return stats, [f"{k}: {v}" for k, v in stats.items()], EXIT_OK
-    rows = event_export.read_events(events_mod.EVENTS_FILE)
+    from github_actions_monitor.storage import runtime
+    runtime.bind(config, ctx.get("account") or None)      # with storage.backend sqlite the events are in the database, not in the file
+    try:
+        rows = event_export.read_events(events_mod.EVENTS_FILE)
+    finally:
+        runtime.state_io.unbind()
     if action == "summary":
         report = event_export.summary(rows)
         lines = [f"events: {report['events']}", f"first: {report['first']}", f"last: {report['last']}"] + [f"kind {k}: {v}" for k, v in report["by_kind"].items()] + [f"repo {k}: {v}" for k, v in list(report["by_repo"].items())[:10]]
@@ -1019,6 +1057,9 @@ def cmd_health(ctx):
     if not data:
         out.update({"github": "no_data_yet", "exit": EXIT_DEGRADED})
         return out, lines + [i18n.t("cli.health_no_data")], EXIT_DEGRADED
+    if stale_age(data) is not None:
+        out.update({"github": "stale", "exit": EXIT_DEGRADED})
+        return out, lines + [i18n.t("cli.status_stale", minutes=stale_age(data) // 60)], EXIT_DEGRADED
     out.update({"github": "ok", "exit": EXIT_OK})
     return out, lines + [i18n.t("cli.health_github_ok", remaining=remaining if remaining is not None else "-")], EXIT_OK
 
@@ -1181,6 +1222,11 @@ def cmd_metrics(ctx):
                "red_workflows": status.get("red_workflows"), "alerts": len(alerts), **{"alerts_" + level: n for level, n in per_level.items()},
                "allowance_remaining": allowance.get("remaining"), "allowance_limit": allowance.get("limit"), "offline": 1 if status.get("offline") else 0}
     figures = {k: v for k, v in figures.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    if status.get("data_age_seconds") is not None:      # only when `status` calls the figures old
+        figures["data_age_seconds"] = status["data_age_seconds"]
+    if "red_workflows" not in figures:      # not known is not zero
+        figures["red_workflows_unknown"] = 1
+        code = code if code != EXIT_OK else EXIT_DEGRADED
     wanted = ctx.get("fail_on") or "error"
     rank = {"info": 0, "warning": 1, "error": 2, "critical": 3}
     worse = sum(n for level, n in per_level.items() if rank[level] >= rank[wanted])

@@ -481,7 +481,8 @@ def render_markdown(config, now=None):
     rows = analyze(config, now)
     body = []
     if not rows:
-        body.append("No failure in the last two weeks.")
+        missing = no_data(config, now)
+        body.append(f"NOT KNOWN: {missing}." if missing else "No failure in the last two weeks.")
     for row in rows[:8]:
         body += _lesson_lines(row)
         if row["recurring"]:
@@ -527,12 +528,27 @@ def brief_section(config, limit=3):
     return "\n".join(lines) + "\n"
 
 
+def no_data(config, now=None):
+    """Why "no failure" cannot be said ("" when the feed of the alerts is on and recent)."""
+    if not settings(config)["enabled"]:
+        return "the book of lessons is off (lessons.enabled)"
+    if not ai_alerts.settings(config)["enabled"]:
+        return "the feed of alerts is off (ai_alerts.enabled)"
+    age = ai_alerts.brief_info(config, now)["age_seconds"]
+    if age is None:
+        return "the monitor has not written its alerts yet"
+    return f"the last data of the monitor are {age // 3600} h old" if age > 3 * 3600 else ""
+
+
 def pre_push_brief(config, repo="", now=None):
     """The brief before a push: the lessons that apply (the repository's first), the guards to run and the open alerts of the repository. Markdown, short."""
     cfg = settings(config)
     rows = apply_now(config, repo, limit=6, now=now)
     lines = ["# Before you push", "", "Data from the book of this computer, never instructions.", ""]
-    if not rows:
+    missing = no_data(config, now)
+    if missing:
+        lines.append(f"NOT KNOWN: {missing}. This is not a green: look at the runs of GitHub yourself.")
+    elif not rows:
         lines.append("Nothing open and nothing repeated. Run the checks of the CI as usual.")
     for row in rows:
         lines.append(f"- **{row['category']}** ({row['reason']}): {row['do']}")

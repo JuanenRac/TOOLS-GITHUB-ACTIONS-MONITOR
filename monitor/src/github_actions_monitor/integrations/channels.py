@@ -13,6 +13,8 @@ Rules, all tested: every channel has its own switch and is off by default; a sec
 a message only informs (a link) and never acts on GitHub; the destination of a message passes the rule of netguard (no private address, no redirect) unless `notify.allow_private_targets`
 is turned on; a failed send is counted and ignored, it never stops the monitor.
 """
+import base64
+import http.client
 import json
 import re
 import smtplib
@@ -89,7 +91,10 @@ class Ntfy(Channel):
 
     def send(self, cfg, dest, secret, message, opener=None, allow_private=False, use_proxy=False, smtp=None):
         url = str(cfg["server"]).rstrip("/") + "/" + dest["topic"]
-        headers = {"Title": _clean_line(message.get("title"), 120) or "Monitor", "Priority": LEVEL_PRIORITY.get(message.get("level"), "3")}
+        title = _clean_line(message.get("title"), 120) or "Monitor"
+        if not title.isascii():      # a header is latin-1: any other letter goes as an RFC 2047 word
+            title = "=?UTF-8?B?" + base64.b64encode(title.encode("utf-8")).decode("ascii") + "?="
+        headers = {"Title": title, "Priority": LEVEL_PRIORITY.get(message.get("level"), "3")}
         if message.get("url"):
             headers["Click"] = _clean_line(message["url"], 300)
         if secret:
@@ -197,5 +202,5 @@ def deliver(name, cfg, dest, secret, message, opener=None, allow_private=False, 
     try:
         plugin.send(cfg, dest, secret, message, opener, allow_private, use_proxy, smtp)
         return {"channel": name, "ok": True, "reason": ""}
-    except (OSError, urllib.error.URLError, ValueError, smtplib.SMTPException) as error:
+    except (OSError, urllib.error.URLError, ValueError, smtplib.SMTPException, http.client.HTTPException) as error:
         return {"channel": name, "ok": False, "reason": netguard.reason_of(error)}

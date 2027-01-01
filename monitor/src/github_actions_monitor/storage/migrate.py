@@ -9,6 +9,7 @@
   * after the copy `verify` reads both sides back and compares them item by item (configuration, every sentinel state, every document, the analytics, EVERY event, the global records) and
     the target's own integrity check; any difference is reported and the run ends with a failure, so nobody switches the backend over a bad copy.
 """
+import hashlib
 import json
 
 
@@ -35,6 +36,8 @@ def _same(source_payload, target_payload):
     for part in ("sentinels", "docs"):
         have = target_payload.get(part) or {}
         for name, data in (source_payload.get(part) or {}).items():
+            if name == STAMP:
+                continue
             if canonical(data) != canonical(have.get(name)):
                 return False
     return True
@@ -45,6 +48,25 @@ def _newest(payload):
     events = [e.get("at") for e in payload.get("events") or [] if isinstance(e, dict) and isinstance(e.get("at"), str)]
     hours = [s.get("hour") for s in payload.get("scores") or [] if isinstance(s, dict) and isinstance(s.get("hour"), str)]
     return (max(events) if events else "", max(hours) if hours else "")
+
+
+STAMP = "migration_stamp"      # a document of the target: the fingerprint of the account as the last copy left it
+
+
+def _fingerprint(payload):
+    trimmed = dict(payload, docs={k: v for k, v in (payload.get("docs") or {}).items() if k != STAMP})
+    return hashlib.sha256(canonical(trimmed).encode("utf-8")).hexdigest()
+
+
+def _store(target, account):
+    """The storage that keeps one account: an installation has one per account, a storage is its own."""
+    return target.account_storage(account) if hasattr(target, "account_storage") else target
+
+
+def _changed_since_copy(target, account, payload):
+    """True when the account of the target is not as the last copy left it: something was changed there (a silence, a preference) and a new copy would erase it."""
+    held = _store(target, account).load_doc(account, STAMP, None)
+    return bool(isinstance(held, dict) and held.get("fingerprint") and held["fingerprint"] != _fingerprint(payload))
 
 
 def _target_is_newer(source_payload, target_payload):
@@ -66,7 +88,8 @@ def plan(source, target, accounts=None):
             status = "new"
         else:
             there = target.export_account(account)
-            status = "same" if _same(payload, there) else ("target_newer" if _target_is_newer(payload, there) else "differs")
+            newer = _target_is_newer(payload, there) or _changed_since_copy(target, account, there)
+            status = "same" if _same(payload, there) else ("target_newer" if newer else "differs")
         rows.append({"account": account, "status": status, **_count(payload)})
     return rows
 
@@ -85,7 +108,8 @@ def verify(source, target, accounts=None, records=True):
     if records:
         have = target.export_records()
         for kind, rows in source.export_records().items():
-            if canonical(rows) != canonical(have.get(kind, {})):
+            there = have.get(kind, {})      # the target may hold more (a new session): what matters is that every record of the source is there, equal
+            if any(canonical(row) != canonical(there.get(key)) for key, row in rows.items()):
                 problems.append(f"records {kind}: the target differs from the source")
     problems += [f"target: {p}" for p in target.verify()]
     return problems
@@ -112,6 +136,10 @@ def migrate(source, target, apply=False, accounts=None, force=False):
     out = {"applied": bool(apply), "rows": rows, "copied": 0, "skipped": 0, "events": 0, "refused": [], "problems": [], "verified": False}
     if not apply:
         return out
+    damaged = source.verify()
+    if damaged:      # a damaged document is exported as empty: copying it would erase the good one of the target
+        out["problems"] = [f"source: {p}" for p in damaged]
+        return out
     for row in rows:
         if row["status"] == "same":
             out["skipped"] += 1
@@ -120,15 +148,26 @@ def migrate(source, target, apply=False, accounts=None, force=False):
             out["refused"].append(row["account"])
             continue
         try:
-            target.import_account(row["account"], source.export_account(row["account"]))
+            payload = source.export_account(row["account"])
+            if STAMP in (payload.get("docs") or {}):      # the note of an earlier copy says nothing about this one
+                payload = dict(payload, docs={k: v for k, v in payload["docs"].items() if k != STAMP})
+            target.import_account(row["account"], payload)
+            _store(target, row["account"]).save_doc(row["account"], STAMP, {"fingerprint": _fingerprint(target.export_account(row["account"]))})
             out["copied"] += 1
             out["events"] += row["events"]
         except Exception as error:      # noqa: BLE001 - one account that fails does not stop the others; the run ends as a failure and can be repeated
             out["problems"].append(f"{row['account']}: {type(error).__name__}: {str(error)[:120]}")
     try:
-        target.import_records(source.export_records())
+        records, held = source.export_records(), target.export_records()
+        for kind, incoming in list(records.items()):      # a record that the target already holds and differs (a user disabled there, a new password) is never overwritten without force
+            there = held.get(kind, {})
+            clashes = [k for k, row in incoming.items() if k in there and canonical(row) != canonical(there[k])]
+            if clashes and not force:
+                out["refused"].append(f"records {kind}: {len(clashes)} newer in the target")
+                records[kind] = {k: row for k, row in incoming.items() if k not in clashes}
+        target.import_records(records)
     except Exception as error:      # noqa: BLE001
         out["problems"].append(f"records: {type(error).__name__}: {str(error)[:120]}")
-    out["problems"] += verify([a for a in out["refused"]] and _Without(source, out["refused"]) or source, target, accounts)
+    out["problems"] += verify(_Without(source, out["refused"]) if out["refused"] else source, target, accounts, records=not any(r.startswith("records ") for r in out["refused"]))
     out["verified"] = not out["problems"] and not out["refused"]
     return out

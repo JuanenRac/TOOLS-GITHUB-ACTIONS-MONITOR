@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import unittest
 from contextlib import redirect_stdout
 from http.server import ThreadingHTTPServer
@@ -28,7 +29,7 @@ DOCS = HERE / "docs"
 SUFFIXES = ("", "_spa", "_fra", "_ita", "_deu", "_jpn", "_zho", "_por")
 HEALTH = {"version": "9.9.9", "uptime_seconds": 120, "account": "alpha", "lite": False}
 DATA = {"data": {"repos": [{"full_name": "a/x"}], "figures": {"active": 1, "queued": 0, "fail24": 2, "ok24": 8, "red": 1}, "rate": {"remaining": 4000, "limit": 5000, "reset": 1},
-                 "updated": "2026-01-01T00:00:00Z", "offline": {}}, "error": None}
+                 "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "offline": {}}, "error": None}
 ALERTS = {"alerts": [{"sentinel": "ci", "level": "critical", "code": "ci.red", "repo": "a/x", "title": "Red"}, {"sentinel": "collab", "level": "warning", "code": "collab.pr", "repo": "a/y", "title": "PR"}]}
 TEAM = {"all": 2, "shown": 2, "totals": {"bad": 1, "warn": 1, "ok": 0, "unknown": 0}, "ranking": [{"repo": "a/x", "state": "bad", "risk": 55, "alerts": 1, "red_workflows": 1}, {"repo": "a/y", "state": "warn", "risk": 3, "alerts": 1, "red_workflows": 0}]}
 

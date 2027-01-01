@@ -9,7 +9,9 @@ The lite edition does not load this module.
 """
 import time
 
+from github_actions_monitor import i18n
 from github_actions_monitor.sentinels import sentinel_base
+from github_actions_monitor.app import degraded
 
 
 def _registry():
@@ -104,10 +106,17 @@ class SentinelRegistry:
 
     def alerts(self):
         """The alerts of every enabled sentinel in one list, the worst first."""
-        out = []
+        out, failed = [], []
         for name in self.names():
             if getattr(self.items[name], "enabled", True):
-                out.extend(self.items[name].get_alerts())
+                try:
+                    out.extend(self.items[name].get_alerts())
+                except Exception as error:   # noqa: BLE001 - the others still answer, and the list says which one did not
+                    degraded.note("loop.extra", error)
+                    failed.append(name)
+                    out.append({"id": f"system.sentinel_failed:{name}", "code": "system.sentinel_failed", "level": "warning", "sentinel": "system", "repo": None, "title": i18n.t("alerts.sentinel_failed", name=name),
+                                "details": {}, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "account_id": ""})
+        self.failed = failed
         order = {level: i for i, level in enumerate(reversed(sentinel_base.LEVELS))}
         return sorted(out, key=lambda a: (order.get(a["level"], 9), a["sentinel"], a["id"]))
 

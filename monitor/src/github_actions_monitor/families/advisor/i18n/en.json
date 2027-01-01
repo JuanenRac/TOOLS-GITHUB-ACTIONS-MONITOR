@@ -30,6 +30,7 @@
  "ui.advisor.state_daily_cost_limit": "Today's cap is reached (ai.advisor.daily_cost_limit).",
  "ui.advisor.state_share": "Today's cap is reached (ai.advisor.share_percent).",
  "ui.advisor.today": "Red runs open: {open}. In 24 hours: {fresh} new, {fixed} fixed. Needs you now: {now}; can wait: {later}.",
+ "ui.advisor.today_unknown": "Red runs: not known (the feed of alerts, ai_alerts.enabled, is off or has not written yet). Needs you now: {now}; can wait: {later}.",
  "ui.advisor.digest": "Summarise the day with the AI",
  "ui.advisor.digest_of": "Summary of {day}",
  "ui.advisor.stats": "Today: {calls} of {max} calls, estimated cost {cost} of {maxcost}",

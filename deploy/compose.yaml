@@ -29,7 +29,8 @@ services:
     security_opt:
       - no-new-privileges:true
     environment:
-      MONITOR_GITHUB_OWNER: ${MONITOR_GITHUB_OWNER:?set MONITOR_GITHUB_OWNER in deploy/.env}      # the user or organisation to watch (more accounts: MONITOR_ACCOUNTS)
+      MONITOR_GITHUB_OWNER: ${MONITOR_GITHUB_OWNER:-}                  # the user or organisation to watch; this or MONITOR_ACCOUNTS
+      MONITOR_ACCOUNTS: ${MONITOR_ACCOUNTS:-}                          # several accounts: personal:me,work:my-org (it replaces MONITOR_GITHUB_OWNER)
       MONITOR_LANG: ${MONITOR_LANG:-}
       GH_TOKEN_FILE: /run/secrets/gh_token
       # behind the proxy (profile "proxy"): the public name and the cookie of an HTTPS session

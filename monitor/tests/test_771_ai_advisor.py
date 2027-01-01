@@ -81,6 +81,7 @@ class Advisor(base.Pass):
 
     def test_the_summary_of_the_day_and_asking_by_itself(self):
         config = self.advisor(auto=True, digest=True)
+        engine.ai_alerts.update(config, [], now=1000)      # a cycle has written the feed: nothing is red
         done = engine.run_once(config, context())
         self.assertEqual("digest", done[0])
         self.assertEqual(1 + engine.AUTO_PER_CYCLE, len(base.Fake.seen))

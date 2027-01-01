@@ -189,7 +189,22 @@ def long_jobs(active, data, share=0.8):
     return [{"repo": r.get("repo"), "name": r.get("name"), "hours": round((r.get("seconds") or 0) / 3600, 1)} for r in active if r.get("status") == "in_progress" and (r.get("seconds") or 0) >= limit]
 
 
-def billing_usage(owner, reader):
+def billed_minutes(items, data, public=()):
+    """The minutes of the report as the included ones are measured: minutes of Linux (Windows and macOS weighed by their multiplier), without the repositories known to be public when GitHub does not bill them."""
+    free = set(public or ()) if data.get("public_repositories_free", True) else set()
+    total = 0.0
+    for item in items:
+        if not isinstance(item, dict) or str(item.get("product", "")).lower() != "actions" or "minute" not in str(item.get("unitType", "minutes")).lower():
+            continue
+        quantity = item.get("quantity")
+        if not isinstance(quantity, (int, float)) or str(item.get("repositoryName") or "").rsplit("/", 1)[-1] in free:
+            continue
+        sku = str(item.get("sku") or "").lower()
+        total += quantity * multiplier("macos" if "mac" in sku else ("windows" if "windows" in sku else "linux"), data)
+    return round(total, 1)
+
+
+def billing_usage(owner, reader, data=None, public=()):
     """The real usage of this month from the billing report of GitHub (read only): {"minutes", "by_sku", "usd": {product: net dollars}, "storage_gb_hours"} or None on any error (403, 404, offline).
     `reader(endpoint)` returns the JSON. Actions minutes are summed as before; Codespaces, Packages and every other product are summed in dollars (netAmount) so they can be shown too."""
     for endpoint in (f"users/{owner}/settings/billing/usage", f"organizations/{owner}/settings/billing/usage"):
@@ -214,7 +229,7 @@ def billing_usage(owner, reader):
                         by[sku] = by.get(sku, 0) + quantity
                     elif "gigabyte" in unit or "gb" in unit:
                         storage += quantity
-            return {"minutes": round(sum(by.values()), 1), "by_sku": {k: round(v, 1) for k, v in by.items()}, "usd": usd, "storage_gb_hours": round(storage, 2)}
+            return {"billable_minutes": billed_minutes(items, data or load(), public), "minutes": round(sum(by.values()), 1), "by_sku": {k: round(v, 1) for k, v in by.items()}, "usd": usd, "storage_gb_hours": round(storage, 2)}
     return None
 
 
@@ -249,15 +264,15 @@ def last():
     return LAST["info"]
 
 
-def summary(config, runs, active, private, reader=None, owner="", rate_limit=None, systems=None, data=None, costs=None):
+def summary(config, runs, active, private, reader=None, owner="", rate_limit=None, systems=None, data=None, costs=None, public=()):
     """Everything the panel shows, in one dictionary."""
     cfg = settings(config)
     data = data or load()
     sums = billable(runs, private, data, cfg["default_runner"], systems, costs)
     included = included_minutes(cfg["plan"], data)
-    real = billing_usage(owner, reader) if (cfg["billing_api"] and reader and owner) else None
+    real = billing_usage(owner, reader, data, public) if (cfg["billing_api"] and reader and owner) else None
     month = projection(sums["billable"])
-    used = real["minutes"] if real else month
+    used = real["billable_minutes"] if real else month
     out = {"plan": cfg["plan"], "included_minutes": included, "billable": sums, "month_estimate": month, "billing": real, "billing_requested": cfg["billing_api"], "level": level(used, included, cfg),
             "warn_percent": cfg["warn_percent"], "alert_percent": cfg["alert_percent"], "api_mode": api_mode(rate_limit), "app": app_notice(config, rate_limit), "concurrency": concurrency(active, cfg["plan"], data),
             "long_jobs": long_jobs(active, data), "extra_cost_usd": extra_cost(used, included, data), "limits": data["limits"], "multipliers": {s: multiplier(s, data) for s in SYSTEMS}, "source": data.get("source", ""),

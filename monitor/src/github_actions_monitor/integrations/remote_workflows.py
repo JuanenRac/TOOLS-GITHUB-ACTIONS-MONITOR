@@ -26,6 +26,7 @@ REASONS = ("sso", "rate_limited", "auth", "forbidden", "timeout", "error", "budg
 RAW_HOST = "raw.githubusercontent.com"
 API_HOST = "api.github.com"
 ANON_LIST_RE = re.compile(r"^repos/([A-Za-z0-9._-]{1,100})/([A-Za-z0-9._-]{1,100})/contents/\.github/workflows\Z")
+ANON_REPO_RE = re.compile(r"^repos/([A-Za-z0-9._-]{1,100})/([A-Za-z0-9._-]{1,100})\Z")
 ANON_FILE_RE = re.compile(r"^repos/([A-Za-z0-9._-]{1,100})/([A-Za-z0-9._-]{1,100})/contents/\.github/workflows/([A-Za-z0-9._-]{1,100}\.ya?ml)\Z")
 MAX_LIST_BYTES = 1048576      # the listing of a folder of workflows is never bigger than this
 
@@ -83,6 +84,9 @@ def anonymous_reader(opener=None):
             if len(data) > MAX_BYTES:
                 raise RuntimeError("file too big")
             return {"encoding": "base64", "content": base64.b64encode(data).decode("ascii")}
+        found = ANON_REPO_RE.match(str(endpoint))
+        if found:
+            return json.loads(fetch(f"https://{API_HOST}/repos/{found.group(1)}/{found.group(2)}", MAX_LIST_BYTES)[:MAX_LIST_BYTES].decode("utf-8", "replace"))
         raise RuntimeError("an anonymous read asks only for the workflow files of a repository")
     return read
 
@@ -129,8 +133,13 @@ class Reader:
             answer = self.read(base)
         except Exception as error:      # noqa: BLE001 - a repository that cannot be read says why, it never stops the others
             reason = reason_of(error)
-            if reason == "not_found":      # there is no such folder: a repository without workflows
-                files, reason = {}, ""
+            if reason == "not_found":      # no such folder, or no access to a private repository (GitHub answers 404 to both)
+                calls += 1
+                try:
+                    self.read(f"repos/{self.owner()}/{repo}")
+                    files, reason = {}, ""
+                except Exception:      # noqa: BLE001 - the repository cannot be seen: nothing is known about it
+                    state = "not_evaluable"
             else:
                 state = "not_evaluable"
             self._store(repo, {"at": self.clock(), "state": state, "reason": reason, "files": files, "skipped": [], "truncated": False})

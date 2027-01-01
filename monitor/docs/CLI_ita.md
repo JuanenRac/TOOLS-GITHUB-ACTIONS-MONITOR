@@ -61,7 +61,7 @@ Gli orari scritti per le persone (la riga `Last read`, i silenziamenti, il regis
 | 1 | uso errato del comando (anche `--lite` con un comando che richiede l'edizione completa) |
 | 2 | il monitor non è raggiungibile |
 | 3 | il monitor rifiuta questo client, oppure l'accesso GitHub dell'account è fallito o scaduto (un problema di credenziale, non una quota esaurita) |
-| 4 | il monitor risponde ma è degradato: offline, quota esaurita, ancora senza dati, un endpoint che non ha, o una risposta che non è JSON |
+| 4 | il monitor risponde ma è degradato: offline, quota esaurita, ancora senza dati, un endpoint che non ha, o una risposta che non è JSON; per `status`, `health`, `metrics` e `alerts --fail-on` anche quando i dati hanno più di 30 minuti (o più di tre cicli di aggiornamento del monitor, se è più lungo) |
 | 5 | `alerts --fail-on LIVELLO` ha trovato un avviso aperto di quel livello o peggiore (uno silenziato non conta) |
 | 6 | `watch --exit-on-change` ha visto un cambiamento (solo quando si dà quell'opzione); vedi [CLI_OPERATOR_ita.md](CLI_OPERATOR_ita.md) |
 

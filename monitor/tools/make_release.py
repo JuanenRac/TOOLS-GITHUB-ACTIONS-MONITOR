@@ -567,6 +567,17 @@ def suite_failure(stage, result, env=None):
     return head + f" - {where}\nstdout (end):\n" + str(result.stdout or "")[-600:] + "\nstderr (end):\n" + str(result.stderr or "")[-600:]
 
 
+def releasing_commit_problem(commit, here=HERE):
+    """Why a green run named with `commit` cannot stand for what is packaged from `here`, or "": the folder must be at that very commit, with nothing changed since."""
+    head = head_commit(here)
+    if not commit or len(commit) < 7 or not head or not head.startswith(commit.lower()):
+        return f"--commit must be the commit of the folder that is packaged (folder: {head[:12] or 'unknown'}, given: {str(commit or '')[:12] or 'none'})"
+    dirty = dirty_files(here)
+    if dirty is None or dirty:
+        return "the folder that is packaged has changes that are in no commit: " + ", ".join((dirty or ["git does not answer"])[:6])
+    return ""
+
+
 def green_run(path, commit):
     """A run of the whole suite that somebody saw pass (the file `--json` of tools like the visible gate) is accepted instead of repeating stage 1 ONLY when it is complete,
     has no failure and no error, and names the very commit that is being released. Returns a one-line summary; fails the release otherwise."""
@@ -764,6 +775,10 @@ def main():
         print("gate: NOT RUN (--build-only): these files are not to be published")
         suite_line = clean_line = "not run"
     else:
+        if args.accept_green_suite:
+            problem = releasing_commit_problem(args.commit)
+            if problem:
+                fail(problem)
         suite_line = green_run(args.accept_green_suite, args.commit) if args.accept_green_suite else run_tests()
         print("gate: unit tests:", suite_line)
     out = Path(args.out) if args.out else workspace.signed_dir() / "github_actions_monitor"

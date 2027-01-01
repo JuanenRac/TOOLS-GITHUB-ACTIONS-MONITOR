@@ -94,6 +94,8 @@
  "cli.posture.help": "Sicherheitslage, nur lesend: status, matrix, check --repo-name NAME.",
  "cli.posture.help_repo": "Das jetzt zu lesende Repository (posture check).",
  "cli.posture.none": "Noch keine Befunde gespeichert.",
+ "cli.posture.unread": "NICHT GELESEN: Es ist keine Messung der Posture gespeichert oder sie konnte jetzt nicht erfolgen (ist posture.enabled an, das Konto richtig, Netz und Kontingent da?).",
+ "cli.posture.read_at": "{repo}: gelesen {when}",
  "ui.posture.c.org_pat_broad": "Ein persönliches Zugriffstoken kann in der Organisation weitreichend schreiben",
  "ui.posture.c.original_weak": "Dem Original eines Forks fehlen Sicherheitsgrundlagen",
  "cfg.f.posture.upstream": "Original von Forks ansehen",

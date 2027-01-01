@@ -22,12 +22,12 @@ alert a little sooner, and it pauses while the allowance is below `min_rate_rema
 (`collab_state.json`, next to the monitor) keeps the open alerts so that a restart announces nothing again; the events of the first look at a repository are not written (only the changes after it).
 """
 import json
-import os
+import os      # noqa: F401
 import re
 import threading
 import time
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path      # noqa: F401
 
 from github_actions_monitor.data_pipeline import etagcache
 from github_actions_monitor.data_pipeline import events
@@ -35,7 +35,7 @@ from github_actions_monitor.data_pipeline import paging
 from github_actions_monitor import i18n
 from github_actions_monitor.sentinels import sentinel_base
 from github_actions_monitor.app import toolconfig
-from github_actions_monitor.security import private_io
+from github_actions_monitor.security import private_io      # noqa: F401
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths
@@ -137,7 +137,7 @@ def slim_pull(raw, before=None, team=()):
     """The same for a pull request; the notes about conflicts (`dirty_since`, `checked`, `seen`) are carried over from the previous look."""
     before = before or {}
     return {"assoc": raw.get("author_association"), "member": _member(raw, team), "touched": bool(raw.get("updated_at") and raw.get("updated_at") != raw.get("created_at")), "number": raw.get("number"), "title": str(raw.get("title") or "")[:140], "url": str(raw.get("html_url") or ""), "created": raw.get("created_at"), "updated": raw.get("updated_at"),
-            "draft": bool(raw.get("draft")), "labels": [str(l.get("name", ""))[:60] for l in raw.get("labels") or [] if isinstance(l, dict)][:30], "review_requested": bool(raw.get("requested_reviewers") or raw.get("requested_teams")), "bot": (raw.get("user") or {}).get("type") == "Bot",
+            "draft": bool(raw.get("draft")), "labels": [str(l.get("name", ""))[:60] for l in raw.get("labels") or [] if isinstance(l, dict)][:30], "review_requested": bool(raw.get("requested_reviewers") or raw.get("requested_teams")) if "requested_reviewers" in raw or "requested_teams" in raw else bool(before.get("review_requested")), "bot": (raw.get("user") or {}).get("type") == "Bot",
             "dirty_since": before.get("dirty_since"), "checked": before.get("checked", 0), "seen": before.get("seen")}
 
 
@@ -270,6 +270,8 @@ class SentinelCollab(sentinel_base.BaseSentinel):
                 seen, total = 0, None
                 for page in range(1, SEARCH_PAGES + 1):
                     data = self.read_one(f"search/issues?q=user:{owner}+is:open+is:{kind}&sort=updated&order=desc&per_page={PER_PAGE}&page={page}")
+                    if data.get("incomplete_results") is True:
+                        raise RuntimeError("the search answered with incomplete results")
                     items = [i for i in (data.get("items") if isinstance(data.get("items"), list) else []) if isinstance(i, dict)]
                     total = data.get("total_count") if isinstance(data.get("total_count"), int) and not isinstance(data.get("total_count"), bool) else total
                     seen += len(items)
@@ -282,6 +284,8 @@ class SentinelCollab(sentinel_base.BaseSentinel):
                 if total is not None and seen < total:
                     cuts.append({"kind": key, "seen": seen, "total": total})      # the Search API never gives more than 1000 results: the rest is not seen
             self.search_cut = cuts
+            if cuts:
+                return None      # what does not fit in a search cannot be told from what was solved: each repository is read as usual
         except Exception as error:   # noqa: BLE001 - a way to read less never stops the round: the usual reading takes over
             self.errors["search"] = {"message": str(error)[:80], "at": stamp(time.time())}
             return None
@@ -299,7 +303,13 @@ class SentinelCollab(sentinel_base.BaseSentinel):
 
     def _order(self, repos):
         open_in = {a["repo"] for a in self.state["alerts"].values()}
-        return sorted(repos, key=lambda r: ((self.state["per_repo"].get(r) or {}).get("scanned", 0) - (self.refresh_seconds * 3 if r in open_in else 0), r))
+        def key(repo):
+            seen = self.state["per_repo"].get(repo) or {}
+            return max(seen.get("scanned", 0), seen.get("tried", 0)) - (self.refresh_seconds * 3 if r_open(repo) else 0), repo
+
+        def r_open(repo):
+            return repo in open_in and not (self.state["per_repo"].get(repo) or {}).get("fails")
+        return sorted(repos, key=key)
 
     # -- one round
     def tick(self, now=None):
@@ -314,7 +324,8 @@ class SentinelCollab(sentinel_base.BaseSentinel):
         budget = [DETAILS_PER_TICK]
         found = self.search_lists(toolconfig.github_owner()) if self.cfg["search_api"] else None
         deadline, self.round_cut = sentinel_base.round_deadline(self.cfg["deadline_s"]), False
-        for repo in self._order(repos)[:(len(repos) if found is not None else self.cfg["max_repos_per_tick"])]:
+        turn = [r for r in self._order(repos) if found is not None or ((self.state["per_repo"].get(r) or {}).get("retry") or 0) <= now]
+        for repo in turn[:(len(repos) if found is not None else self.cfg["max_repos_per_tick"])]:
             if sentinel_base.expired(deadline):      # the round ran out of time: the rest waits for the next one and is named as not checked
                 self.round_cut = True
                 break
@@ -324,7 +335,10 @@ class SentinelCollab(sentinel_base.BaseSentinel):
             except Exception as error:     # one repository that fails never stops the round
                 self.errors[repo] = {"message": str(error)[:80], "at": stamp(now)}
                 with self.lock:
-                    self.state["per_repo"].setdefault(repo, {})["retry"] = now + 300
+                    mine = self.state["per_repo"].setdefault(repo, {})
+                    mine["fails"] = min(12, mine.get("fails", 0) + 1)
+                    mine["tried"] = now
+                    mine["retry"] = now + min(6 * 3600, 300 * 2 ** (mine["fails"] - 1))      # longer after each failure
         with self.lock:
             for gone in [r for r in self.state["per_repo"] if r not in repos]:
                 self.state["per_repo"].pop(gone, None)

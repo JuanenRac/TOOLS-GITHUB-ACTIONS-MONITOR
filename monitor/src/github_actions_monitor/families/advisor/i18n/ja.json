@@ -30,6 +30,7 @@
  "ui.advisor.state_daily_cost_limit": "本日の上限に達しました（ai.advisor.daily_cost_limit）。",
  "ui.advisor.state_share": "本日の上限に達しました（ai.advisor.share_percent）。",
  "ui.advisor.today": "未解決の失敗実行: {open}。24 時間で新規 {fresh}、解消 {fixed}。今すぐ対応: {now}、後でよい: {later}。",
+ "ui.advisor.today_unknown": "赤い実行: 不明です (アラートのフィード ai_alerts.enabled がオフか、まだ書き込まれていません)。今すぐ対応: {now}、後でよい: {later}。",
  "ui.advisor.digest": "AI で今日を要約する",
  "ui.advisor.digest_of": "{day} の要約",
  "ui.advisor.stats": "本日: 呼び出し {calls}/{max}、推定費用 {cost}/{maxcost}",

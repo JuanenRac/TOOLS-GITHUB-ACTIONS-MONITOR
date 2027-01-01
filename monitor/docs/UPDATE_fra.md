@@ -80,7 +80,7 @@ Sans commande, la page s'ouvre. Les commandes répondent une fois (ajoutez `--js
 | `--sha256` | SHA-256 attendu du zip |
 | `--dry-run` | montrer seulement le plan |
 | `--apply` | migrate : écrire le résultat |
-| `--yes` | ne pas demander de confirmation |
+| `--yes` | ne pas demander de confirmation ; avec `--json` rien n'est demandé, donc `apply` et `rollback` l'exigent |
 | `--json` | la réponse sous forme d'un document JSON |
 | `--keep-old-defaults` | écrit l'ancienne valeur par défaut de chaque réglage jamais défini, pour que le comportement ne change pas |
 | `--adopt-new-defaults` | déplace aussi vers la nouvelle valeur les réglages qui ont encore l'ancienne |

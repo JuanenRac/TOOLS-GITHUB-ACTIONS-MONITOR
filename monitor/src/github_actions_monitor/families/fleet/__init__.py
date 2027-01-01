@@ -4,7 +4,9 @@
 
 Everything this part adds to the monitor is declared in FAMILY (families/declare.py says what each field is). Its texts go in i18n/<language>.json and its page in page.js and page.css,
 all inside this folder."""
+import calendar
 import re
+import time
 
 from github_actions_monitor.families.declare import Family, Raw, Route, Setting
 
@@ -88,7 +90,11 @@ def _tick(config, data):
     if not isinstance(data, dict):
         return
     monitor = _monitor()
-    _views().remember(monitor.source_runs(config, data), data.get("repos"))
+    try:      # the age of the data, not of this copy: a monitor that stopped reading GitHub keeps serving the old picture
+        read = calendar.timegm(time.strptime(str(data.get("updated") or ""), "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        read = None
+    _views().remember(monitor.source_runs(config, data), data.get("repos"), read)
 
 
 def _s(key, kind, bounds=None, secure=False):

@@ -193,8 +193,13 @@ class Scanning(unittest.TestCase):
         self.assertEqual([a["code"] for a in sentinel.get_alerts()], ["security.branch_unprotected"])
         fake.answers = {"/branches/": (403, None, ""), **{key: value for key, value in fake.answers.items() if key in ("dependabot/alerts", "code-scanning/alerts", "secret-scanning/alerts", "/actions/permissions/workflow", "repos/acme/r")}}
         sentinel.tick(NOW + 2000)
-        self.assertEqual(sentinel.get_alerts(), [])
+        self.assertEqual([a["code"] for a in sentinel.get_alerts()], ["security.branch_unprotected"])      # what cannot be read is not reported as fixed
         self.assertEqual(sentinel.get_status()["unavailable"], {"branch": 1})
+        blind, refused, _ = build(self)
+        quiet_repo(refused)
+        refused.answers = {"/branches/": (403, None, ""), **refused.answers}
+        blind.tick(NOW)
+        self.assertEqual(blind.get_alerts(), [])      # and a 403 alone is no alert
 
     def test_a_branch_protected_by_a_ruleset_is_not_unprotected(self):
         sentinel, fake, _ = build(self)

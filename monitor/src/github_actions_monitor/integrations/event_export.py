@@ -18,6 +18,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from github_actions_monitor.storage import state_io
+
 FORMATS = ("jsonl", "csv", "parquet", "duckdb")
 COLUMNS = ("at", "kind", "owner", "repo", "workflow", "level", "text", "url", "sentinel", "code")
 MAX_ROWS = 200000
@@ -32,6 +34,9 @@ def read_events(path, since="", limit=MAX_ROWS):
     """The events of the file as dictionaries (the newest `limit`), skipping a line that is not an object. `since` = ISO date or time: older events are left out."""
     rows = []
     try:
+        stored = state_io.stored_events(path)
+        if stored is not None:
+            return [e for e in stored if not since or str(e.get("at") or "") >= since][-max(1, int(limit)):]
         with open(path, "r", encoding="utf-8", errors="replace") as handle:
             for line in handle:
                 try:

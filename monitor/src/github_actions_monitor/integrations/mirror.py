@@ -105,18 +105,23 @@ def cycle(config, runs, owner, lister, downloader, now=None, stop=None):
             break
         if run.get("status") != "completed" or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", str(run.get("repo", ""))):
             continue
-        key_prefix = f"{run['repo']}/{run['id']}/"
-        if any(k.startswith(key_prefix) for k in index) or str(run.get("id")) in index.get("_seen", {}):
+        if str(run.get("id")) in index.get("_seen", {}):
             continue
         try:
             body = lister(f"repos/{owner}/{run['repo']}/actions/runs/{run['id']}/artifacts?per_page=30")
         except Exception as error:   # noqa: BLE001 - the list can not be read: the run is tried again in a later cycle
             degraded.note("mirror.list", error)
             continue
-        index.setdefault("_seen", {})[str(run["id"])] = int(now)
+        complete = True      # what did not fit in this cycle or failed to download is tried again in a later one
         for art in (body or {}).get("artifacts") or []:
-            if budget <= 0 or art.get("expired") or not isinstance(art.get("id"), int):
+            if art.get("expired") or not isinstance(art.get("id"), int):
                 result["skipped"] += 1
+                continue
+            if f"{run['repo']}/{run['id']}/{art['id']}" in index:
+                continue
+            if budget <= 0:
+                result["skipped"] += 1
+                complete = False
                 continue
             weight = art.get("size_in_bytes") if isinstance(art.get("size_in_bytes"), int) else 0
             if size + weight > cfg["max_mb"] * 1024 * 1024:
@@ -133,12 +138,15 @@ def cycle(config, runs, owner, lister, downloader, now=None, stop=None):
             except Exception as error:   # noqa: BLE001
                 degraded.note("mirror.item", error)
                 result["skipped"] += 1
+                complete = False
                 continue
             real = destination.stat().st_size if destination.is_file() else 0
             index[f"{run['repo']}/{run['id']}/{art['id']}"] = {"path": relative, "bytes": real, "at": int(now)}
             size += real
             budget -= 1
             result["copied"] += 1
+        if complete:
+            index.setdefault("_seen", {})[str(run["id"])] = int(now)
     seen = index.get("_seen", {})
     index["_seen"] = {k: v for k, v in seen.items() if now - v < 30 * 86400}
     meta = index.pop("_seen")

@@ -102,12 +102,32 @@ def read_brief(folder, now):
         stamp = path.stat().st_mtime
     except OSError:
         return None
-    match = re.search(r"^updated_epoch: (\d+)$", text, re.M)
+    match = re.search(r"^data_epoch: (\d+)$", text, re.M) or re.search(r"^updated_epoch: (\d+)$", text, re.M)
     if match:
         stamp = int(match.group(1))
     count = re.search(r"(\d+)\s+real alert", text)
     lines = [line.rstrip() for line in text.splitlines() if line.startswith("- ") or (line.startswith("  ") and line.strip())]
     return (int(count.group(1)) if count else 0), lines, max(0, now - stamp)
+
+
+def read_feed(folder, now):
+    """read_brief of the folder; with several accounts each one writes in accounts/<id>: when those are newer than the brief of the folder they are added up, each under its account."""
+    single = read_brief(folder, now)
+    found = []
+    try:
+        for sub_folder in sorted((folder / "accounts").iterdir()):
+            brief = read_brief(sub_folder, now)
+            if brief and ACCOUNT_RE.fullmatch(sub_folder.name):
+                found.append((sub_folder.name, brief))
+    except OSError:
+        pass
+    if not found or (single and single[2] < min(b[2] for _n, b in found)):
+        return single
+    lines = []
+    for name, (count, own, _age) in found:
+        if count > 0:
+            lines += [ACCOUNT_PREFIX + name, *own]
+    return sum(b[0] for _n, b in found), lines, max(b[2] for _n, b in found)
 
 
 def human_age(seconds):
@@ -121,6 +141,8 @@ WORKFLOW_KEEP = re.compile(r"[^\w .()/+-]")
 WORKFLOW_MAX = 40
 ALSO_PREFIX = "  Also red because of it (fix this one first): "
 ALSO_MAX = 10
+ACCOUNT_PREFIX = "account: "
+ACCOUNT_RE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 LINK_RE = re.compile(r"(https://(?:api\.)?github\.com/[A-Za-z0-9._/-]{1,200})\s*$")
 
 
@@ -129,6 +151,10 @@ def closed_lines(lines):
     failing step can be text that a third party wrote (a dependency, a service, a test): they stay in the brief for the person and are read with the tools of the monitor, never copied here."""
     out, counted = [], False
     for line in lines:
+        if line.startswith(ACCOUNT_PREFIX) and ACCOUNT_RE.fullmatch(line[len(ACCOUNT_PREFIX):]):
+            counted = False
+            out.append(line)
+            continue
         item = ITEM_RE.match(line)
         if item:
             counted = item.group("kind").endswith("/real") and "(acknowledged)" not in item.group("result")      # the head of the hook counts real reds: only those follow it
@@ -300,14 +326,21 @@ def run(argv, stdin_text, now=None, env=None):
     if kind is None or not cfg["enabled"]:
         return ""
     folder = feed_folder(block)
-    brief = read_brief(folder, now)
+    brief = read_feed(folder, now)
     if not brief:
         return ""
     touch(folder, now)
     count, lines, age = brief
-    if count <= 0:
-        return ""
+    old = age > cfg["stale_hours"] * 3600
     lang = language(env)
+    if count <= 0:
+        if not old or kind == "stop":
+            return ""
+        text = "[MONITOR] " + TEXTS[lang]["stale"].format(age=human_age(age))      # "nothing red" that is days old is not "all is well"
+        if kind == "prompt" and repeated(folder, "stale", cfg["repeat_minutes"], now):
+            return ""
+        reply = answer(kind, event, text, fmt)
+        return json.dumps(reply, ensure_ascii=True) if reply else ""
     if kind == "stop":
         if not cfg["block_on_stop"] or payload.get("stop_hook_active") or not cooldown_ok(folder, cfg["cooldown_minutes"], now):
             return ""

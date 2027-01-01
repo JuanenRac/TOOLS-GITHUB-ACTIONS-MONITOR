@@ -252,10 +252,12 @@
     const reading=()=>{const t=tab();if(!t)return false;const a=document.activeElement;return (!!a&&a!==document.body&&t.contains(a)&&/^(INPUT|TEXTAREA|SELECT|SUMMARY)$/.test(a.tagName))||Date.now()-pointerAt<4000};
     render=function(d){
       const periodic=/\btick\b/.test(String(new Error().stack||""));      /* a refresh asked for by a click or a key is applied at once; the periodic one waits */
-      if(periodic&&reading()){pending=d;return}
+      if(periodic&&reading()&&Date.now()-last<wait*1000){pending=d;try{soundWatch(d)}catch(e){}return}      /* a new red is heard when it arrives, not when it is drawn */
       pending=null;last=Date.now();return drawNow(d);
     };
-    setInterval(()=>{if(pending&&!reading()&&Date.now()-last>=wait*1000){const d=pending;pending=null;last=Date.now();drawNow(d)}},1000);
+    /* the wait has a ceiling: after it the new picture is drawn even with the focus inside the tab, and the focus goes back where it was */
+    setInterval(()=>{if(pending&&Date.now()-last>=wait*1000){const d=pending,held=document.activeElement,id=held&&held.id;pending=null;last=Date.now();drawNow(d);
+      const again=id&&document.getElementById(id);if(again&&again!==document.activeElement)try{again.focus({preventScroll:true})}catch(e){}}},1000);
   }
 
   /* a small dialog with a close button (the same look as the others) */
@@ -340,7 +342,7 @@
       box(host,"es-"+t,noRepos?'<p>'+h(tx("ui.es_repos_empty"))+'</p><p class="mut">'+h(tx("ui.es_repos_hint"))+'</p><button type="button" data-s>'+h(tx("ui.es_open_settings"))+'</button> <button type="button" data-r>'+h(tx("ui.es_refresh"))+'</button>':"",
         b=>{b.querySelector("[data-s]").onclick=()=>showTab("cfg");b.querySelector("[data-r]").onclick=()=>{try{tick(true)}catch(e){}}})});
     const list=document.getElementById("al-list");
-    if(list&&typeof ALERTS!=="undefined"&&ALERTS&&!list.querySelector(".alrow")&&!list.querySelector(".es-box"))
+    if(list&&typeof ALERTS!=="undefined"&&ALERTS&&!list.querySelector(".alrow")&&!list.querySelector(".es-box")&&!(ALERTS.alerts||[]).some(a=>!a.muted_until))
       box(list,"es-al",'<p>'+h(tx("ui.es_alerts_clear"))+'</p><button type="button" data-r>'+h(tx("ui.es_refresh"))+'</button>',b=>{b.querySelector("[data-r]").onclick=()=>{try{tick(true)}catch(e){}}});
     else if(list&&list.querySelector(".alrow")){const old=document.getElementById("es-al");if(old)old.remove()}
   },2000);

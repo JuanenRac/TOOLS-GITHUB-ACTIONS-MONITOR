@@ -38,6 +38,7 @@ DEFAULTS = {"enabled": False, "execute": False, "require_approval": True, "allow
 SECOND_PERSON = ("auto", "other_user", "same_user_again")      # who the second person is when a person approves
 LOCK_AFTER = 2
 STORE_NAME = "ai_proposals.json"
+GUARD_NAME = "ai_actions_guard.json"      # beside the log: the brake of the actions
 CODE_CHARS = 8                     # how many characters of the hash a person types to approve when there is nobody else to approve
 # the shapes the module recognises in a text (owner/repo is optional in the text: the repository comes from the context, never from here)
 _PATTERNS = [
@@ -108,6 +109,7 @@ class Actions:
         if not self.persist or self._read:
             return
         self._read = True
+        self._load_guard()
         try:
             rows = json.loads(self._store().read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -128,6 +130,28 @@ class Actions:
                     self.pending[str(row["id"])]["first_at"] = float(first)
             except (KeyError, TypeError, ValueError):
                 continue
+
+    def _guard(self):
+        return self.log_file.with_name(GUARD_NAME)
+
+    def _load_guard(self):
+        """The brake of the actions (the times of the last hour, the failures in a row, the lock): a restart must not clear it."""
+        try:
+            held = json.loads(self._guard().read_text(encoding="utf-8"))
+            self.recent = [float(t) for t in held["recent"] if isinstance(t, (int, float))][-200:]
+            self.failures, self.locked = max(0, int(held["failures"])), held["locked"] is True
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+
+    def _save_guard(self):
+        """With the lock held."""
+        if not self.persist:
+            return
+        try:
+            self._guard().parent.mkdir(parents=True, exist_ok=True)
+            private_io.write_private(self._guard(), json.dumps({"recent": self.recent, "failures": self.failures, "locked": self.locked}) + "\n")
+        except OSError:
+            pass      # kept in memory
 
     def _save(self):
         """With the lock held."""
@@ -206,6 +230,7 @@ class Actions:
             self.recent.append(self.clock())
             del self.pending[str(ident)]
             self._save()
+            self._save_guard()
         try:
             from github_actions_monitor.security import secretstore
             done = (runner or subprocess.run)(proposal["argv"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, stdin=subprocess.DEVNULL, shell=False,
@@ -218,6 +243,7 @@ class Actions:
             self.failures = 0 if code == 0 else self.failures + 1
             if self.failures >= LOCK_AFTER:
                 self.locked = True
+            self._save_guard()
         self._log({"action": proposal["action"], "repo": proposal["repo"], "command": proposal["command"], "code": code, "output": tail})
         return {"ok": code == 0, "reason": "ok" if code == 0 else "failed", "code": code, "locked": self.locked}
 
@@ -311,7 +337,9 @@ class Actions:
 
     def unlock(self):
         with self.lock:
+            self._load()
             self.locked, self.failures = False, 0
+            self._save_guard()
 
     def _log(self, record):
         record = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.clock())), **record}

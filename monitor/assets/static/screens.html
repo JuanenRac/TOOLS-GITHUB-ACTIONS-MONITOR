@@ -618,6 +618,7 @@ function failMark(el,key,seconds){
   el.classList.toggle("calm",calm);
   el.setAttribute("data-fail",key);
 }
+const failKey=r=>"fail:"+r.repo+":"+r.workflow+":"+r.since+":"+(r.attempt||1);      /* the run that failed, not its age: the age grows and would make it new every minute */
 function newFails(keys){
   const cur=new Set(keys);let isNew=false;
   if(!STATE.first)for(const k of cur)if(!STATE.prevRed.has(k))isNew=true;
@@ -763,7 +764,7 @@ function renderNow(d){
   listOrEmpty($("n-appr-l"),d.approval||[],r=>'<div class="row">'+lampHtml("warn")+'<span class="nm" title="'+esc(r.repo)+'"><b>'+esc(r.repo)+'</b></span><span class="v">'+esc(r.ago==null?"":ago(r.ago))+"</span></div>","ui.scr_none");
   const fl=d.failures||[];
   listOrEmpty($("n-fail-l"),fl,(r,i)=>'<div class="failrow" id="nf-'+i+'"><span class="ico lamp l-bad bad" aria-hidden="true"></span><span class="nm" title="'+esc(r.repo+" "+r.workflow)+'"><b>'+esc(r.repo)+"</b> "+esc(r.workflow)+(r.attempt>1?' <span class="chip">'+esc(T("ui.scr_attempt",{n:r.attempt}))+"</span>":"")+'</span><span class="v">'+esc(ago(r.ago))+"</span></div>","ui.scr_nothing_red");
-  fl.forEach((r,i)=>failMark($("nf-"+i),"fail:"+r.repo+":"+r.workflow+":"+Math.floor(r.ago/60),r.ago));
+  fl.forEach((r,i)=>failMark($("nf-"+i),failKey(r),r.ago));
   /* merges, releases and what comes next */
   const mg=d.merges||[],nx=d.next_releases||[],pd=d.pending_sign||[];
   const rows=[...mg.map(m=>'<div class="row">'+lampHtml("ok")+'<span class="nm" title="'+esc(m.repo)+'"><b>'+esc(m.repo)+'</b></span><span class="chip'+(m.release?" ok":"")+'">'+esc(T(m.release?"ui.scr_release":"ui.scr_merge"))+'</span><span class="v">'+esc(m.ago==null?"":ago(m.ago))+"</span></div>"),
@@ -772,7 +773,7 @@ function renderNow(d){
   const ml=$("n-merge-l");ml.innerHTML=rows.length?rows.join(""):'<div class="empty">'+esc(T("ui.scr_none"))+"</div>";fit(ml);
   drawTimeline(d.timeline||[]);
   $("f-right").textContent="";
-  return fl.map(r=>"fail:"+r.repo+":"+r.workflow+":"+Math.floor(r.ago/60));
+  return fl.map(r=>failKey(r));
 }
 const WINDOW=7200;
 function drawTimeline(items){

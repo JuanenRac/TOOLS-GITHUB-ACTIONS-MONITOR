@@ -94,6 +94,8 @@
  "cli.posture.help": "体制(読み取り専用): status、matrix、check --repo-name 名前。",
  "cli.posture.help_repo": "今読むリポジトリ(posture check)。",
  "cli.posture.none": "保存された指摘はまだありません。",
+ "cli.posture.unread": "未読: ポスチャの読み取りが保存されていないか、今は実行できませんでした (posture.enabled は有効ですか、アカウントは正しいですか、ネットワークと利用枠はありますか)。",
+ "cli.posture.read_at": "{repo}: {when} に読み取り",
  "ui.posture.c.org_pat_broad": "個人アクセストークンが組織内で広く書き込めます",
  "ui.posture.c.original_weak": "フォーク元にセキュリティの基本がありません",
  "cfg.f.posture.upstream": "フォーク元も確認する",

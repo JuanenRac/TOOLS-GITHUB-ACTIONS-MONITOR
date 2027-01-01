@@ -94,6 +94,8 @@
  "cli.posture.help": "Posture, lecture seule : status, matrix, check --repo-name NOM.",
  "cli.posture.help_repo": "Le dépôt à lire maintenant (posture check).",
  "cli.posture.none": "Aucun constat enregistré pour l'instant.",
+ "cli.posture.unread": "NON LU : aucune lecture de la posture n'est gardée ou elle n'a pas pu être faite (posture.enabled est-il activé, le compte correct, le réseau et le quota disponibles ?).",
+ "cli.posture.read_at": "{repo} : lu {when}",
  "ui.posture.c.org_pat_broad": "Un jeton d'accès personnel peut écrire largement dans l'organisation",
  "ui.posture.c.original_weak": "L'original d'un fork manque de bases de sécurité",
  "cfg.f.posture.upstream": "Regarder l'original des forks",

@@ -61,7 +61,7 @@ Les heures écrites pour les personnes (la ligne `Last read`, les sourdines, le 
 | 1 | mauvais usage de la commande (aussi `--lite` avec une commande qui demande l'édition complète) |
 | 2 | le moniteur est injoignable |
 | 3 | le moniteur refuse ce client, ou la connexion GitHub du compte a échoué ou expiré (un problème d'identifiant, pas un quota épuisé) |
-| 4 | le moniteur répond mais est dégradé : hors ligne, quota épuisé, pas encore de données, un point d'accès qu'il n'a pas, ou une réponse qui n'est pas du JSON |
+| 4 | le moniteur répond mais est dégradé : hors ligne, quota épuisé, pas encore de données, un point d'accès qu'il n'a pas, ou une réponse qui n'est pas du JSON ; pour `status`, `health`, `metrics` et `alerts --fail-on` aussi quand les données ont plus de 30 minutes (ou plus de trois cycles d'actualisation du moniteur, si c'est plus long) |
 | 5 | `alerts --fail-on NIVEAU` a trouvé une alerte ouverte de ce niveau ou pire (une alerte en sourdine ne compte pas) |
 | 6 | `watch --exit-on-change` a vu un changement (seulement quand cette option est donnée) ; voir [CLI_OPERATOR_fra.md](CLI_OPERATOR_fra.md) |
 

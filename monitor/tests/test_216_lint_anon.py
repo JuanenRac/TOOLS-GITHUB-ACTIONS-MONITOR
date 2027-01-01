@@ -82,7 +82,7 @@ class AnonymousReader(unittest.TestCase):
     def test_it_asks_for_nothing_else(self):
         fake = Fake()
         read = remote_workflows.anonymous_reader(fake)
-        for endpoint in ("repos/o/r", "repos/o/r/contents/README.md", "repos/o/r/contents/.github/workflows/../../x.yml", "user", "repos/o/r/contents/.github/workflows/a.sh", "../x"):
+        for endpoint in ("repos/o", "repos/o/r/contents/README.md", "repos/o/r/contents/.github/workflows/../../x.yml", "user", "repos/o/r/contents/.github/workflows/a.sh", "../x"):
             with self.assertRaises(RuntimeError):
                 read(endpoint)
         self.assertEqual(fake.requests, [])
@@ -93,8 +93,7 @@ class AnonymousReader(unittest.TestCase):
             reader.refresh("r", 10)
             state = reader.state("r")
             if reason == "not_found":
-                self.assertEqual(state["state"], "ok")      # a folder that is not there: no workflows
-                self.assertEqual(state["files"], 0)
+                self.assertEqual(state["state"], "not_evaluable")      # the repository itself is not seen either: nothing is known
             else:
                 self.assertEqual((state["state"], state["reason"]), ("not_evaluable", reason))
 

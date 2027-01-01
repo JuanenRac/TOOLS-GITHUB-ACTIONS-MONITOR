@@ -8,6 +8,8 @@ With the file backend (the default; always in Lite) nothing is bound: the module
 (one database per account, or the shared one named by `storage.path`) and `state_io` is told to keep the state in it. The configuration itself stays a JSON file in both cases: it is what
 says which backend to use, and the person edits it, so it cannot live inside the thing it configures.
 """
+import importlib
+
 from github_actions_monitor.storage import factory, retention, state_io
 
 _FILE_STORAGES = {}
@@ -24,6 +26,8 @@ def bind(config, account_id=None, base_dir=None, lite=False):
     if lite or factory.settings(block)["backend"] != "sqlite":
         return None
     storage = factory.create_storage(block, account_id, base_dir=base_dir)
+    for module, _attribute, _kind, _name in state_io.ROUTES:      # a module loaded later would keep writing its files behind the back of the person who asked for a database
+        importlib.import_module(module)
     state_io.bind(storage, account_id or "default")
     return storage
 

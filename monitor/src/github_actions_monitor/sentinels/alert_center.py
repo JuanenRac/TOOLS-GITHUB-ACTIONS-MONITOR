@@ -10,14 +10,14 @@ default, at most `MAX_HOURS`) and it lapses by itself. A silence of one alert ca
 at once when that value changes (a new comment, a push), or at the usual end of the hours, whichever comes first. What was silenced stays in a short history, so it is visible who muted what and until when. Nothing here reads GitHub.
 """
 import json
-import os
+import os      # noqa: F401 - the tests patch os.replace through this module
 import threading
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from github_actions_monitor.data_pipeline import alertflow
-from github_actions_monitor.security import private_io
+from github_actions_monitor.security import private_io      # noqa: F401
 from github_actions_monitor.storage import state_io
 
 from github_actions_monitor.util import paths
@@ -240,6 +240,7 @@ def collect(registry, now=None, extra=()):
     if registry is not None:
         try:
             alerts = list(registry.alerts())
+            complete = not getattr(registry, "failed", None)      # a sentinel that did not answer has not solved anything
         except Exception:       # noqa: BLE001 - the list is for reading; one broken sentinel must not blank the tab
             alerts, complete = [], False
     plugins = sys.modules.get("github_actions_monitor.plugins.plugin_host")      # only once the plugins have run (never in the lite edition, never while they are off)
@@ -299,12 +300,13 @@ def read_events(path, sentinel="", since="", limit=200):
     """The latest events of the events file (newest first), filtered by sentinel and by a start time (`since`, ISO text). Nothing is read from GitHub; a damaged line is skipped."""
     rows = []
     try:
-        lines = Path(path).read_text(encoding="utf-8").splitlines()[-2000:]
+        stored = state_io.stored_events(path)
+        lines = Path(path).read_text(encoding="utf-8").splitlines()[-2000:] if stored is None else stored[-2000:]
     except OSError:
         return rows
     for line in reversed(lines):
         try:
-            event = json.loads(line)
+            event = line if isinstance(line, dict) else json.loads(line)
         except ValueError:
             continue
         if not isinstance(event, dict):

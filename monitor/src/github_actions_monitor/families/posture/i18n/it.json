@@ -94,6 +94,8 @@
  "cli.posture.help": "Postura, sola lettura: status, matrix, check --repo-name NOME.",
  "cli.posture.help_repo": "Il repository da leggere ora (posture check).",
  "cli.posture.none": "Ancora nessun rilievo salvato.",
+ "cli.posture.unread": "NON LETTO: nessuna lettura della postura è conservata o non si è potuta fare ora (posture.enabled è attivo, l'account è giusto, ci sono rete e quota?).",
+ "cli.posture.read_at": "{repo}: letto {when}",
  "ui.posture.c.org_pat_broad": "Un token di accesso personale può scrivere in modo ampio nell'organizzazione",
  "ui.posture.c.original_weak": "All'originale di un fork mancano le basi di sicurezza",
  "cfg.f.posture.upstream": "Guardare l'originale dei fork",

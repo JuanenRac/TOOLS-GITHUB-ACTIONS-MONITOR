@@ -123,6 +123,16 @@ def allow(config, event, now=None):
     return True
 
 
+def forget(config, event):
+    """The event reached nobody: its next time is tried again."""
+    if not settings(config)["dedupe_ledger"]:
+        return
+    with _lock:
+        _load()
+        if _state["labels"].pop(label(event), None) is not None:
+            _save()
+
+
 def stats():
     with _lock:
         return {"remembered": len(_state["labels"]), "dropped": _state["dropped"], "stale": _state["stale"]}
