@@ -2669,6 +2669,7 @@
  "ui.acc_state_ok": "ok",
  "ui.acc_state_starting": "in avvio",
  "ui.acc_state_stuck": "bloccata (il ciclo non avanza)",
+ "ui.acc_state_unread": "non letto",
  "ui.acc_title": "Cambia l'account che stai guardando, oppure vedili tutti insieme",
  "ui.act_h": "Eseguilo sul tuo computer (il monitor non lo esegue)",
  "ui.act_hint": "act esegue un workflow in un container; esegui il comando da un clone del repository.",

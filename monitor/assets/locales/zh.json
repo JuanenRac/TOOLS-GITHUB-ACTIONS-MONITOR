@@ -2669,6 +2669,7 @@
  "ui.acc_state_ok": "正常",
  "ui.acc_state_starting": "启动中",
  "ui.acc_state_stuck": "已卡住（周期不再推进）",
+ "ui.acc_state_unread": "未读取",
  "ui.acc_title": "切换当前查看的账户，或同时查看全部账户",
  "ui.act_h": "在你的电脑上运行(监视器不会执行)",
  "ui.act_hint": "act 在容器中运行工作流;请在仓库的克隆中运行该命令。",

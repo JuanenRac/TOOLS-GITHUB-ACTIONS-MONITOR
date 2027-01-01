@@ -329,6 +329,22 @@ def usable_blocks(found):
     return clean
 
 
+def save_discovered(names):
+    """--discover: writes the list of repositories into the file the person wrote, and nothing else of the defaults. A file that cannot be read or is not an object is left as it is (ValueError); a copy of
+    the file as it was is kept next to it (`.bak`)."""
+    try:
+        before = CONFIG_FILE.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        before = ""
+    written = json.loads(before) if before else {}
+    if not isinstance(written, dict):
+        raise ValueError("not a JSON object")
+    if before:
+        private_io.write_private(CONFIG_FILE.with_name(CONFIG_FILE.name + ".bak"), before)
+    written["repos"] = names
+    private_io.write_private(CONFIG_FILE, json.dumps(written, ensure_ascii=False, indent=2) + "\n")
+
+
 def load_config():
     config = dict(DEFAULTS)
     try:
@@ -917,11 +933,24 @@ def group_runs_by_repo(runs, repos):
     return grouped
 
 
+def refused_for_this_repository(message):
+    """True for a 403 that is not about the login: a read that every account may do (`rate_limit`) still answers. A 401, or a 403 of that read too, is the credential."""
+    if "403" not in message or "401" in message or "Bad credentials" in message:
+        return False
+    try:
+        gh("api", "rate_limit", retries=0)
+    except Exception:      # noqa: BLE001 - the common read is refused too, or cannot be made: treat it as the login, as before
+        return False
+    return True
+
+
 def fetch_runs(repo, per_page):
     try:
         data = gh_read(f"repos/{toolconfig.github_owner()}/{repo}/actions/runs?per_page={per_page}")
-    except AuthError:
-        raise
+    except AuthError as error:
+        if not refused_for_this_repository(str(error)):
+            raise
+        return [], str(error)      # a restricted repository, an organisation that wants single sign-on: the other repositories go on being read
     except Exception as error:  # a repo without Actions or a network problem must not stop the page
         LINK.record(str(error))
         return [], str(error)
@@ -1365,25 +1394,32 @@ def _run_jobs_info(repo, run_id):
     return jobs, page["seen"], (page["total"] if page["cut"] else None)
 
 
-def repo_issues(repo):
-    try:
-        data = gh("api", f"repos/{toolconfig.github_owner()}/{repo}/issues?state=open&per_page=50", retries=1) or []
-    except AuthError:
-        raise
-    except Exception:
-        return []
+ISSUE_LABELS = ("build-failed", "build-stuck")
+ISSUE_PAGES = 10      # of 100 issues each: what the search of GitHub gives at most
+
+
+def open_issues(repos, workers=0):
+    """The open issues labelled build-failed or build-stuck in the watched repositories: one search for the whole account (a comma between labels means either), page by page. It raises when a page
+    cannot be read, so that the caller keeps what it had instead of showing "none". `workers` is not used any more."""
+    if time.time() < RATE_BLOCK["until"]:
+        raise RuntimeError("the allowance is used up")
+    owner = toolconfig.github_owner()
+    wanted = {str(r).lower(): r for r in repos}
     items = []
-    for issue in data:
-        labels = [label["name"] for label in issue.get("labels", [])]
-        if "pull_request" not in issue and ("build-failed" in labels or "build-stuck" in labels):
-            items.append({"repo": repo, "number": issue["number"], "title": issue["title"], "created": issue["created_at"],
-                          "labels": labels, "url": issue["html_url"]})
-    return items
-
-
-def open_issues(repos, workers):
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        return [item for part in pool.map(repo_issues, repos) for item in part]
+    for page in range(1, ISSUE_PAGES + 1):
+        BUDGET.record(1)
+        answer = gh("api", f"search/issues?q=user:{owner}+is:issue+is:open+label:{','.join(ISSUE_LABELS)}&per_page=100&page={page}", retries=1)
+        if not isinstance(answer, dict) or not isinstance(answer.get("items"), list):
+            raise RuntimeError("the search of the issues was not understood")
+        for issue in answer["items"]:
+            repo = wanted.get(str(issue.get("repository_url") or "").rstrip("/").rsplit("/", 1)[-1].lower())
+            labels = [label["name"] for label in issue.get("labels", [])]
+            if repo and "pull_request" not in issue and any(label in labels for label in ISSUE_LABELS):
+                items.append({"repo": repo, "number": issue["number"], "title": issue["title"], "created": issue["created_at"], "labels": labels, "url": issue["html_url"]})
+        if len(answer["items"]) < 100:
+            break
+    order = {r: i for i, r in enumerate(repos)}
+    return sorted(items, key=lambda item: order[item["repo"]])
 
 
 PHANTOMS = set()      # (repo, run id) already confirmed as lost by GitHub: not asked again
@@ -5839,8 +5875,7 @@ def handle_advanced_post(path, request, who=""):
         if LITE["on"]:
             return {"ok": False, "status": "lite"}
         from github_actions_monitor.reporting import report_service
-        snapshot, alerts, team = report_gather()
-        done = report_service.run(config, report_account(), snapshot, alerts, team)
+        done = report_service.run(config, report_account(), *report_gather())
         return {"ok": True, "files": done["files"], "at": done["at"]}
     if path == "/api/report-files/summary":      # the summary of the next report: the drafts, the text a person approved, or its removal (admin, from this computer); Complete only
         if LITE["on"]:
@@ -6274,9 +6309,11 @@ def main():
         return 1
     if args.discover:
         names = watched_repos(config, force=True)
-        saved = dict(config)
-        saved["repos"] = names
-        private_io.write_private(CONFIG_FILE, json.dumps(saved, indent=2))
+        try:
+            save_discovered(names)
+        except (OSError, ValueError) as error:
+            print(i18n.t("mon.config_unreadable", error=error))
+            return 1
         print(i18n.t("mon.discovered", n=len(names), file=CONFIG_FILE.name))
         return 0
     using_example = toolconfig.catalog_in_example(config)

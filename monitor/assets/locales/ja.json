@@ -2669,6 +2669,7 @@
  "ui.acc_state_ok": "正常",
  "ui.acc_state_starting": "起動中",
  "ui.acc_state_stuck": "停滞（サイクルが進まない）",
+ "ui.acc_state_unread": "未読取",
  "ui.acc_title": "表示するアカウントを切り替えるか、すべてをまとめて表示します",
  "ui.act_h": "自分のコンピューターで実行(モニターは実行しません)",
  "ui.act_hint": "act はワークフローをコンテナーで実行します。リポジトリのクローンからコマンドを実行してください。",

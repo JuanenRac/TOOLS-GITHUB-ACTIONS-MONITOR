@@ -2669,6 +2669,7 @@
  "ui.acc_state_ok": "ok",
  "ui.acc_state_starting": "démarrage",
  "ui.acc_state_stuck": "bloqué (le cycle n'avance plus)",
+ "ui.acc_state_unread": "non lu",
  "ui.acc_title": "Changer le compte affiché, ou les voir tous ensemble",
  "ui.act_h": "À exécuter sur votre ordinateur (le moniteur ne l'exécute pas)",
  "ui.act_hint": "act exécute un workflow dans un conteneur ; lancez la commande depuis un clone du dépôt.",
