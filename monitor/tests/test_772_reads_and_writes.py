@@ -20,9 +20,7 @@ class WriteNow(unittest.TestCase):
     def test_the_report_is_written_with_the_comparison_too(self):
         gathered = ("snapshot", [], {"team": 1}, {"compare": 2})
         with mock.patch.object(am, "report_gather", return_value=gathered), mock.patch("github_actions_monitor.reporting.report_service.run", return_value={"files": [], "at": 1}) as run:
-            answer = am.advanced_post("/api/report-files/run", dict(am.DEFAULTS), {}) if hasattr(am, "advanced_post") else None
-            if answer is None:
-                self.skipTest("the function of the route is not reachable here")
+            answer = am.handle_advanced_post("/api/report-files/run", {})
         self.assertTrue(answer["ok"])
         self.assertEqual(run.call_args[0][2:], gathered)
 
