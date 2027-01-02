@@ -11,6 +11,7 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **La vuelta atrás funciona tras morir un actualizador antiguo**: su cerrojo retenía la carpeta dos horas; y volver atrás ya no deja las copias `.previous` y `.custom` de los lanzadores.
 - **Una propuesta se vuelve a leer antes de su plan**: cerrar, cancelar, actualizar o activar desde una propuesta comprueba el elemento en GitHub en ese momento; si el motivo ya no se cumple, no se crea el plan.
 - **Las diferencias de un registro largo llegan al modelo**: las líneas como `Diff in` y `Expected:`, con las que las siguen, se perdían cuando un registro fallido no cabía; ahora se envían con las líneas que dicen qué falló.
 - **«Explicar» conserva la causa al recortar el registro**: las líneas que nombran una causa se conservan antes que las que solo parecen errores, y un modelo que admite menos texto pierde primero el final del registro, no esas líneas.

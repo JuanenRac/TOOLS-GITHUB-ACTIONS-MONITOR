@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Il ritorno funziona dopo che un vecchio aggiornatore è morto**: il suo blocco teneva la cartella per due ore; e tornare indietro non lascia più le copie `.previous` e `.custom` dei lanciatori.
 - **Una proposta viene riletta prima del suo piano**: chiudere, annullare, aggiornare o attivare da una proposta controlla l'elemento su GitHub in quel momento; se il motivo non vale più non si crea il piano.
 - **Le differenze di un log lungo arrivano al modello**: righe come `Diff in` e `Expected:`, con quelle che le seguono, andavano perse quando un log fallito non ci stava; ora vengono inviate con le righe che dicono cosa è andato storto.
 - **«Spiega» conserva la causa quando il log viene tagliato**: le righe che indicano una causa hanno la precedenza su quelle che sembrano soltanto errori, e un modello che accetta meno testo perde prima la fine del log, non quelle righe.

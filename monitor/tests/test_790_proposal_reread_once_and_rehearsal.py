@@ -3,9 +3,11 @@
 """A proposal is read again before its plan, the CI does not test the same files twice and the upgrade rehearsal starts from what people have today."""
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,12 +15,16 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "tests"))
+sys.path.insert(0, str(HERE / "tools"))
 
 import _testenv  # noqa: F401,E402
 from github_actions_monitor.families import actions  # noqa: E402
 from github_actions_monitor.families.actions import actions_engine  # noqa: E402
 from github_actions_monitor.families.posture.posture_checks import Unread  # noqa: E402
 from github_actions_monitor.integrations import ghactions  # noqa: E402
+import monitor_updater as mu  # noqa: E402
+from test_66_updater_engine import Base, config_from_defaults, make_install, tree_hash  # noqa: E402
+from test_updater_recovery import dead_pid  # noqa: E402
 
 ROOT = HERE.parent
 SHA = "a" * 40
@@ -114,6 +120,28 @@ class TheSuiteRunsOnceForATree(unittest.TestCase):
         for name, body in zip(blocks[::2], blocks[1::2]):
             if name != "once":
                 self.assertIn("    needs: once\n    if: needs.once.outputs.run != 'false'\n", body, name)
+
+
+class TheWayBackAfterAnOlderUpdater(Base):
+    def test_the_lock_of_an_older_updater_that_died_does_not_hold_for_two_hours(self):
+        old = {"pid": dead_pid(), "time": time.time()}      # no computer named: the form of the versions before this one
+        self.assertFalse(mu.lock_live(old))
+        self.assertTrue(mu.lock_live(dict(old, pid=os.getpid())))
+
+    def test_the_way_back_takes_away_the_copies_of_the_launchers_that_the_update_made(self):
+        root = make_install(self.tmp / "i", "2.0.1", config_from_defaults("2.0.1"))
+        up = self.updater(root)
+        kept = root / "MINE.sh.previous"
+        kept.write_text("there before\n", encoding="utf-8")
+        before = tree_hash(root)
+        made = [{"name": "START.sh", "state": "unknown", "custom": b"#!/bin/sh\n"}]
+        with mock.patch.object(mu, "resolve_launchers", return_value=made):
+            report = up.apply("2.0.8", {})
+        self.assertTrue(report["ok"], report)
+        self.assertTrue((root / "START.sh.previous").is_file())
+        self.assertTrue(up.go_back()["ok"])
+        self.assertEqual(tree_hash(root), before)
+        self.assertTrue(kept.is_file())
 
 
 class TheRehearsalStartsFromToday(unittest.TestCase):

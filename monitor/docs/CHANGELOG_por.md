@@ -11,6 +11,7 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **O regresso funciona depois de um atualizador antigo morrer**: o seu bloqueio prendia a pasta durante duas horas; e voltar atrás já não deixa as cópias `.previous` e `.custom` dos lançadores.
 - **Uma proposta é lida de novo antes do seu plano**: fechar, cancelar, atualizar ou ativar a partir de uma proposta verifica o elemento no GitHub nesse momento; se o motivo já não se verifica, não é criado o plano.
 - **As diferenças de um registo longo chegam ao modelo**: linhas como `Diff in` e `Expected:`, com as que se seguem, perdiam-se quando um registo falhado não cabia; agora são enviadas com as linhas que dizem o que falhou.
 - **«Explicar» mantém a causa ao cortar o registo**: as linhas que nomeiam uma causa são mantidas antes das que apenas parecem erros, e um modelo que aceita menos texto perde primeiro o fim do registo, não essas linhas.

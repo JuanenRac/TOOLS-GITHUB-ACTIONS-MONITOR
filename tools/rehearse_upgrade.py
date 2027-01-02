@@ -249,7 +249,7 @@ class Install:
 
     def command(self):
         """How this installation is started: the package of today, else the script of the flat layout."""
-        if (self.root / "src" / "github_actions_monitor").is_dir():
+        if (self.root / "src" / "github_actions_monitor" / "__main__.py").is_file():
             program = ["-m", "github_actions_monitor.lite" if self.lite else "github_actions_monitor"]
         else:
             program = [str(self.root / "actions_monitor.py")]
@@ -792,6 +792,12 @@ def scenario_systemd(ctx):
         need("systemd: rollback succeeds", status == 0 and report.get("ok"), said + install.log_tail())
         install.serving(ctx["old_version"], "the service after the way back")
         check("systemd: program and configuration are byte for byte as before", not differences(before, install.snapshot()), differences(before, install.snapshot()))
+    except Exception:
+        for said in (["systemctl", "--user", "status", UNIT, "--no-pager"], ["journalctl", "--user", "-u", UNIT, "-n", "60", "--no-pager"]):
+            answer = subprocess.run(said, capture_output=True, text=True, timeout=60)
+            print(" ".join(said), answer.stdout[-4000:], answer.stderr[-1000:], sep="\n", flush=True)
+        print(install.log_tail(80), flush=True)
+        raise
     finally:
         if written:
             systemctl("stop", UNIT)

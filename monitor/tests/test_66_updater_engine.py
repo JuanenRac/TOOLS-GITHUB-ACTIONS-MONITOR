@@ -4,6 +4,7 @@
 Nothing here reaches GitHub: a fake source serves small packages that carry the real registry."""
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import stat
@@ -673,7 +674,7 @@ class Rollback(Base):
     def test_the_lock_keeps_two_updaters_apart(self):
         up = self.updater(self.root)
         mu.private_dir(up.backups)
-        (up.backups / ".lock").write_text(json.dumps({"pid": 1, "time": mu.time.time()}), encoding="utf-8")
+        (up.backups / ".lock").write_text(json.dumps({"pid": os.getpid(), "time": mu.time.time()}), encoding="utf-8")      # a process that runs on every system
         self.assertEqual(up.apply("2.0.8", {})["code"], mu.BLOCKED)
         self.assertEqual(tree_hash(self.root), self.before)
 

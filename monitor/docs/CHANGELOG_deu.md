@@ -11,6 +11,7 @@ Version des Werkzeugs selbst (Monitor + Wächter + Stapelwerkzeuge) mit eigenem 
 
 ### Behoben
 
+- **Der Rückweg funktioniert, wenn ein älterer Updater gestorben ist**: seine Sperre hielt den Ordner zwei Stunden; und beim Zurückgehen bleiben die Kopien `.previous` und `.custom` der Starter nicht mehr liegen.
 - **Ein Vorschlag wird vor seinem Plan neu gelesen**: Schließen, Abbrechen, Aktualisieren oder Aktivieren aus einem Vorschlag prüft den Gegenstand in diesem Moment auf GitHub; trifft der Grund nicht mehr zu, entsteht kein Plan.
 - **Die Unterschiede in einem langen Log erreichen das Modell**: Zeilen wie `Diff in` und `Expected:` gingen samt den folgenden Zeilen verloren, wenn ein Fehlerlog nicht passte; sie werden jetzt mit den Zeilen gesendet, die sagen, was schiefging.
 - **„Erklären“ behält die Ursache beim Kürzen**: Zeilen, die eine Ursache nennen, haben Vorrang vor Zeilen, die nur nach Fehlern aussehen, und ein Modell mit weniger Platz verliert zuerst das Ende des Logs, nicht diese Zeilen.
