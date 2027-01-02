@@ -21,6 +21,8 @@
 
 `github_actions.enabled` がオンで、操作が `github_actions.allowed` にあり、送信内容を示す計画を確認した場合だけ書き込みます。新しい操作：`update_branch`, `approve_fork`, `approve_deployment`, `force_cancel`, `enable_workflow`, `dispatch`。表示は提案のみです：失敗したボット更新、遅れたブランチ、長時間の待機や実行（`teamwork.queued_hours`、`teamwork.stuck_hours`）、`teamwork.cancel_policy` に一致する実行、非アクティブで無効化されたワークフロー（`teamwork.inactive_workflows`）。手動ワークフローのフォームは入力を読み取って検査します。`teamwork.forks_help` はフォーク実行の作者の事実を示し、判定はしません。デプロイの承認は一度に 1 つの環境だけで、確認画面に名前が表示されます。実行が複数の環境を待っている場合は、ページがどれかを尋ねます。
 
+提案は数時間前の読み取りから出ることがあるため、準備するときに対象をもう一度読みます。理由が成り立たなくなっていれば（赤かったプルリクエストが緑になった、実行が終わったなど）計画は作られず、ページには `stale` と表示されます。GitHub に問い合わせできなかった場合は `unread` です。
+
 ## 唯一の自動操作
 
 `teamwork.auto_rerun`（既定はオフ）は、開始できなかった、または時間切れの実行の失敗ジョブを同じ検査のもとで1回だけ再実行します（アクションがオフ、または `rerun_failed` が許可されていない間は何もしません）。2回目は行わず、再び失敗するとアラートになります。

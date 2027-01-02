@@ -23,7 +23,7 @@ From 2.0.0 the shape of every read endpoint and the error codes are frozen in `d
 | `/api/actions/dispatch-form` | GET | maintainer | the inputs of a workflow fired by hand; ?repo=&workflow=file.yml |
 | `/api/actions/environments` | GET | maintainer | the environments a run waits for; ?repo=&run= |
 | `/api/actions/fork-facts` | GET | maintainer | facts about the author of a fork run that waits for approval (teamwork.forks_help); ?repo=&run= |
-| `/api/actions/plan` | POST | admin | the plan of an action on GitHub (nothing is sent); confirmed with /api/gh-action/confirm |
+| `/api/actions/plan` | POST | admin | the plan of an action on GitHub (nothing is sent); confirmed with /api/gh-action/confirm. With `why` (the reason of a proposal) the item is read again first: `stale` when the reason no longer holds, `unread` when it cannot be read |
 | `/api/actions/state` | GET | viewer | collaboration views: what waits for a person or a runner, last run of each lane, set aside runs, dependency pull requests, vulnerable repositories (and the ones not read), proposals |
 | `/api/advanced` | GET | admin | state of the opt-in features (token store, mirror, OpenTelemetry, runners) |
 | `/api/advisor` | GET | viewer | what the sentinels found, grouped and ordered (ai.advisor.enabled): panel, repositories, how urgent, what to do by rules, the answer of the AI when it was asked, the digest of the day and the calls and cost against their caps; read only, no model is called |

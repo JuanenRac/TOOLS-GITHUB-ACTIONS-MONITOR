@@ -11,6 +11,7 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 
 ### Corrigé
 
+- **Une proposition est relue avant son plan** : fermer, annuler, mettre à jour ou activer depuis une proposition vérifie l'élément sur GitHub à ce moment ; si le motif n'est plus vrai, aucun plan n'est créé.
 - **Les différences d'un long journal parviennent au modèle** : les lignes comme `Diff in` et `Expected:`, avec celles qui les suivent, étaient perdues quand un journal d'échec ne tenait pas ; elles sont désormais envoyées avec les lignes qui disent ce qui a échoué.
 - **« Expliquer » garde la cause quand le journal est coupé** : les lignes qui nomment une cause passent avant celles qui ressemblent seulement à des erreurs, et un modèle qui accepte moins de texte perd d'abord la fin du journal, pas ces lignes.
 - **Une exécution ancienne ne remplace jamais une plus récente** : une lecture groupée rapportant moins que ce qui était déjà connu pouvait ramener un flux à une exécution antérieure ; la plus récente reste désormais.
@@ -24,6 +25,11 @@ Version de l'outil lui-même (moniteur + sentinelle + outils par lots), avec son
 - **Les minutes facturées sont comptées comme le forfait les compte** (Windows et macOS pondérés, dépôts publics gratuits exclus) ; une copie observatrice refuse les actions de l'IA, dont la limite horaire et le verrou survivent à un redémarrage.
 - **La page** : elle continue de se dessiner quand un champ a le focus, un écran mural annonce un échec une seule fois, une liste d'alertes filtrée dit combien elle en masque et une partie illisible dit depuis quand.
 - **Une mise à jour ne laisse jamais le moniteur arrêté** : un téléchargement raté relance la version installée, le retour arrière demande avant d'arrêter quoi que ce soit, `apply --json` exige `--yes` et la planification ne laisse aucun téléchargement.
+
+### Modifié
+
+- **La CI teste les mêmes fichiers une seule fois** : un push sur main ou d'un tag dont les fichiers ont déjà réussi ne relance pas la suite.
+- **La répétition de mise à jour part de la dernière release** et prend la version du commit ; elle répète aussi une mise à jour interrompue à mi-chemin, un service utilisateur systemd et une installation à l'ancien format plat.
 
 ## [2.2.8]
 

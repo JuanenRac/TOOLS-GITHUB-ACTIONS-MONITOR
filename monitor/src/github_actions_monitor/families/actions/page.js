@@ -57,7 +57,7 @@
     const out=el("p",msg);out.id="actions-msg";out.setAttribute("role","status");
     const who=[T("ui.actions.col_repo"),T("ui.actions.col_what"),T("ui.actions.col_detail"),""];
     body.append(el("p",T("ui.actions.writes")),form.reason,document.createTextNode(" "),form.who,out);
-    body.append(fold(T("ui.actions.proposals")+" ("+j.proposals.length+")",table(who,j.proposals.map(p=>[p.repo,p.action+" "+p.number,T("ui.actions.why_"+p.why)+" "+p.detail,button(T("ui.actions.prepare"),act(form,{action:p.action,repo:p.repo,number:p.number}))]))));
+    body.append(fold(T("ui.actions.proposals")+" ("+j.proposals.length+")",table(who,j.proposals.map(p=>[p.repo,p.action+" "+p.number,T("ui.actions.why_"+p.why)+" "+p.detail,button(T("ui.actions.prepare"),act(form,{action:p.action,repo:p.repo,number:p.number,why:p.why}))]))));
     const waits=j.waiting.person.map(r=>{
       const cell=el("span");
       if(r.kind==="environment")cell.append(button(T("ui.actions.approve"),act(form,{action:"approve_deployment",repo:r.repo,number:r.run})));

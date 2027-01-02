@@ -21,6 +21,8 @@ Warten auf eine Person (Umgebungsfreigabe, Workflow eines Forks, Aktion erforder
 
 Es wird nur geschrieben, wenn `github_actions.enabled` an ist, die Aktion in `github_actions.allowed` steht und Sie den Plan bestätigen, der genau zeigt, was gesendet wird. Neue Aktionen: `update_branch`, `approve_fork`, `approve_deployment`, `force_cancel`, `enable_workflow`, `dispatch`. Die Ansichten SCHLAGEN nur vor: Bot-Updates mit roten Prüfungen, veraltete Branches, zu lange wartende oder laufende Läufe (`teamwork.queued_hours`, `teamwork.stuck_hours`), Treffer von `teamwork.cancel_policy`, wegen Inaktivität abgeschaltete Workflows (`teamwork.inactive_workflows`). Das Formular eines manuellen Workflows liest und prüft seine Eingaben. Mit `teamwork.forks_help` Fakten zum Autor eines Fork-Laufs; ohne Urteil. Ein Deployment wird für jeweils eine Umgebung genehmigt, die in der Bestätigung genannt wird; wartet ein Lauf auf mehrere, fragt die Seite, welche.
 
+Ein Vorschlag stammt aus einer Lesung, die Stunden alt sein kann, deshalb wird sein Gegenstand beim Vorbereiten neu gelesen: Trifft der Grund nicht mehr zu (ein roter Pull Request ist jetzt grün, ein Lauf ist beendet), entsteht kein Plan und die Seite meldet `stale`, oder `unread`, wenn GitHub nicht gefragt werden konnte.
+
 ## Die einzige automatische Aktion
 
 `teamwork.auto_rerun` (aus) startet die fehlgeschlagenen Jobs eines nicht gestarteten oder abgelaufenen Laufs einmal neu, mit denselben Prüfungen (sie tut nichts, solange die Aktionen aus sind oder `rerun_failed` nicht erlaubt ist). Nie ein zweites Mal; schlägt er erneut fehl, wird gewarnt.

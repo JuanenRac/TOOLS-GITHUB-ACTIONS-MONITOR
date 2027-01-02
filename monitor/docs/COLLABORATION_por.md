@@ -21,6 +21,8 @@ Ative `teamwork.enabled` (Definições > Colaboração). As vistas de execuçõe
 
 Nada é escrito a menos que `github_actions.enabled` esteja ativo, a ação esteja em `github_actions.allowed` e confirme o plano, que mostra exatamente o que é enviado. Ações novas: `update_branch`, `approve_fork`, `approve_deployment`, `force_cancel`, `enable_workflow`, `dispatch`. As vistas apenas PROPÕEM: atualizações de bots com verificações falhadas, ramos atrasados, execuções demasiado tempo em fila ou a correr (`teamwork.queued_hours`, `teamwork.stuck_hours`), as que correspondem a `teamwork.cancel_policy`, workflows desativados por inatividade (`teamwork.inactive_workflows`). O formulário de um workflow manual lê e verifica as entradas. Com `teamwork.forks_help`, dados sobre o autor de uma execução de fork; sem veredito. Uma implementação é aprovada um ambiente de cada vez, nomeado na confirmação; se uma execução esperar por vários, a página pergunta qual.
 
+Uma proposta vem de uma leitura que pode ter horas, por isso o seu elemento é lido de novo quando a prepara: se o motivo já não se verifica (um pull request vermelho que agora está verde, um run que terminou) não é criado o plano e a página diz `stale`, ou `unread` quando não foi possível perguntar ao GitHub.
+
 ## A única ação automática
 
 `teamwork.auto_rerun` (desligado) repete uma vez os trabalhos falhados de uma execução que não arrancou ou expirou, com as mesmas verificações (não faz nada enquanto as ações estiverem desligadas ou `rerun_failed` não for permitido). Nunca uma segunda vez; se voltar a falhar é gerado um alerta.

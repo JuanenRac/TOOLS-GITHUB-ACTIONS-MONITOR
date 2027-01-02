@@ -7,15 +7,16 @@ on:
   workflow_dispatch:
     inputs:
       from:
-        description: "Published tag to update from"
+        description: "Published tag to update from (empty: the latest release)"
         type: string
-        default: "v2.1.8"
+        default: ""
   pull_request:
     paths:
       - "monitor/tools/monitor_updater.py"
       - "monitor/tools/make_release.py"
       - "monitor/tools/sign_release.py"
       - "monitor/assets/migrations/**"
+      - "monitor/src/github_actions_monitor/tool_version.py"
       - "tools/rehearse_upgrade.py"
       - ".github/workflows/upgrade-rehearsal.yml"
 
@@ -51,9 +52,17 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          FROM: ${{ inputs.from || 'v2.1.8' }}
+          FROM: ${{ inputs.from }}
         run: |
-          gh release download "$FROM" -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/published" -p github_actions_monitor.zip -p SHA256SUMS -p monitor_updater.py
+          gh release download ${FROM:+"$FROM"} -R "$GITHUB_REPOSITORY" -D "$RUNNER_TEMP/published" -p github_actions_monitor.zip -p SHA256SUMS -p SHA256SUMS.ed25519.sig -p monitor_updater.py
+      - name: The tag of the flat layout, and a systemd user manager on Linux
+        shell: bash
+        run: |
+          git fetch --depth 1 origin tag v1.7.9
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo loginctl enable-linger "$USER"
+            echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          fi
       - name: Update, start, health, way back, and the signed update after it
         shell: bash
         run: python tools/rehearse_upgrade.py --old "$RUNNER_TEMP/published" --work "$RUNNER_TEMP/rehearsal"

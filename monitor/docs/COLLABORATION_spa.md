@@ -21,6 +21,8 @@ Esperando a una persona (aprobación de entorno, workflow de un fork, acción re
 
 No se escribe nada salvo que `github_actions.enabled` esté activado, la acción esté en `github_actions.allowed` y confirmes el plan, que muestra exactamente lo que se envía. Acciones nuevas: `update_branch`, `approve_fork`, `approve_deployment`, `force_cancel`, `enable_workflow`, `dispatch`. Las vistas solo PROPONEN: actualizaciones de bots con checks en rojo, ramas atrasadas, ejecuciones demasiado tiempo en cola o corriendo (`teamwork.queued_hours`, `teamwork.stuck_hours`), las que coinciden con `teamwork.cancel_policy` y workflows desactivados por inactividad (`teamwork.inactive_workflows`). El formulario de un workflow manual lee sus entradas y las comprueba. Con `teamwork.forks_help`, datos del autor de una ejecución de fork (antigüedad de la cuenta, cambios fusionados aquí, ficheros de workflow tocados); no se da veredicto. Un despliegue se aprueba de un entorno cada vez, nombrado en la confirmación; si una ejecución espera varios, la página pregunta cuál.
 
+Una propuesta sale de una lectura que puede tener horas, así que su elemento se vuelve a leer al prepararla: si el motivo ya no se cumple (un pull request en rojo que ahora está en verde, un run que terminó) no se crea el plan y la página dice `stale`, o `unread` cuando no se pudo preguntar a GitHub.
+
 ## La única acción automática
 
 `teamwork.auto_rerun` (apagado) relanza una vez los trabajos fallidos de una ejecución que no arrancó o agotó el tiempo, con las mismas comprobaciones (no hace nada con las acciones apagadas o sin `rerun_failed` permitido). Nunca lo intenta dos veces; si vuelve a fallar se genera una alerta.

@@ -13,6 +13,7 @@ when this file and `tool_version.py` disagree.
 
 ### Fixed
 
+- **A proposal is read again before its plan**: closing, cancelling, updating or enabling from a proposal checks the item on GitHub at that moment; when the reason no longer holds no plan is made.
 - **The differences of a long log reach the model**: lines such as `Diff in` and `Expected:`, with the lines that follow them, were lost when a failed log did not fit; they are now sent with the lines that say what went wrong.
 - **"Explain" keeps the cause when the log is cut**: the lines that name a cause are kept before lines that only look like errors, and a model that takes less text now loses the end of the log first, not those lines.
 - **An older run never replaces a newer one**: a batched read that brought less than what the monitor already held could take a workflow back to an earlier run; the newer one now stays.
@@ -26,6 +27,11 @@ when this file and `tool_version.py` disagree.
 - **Billed minutes are counted as the plan counts them** (Windows and macOS weighed, free public repositories left out); AI actions are refused by an observer copy and their hourly limit and lock survive a restart.
 - **The page**: it keeps drawing while a field has the focus, a wall screen announces a failure once, a filtered alert list says how many it hides, and a part that cannot be read says since when.
 - **Updates never leave the monitor stopped**: a failed download restarts the installed version, the way back asks before stopping anything, `apply --json` needs `--yes`, and planning leaves no download behind.
+
+### Changed
+
+- **The CI tests the same files once**: a push to main or of a tag whose files already passed does not run the suite again.
+- **The upgrade rehearsal starts from the latest release** and takes the version of the commit; it also rehearses an update that dies half way, a systemd user service and an installation of the old flat layout.
 
 ## [2.2.8]
 

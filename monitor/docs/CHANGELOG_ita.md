@@ -11,6 +11,7 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 
 ### Corretto
 
+- **Una proposta viene riletta prima del suo piano**: chiudere, annullare, aggiornare o attivare da una proposta controlla l'elemento su GitHub in quel momento; se il motivo non vale più non si crea il piano.
 - **Le differenze di un log lungo arrivano al modello**: righe come `Diff in` e `Expected:`, con quelle che le seguono, andavano perse quando un log fallito non ci stava; ora vengono inviate con le righe che dicono cosa è andato storto.
 - **«Spiega» conserva la causa quando il log viene tagliato**: le righe che indicano una causa hanno la precedenza su quelle che sembrano soltanto errori, e un modello che accetta meno testo perde prima la fine del log, non quelle righe.
 - **Un'esecuzione vecchia non sostituisce mai una più nuova**: una lettura raggruppata che riportava meno di quanto già noto poteva riportare un flusso a un'esecuzione precedente; ora resta la più nuova.
@@ -24,6 +25,11 @@ Versione dello strumento stesso (monitor + sentinella + strumenti batch), con il
 - **I minuti fatturati si contano come li conta il piano** (Windows e macOS pesati, repository pubblici gratuiti esclusi); una copia osservatrice rifiuta le azioni dell'IA, il cui limite orario e blocco sopravvivono a un riavvio.
 - **La pagina**: continua a ridisegnarsi mentre un campo ha il focus, uno schermo a muro annuncia un errore una sola volta, un elenco di avvisi filtrato dice quanti ne nasconde e una parte illeggibile dice da quando.
 - **Un aggiornamento non lascia mai il monitor fermo**: un download fallito riavvia la versione installata, il ritorno indietro chiede prima di fermare qualcosa, `apply --json` richiede `--yes` e la pianificazione non lascia download su disco.
+
+### Modificato
+
+- **La CI prova gli stessi file una sola volta**: un push su main o di un tag i cui file sono già passati non ripete la suite.
+- **La prova di aggiornamento parte dall'ultima release** e prende la versione del commit; prova anche un aggiornamento che muore a metà, un servizio utente systemd e un'installazione nel vecchio formato piatto.
 
 ## [2.2.8]
 
