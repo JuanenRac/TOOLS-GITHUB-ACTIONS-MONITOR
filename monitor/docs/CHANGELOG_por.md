@@ -11,6 +11,8 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 
 ### Corrigido
 
+- **O regresso funciona depois de um atualizador antigo morrer**: o seu bloqueio prendia a pasta durante duas horas; e voltar atrás já não deixa as cópias `.previous` e `.custom` dos lançadores.
+- **Uma proposta é lida de novo antes do seu plano**: fechar, cancelar, atualizar ou ativar a partir de uma proposta verifica o elemento no GitHub nesse momento; se o motivo já não se verifica, não é criado o plano.
 - **As diferenças de um registo longo chegam ao modelo**: linhas como `Diff in` e `Expected:`, com as que se seguem, perdiam-se quando um registo falhado não cabia; agora são enviadas com as linhas que dizem o que falhou.
 - **«Explicar» mantém a causa ao cortar o registo**: as linhas que nomeiam uma causa são mantidas antes das que apenas parecem erros, e um modelo que aceita menos texto perde primeiro o fim do registo, não essas linhas.
 - **Uma execução antiga nunca substitui uma mais recente**: uma leitura agrupada que trazia menos do que o já conhecido podia devolver um fluxo a uma execução anterior; agora fica a mais recente.
@@ -24,6 +26,11 @@ Versão da própria ferramenta (monitor + sentinela + ferramentas em lote), com 
 - **Os minutos faturados contam-se como o plano os conta** (Windows e macOS ponderados, sem os repositórios públicos gratuitos); uma cópia observadora recusa as ações da IA, cujo limite por hora e bloqueio sobrevivem a um reinício.
 - **A página**: continua a desenhar mesmo com o foco num campo, um ecrã de parede anuncia cada falha uma vez, uma lista de alertas filtrada diz quantos oculta e uma parte ilegível diz desde quando.
 - **Uma atualização nunca deixa o monitor parado**: um descarregamento falhado volta a arrancar a versão instalada, o regresso pergunta antes de parar seja o que for, `apply --json` exige `--yes` e planear não deixa descarregamentos no disco.
+
+### Alterado
+
+- **O CI testa os mesmos ficheiros uma só vez**: um push para main ou de uma etiqueta cujos ficheiros já passaram não repete os testes.
+- **O ensaio de atualização parte da última release** e usa a versão do commit; também ensaia uma atualização que morre a meio, um serviço de utilizador do systemd e uma instalação no antigo formato plano.
 
 ## [2.2.8]
 

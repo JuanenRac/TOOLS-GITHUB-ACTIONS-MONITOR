@@ -11,6 +11,8 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 
 ### Corregido
 
+- **La vuelta atrás funciona tras morir un actualizador antiguo**: su cerrojo retenía la carpeta dos horas; y volver atrás ya no deja las copias `.previous` y `.custom` de los lanzadores.
+- **Una propuesta se vuelve a leer antes de su plan**: cerrar, cancelar, actualizar o activar desde una propuesta comprueba el elemento en GitHub en ese momento; si el motivo ya no se cumple, no se crea el plan.
 - **Las diferencias de un registro largo llegan al modelo**: las líneas como `Diff in` y `Expected:`, con las que las siguen, se perdían cuando un registro fallido no cabía; ahora se envían con las líneas que dicen qué falló.
 - **«Explicar» conserva la causa al recortar el registro**: las líneas que nombran una causa se conservan antes que las que solo parecen errores, y un modelo que admite menos texto pierde primero el final del registro, no esas líneas.
 - **Una ejecución antigua nunca sustituye a una más nueva**: una lectura agrupada que traía menos de lo que ya se tenía podía devolver un flujo a una ejecución anterior; ahora se queda la más nueva.
@@ -24,6 +26,11 @@ Versión de la propia herramienta (monitor + centinela + herramientas por lotes)
 - **Los minutos facturados se cuentan como los cuenta el plan** (Windows y macOS ponderados, sin los repositorios públicos gratuitos); una copia observadora rechaza las acciones de la IA, y su límite por hora y su bloqueo sobreviven a un reinicio.
 - **La página**: sigue pintando aunque un campo tenga el foco, una pantalla de pared anuncia cada fallo una vez, una lista de alertas filtrada dice cuántas oculta y una parte que no se puede leer dice desde cuándo.
 - **Una actualización nunca deja el monitor parado**: una descarga fallida vuelve a arrancar la versión instalada, la vuelta atrás pregunta antes de parar nada, `apply --json` necesita `--yes` y planear no deja descargas en disco.
+
+### Cambiado
+
+- **El CI prueba los mismos ficheros una sola vez**: una subida a main o de una etiqueta cuyos ficheros ya pasaron no repite la batería.
+- **El ensayo de actualización parte de la última release** y toma la versión del commit; también ensaya una actualización que muere a la mitad, un servicio de usuario de systemd y una instalación con el formato plano antiguo.
 
 ## [2.2.8]
 

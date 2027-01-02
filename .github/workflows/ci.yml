@@ -2,6 +2,7 @@ name: CI
 
 # What runs where: every pull request, every push to main, every tag and the nightly run test on Ubuntu and Windows. A new push to the same pull request cancels the run it supersedes;
 # main, tags and the nightly run are never cancelled.
+# A push to main or of a tag whose files already passed this workflow does not run the jobs again (tools/ci_once.py, the job `once`).
 # macOS is not tested for now: its job was taken out of this workflow and support for it will be taken up again later.
 on:
   push:
@@ -22,8 +23,29 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
 
 jobs:
+  once:
+    name: The suite once for each tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read         # the finished runs of this workflow
+      contents: read
+    outputs:
+      run: ${{ steps.ask.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: ask
+        name: A push of files that already passed does not test them again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci_once.py
+
   tests:
     name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
@@ -45,10 +67,14 @@ jobs:
 
   count:
     name: The count of the tests (the runner against the badge and the eight READMEs)
+    needs: once
+    if: needs.once.outputs.run != 'false'
     uses: ./.github/workflows/count-tests.yml
 
   offline:
     name: Tests with the network cut
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -63,6 +89,8 @@ jobs:
 
   dependencies:
     name: Audit of dependencies
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -79,6 +107,8 @@ jobs:
 
   limits:
     name: The monitor in a container of one processor and 512 MB
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -90,6 +120,8 @@ jobs:
 
   pictures:
     name: Pictures and documentation
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -125,6 +157,8 @@ jobs:
 
   browser:
     name: The page in a browser (eight languages, every tab)
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true      # the fonts of a runner differ from the ones of a desktop: this job reports, it does not turn the CI red
@@ -142,6 +176,8 @@ jobs:
 
   page:
     name: The page works in a browser (every tab, every sub-tab of Settings, no error)
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest      # a failure here turns the CI red
     timeout-minutes: 60
     steps:
@@ -186,6 +222,8 @@ jobs:
 
   screens:
     name: The wall screens fit (every language, every kind of data, one size at a time)
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-latest      # a text that leaves its box, two that cover each other or a page that scrolls turns the CI red
     timeout-minutes: 60
     strategy:
@@ -208,6 +246,8 @@ jobs:
 
   parts:
     name: The boxes of the optional parts (eight languages, phone, computer and wall displays)
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: windows-latest      # the quality gate of a release runs on Windows with Edge: measured the same way here; a failure turns the CI red
     timeout-minutes: 45
     steps:
@@ -240,6 +280,8 @@ jobs:
 
   container:
     name: The image builds, runs read-only without root and survives a revoked login
+    needs: once
+    if: needs.once.outputs.run != 'false'
     runs-on: ubuntu-24.04      # the runner image is fixed: the test starts a container and reads the logs of a service
     timeout-minutes: 45
     steps:

@@ -223,6 +223,47 @@ def fresh_for_proposals(view, repos, pulls, cfg, now):
             [w for e in young for w in e.get("workflows", [])])
 
 
+def still_true(config, owner, repo, number, why, get=None, now=None):
+    """The item of a proposal, read again before its plan is made: "" when the reason still holds, "stale" when it does not, "unread" when GitHub could not be asked. The stored reading can be hours
+    old, and a pull request that was red may be green by now."""
+    if not (NAME_RE.match(str(repo or "")) and str(number).isdigit()):
+        return "unread"
+    cfg = settings(config)
+    now = time.time() if now is None else now
+    get = get or reader()
+    base = f"repos/{owner}/{repo}"
+    try:
+        if why in ("bot_red", "behind"):
+            pull = get(f"{base}/pulls/{int(number)}")
+            if pull.get("state") != "open":
+                return "stale"
+            if why == "behind":
+                state = str(pull.get("mergeable_state") or "unknown")
+                return "" if state == "behind" else ("unread" if state == "unknown" else "stale")
+            sha = str((pull.get("head") or {}).get("sha") or "")
+            if not re.fullmatch(r"[0-9a-fA-F]{7,64}", sha):
+                return "unread"
+            checks = _list(get(f"{base}/commits/{sha}/check-runs?per_page=100").get("check_runs"))
+            return "" if any(c.get("conclusion") in views.BAD for c in checks) else "stale"
+        if why in ("queued_long", "stuck", "policy"):
+            status = get(f"{base}/actions/runs/{int(number)}").get("status")
+            wanted = {"queued_long": views.QUEUED, "stuck": views.RUNNING, "policy": views.RUNNING + views.QUEUED + ("waiting",)}[why]
+            return "" if status in wanted else "stale"
+        if why in ("inactive_workflow", "keep_alive"):
+            state = get(f"{base}/actions/workflows/{int(number)}").get("state")
+            if state != ("disabled_inactivity" if why == "inactive_workflow" else "active"):
+                return "stale"
+            if why == "keep_alive":
+                pushed = views.epoch(get(base).get("pushed_at"))
+                return "" if pushed and (now - pushed) // 86400 >= cfg["keep_alive_days"] else "stale"
+            return ""
+    except Unread:
+        return "unread"
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return "unread"
+    return "stale"      # a reason this version does not know is not confirmed
+
+
 def report(config, account="", now=None):
     from github_actions_monitor.data_pipeline import run_dismiss
     cfg = settings(config)

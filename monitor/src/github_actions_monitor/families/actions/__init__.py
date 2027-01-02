@@ -6,7 +6,7 @@ Everything this part adds to the monitor is declared in FAMILY (families/declare
 all inside this folder. Reading is off by default; writing goes through integrations/ghactions.py, off by default and confirmed one plan at a time."""
 import re
 
-from github_actions_monitor.families.declare import Command, Family, Option, Route, Setting
+from github_actions_monitor.families.declare import Command, Family, Route, Setting
 
 PATTERN_RE = re.compile(r"^[A-Za-z0-9 ._/*?\[\]()-]{1,100}\Z")
 POLICY_RE = re.compile(r"^[A-Za-z0-9._*?-]{1,100}:[^:]{1,100}:[A-Za-z0-9._/*?-]{1,100}\Z")
@@ -45,12 +45,22 @@ def _state(request):
     return _engine().report(request.config, _account())
 
 
+def _watched(config):
+    data = _monitor_data()
+    listed = config.get("repos")
+    wanted = list(data.get("repos") or []) or (listed if isinstance(listed, list) else [])      # before the first cycle only the list of the configuration says what is watched
+    return {str((r.get("name") if isinstance(r, dict) else r) or "").split("/")[-1] for r in wanted}
+
+
+def _not_watched_name(config, repo):
+    """True when the monitor knows what it watches and `repo` is not part of it."""
+    names = _watched(config)
+    return bool(names) and str(repo or "") not in names
+
+
 def _not_watched(request):
     """A 404 for a repository the monitor does not watch, else None: the token reaches more than what is watched."""
-    data = _monitor_data()
-    listed = request.config.get("repos")
-    wanted = list(data.get("repos") or []) or (listed if isinstance(listed, list) else [])      # before the first cycle only the list of the configuration says what is watched
-    names = {str((r.get("name") if isinstance(r, dict) else r) or "").split("/")[-1] for r in wanted}
+    names = _watched(request.config)
     if not names:
         return 409, {"ok": False, "reason": "waiting_cycle"}
     return None if request.query.get("repo", "") in names else (404, {"ok": False, "reason": "not_watched"})
@@ -94,6 +104,12 @@ def _plan(request):
     action, repo, number = body.get("action"), body.get("repo"), body.get("number")
     fields, owner, named = None, _owner(config), None
     audit_log.note(f"{str(action)[:30]} {str(repo)[:100]}")
+    if body.get("why") is not None:      # it comes from a proposal: what made it a proposal is read again now
+        if _not_watched_name(config, repo):
+            return 404, {"ok": False, "status": "not_watched"}
+        gone = _engine().still_true(config, owner, repo, number, str(body.get("why"))[:30])
+        if gone:
+            return {"ok": False, "status": gone}
     if action == "dispatch":
         form = _engine().dispatch_form(config, owner, repo, body.get("workflow"))
         if not form["ok"]:
@@ -191,7 +207,7 @@ FAMILY = Family(
             Route("GET", "/api/actions/dispatch-form", _form, "the inputs of a workflow fired by hand; ?repo=&workflow=file.yml", role="maintainer"),
             Route("GET", "/api/actions/environments", _environments, "the environments a run waits for; ?repo=&run=", role="maintainer"),
             Route("GET", "/api/actions/fork-facts", _facts, "facts about the author of a fork run that waits for approval (teamwork.forks_help); ?repo=&run=", role="maintainer"),
-            Route("POST", "/api/actions/plan", _plan, "the plan of an action on GitHub (nothing is sent); confirmed with /api/gh-action/confirm", this_computer=True, audit="actions_plan", max_body=16384),
+            Route("POST", "/api/actions/plan", _plan, "the plan of an action on GitHub (nothing is sent); confirmed with /api/gh-action/confirm. With `why` (the reason of a proposal) the item is read again first: `stale` when the reason no longer holds, `unread` when it cannot be read", this_computer=True, audit="actions_plan", max_body=16384),
             Route("POST", "/api/actions/dismiss", _dismiss, "set a red run aside for a while or restore it (kept by the monitor, nothing on GitHub)", role="maintainer", audit="actions_dismiss", max_body=2048)),
     commands=(Command("actions", _cli, "cli.actions.help", words=("status", "proposals")),
               Command("runner-hook", _hook_cli, "cli.actions.help_hook", words=("started", "completed"))),

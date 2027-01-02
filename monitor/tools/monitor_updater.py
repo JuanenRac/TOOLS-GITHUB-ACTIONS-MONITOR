@@ -57,6 +57,7 @@ SUMS_NAME = "SHA256SUMS"
 SIG_NAME = "SHA256SUMS.ed25519.sig"      # the detached Ed25519 signature of SHA256SUMS (one line of base64)
 #: the first version whose release MUST carry a valid signature; an older one may be installed without it (with a warning)
 SIGNED_FROM = "2.2.0"
+LAUNCHER_COPIES = "launcher_copies.json"      # in the folder of the copy: the .custom and .previous files that the update made
 #: the public keys of the project that sign a release (raw Ed25519, hex). The same values as security/keyring.py; a test keeps them equal.
 RELEASE_KEYS = ("380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272",)
 #: the end of a key, for a rotation: {public key: {"expires": "YYYY-MM-DD" or "", "revoked": False}}. A key that is not here (or whose entry is empty) never ends. Written by the release that retires
@@ -1494,11 +1495,12 @@ def lock_owner():
 
 
 def lock_live(data):
-    """True while a lock still stands for a running updater: younger than two hours and, when it was taken on this computer, its process still exists."""
+    """True while a lock still stands for a running updater: younger than two hours and, when it was taken on this computer, its process still exists. A lock that names no computer was written by
+    an older updater, which only ever looked for the process."""
     try:
         if time.time() - float(data.get("time") or 0) > 7200:
             return False
-        if data.get("host") == socket.gethostname() and data.get("pid") is not None:
+        if data.get("host") in (None, socket.gethostname()) and data.get("pid") is not None:
             return pid_alive(int(data["pid"]))
     except (TypeError, ValueError, AttributeError):
         return False
@@ -2022,7 +2024,7 @@ class Updater:
         def read_old(name):
             p = bk / "files" / "product" / name
             return p.read_bytes() if p.is_file() else None
-        result = []
+        result, copies = [], []
         for item in resolve_launchers(read_old, product, registry, installed):
             target = self.root / item["name"]
             if item["state"] in ("merged",):
@@ -2032,7 +2034,11 @@ class Updater:
                 os.replace(str(temp), str(target))
             elif item["state"] in ("saved", "unknown"):
                 suffix = ".custom" if item["state"] == "saved" else ".previous"
-                (self.root / (item["name"] + suffix)).write_bytes(item["custom"])
+                copy = self.root / (item["name"] + suffix)
+                if not copy.exists():      # noted before it is written: the way back takes away the copies this update made
+                    copies.append(copy.name)
+                    (Path(bk) / LAUNCHER_COPIES).write_text(json.dumps(copies), encoding="utf-8")
+                copy.write_bytes(item["custom"])
             result.append((item["name"], item["state"]))
         return result
 
@@ -2159,6 +2165,14 @@ class Updater:
         for key, path in current.items():
             if key not in wanted and not key.startswith("rootuser/"):
                 move_aside(path, bk / "rolled_back", key)
+        try:      # the copies of the launchers that the update left next to them: the launchers themselves come back
+            copies = json.loads((bk / LAUNCHER_COPIES).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            copies = []
+        for name in copies if isinstance(copies, list) else []:
+            path = self.root / str(name)
+            if path.parent == self.root and path.suffix in (".custom", ".previous") and path.is_file():
+                move_aside(path, bk / "rolled_back", "launchers/" + path.name)
         try:
             for temp, target in staged:
                 os.replace(str(temp), str(target))

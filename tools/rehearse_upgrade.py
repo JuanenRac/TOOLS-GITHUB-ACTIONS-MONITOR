@@ -3,6 +3,10 @@
 # GPL-3.0-or-later - see LICENSE
 """Rehearses an update from the published release to the version of this checkout, with real processes, and the update after it with the signature required. It publishes nothing.
 
+The candidate takes the version of this checkout, or the one after the published release when the checkout does not carry a newer one. The published release is signed, so its installations are given the
+key of the rehearsal before they start. Also rehearsed: an update whose process dies half way, a monitor run by a systemd user service (Linux) and an installation in the old flat layout, built from
+the files of an old tag (the checkout must have it).
+
   python tools/rehearse_upgrade.py --old FOLDER --work FOLDER [--only NAME,NAME]
 
 FOLDER of --old holds the files of the published release (github_actions_monitor.zip, SHA256SUMS, monitor_updater.py). The candidate is built from this checkout into --work with the version bumped
@@ -23,6 +27,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 import traceback
@@ -34,7 +39,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PRODUCT = REPO / "monitor"
-NEW, NEXT = "2.2.0", "2.2.1"
+NEW, NEXT = "", ""      # set by prepare(): see versions()
+SIGNED_FROM = "2.2.0"      # an older published release carries no signature: this rehearsal does not start from it
+FLAT_REF = "v1.7.9"      # a release of the flat layout (every module next to the launchers)
+UNIT = "monitor-rehearsal.service"
 ZIP, SUMS, SIG = "github_actions_monitor.zip", "SHA256SUMS", "SHA256SUMS.ed25519.sig"
 NOWHERE = "http://127.0.0.1:9"      # the discard port: a call that tries to leave the machine fails at once
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -89,6 +97,47 @@ def last_json(text):
         return json.loads(text[start:]) if start >= 0 else {}
     except ValueError:
         return {}
+
+
+# --- the versions of the rehearsal -----------------------------------------------------------------------------------------------------------------
+def vkey(version):
+    return tuple(int(part) for part in str(version).split("."))
+
+
+def next_version(version):
+    """The version after this one, as the project counts them: 2.2.9 is followed by 2.3.0."""
+    parts = list(vkey(version))
+    at = len(parts) - 1
+    parts[at] += 1
+    while parts[at] > 9 and at > 0:
+        parts[at] = 0
+        at -= 1
+        parts[at] += 1
+    return ".".join(str(part) for part in parts)
+
+
+def versions(published, checkout):
+    """(the candidate, the release after it): the candidate is newer than what the person has, whatever the checkout says."""
+    new = checkout if vkey(checkout) > vkey(published) else next_version(published)
+    return new, next_version(new)
+
+
+def source_version(source):
+    return re.search(r'^TOOL_VERSION\s*=\s*"([^"]+)"', (source / "src" / "github_actions_monitor" / "tool_version.py").read_text(encoding="utf-8"), re.M).group(1)
+
+
+def empty_record(source, version, previous, replace=False):
+    """The migration record of a version the checkout does not describe: the last one, with no setting in it."""
+    folder = source / "assets" / "migrations"
+    path = folder / f"{version}.json"
+    if path.is_file() and not replace:
+        return
+    known = [p for p in folder.glob("*.json") if re.fullmatch(r"\d+(\.\d+)+", p.stem) and vkey(p.stem) < vkey(version)]
+    record = json.loads(max(known, key=lambda p: vkey(p.stem)).read_text(encoding="utf-8"))
+    record.update(version=version, previous=previous, settings={k: [] for k in record["settings"]})
+    record.pop("manual", None)
+    record.pop("notices", None)
+    write_json(path, record)
 
 
 # --- the files of a release ----------------------------------------------------------------------------------------------------------------------
@@ -147,6 +196,12 @@ def sign(source, folder, key, openssl, env):
     check(f"sign_release.py signs and verifies {folder.name}", status == 0 and "VERIFY=PASS" in said, said[-600:] + errors[-900:])
 
 
+def raw_sign(folder, key, openssl):
+    """Signs SHA256SUMS of a folder with openssl alone: also a set of files the signing tool of the product would not take."""
+    done = subprocess.run([openssl, "pkeyutl", "-sign", "-inkey", str(key), "-rawin", "-in", str(folder / SUMS)], check=True, capture_output=True, creationflags=NO_WINDOW)
+    (folder / SIG).write_bytes(base64.b64encode(done.stdout) + b"\n")
+
+
 def variant(src, dest, drop=()):
     shutil.copytree(src, dest)
     for name in drop:
@@ -157,12 +212,23 @@ def variant(src, dest, drop=()):
 
 # --- an installation and its monitor -------------------------------------------------------------------------------------------------------------
 class Install:
-    def __init__(self, work, name, old, env, ports=None):
+    def __init__(self, work, name, old, env, ports=None, key=None, flat=""):
+        """`key`: the public key the installation trusts instead of the one of the project. `flat`: the tag of the old layout to install instead of the published release."""
         self.base = work / "installs" / name
         shutil.rmtree(self.base, ignore_errors=True)
-        with zipfile.ZipFile(old / ZIP) as z:
-            z.extractall(self.base)
         self.root = self.base / "github_actions_monitor"
+        if flat:
+            archive = self.base / "flat.tar"
+            self.base.mkdir(parents=True)
+            subprocess.run(["git", "-C", str(REPO), "archive", "--format=tar", "-o", str(archive), flat + ":monitor"], check=True, capture_output=True, creationflags=NO_WINDOW)
+            with tarfile.open(archive) as tar:
+                tar.extractall(self.root, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+            archive.unlink()
+        else:
+            with zipfile.ZipFile(old / ZIP) as z:
+                z.extractall(self.base)
+        if key:
+            anchor_key(self.root, key)
         self.env = env
         self.ports = ports or (8765, 8766)
         self.lite = False
@@ -177,14 +243,22 @@ class Install:
         return status, last_json(said), (said[-1200:] + errors[-1200:])
 
     def version(self):
-        found = re.search(r'TOOL_VERSION\s*=\s*"([^"]+)"', (self.root / "src" / "github_actions_monitor" / "tool_version.py").read_text(encoding="utf-8"))
+        path = self.root / "src" / "github_actions_monitor" / "tool_version.py"
+        found = re.search(r'TOOL_VERSION\s*=\s*"([^"]+)"', (path if path.is_file() else self.root / "tool_version.py").read_text(encoding="utf-8"))
         return found.group(1) if found else None
 
+    def command(self):
+        """How this installation is started: the package of today, else the script of the flat layout."""
+        if (self.root / "src" / "github_actions_monitor" / "__main__.py").is_file():
+            program = ["-m", "github_actions_monitor.lite" if self.lite else "github_actions_monitor"]
+        else:
+            program = [str(self.root / "actions_monitor.py")]
+        return [sys.executable, *program, "--no-browser", "--port", str(self.port)]
+
     def start(self):
-        module = "github_actions_monitor.lite" if self.lite else "github_actions_monitor"
         logs = self.base / "run.log"
         with open(logs, "ab") as log:
-            self.proc = subprocess.Popen([sys.executable, "-m", module, "--no-browser", "--port", str(self.port)], cwd=str(self.root), env=dict(self.env, PYTHONPATH=str(self.root / "src") + os.pathsep + self.env["PYTHONPATH"]),
+            self.proc = subprocess.Popen(self.command(), cwd=str(self.root), env=dict(self.env, PYTHONPATH=str(self.root / "src") + os.pathsep + self.env["PYTHONPATH"]),
                                          stdout=log, stderr=log, stdin=subprocess.DEVNULL, creationflags=(0x00000200 | 0x08000000) if os.name == "nt" else 0, start_new_session=os.name != "nt")
 
     def health(self, seconds=90):
@@ -244,7 +318,7 @@ class Install:
             said = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, creationflags=NO_WINDOW, timeout=120).stdout
             for line in said.splitlines():
                 pid, _, command = line.partition("\t")
-                if pid.strip().isdigit() and "github_actions_monitor" in command and any(m in command + " " for m in marks):
+                if pid.strip().isdigit() and "github_actions_monitor" in command and "monitor_updater" not in command and any(m in command + " " for m in marks):
                     found.append(int(pid))
         else:
             for entry in Path("/proc").iterdir():
@@ -253,7 +327,7 @@ class Install:
                         command = (entry / "cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace") + " "
                     except OSError:
                         continue
-                    if "-m github_actions_monitor" in command and any(m + " " in command for m in marks):
+                    if ("-m github_actions_monitor" in command or str(self.root / "actions_monitor.py") in command) and any(m + " " in command for m in marks):
                         found.append(int(entry.name))
         return found
 
@@ -281,7 +355,7 @@ class Install:
         out = {}
         for path in sorted(self.root.rglob("*")):
             rel = path.relative_to(self.root).as_posix()
-            if not path.is_file() or "__pycache__" in rel or rel.endswith((".pyc", ".lock")):
+            if not path.is_file() or "__pycache__" in rel or rel.endswith((".pyc", ".lock")) or rel.startswith("layout_backup_"):
                 continue
             top = rel.split("/")[0]
             area = "config" if top == "config" else ("state" if top in ("data", "logs", "ai", "backups", "update_backups") else "product")
@@ -429,7 +503,7 @@ def upgrade(install, release, label, extra=()):
 
 
 def scenario_fresh(ctx):
-    install = Install(ctx["work"], "fresh", ctx["old"], ctx["env"])
+    install = Install(ctx["work"], "fresh", ctx["old"], ctx["env"], key=ctx["public"])
     try:
         install.start()
         install.serving(ctx["old_version"], "published version, first start")
@@ -454,7 +528,7 @@ def scenario_fresh(ctx):
 
 
 def scenario_custom_download(ctx):
-    install = Install(ctx["work"], "custom", ctx["old"], ctx["env"], ports=(8871, 8872))
+    install = Install(ctx["work"], "custom", ctx["old"], ctx["env"], ports=(8871, 8872), key=ctx["public"])
     try:
         had = customised_config(install)
         install.start()
@@ -463,7 +537,7 @@ def scenario_custom_download(ctx):
         had = install.config() or had
         before = install.snapshot()
         report, said = download_apply(install, ctx["work"], NEW, ctx["rel"])
-        need("download: apply through the downloader succeeds and starts", report.get("ok") and report.get("verified") == "sums", said + install.log_tail())
+        need("download: apply through the downloader succeeds and starts", report.get("ok") and report.get("signature") == "valid", said + install.log_tail())
         install.serving(NEW, "downloaded upgrade")
         install.stop()
         check("download: every setting of the person is kept", not lost_settings(had, install.config()), lost_settings(had, install.config())[:20])
@@ -476,7 +550,7 @@ def scenario_custom_download(ctx):
 
 
 def scenario_lite(ctx):
-    install = Install(ctx["work"], "lite", ctx["old"], ctx["env"], ports=(8873, 8874))
+    install = Install(ctx["work"], "lite", ctx["old"], ctx["env"], ports=(8873, 8874), key=ctx["public"])
     install.lite = True
     try:
         write_json(install.root / "config" / "actions_monitor_lite.json", {"github_owner": "rehearsal-owner", "language": "pt", "refresh_seconds": 300, "ports": {"complete": 8873, "lite": 8874}})
@@ -518,7 +592,7 @@ def handover(install, args, label, expect_status):
 
 
 def scenario_handover(ctx):
-    install = Install(ctx["work"], "handover", ctx["old"], ctx["env"], ports=(8875, 8876))
+    install = Install(ctx["work"], "handover", ctx["old"], ctx["env"], ports=(8875, 8876), key=ctx["public"])
     try:
         customised_config(install)
         before = install.snapshot()
@@ -539,14 +613,18 @@ def scenario_handover(ctx):
 
 def scenario_broken_candidate(ctx):
     """A new version that does not start: the previous one must come back and run."""
-    broken = variant(ctx["rel"], ctx["work"] / "rel_broken", drop=(SUMS,))
+    broken = variant(ctx["rel"], ctx["work"] / "rel_broken", drop=(SIG,))
     with zipfile.ZipFile(ctx["rel"] / ZIP) as source, zipfile.ZipFile(broken / ZIP, "w", zipfile.ZIP_DEFLATED) as target:
         for info in source.infolist():
             data = source.read(info)
             if info.filename.endswith("src/github_actions_monitor/__main__.py"):
                 data = b"raise SystemExit('rehearsal: this version does not start')\n"
             target.writestr(info, data)
-    install = Install(ctx["work"], "broken", ctx["old"], ctx["env"], ports=(8877, 8878))
+    lines = (broken / SUMS).read_text(encoding="ascii").splitlines()
+    lines[0] = f"{hashlib.sha256((broken / ZIP).read_bytes()).hexdigest()}  {ZIP}"
+    (broken / SUMS).write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
+    raw_sign(broken, ctx["key"], ctx["openssl"])
+    install = Install(ctx["work"], "broken", ctx["old"], ctx["env"], ports=(8877, 8878), key=ctx["public"])
     try:
         customised_config(install)
         before = install.snapshot()
@@ -571,10 +649,10 @@ def refused(install, tool, release, code_wanted, label, extra=()):
 def scenario_new_updater_on_old(ctx):
     """The stand-alone updater of the new release, on the published installation: it must ask for the signature (the candidate has none, or one of a key it does not hold)."""
     install = Install(ctx["work"], "standalone", ctx["old"], ctx["env"], ports=(8879, 8880))
-    tool = ctx["rel"] / "monitor_updater.py"
-    refused(install, tool, ctx["rel"], "sig_missing", "new stand-alone updater, unsigned candidate")
-    other = variant(ctx["rel"], ctx["work"] / "rel_testsigned")
-    sign(ctx["src_test"], other, ctx["key"], ctx["openssl"], ctx["env"])
+    tool = ctx["rel_real"] / "monitor_updater.py"
+    refused(install, tool, ctx["rel_real"], "sig_missing", "new stand-alone updater, unsigned candidate")
+    other = variant(ctx["rel_real"], ctx["work"] / "rel_testsigned")
+    raw_sign(other, ctx["key"], ctx["openssl"])
     refused(install, tool, other, "sig_bad", "new stand-alone updater, candidate signed with another key")
 
 
@@ -584,8 +662,7 @@ def scenario_signed_next(ctx):
     unsigned = variant(signed, work / "next_unsigned", drop=("*.ed25519.sig",))
     other_openssl, other_key, _ = make_key(work / "other-key")
     other = variant(signed, work / "next_other_key", drop=("*.ed25519.sig",))
-    done = subprocess.run([other_openssl, "pkeyutl", "-sign", "-inkey", str(other_key), "-rawin", "-in", str(other / SUMS)], capture_output=True, creationflags=NO_WINDOW)
-    (other / SIG).write_bytes(base64.b64encode(done.stdout) + b"\n")
+    raw_sign(other, other_key, other_openssl)
     tampered_zip = variant(signed, work / "next_tampered_zip")
     with zipfile.ZipFile(tampered_zip / ZIP, "a") as z:
         z.writestr("github_actions_monitor/tools/added.py", "# added after the signature\n")
@@ -594,7 +671,9 @@ def scenario_signed_next(ctx):
     lines[0] = f"{hashlib.sha256((tampered_sums / ZIP).read_bytes()).hexdigest()}  {ZIP}"
     (tampered_sums / SUMS).write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
 
-    install = Install(work, "signed", ctx["old"], ctx["env"], ports=(8881, 8882))
+    install = Install(work, "signed", ctx["old"], ctx["env"], ports=(8881, 8882), key=ctx["public"])
+    resigned = variant(ctx["old"], work / "old_resigned", drop=(SIG,))      # the published files, signed with the key the installation holds by then
+    raw_sign(resigned, ctx["key"], ctx["openssl"])
     try:
         had = customised_config(install)
         upgrade(install, ctx["rel_test"], "published version to the rehearsal build of " + NEW)
@@ -627,12 +706,11 @@ def scenario_signed_next(ctx):
         install.serving(NEXT, "signed download")
         go_back(install, NEW, before, "way back from the signed download", restore="yes")
 
-        # going down to a release that was never signed: refused unless asked for, and then said
-        refused(install, None, ctx["old"], "downgrade", "downgrade not asked for")
-        status, plan, said = install.updater("--json", "--allow-downgrade", "--allow-unsigned", "--zip", ctx["old"] / ZIP, "plan")
-        codes = {c["code"]: c["severity"] for c in plan.get("checks", [])}
-        check("downgrade to an unsigned release is allowed with a warning", status == 0 and codes.get("sig_unsigned") == "warn" and not plan.get("blocked"), said)
-        status, report, said = install.updater("--yes", "--json", "--allow-downgrade", "--allow-unsigned", "--start", "--zip", ctx["old"] / ZIP, "apply")
+        # going down: refused unless asked for
+        refused(install, None, resigned, "downgrade", "downgrade not asked for")
+        status, plan, said = install.updater("--json", "--allow-downgrade", "--zip", resigned / ZIP, "plan")
+        check("downgrade asked for is allowed", status == 0 and not plan.get("blocked"), said)
+        status, report, said = install.updater("--yes", "--json", "--allow-downgrade", "--start", "--zip", resigned / ZIP, "apply")
         need("downgrade to the published version succeeds", status == 0 and report.get("ok"), said + install.log_tail())
         install.serving(ctx["old_version"], "downgraded")
     finally:
@@ -640,44 +718,145 @@ def scenario_signed_next(ctx):
 
 
 def scenario_real_anchor(ctx):
-    """The candidate as it would be published (the key of the project anchored): a release signed with any other key is not accepted."""
+    """The published installation as people have it (the key of the project): an unsigned candidate and one signed with any other key are not accepted."""
     install = Install(ctx["work"], "anchor", ctx["old"], ctx["env"], ports=(8883, 8884))
     try:
-        upgrade(install, ctx["rel"], "published version to the candidate")
+        refused(install, None, ctx["rel_real"], "sig_missing", "published version offered the unsigned candidate")
+        refused(install, None, ctx["rel"], "sig_bad", "published version offered a candidate signed with a test key")
+    finally:
         install.stop()
-        refused(install, None, ctx["rel221"], "sig_bad", "candidate offered a next version signed with a test key")
+
+
+def cut(root, zip_path):
+    """Runs in its own process: an apply with the updater of the installation that dies, without a word, after the new files are in place."""
+    spec = importlib.util.spec_from_file_location("installed_updater", Path(root) / "tools" / "monitor_updater.py")
+    mu = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mu)
+    mu.Updater._migrate_configs = lambda *args, **kwargs: os._exit(77)
+    return mu.main(["--dir", str(root), "--no-gh", "--lang", "en", "--yes", "--zip", str(zip_path), "apply"])
+
+
+def scenario_cut(ctx):
+    """An update whose process dies half way (power, a killed terminal): the way back brings the previous program."""
+    install = Install(ctx["work"], "cut", ctx["old"], ctx["env"], ports=(8885, 8886), key=ctx["public"])
+    try:
+        customised_config(install)
+        before = install.snapshot()
+        status, said, errors = run([sys.executable, Path(__file__).resolve(), "--cut", install.root, ctx["rel"] / ZIP], install.env, cwd=install.base)
+        need("cut: the updater died in the middle", status == 77, f"status {status}, {said[-600:]}{errors[-900:]}")
+        check("cut: the new files were already in place", install.version() == NEW, install.version())
+        go_back(install, ctx["old_version"], before, "way back from the cut update")
+        upgrade(install, ctx["rel"], "the update asked again")
+        install.serving(NEW, "the update asked again")
+    finally:
+        install.stop()
+
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True, timeout=60)
+
+
+def main_pid():
+    return systemctl("show", UNIT, "-p", "MainPID", "--value").stdout.strip()
+
+
+def scenario_systemd(ctx):
+    """The monitor as a systemd user service: the updater stops the unit, changes the files and starts it again; the way back does the same."""
+    if not sys.platform.startswith("linux"):
+        print("  [SKIP] systemd is of Linux only", flush=True)
+        return
+    install = Install(ctx["work"], "systemd", ctx["old"], ctx["env"], ports=(8887, 8888), key=ctx["public"])
+    unit = Path.home() / ".config" / "systemd" / "user" / UNIT
+    written = False
+    try:
+        need("systemd: the user manager answers", systemctl("show-environment").returncode == 0, systemctl("show-environment").stderr)
+        need("systemd: no unit of this name is there already", not unit.exists(), unit)
+        customised_config(install)
+        names = ("PYTHONPATH", "REHEARSAL_GH", "FAKE_GH_GOOD", "FAKE_GH_LOGIN", "GH_TOKEN", "GH_CONFIG_DIR", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "PYTHONDONTWRITEBYTECODE")
+        env = dict(install.env, PYTHONPATH=str(install.root / "src") + os.pathsep + install.env["PYTHONPATH"])
+        lines = ["[Service]", f"WorkingDirectory={install.root}", "ExecStart=" + " ".join(f'"{part}"' for part in install.command()), *(f'Environment="{name}={env[name]}"' for name in names),
+                 f"StandardOutput=append:{install.base / 'run.log'}", f"StandardError=append:{install.base / 'run.log'}"]
+        unit.parent.mkdir(parents=True, exist_ok=True)
+        unit.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        written = True
+        systemctl("daemon-reload")
+        need("systemd: the unit starts", systemctl("start", UNIT).returncode == 0, install.log_tail())
+        install.serving(ctx["old_version"], "the service, published version")
+        before = install.snapshot()
+        first = main_pid()
+        status, report, said = install.updater("--yes", "--json", "--systemd-unit", UNIT, "--start", "--zip", ctx["rel"] / ZIP, "apply")      # --start: the updater of 2.2.7 and before stops the unit and does not start it without it
+        need("systemd: apply succeeds", status == 0 and report.get("ok") and not report.get("rolled_back"), said + install.log_tail())
+        install.serving(NEW, "the service after the update")
+        check("systemd: the service runs another process", main_pid() not in ("", "0", first), (first, main_pid()))
+        status, report, said = install.updater("--yes", "--json", "--systemd-unit", UNIT, "rollback")
+        need("systemd: rollback succeeds", status == 0 and report.get("ok"), said + install.log_tail())
+        install.serving(ctx["old_version"], "the service after the way back")
+        check("systemd: program and configuration are byte for byte as before", not differences(before, install.snapshot()), differences(before, install.snapshot()))
+    except Exception:
+        for said in (["systemctl", "--user", "status", UNIT, "--no-pager"], ["journalctl", "--user", "-u", UNIT, "-n", "60", "--no-pager"]):
+            answer = subprocess.run(said, capture_output=True, text=True, timeout=60)
+            print(" ".join(said), answer.stdout[-4000:], answer.stderr[-1000:], sep="\n", flush=True)
+        print(install.log_tail(80), flush=True)
+        raise
+    finally:
+        if written:
+            systemctl("stop", UNIT)
+            unit.unlink(missing_ok=True)
+            systemctl("daemon-reload")
+        install.stop()
+
+
+def scenario_flat(ctx):
+    """An installation of the flat layout, updated with the stand-alone updater of the candidate and taken back."""
+    install = Install(ctx["work"], "flat", None, ctx["env"], ports=(8889, 8890), flat=FLAT_REF)
+    try:
+        old = install.version()
+        write_json(install.root / "actions_monitor.json", {"github_owner": "rehearsal-owner", "language": "es", "refresh_seconds": 300, "open_browser": False, "ports": {"complete": 8889, "lite": 8890}})
+        install.start()
+        install.serving(old, "flat layout, first start")
+        install.stop()
+        before = install.snapshot()
+        status, report, said = install.updater("--yes", "--json", "--start", "--zip", ctx["rel"] / ZIP, "apply", tool=ctx["rel"] / "monitor_updater.py")
+        need("flat: apply succeeds and starts", status == 0 and report.get("ok") and not report.get("rolled_back"), said + install.log_tail())
+        install.serving(NEW, "flat layout after the update")
+        check("flat: the program is in the layout of today", (install.root / "src" / "github_actions_monitor").is_dir() and not (install.root / "actions_monitor.py").exists(), sorted(p.name for p in install.root.iterdir()))
+        go_back(install, old, before, "way back to the flat layout")
     finally:
         install.stop()
 
 
 SCENARIOS = {"fresh": scenario_fresh, "custom-download": scenario_custom_download, "lite": scenario_lite, "page-handover": scenario_handover, "broken-candidate": scenario_broken_candidate,
-             "new-updater-on-old": scenario_new_updater_on_old, "signed-next": scenario_signed_next, "real-anchor": scenario_real_anchor}
+             "new-updater-on-old": scenario_new_updater_on_old, "signed-next": scenario_signed_next, "real-anchor": scenario_real_anchor,
+             "cut-mid-update": scenario_cut, "systemd-service": scenario_systemd, "flat-layout": scenario_flat}
 
 
 def prepare(work, old):
+    global NEW, NEXT
     env = isolated_env(work)
     sums = dict(reversed(line.split(None, 1)) for line in (old / SUMS).read_text(encoding="ascii").splitlines() if line.strip())
     if sums.get(ZIP) != hashlib.sha256((old / ZIP).read_bytes()).hexdigest():
         raise SystemExit("the published zip does not match its SHA256SUMS")
     with zipfile.ZipFile(old / ZIP) as z:
         old_version = re.search(r'TOOL_VERSION\s*=\s*"([^"]+)"', z.read("github_actions_monitor/src/github_actions_monitor/tool_version.py").decode("utf-8")).group(1)
+    if vkey(old_version) < vkey(SIGNED_FROM):
+        raise SystemExit(f"the published release must be {SIGNED_FROM} or later (it is {old_version})")
+    NEW, NEXT = versions(old_version, source_version(PRODUCT))
     openssl, key, public = make_key(work / "key")
     candidate = copy_product(work / "src_candidate")
     set_version(candidate, NEW)
-    anchored = copy_product(work / "src_anchored")
-    set_version(anchored, NEW)
+    empty_record(candidate, NEW, old_version)
+    anchored = work / "src_anchored"
+    shutil.copytree(candidate, anchored)
     anchor_key(anchored, public)
     following = work / "src_next"
     shutil.copytree(anchored, following)
     set_version(following, NEXT)
-    record = json.loads((following / "assets" / "migrations" / f"{NEW}.json").read_text(encoding="utf-8"))
-    record.update(version=NEXT, previous=NEW, settings={k: [] for k in record["settings"]})
-    record.pop("manual", None)
-    record.pop("notices", None)
-    write_json(following / "assets" / "migrations" / f"{NEXT}.json", record)
-    ctx = {"work": work, "old": old, "env": env, "old_version": old_version, "openssl": openssl, "key": key, "src_test": anchored,
-           "rel": build_release(candidate, work / "rel_candidate", env), "rel_test": build_release(anchored, work / "rel_anchored", env), "rel221": build_release(following, work / "rel_next", env)}
-    sign(anchored, ctx["rel_test"], key, openssl, env)
+    empty_record(following, NEXT, NEW, replace=True)
+    # "rel" is the candidate the installations of the rehearsal accept; "rel_real" is the one with the key of the project, which carries no signature
+    ctx = {"work": work, "old": old, "env": env, "old_version": old_version, "openssl": openssl, "key": key, "public": public,
+           "rel": build_release(anchored, work / "rel_anchored", env), "rel_real": build_release(candidate, work / "rel_candidate", env), "rel221": build_release(following, work / "rel_next", env)}
+    ctx["rel_test"] = ctx["rel"]
+    sign(anchored, ctx["rel"], key, openssl, env)
     sign(following, ctx["rel221"], key, openssl, env)
     print(f"published {old_version}; candidate {NEW} and {NEXT} built from this checkout", flush=True)
     return ctx
@@ -699,6 +878,8 @@ def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["--drive"]:
         return drive(*argv[1:5])
+    if argv[:1] == ["--cut"]:
+        return cut(*argv[1:3])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--old", required=True)
     parser.add_argument("--work", required=True)
