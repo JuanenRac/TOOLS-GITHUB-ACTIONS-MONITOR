@@ -784,7 +784,7 @@ def scenario_systemd(ctx):
         install.serving(ctx["old_version"], "the service, published version")
         before = install.snapshot()
         first = main_pid()
-        status, report, said = install.updater("--yes", "--json", "--systemd-unit", UNIT, "--zip", ctx["rel"] / ZIP, "apply")
+        status, report, said = install.updater("--yes", "--json", "--systemd-unit", UNIT, "--start", "--zip", ctx["rel"] / ZIP, "apply")      # --start: the updater of 2.2.7 and before stops the unit and does not start it without it
         need("systemd: apply succeeds", status == 0 and report.get("ok") and not report.get("rolled_back"), said + install.log_tail())
         install.serving(NEW, "the service after the update")
         check("systemd: the service runs another process", main_pid() not in ("", "0", first), (first, main_pid()))
