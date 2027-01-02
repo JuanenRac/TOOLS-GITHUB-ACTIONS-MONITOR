@@ -2,6 +2,7 @@
 # GPL-3.0-or-later - see LICENSE
 """Going back to the previous version takes the lock of the updater and respects an update in progress (the journal that says `applying`), so it never restores under a running update."""
 import json
+import os
 import sys
 import time
 import unittest
@@ -26,7 +27,7 @@ class GoBackAndTheLock(Base):
         self.lock = self.up.backups / ".lock"
 
     def busy(self):
-        self.lock.write_text(json.dumps({"pid": 1234, "time": time.time()}), encoding="utf-8")
+        self.lock.write_text(json.dumps({"pid": os.getpid(), "time": time.time()}), encoding="utf-8")
         folder = self.up.backups / "20991231-000000_2.0.8_to_2.0.9"
         folder.mkdir()
         (folder / "journal.json").write_text(json.dumps({"status": "applying", "from": "2.0.8", "to": "2.0.9"}), encoding="utf-8")
@@ -44,7 +45,7 @@ class GoBackAndTheLock(Base):
         self.assertTrue(self.lock.is_file(), "the lock of the other update is not touched")
 
     def test_a_live_lock_alone_also_blocks(self):
-        self.lock.write_text(json.dumps({"pid": 1234, "time": time.time()}), encoding="utf-8")
+        self.lock.write_text(json.dumps({"pid": os.getpid(), "time": time.time()}), encoding="utf-8")
         report = self.up.go_back(confirm=lambda entry: True)
         self.assertEqual(report["code"], mu.BLOCKED)
         self.assertEqual(mu.read_tool_version(self.root), "2.0.8")

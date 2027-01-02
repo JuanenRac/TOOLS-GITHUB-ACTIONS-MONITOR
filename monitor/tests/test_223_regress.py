@@ -3,6 +3,7 @@
 """Regression tests of behaviour that had none of its own: crossed updates, the rescue of an old lock, the page of the updater during its own update, the notice of a version without a signature,
 the guide for who comes from 2.1.x, the paths of the About panel for the network, the sign-in page for the screens and the checks of what is watched or hidden."""
 import json
+import os
 import sys
 import time
 import types
@@ -62,7 +63,7 @@ class RescueOfAnOldLock(Base):
         up = self.updater(make_install(self.tmp / "i", "2.0.1"))
         lock = self.tmp / "copies" / ".lock"
         lock.parent.mkdir(parents=True, exist_ok=True)
-        theirs = json.dumps({"pid": 1234, "time": time.time()})
+        theirs = json.dumps({"pid": os.getpid(), "time": time.time()})
         lock.write_text(theirs, encoding="utf-8")
         up.lock_state = lambda: None      # it was judged old a moment before the other updater put its new one there
         with self.assertRaises(mu.UpdaterError):
