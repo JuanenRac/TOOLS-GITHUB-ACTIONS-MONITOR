@@ -65,7 +65,7 @@ class TheProposalIsReadAgain(unittest.TestCase):
 
     def test_the_route_makes_no_plan_when_the_reason_is_gone(self):
         request = SimpleNamespace(body={"action": "close_pr", "repo": "app", "number": 7, "why": "bot_red"}, config={"repos": ["app"]}, user="", query={})
-        with mock.patch.object(actions_engine, "still_true", return_value="stale") as asked, mock.patch.object(ghactions, "plan") as plan, mock.patch.object(actions, "_owner", return_value="me"):
+        with mock.patch.object(actions_engine, "still_true", return_value="stale") as asked, mock.patch.object(ghactions, "plan") as plan, mock.patch.object(actions, "_owner", return_value="me"), mock.patch.object(actions, "_monitor_data", return_value={}):
             self.assertEqual(actions._plan(request), {"ok": False, "status": "stale"})
         self.assertEqual(asked.call_args.args[1:], ("me", "app", 7, "bot_red"))
         plan.assert_not_called()
