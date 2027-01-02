@@ -6,7 +6,7 @@ Everything this part adds to the monitor is declared in FAMILY (families/declare
 all inside this folder. Reading is off by default; writing goes through integrations/ghactions.py, off by default and confirmed one plan at a time."""
 import re
 
-from github_actions_monitor.families.declare import Command, Family, Option, Route, Setting
+from github_actions_monitor.families.declare import Command, Family, Route, Setting
 
 PATTERN_RE = re.compile(r"^[A-Za-z0-9 ._/*?\[\]()-]{1,100}\Z")
 POLICY_RE = re.compile(r"^[A-Za-z0-9._*?-]{1,100}:[^:]{1,100}:[A-Za-z0-9._/*?-]{1,100}\Z")
